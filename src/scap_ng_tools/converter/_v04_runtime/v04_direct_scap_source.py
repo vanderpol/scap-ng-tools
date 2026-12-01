@@ -336,6 +336,22 @@ class SourceModel:
                 ensure(href and definition_id, f'CPE identity has incomplete OVAL check: {cpe_name}')
                 candidates = [component_id for component_id in self.components
                               if component_id.endswith(href)]
+                # Several DISA datastreams contain a stale CPE check href:
+                # the href names an older source revision while the embedded
+                # component ID carries the revision actually published in the
+                # datastream. Resolve that case only when the referenced
+                # Definition ID identifies exactly one OVAL component. This is
+                # source-graph resolution, not a title/product guess; an
+                # ambiguous or absent Definition remains an explicit hold.
+                definition_candidates = [component_id for component_id in candidates
+                                         if definition_id in self.nodes.get(component_id, {})]
+                if len(definition_candidates) == 1:
+                    candidates = definition_candidates
+                elif len(candidates) != 1:
+                    definition_candidates = [component_id for component_id in self.components
+                                             if definition_id in self.nodes.get(component_id, {})]
+                    if len(definition_candidates) == 1:
+                        candidates = definition_candidates
                 ensure(len(candidates) == 1,
                        f'CPE OVAL href does not resolve uniquely: {href}')
                 component_id = candidates[0]

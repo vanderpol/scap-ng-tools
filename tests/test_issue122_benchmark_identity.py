@@ -91,3 +91,45 @@ class Issue122IdentityTests(unittest.TestCase):
         self.assertEqual(len({row[0] for row in outputs}), 4)
         self.assertEqual(len({row[1] for row in outputs}), 4)
         self.assertEqual(len({row[2] for row in outputs}), 4)
+
+class CPEHrefResolutionTests(unittest.TestCase):
+    def test_stale_cpe_href_resolves_by_unique_definition_component(self):
+        import xml.etree.ElementTree as ET
+        source = object.__new__(SourceModel)
+        cpe = ET.fromstring('''
+          <cpe:cpe-list xmlns:cpe="http://cpe.mitre.org/dictionary/2.0">
+            <cpe:cpe-item name="cpe:/a:microsoft:sqlserver:2022">
+              <cpe:check system="http://oval.mitre.org/XMLSchema/oval-definitions-5"
+                href="old-cpe-oval.xml">oval:test:def:100</cpe:check>
+            </cpe:cpe-item>
+          </cpe:cpe-list>''')
+        oval = ET.fromstring('''
+          <oval:oval_definitions xmlns:oval="http://oval.mitre.org/XMLSchema/oval-definitions-5">
+            <oval:definitions><oval:definition id="oval:test:def:100" /></oval:definitions>
+          </oval:oval_definitions>''')
+        source.components = {"dictionary": cpe, "new-cpe-component.xml": oval}
+        source.nodes = {"dictionary": {}, "new-cpe-component.xml": {"oval:test:def:100": oval.find('.//{http://oval.mitre.org/XMLSchema/oval-definitions-5}definition')}}
+        component, definition, _, _, href = source.cpe_check("cpe:/a:microsoft:sqlserver:2022")
+        self.assertEqual(component, "new-cpe-component.xml")
+        self.assertEqual(definition, "oval:test:def:100")
+        self.assertEqual(href, "old-cpe-oval.xml")
+
+    def test_ambiguous_definition_remains_rejected(self):
+        import xml.etree.ElementTree as ET
+        source = object.__new__(SourceModel)
+        cpe = ET.fromstring('''
+          <cpe:cpe-list xmlns:cpe="http://cpe.mitre.org/dictionary/2.0">
+            <cpe:cpe-item name="cpe:/a:example:product:1">
+              <cpe:check system="http://oval.mitre.org/XMLSchema/oval-definitions-5"
+                href="missing.xml">oval:test:def:100</cpe:check>
+            </cpe:cpe-item>
+          </cpe:cpe-list>''')
+        oval = ET.fromstring('''
+          <oval:oval_definitions xmlns:oval="http://oval.mitre.org/XMLSchema/oval-definitions-5">
+            <oval:definitions><oval:definition id="oval:test:def:100" /></oval:definitions>
+          </oval:oval_definitions>''')
+        source.components = {"dictionary": cpe, "one.xml": oval, "two.xml": oval}
+        definition_node = oval.find('.//{http://oval.mitre.org/XMLSchema/oval-definitions-5}definition')
+        source.nodes = {"dictionary": {}, "one.xml": {"oval:test:def:100": definition_node}, "two.xml": {"oval:test:def:100": definition_node}}
+        with self.assertRaises(ValueError):
+            source.cpe_check("cpe:/a:example:product:1")
