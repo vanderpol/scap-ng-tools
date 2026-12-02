@@ -195,3 +195,24 @@ Unqualified holds:
 - source licensing/publication permissions and DISA acceptance remain external
   decisions;
 - this research does not modify SCAP-NG 0.4.1.
+
+## 10. Separated Rule-layer regeneration
+
+Following review of the first output, a v3 research artifact was generated with
+a distinct `shared/rules/` directory. It preserves all v2 Policy Element and
+Assessment IDs and adds explicit edges in both directions:
+
+| v3 layer | Count |
+|---|---:|
+| Policy Elements | 10,945 |
+| Shared Rules | 7,793 |
+| Assessment files | 15,601 |
+| Standalone Benchmarks | 65 |
+| Rule-layer candidate savings | 3,152 |
+
+The 7,793 Rules are seeded only by exact normalized Policy Element statements.
+They are not asserted to be semantically equivalent merely because their text
+matches. Structural and parameterized candidates retain their review status.
+All Policy, Policy Element, Rule, Assessment, and Benchmark references were
+checked; the v3 graph had zero dangling Rule, Assessment, or Policy Element
+references. The v3 archive is `artifacts/policy-normalized-v3.tar.gz`.

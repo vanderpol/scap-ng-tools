@@ -53,3 +53,12 @@ accepts the mappings.
   receipt for the six post-baseline iterations.
 - `mapping/policy-rule-stig-map.yaml` — complete source crosswalk.
 - `mapping/nist-ubuntu-crosswalk.yaml` — independent NIST comparison.
+
+## Separated Rule-layer output
+
+`artifacts/policy-normalized-v3.tar.gz` adds the proposed independent
+`shared/rules/` layer while preserving all v2 Policy Element and Assessment IDs.
+It contains 7,793 reusable Rule records created from exact normalized Policy
+Element statements, 10,945 Policy Elements, 15,601 Assessments, and 65
+Benchmark views. This exact-text grouping is a structural seed only; it is not
+semantic approval of fuzzy candidates.
