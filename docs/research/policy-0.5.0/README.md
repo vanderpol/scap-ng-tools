@@ -62,3 +62,7 @@ It contains 7,793 reusable Rule records created from exact normalized Policy
 Element statements, 10,945 Policy Elements, 15,601 Assessments, and 65
 Benchmark views. This exact-text grouping is a structural seed only; it is not
 semantic approval of fuzzy candidates.
+
+- `reports/ACCURACY-VALIDATION-REPORT.md` — five post-v3 accuracy audits and
+  remaining review gates.
+- `reports/accuracy-iterations-12-16.json` — machine-readable audit receipt.

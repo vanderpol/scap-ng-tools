@@ -216,3 +216,24 @@ matches. Structural and parameterized candidates retain their review status.
 All Policy, Policy Element, Rule, Assessment, and Benchmark references were
 checked; the v3 graph had zero dangling Rule, Assessment, or Policy Element
 references. The v3 archive is `artifacts/policy-normalized-v3.tar.gz`.
+
+## 11. Five additional accuracy iterations
+
+Five further accuracy-focused iterations were completed after v3:
+
+- 761 exact normalized Assessment IDs are reused across multiple distinct source
+  Rules; no cross-platform-family exact conflicts were detected.
+- 2,235 structural/fuzzy Policy Elements were risk-ranked; 972 are high-risk
+  review candidates.
+- 2,168 parameterized groups cover 8,811 members; 2,121 span multiple packages
+  and 41 span multiple platform/application families.
+- The NIST comparison remains 476/477 exact source joins with one unmatched
+  reference and known duplicate-ID/reference anomalies.
+- Independent v3 regeneration produced an identical tree hash, proving
+  deterministic output generation.
+
+These iterations improve risk prioritization and reproducibility but do not
+create semantic labels. The complete detail is in
+`reports/ACCURACY-VALIDATION-REPORT.md` and
+`reports/accuracy-iterations-12-16.json`. The remaining gate is independent
+adjudication and metric calculation, not further unbounded fuzzy matching.
