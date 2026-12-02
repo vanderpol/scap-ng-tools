@@ -57,3 +57,18 @@ NIST/DISA confirmation.
 
 The archives are preserved on the research branch of `scap-ng-tools`; the
 research tooling does not change SCAP-NG 0.4.1.
+
+## Final three-round checkpoint
+
+Three bounded QA rounds are complete. Exact Assessment implementation reuse is
+preserved independently of Rule title/text; 761 exact Assessment IDs are reused
+by multiple source Rules. Fuzzy concepts were not silently admitted: 91 are
+split-or-hold and 315 remain semantic-review holds. A corrected setting detector
+reports 76 candidate conflicts (3 high-confidence scalar groups), after fixing a
+false-positive mechanism that conflated sibling tests within one Assessment.
+The v3 graph has zero dangling references and passed title/body mutation checks.
+
+This is ready as a **formal proposed crosswalk/research pilot** for NIST/DISA,
+not an authoritative accuracy claim. Human/DISA gold labels, runtime RI proof,
+NIST anomaly decisions, and precision/recall/false-merge measurements remain
+required for adoption.

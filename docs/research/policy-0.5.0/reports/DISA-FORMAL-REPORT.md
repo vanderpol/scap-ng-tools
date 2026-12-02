@@ -259,22 +259,59 @@ published as definitive until that gate is complete.
 
 ## 13. Inconsistent required settings
 
-A further normalization audit examined 11,180 automated Assessment tests and
-formed 4,724 exact capability/object/field setting groups. It found 93 raw
-same-setting/different-value candidates involving 404 source Rule occurrences.
-After excluding version gates, list-valued mount options, unresolved input
-references, and coarse selectors, six high-confidence scalar-setting candidate
-groups remain, affecting 21 source Rule occurrences.
+A historical, uncorrected first pass examined 11,180 automated Assessment
+tests and formed 4,724 exact capability/object/field setting groups. It reported
+93 raw same-setting/different-value candidates involving 404 source Rule
+occurrences and six high-confidence groups. The pass conflated sibling tests
+within one Assessment and is superseded by the corrected Round 2 result in
+Section 14; its numbers are retained only for audit traceability.
 
-Representative candidates include Windows security event-log size requirements
-of 1,024,000 versus 5,120,000 KB, cached logon credential limits of 4 versus
-10, different legal-banner strings, and differing reserved Unix account lists.
-These are not automatically declared errors; DISA must decide whether each is
-an intentional platform/version exception or an inconsistent/obsolete STIG
-requirement. The evidence is in `reports/SETTING-CONFLICTS-REPORT.md` and
-`reports/setting-inconsistencies.json`.
+Representative candidates from that historical pass included Windows
+security event-log size requirements of 1,024,000 versus 5,120,000 KB, cached
+logon credential limits of 4 versus 10, different legal-banner strings, and
+differing reserved Unix account lists. These are not automatically declared
+errors. Corrected evidence is in `reports/SETTING-CONFLICTS-REPORT.md` and
+`reports/setting-inconsistencies-v2.json`.
 
 This finding is a particularly strong argument for Policy normalization: a
 central Policy Element can expose contradictory required values for one setting,
-where separate STIG silos hide the conflict. The next detector expansion should
-cover manual procedures, shell/query literals, and applicability conditions.
+where separate STIG silos hide the conflict. Manual procedures, shell/query
+literals, and applicability conditions remain review holds.
+
+## 14. Three-round final research pass
+
+Three additional bounded rounds were completed after the earlier accuracy
+iterations. Round 1 examined all 2,235 fuzzy/structural Policy Elements and
+produced 91 split-or-hold records, 122 exact-Assessment-reuse-only records,
+and 315 semantic-review holds. The 761 exact Assessment IDs reused across
+distinct source Rules remain implementation-reuse evidence regardless of Rule
+title/text; no fuzzy Rule concept was promoted.
+
+Round 2 corrected a detector defect: the prior pass treated sibling tests in a
+single Assessment as competing source requirements. After Assessment-level
+aggregation, the final structured-setting result is 76 candidate conflict
+groups affecting 353 source Rule occurrences, with 3 high-confidence scalar
+candidate groups. These are evidence for DISA review, not proven errors. A
+manual-procedure scan retained no cross-Rule candidate groups after removing
+non-value verbs; its procedure literals remain unadmitted.
+
+Round 3 independently checked the v3 graph: 10,945 Policy Elements, 7,793
+Rules, 15,601 Assessments, and 65 Benchmark views have zero dangling references.
+Title-only Assessment mutation preserved the implementation fingerprint, while
+a predicate mutation changed it. A deterministic 84-row holdout had 55.95%
+agreement with the provisional AI triage; this is not a precision estimate
+because no human gold labels exist.
+
+The final three-round receipt is `reports/three-round-results.json`, the
+semantic overlay is `mapping/three-round-adjudication.yaml`, and corrected
+setting evidence is `reports/setting-inconsistencies-v2.json`.
+
+## 15. Final handoff status
+
+The package is suitable for delivery to NIST/DISA as a **formal proposed
+crosswalk/research pilot**. It must not be represented as an authoritative
+99%+ mapping. The remaining acceptance gates are independent adjudication of
+all held fuzzy candidates, parameterized and cross-family review, setting
+conflict decisions, NIST anomaly/source reconciliation, a qualified RI/scanner
+comparison, and measured precision/recall/false-merge and reviewer-agreement
+metrics against a gold set. These holds are explicit and unqualified.

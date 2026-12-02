@@ -4,43 +4,31 @@ A normalized Policy should not silently contain different required values for
 the same target setting unless the difference is an explicit, documented
 platform/version exception.
 
-## Automated first pass
+## Corrected automated pass
 
 The detector examined **11,180 automated Assessment tests** and formed 4,724
-exact capability/object/field setting groups. It found:
+exact capability/object/field setting groups. The corrected pass aggregates
+sibling tests within each Assessment before comparing source Rules. This is
+necessary for multi-valued requirements such as legal-banner text; the earlier
+pass incorrectly treated sibling fragments as competing requirements.
 
-| Finding | Count |
+| Finding | Corrected count |
 |---|---:|
-| Raw value-conflict candidate groups | 93 |
-| Raw source Rule occurrences involved | 404 |
-| High-confidence scalar-setting candidates | **6** |
-| High-confidence source Rule occurrences | **21** |
+| Structured value-conflict candidate groups | 76 |
+| Source Rule occurrences involved | 353 |
+| High-confidence scalar-setting candidate groups | **3** |
+| Source Rule occurrences in high-confidence groups | **10** |
 
-The six high-confidence candidates affect Windows registry settings and Unix
-reserved-account data. They are candidate inconsistencies, not yet adjudicated
-errors.
-
-## Representative candidates
-
-1. **Windows security event log size** — at least `1,024,000` KB in one Rule versus
-   `5,120,000` KB in several Windows Server/Windows Rules.
-2. **Cached logon credentials** — maximum `4` versus maximum `10` across Windows
-   versions.
-3. **Windows legal-notice text** — different required title/message fragments,
-   including DoD/Defense and DoW/War variants.
-4. **Reserved Unix account list** — differing reserved-account inventories,
-   including `_ntp` and `_polkitd` variants.
-5. **Windows legal-banner dialog title** — several materially different required
-   strings for the same named setting.
-
-Some differences may be valid platform baselines or historical revisions. The
-point is that they are now visible as explicit review records instead of being
-lost inside separate STIG silos.
+The three high-confidence groups are numeric Windows registry requirements:
+security event-log size and two operator/object variants of cached logon
+credential limits. They remain candidate inconsistencies, not adjudicated
+errors. The full evidence is in `setting-inconsistencies-v2.json`.
 
 ## Interpretation for DISA
 
-This is a strong normalization benefit: DISA can centrally decide whether a
-setting difference is:
+Some differences may be valid platform baselines or historical revisions. The
+point is that normalization makes them visible for centralized review instead
+of hiding them inside separate STIG silos. DISA can classify each difference as:
 
 - an intentional platform/version exception;
 - an obsolete or incorrect STIG value;
@@ -48,11 +36,10 @@ setting difference is:
 - an Assessment defect; or
 - a genuinely different control.
 
-After adjudication, the accepted Policy Element should carry one canonical
+After adjudication, an accepted Policy Element should carry one canonical
 requirement plus explicit version/platform parameters or documented exceptions.
-The detector currently focuses on automated structured Assessments. Manual
-procedures, embedded shell/query literals, and applicability conditions need a
-separate pass.
 
-The machine-readable evidence is in `setting-inconsistencies.json`. This report
-must not be read as asserting that all 93 raw candidates are errors.
+The corrected detector still focuses on automated structured Assessments. A
+separate conservative scan found 8,975 manual Assessments and no retained
+cross-Rule procedure candidate groups; manual procedures, embedded
+shell/query literals, and applicability conditions remain review holds.

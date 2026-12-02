@@ -56,7 +56,11 @@ def main():
   for o in e.get('source_occurrences',[]):
    aid=o.get('strict_assessment_id')
    if aid: occurrences[aid].append({'policy_element_id':e['policy_element_id'],'source_stig':o.get('source_stig'),'source_rule':o.get('source_rule'),'source_title':o.get('source_title')})
- groups=collections.defaultdict(list); tests_seen=0
+ # First collect tests, then aggregate values per Assessment.  A single
+ # Assessment may legitimately contain several tests for one object (for
+ # example, the six legal-notice fragments); comparing those tests as if they
+ # were competing source requirements creates a false conflict.
+ groups=collections.defaultdict(lambda: collections.defaultdict(list)); tests_seen=0
  for aid,d in assessments.items():
   if d.get('mode')!='automated': continue
   for test_id,t in (d.get('tests') or {}).items():
@@ -67,11 +71,17 @@ def main():
    if str(cap).startswith('iosxe.') or str(cap) == 'windows.registry':
     key_data['test_title']=title_signature(t.get('test_title'))
    key=canon(key_data)
-   values=canon(val_sig)
-   record={'assessment_id':aid,'test_id':test_id,'capability':cap,'object':obj,'operators':op_sig,'required_values':values,'occurrences':occurrences.get(aid,[]),'assessment_title':d.get('assessment_title')}
-   groups[key].append(record); tests_seen+=1
+   record={'assessment_id':aid,'test_id':test_id,'capability':cap,'object':obj,'operators':op_sig,'required_values':canon(val_sig),'occurrences':occurrences.get(aid,[]),'assessment_title':d.get('assessment_title')}
+   groups[key][aid].append(record); tests_seen+=1
  conflicts=[]
- for key,recs in groups.items():
+ for key,by_assessment in groups.items():
+  # Compare the complete requirement set contributed by each Assessment, not
+  # individual sibling tests within the same Assessment.
+  recs=[]
+  for aid,test_records in by_assessment.items():
+   values=tuple(sorted({r['required_values'] for r in test_records}))
+   first=test_records[0]
+   recs.append({**first,'test_id':None,'test_count':len(test_records),'test_ids':[r['test_id'] for r in test_records],'required_values':canon(values),'test_variants':test_records})
   value_keys={r['required_values'] for r in recs}
   source_rows=[o for r in recs for o in r['occurrences']]
   source_pairs={(o.get('source_stig'),o.get('source_rule')) for o in source_rows}

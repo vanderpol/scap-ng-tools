@@ -82,3 +82,17 @@ split signals and 437 additional elements requiring review; 1,707 had no
 - `reports/SETTING-CONFLICTS-REPORT.md` — same-setting/different-requirement
   evidence for DISA review.
 - `reports/setting-inconsistencies.json` — machine-readable conflict candidates.
+
+## Three-round final research pass
+
+Three bounded validation rounds were completed after the prior six/five audit
+passes. The results are in `reports/THREE-ROUND-VALIDATION.md` and
+`reports/three-round-results.json`; the 528-row semantic overlay is in
+`mapping/three-round-adjudication.yaml`. The round intentionally admits exact
+Assessment implementation reuse independently of Rule title/text, but holds
+fuzzy Rule concepts pending independent adjudication.
+
+The setting detector was corrected to aggregate sibling tests within an
+Assessment before comparing source Rules. Use `reports/setting-inconsistencies-v2.json`
+and the corrected `SETTING-CONFLICTS-REPORT.md`; the older 93/6 counts are
+historical and superseded.
