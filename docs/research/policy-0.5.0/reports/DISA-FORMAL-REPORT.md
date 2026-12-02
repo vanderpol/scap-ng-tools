@@ -1,0 +1,197 @@
+# Formal report to DISA: SCAP-NG 0.5.0 reusable Policy research
+
+## 1. Purpose and scope
+
+This report evaluates whether DISA STIG content can be reorganized into a
+higher-level SCAP-NG 0.5.0 Policy model with independent, reusable Rules and
+Assessments. It covers 65 NIWC STIGs, operating systems, applications, and
+network/platform content. It is a research proposal only and must not be
+interpreted as a change to SCAP-NG 0.4.1.
+
+The intended graph is many-to-many:
+
+```text
+Policy <-> Policy Element <-> Rule concept <-> Assessment implementation
+                         Benchmark views preserve source-specific membership
+```
+
+No strict ownership hierarchy is assumed.
+
+## 2. Reproducibility and source pins
+
+| Input | Pin |
+|---|---|
+| NIWC source content | `543f06048a7a6b418649f45d8d3e9b6dc1d551b1` |
+| Converter/tools run | `fc857c96bbb850168cc730e55d03e18d4ea895c7` |
+| Converter schema | `2d983fcbd7b2367d567ca8ccc689a378d08905e4` |
+| NIST corroboration | `usnistgov/linux_security@e998f7646a757b8f77050728a09e2c1bc725d7be` |
+| Research run manifest | `f2ec04ce40dce2ebe17ef1adb849025258e374bd3afe0ff3d94c61fad8239011` |
+
+The complete source run manifest and archive digests are included with this
+report. No moving branch or unpinned source was used for the reported corpus.
+
+## 3. Corpus accounting
+
+| Layer | Count | Interpretation |
+|---|---:|---|
+| Source STIGs | 65 | Complete selected NIWC corpus |
+| Source Rules | 9,257 | Every source row retained in the crosswalk |
+| Converted/native Rules | 8,975 | Rules with an admitted normalized mapping |
+| Source-only/blocked Rules | 282 | Preserved as explicit holds, not discarded |
+| Assessment files generated | 16,602 | Assessment occurrences |
+| Strict Assessment groups | 15,601 | Exact body identity after local-ID normalization |
+| Structural Assessment groups | 11,082 | Shape-level candidate reuse |
+| Policy containers | 24 | OS plus application-family Policies |
+| Policy Element files | 10,945 | Provisional research identities; not final concept count |
+| Benchmark views | 65 | One standalone view per source STIG |
+
+## 4. Consolidation findings
+
+### 4.1 Policy layer
+
+The output defines Linux, Windows, Solaris, and macOS base Policy containers plus
+separate application-family Policies, including IIS, Apache, SQL Server,
+Firefox, Chrome, Active Directory, Exchange, Office 365, and related families.
+A Policy container has no numeric identity; each internal Policy Element has a
+stable research integer ID.
+
+The current Assessment-centric pass creates 10,945 provisional Policy Elements.
+This is intentionally not presented as the final number of unique controls:
+one policy concept may require multiple platform-specific Assessments, and the
+next DISA-quality process should adjudicate those concepts separately.
+
+### 4.2 Rule layer
+
+The five baseline candidate passes produced the following global results:
+
+| Pass | Cross-STIG Rule coverage | Candidate savings |
+|---|---:|---:|
+| Exact source Rule/version | 13.83% | 674 |
+| OS-neutral title | 38.72% | 2,047 |
+| OS-neutral title plus text | 30.27% | 1,557 |
+| Exact Assessment implementation | 17.87% | 895 |
+| Structural Assessment implementation | 64.31% | 4,259 |
+| Combined evidence graph | **78.55%** | **5,207** |
+
+The combined graph leaves 4,050 provisional representatives from 9,257 source
+Rules. These are candidate consolidation numbers, not confirmed semantic
+accuracy or storage savings.
+
+Sub-scope coverage is 85.46% for Linux-family Rules and 84.04% for
+Windows-family Rules. RHEL-only coverage is 67.72%, but that comparison has only
+four RHEL-named STIGs and should not be used as the Linux-family estimate.
+
+### 4.3 Assessment layer
+
+Exact Assessment identity is too strict: it covers only 17.87% of Rules across
+STIGs. Structural normalization covers 64.31%, demonstrating that different
+platform implementations often express the same policy intent.
+
+There are 2,168 parameterized candidate groups containing 8,811 Assessment
+members. These remain review-only and were not silently merged. The largest
+candidate group contains 622 members, making it a high-priority review target.
+
+## 5. Six post-baseline validation iterations
+
+The six additional audits were run after the initial five candidate passes.
+They improve evidence quality but do not manufacture a 99% accuracy claim.
+
+| Iteration | Result |
+|---|---|
+| Concept/implementation separation | 388 NIST same-ID positive pairs; 104 implementation-consistent relations and 243 platform-split relations retained for review |
+| Transitive-overmerge audit | 2,606 multi-STIG elements, 30 cross-platform-family elements, and 2,235 structural/fuzzy elements identified as review strata |
+| Parameterized Assessment review | 2,168 groups / 8,811 members; all remain unapproved candidates |
+| Adversarial/mutation audit | Assessment-body mutation changes content identity; 30 deliberately near-title negative pairs retained; semantic labels pending |
+| Holdout/provenance audit | 9,257 unique source pairs across 65 STIGs; 282 blocked rows remain source-only; no silent source drop |
+| Benchmark reconstruction/integrity | 65 Benchmark views, 10,945 unique Policy Element IDs, 13,068 references, no dangling references, zero unresolved Assessment references |
+
+## 6. NIST comparison and observed issues
+
+NIST's pinned draft branch provides strong independent corroboration:
+476 of 477 reference rows join the NIWC source by exact DISA Rule/version.
+However, the relationship is not one-to-one:
+
+- 205 YAML files contain 204 unique NIST Rule IDs;
+- 477 rows contain 470 unique DISA IDs;
+- 180 NIST concepts recur across platform/version references;
+- five DISA IDs are assigned to multiple NIST files.
+
+Observed draft data-quality issues requiring confirmation include:
+
+- duplicate NIST ID `auth_local_revocation_cache` in two different files;
+- `UBTU-20-010175` attached to both chage and chcon audit Rules, while the NIWC
+  source text identifies chage;
+- `RHEL-09-654210` attached to both faillock and umount2 Rules, while the NIWC
+  source text identifies umount2;
+- the SSH smart-card draft check tests `PubkeyAuthentication yes`, which does
+  not by itself prove smart-card MFA;
+- NIST's `UBTU-24-200680` reference has no match in the selected NIWC snapshot.
+
+These findings are reported as draft-data defects or holds, not as accusations
+against finalized NIST/DISA content. Some one-to-many mappings may be deliberate
+concept decomposition and require owner confirmation.
+
+## 7. Proposed DISA mapping contract
+
+For each maintained control, DISA could publish:
+
+```yaml
+policy_element_id: <stable integer>
+policy_concept: <platform-neutral normative text>
+rules:
+  - rule_id: <source or reusable Rule identity>
+assessments:
+  - assessment_id: <implementation identity>
+    platform: <platform/application/version>
+    parameters: <explicit values>
+source_mappings:
+  - stig: <source Benchmark>
+    rule: <source Rule ID>
+    revision: <source revision>
+    rationale: <mapping decision>
+```
+
+The contract should allow multiple Rules and Assessments to map to one Policy
+Element and should preserve source-specific differences rather than forcing
+false equivalence.
+
+## 8. Recommendation
+
+Proceed with a DISA pilot using the supplied crosswalk as a review queue, not as
+an automatically authoritative merge. Prioritize:
+
+1. the NIST-positive and cross-platform candidate strata;
+2. the 2,168 parameterized groups;
+3. cross-family and transitive graph candidates;
+4. blocked/source-only Rules;
+5. independent reviewer labeling and DISA adjudication;
+6. publication of stable Policy Element IDs and change-impact metadata.
+
+A claim of 99%+ mapping accuracy should require a labeled gold set, independent
+reviewer agreement, measured precision/recall and false-merge rate, and explicit
+DISA acceptance. Structural normalization and schema-valid YAML alone are not
+runtime scanner equivalence.
+
+## 9. Deliverables and limitations
+
+The full machine-readable mapping is in:
+
+```text
+mapping/policy-rule-stig-map.yaml
+mapping/nist-ubuntu-crosswalk.yaml
+artifacts/policy-normalized-v2.tar.gz
+```
+
+The archive contains the normalized Policy containers, Policy Elements,
+Assessments, Benchmark views, source provenance, review samples, and all
+provisional IDs. SHA-256 verification is provided in `artifacts/SHA256SUMS`.
+
+Unqualified holds:
+
+- precision, recall, and false-merge rate are not yet measured because reviewer
+  labels are pending;
+- no RI/scanner runtime equivalence was tested;
+- parameterized and structural candidates are not approved semantic matches;
+- source licensing/publication permissions and DISA acceptance remain external
+  decisions;
+- this research does not modify SCAP-NG 0.4.1.

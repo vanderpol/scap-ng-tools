@@ -43,3 +43,13 @@ The final report must state measured precision, recall, false-merge rate,
 reviewer agreement, unresolved holds, and runtime-equivalence limitations. A
 DISA-facing document must call the result a proposed crosswalk until DISA
 accepts the mappings.
+
+## DISA deliverables
+
+- `reports/DISA-HIGH-LEVEL-SUMMARY.md` — short briefing.
+- `reports/DISA-FORMAL-REPORT.md` — formal report, methods, results, limits, and
+  proposed mapping contract.
+- `reports/six-additional-iteration-results.json` — machine-readable audit
+  receipt for the six post-baseline iterations.
+- `mapping/policy-rule-stig-map.yaml` — complete source crosswalk.
+- `mapping/nist-ubuntu-crosswalk.yaml` — independent NIST comparison.
