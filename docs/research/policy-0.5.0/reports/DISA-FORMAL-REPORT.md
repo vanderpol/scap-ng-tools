@@ -237,3 +237,22 @@ create semantic labels. The complete detail is in
 `reports/ACCURACY-VALIDATION-REPORT.md` and
 `reports/accuracy-iterations-12-16.json`. The remaining gate is independent
 adjudication and metric calculation, not further unbounded fuzzy matching.
+
+## 12. Semantic false-positive review pass
+
+A conservative AI-assisted triage was run over the 470-pair fixture and a
+source-title contradiction audit was applied to all 2,235 fuzzy/structural
+Policy Elements. It identified 91 elements with split/review signals and 437
+additional elements requiring semantic review. Examples included audit failure
+alerts versus capacity warnings, DNS change logging versus log enablement, SQL
+private-key authorization versus FIPS cryptography, and success/failure audit
+pairs.
+
+The review overlay is `artifacts/policy-normalized-v4-review-overlay.tar.gz`.
+It explicitly marks every non-exact candidate as unadmitted. The AI labels are
+triage evidence only; they are not a gold standard or a claim of accuracy.
+
+The correct next gate is independent adjudication of the 91 split/review
+signals, 437 review candidates, all parameterized cross-family groups, and a
+stratified sample of the remaining candidates. No fuzzy relationship should be
+published as definitive until that gate is complete.

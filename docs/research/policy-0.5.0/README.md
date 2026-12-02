@@ -66,3 +66,15 @@ semantic approval of fuzzy candidates.
 - `reports/ACCURACY-VALIDATION-REPORT.md` — five post-v3 accuracy audits and
   remaining review gates.
 - `reports/accuracy-iterations-12-16.json` — machine-readable audit receipt.
+
+## Semantic review overlay
+
+`artifacts/policy-normalized-v4-review-overlay.tar.gz` attaches conservative
+semantic-review holds to every v3 fuzzy Policy Element. It does not silently
+admit any fuzzy candidate. The overlay identifies 91 elements with title-level
+split signals and 437 additional elements requiring review; 1,707 had no
+ detected title conflict but remain unadmitted until Assessment-level review.
+
+- `reports/SEMANTIC-REVIEW-PASS.md` — provisional AI-assisted semantic triage.
+- `reports/fuzzy-element-audit.json` — all-fuzzy-element contradiction audit.
+- `reports/ai-assisted-review-pass-3.yaml` — 470-pair provisional review overlay.
