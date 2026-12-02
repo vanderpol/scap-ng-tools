@@ -1,0 +1,45 @@
+# SCAP-NG 0.5.0 Policy research archive
+
+This directory preserves the 0.5.0 Policy normalization research separately
+from the active SCAP-NG 0.4.1 authoring baseline. It is not a schema change,
+converter release, or approved DISA policy publication.
+
+## Preserved inputs and outputs
+
+The archives are generated from the pinned research run recorded in
+`artifacts/source-run-manifest.json`:
+
+- `policy-normalized-v2.tar.gz`: current fuzzy/structural Policy, Rule and
+  Assessment candidate mapping, review fixture, NIST crosswalk, and generated
+  Benchmark views.
+- `policy-normalized-exact.tar.gz`: strict content-addressed normalization.
+- `global-assessment.tar.gz`: repository-wide Assessment duplicate analysis.
+
+SHA-256 digests are recorded in the commit receipt and can be checked with:
+
+```bash
+python scripts/policy_050_research/artifact_tool.py verify \
+  docs/research/policy-0.5.0/artifacts/policy-normalized-v2.tar.gz \
+  --sha256 990ea0fde606b056b6be86c7acb87fa4db9377a4140ca1bdc02ab57de8e23141
+```
+
+The extractor rejects absolute and parent-traversal archive paths. Generated
+source content remains provisional and must not be silently promoted into
+0.4.1.
+
+## Research status
+
+The initial five candidate-detection iterations are preserved. Six further
+iterations are planned before the DISA-facing report:
+
+1. concept/implementation separation and transitive-overmerge repair;
+2. parameterized Assessment review;
+3. cross-platform and cross-application semantic adjudication;
+4. adversarial negative and mutation testing;
+5. blind holdout and independent reviewer agreement;
+6. lossless Benchmark reconstruction and provenance audit.
+
+The final report must state measured precision, recall, false-merge rate,
+reviewer agreement, unresolved holds, and runtime-equivalence limitations. A
+DISA-facing document must call the result a proposed crosswalk until DISA
+accepts the mappings.
