@@ -256,3 +256,25 @@ The correct next gate is independent adjudication of the 91 split/review
 signals, 437 review candidates, all parameterized cross-family groups, and a
 stratified sample of the remaining candidates. No fuzzy relationship should be
 published as definitive until that gate is complete.
+
+## 13. Inconsistent required settings
+
+A further normalization audit examined 11,180 automated Assessment tests and
+formed 4,724 exact capability/object/field setting groups. It found 93 raw
+same-setting/different-value candidates involving 404 source Rule occurrences.
+After excluding version gates, list-valued mount options, unresolved input
+references, and coarse selectors, six high-confidence scalar-setting candidate
+groups remain, affecting 21 source Rule occurrences.
+
+Representative candidates include Windows security event-log size requirements
+of 1,024,000 versus 5,120,000 KB, cached logon credential limits of 4 versus
+10, different legal-banner strings, and differing reserved Unix account lists.
+These are not automatically declared errors; DISA must decide whether each is
+an intentional platform/version exception or an inconsistent/obsolete STIG
+requirement. The evidence is in `reports/SETTING-CONFLICTS-REPORT.md` and
+`reports/setting-inconsistencies.json`.
+
+This finding is a particularly strong argument for Policy normalization: a
+central Policy Element can expose contradictory required values for one setting,
+where separate STIG silos hide the conflict. The next detector expansion should
+cover manual procedures, shell/query literals, and applicability conditions.

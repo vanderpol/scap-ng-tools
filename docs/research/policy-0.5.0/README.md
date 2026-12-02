@@ -78,3 +78,7 @@ split signals and 437 additional elements requiring review; 1,707 had no
 - `reports/SEMANTIC-REVIEW-PASS.md` — provisional AI-assisted semantic triage.
 - `reports/fuzzy-element-audit.json` — all-fuzzy-element contradiction audit.
 - `reports/ai-assisted-review-pass-3.yaml` — 470-pair provisional review overlay.
+
+- `reports/SETTING-CONFLICTS-REPORT.md` — same-setting/different-requirement
+  evidence for DISA review.
+- `reports/setting-inconsistencies.json` — machine-readable conflict candidates.
