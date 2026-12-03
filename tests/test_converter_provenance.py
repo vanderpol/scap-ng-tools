@@ -8,12 +8,12 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 RUNTIME = ROOT / 'src/scap_ng_tools/converter/_v04_runtime'
 INITIAL_SOURCE_COPY_SHA256 = '893ca2bef18245d636b662d6d1536bfa1c2aa5643a62ab60d88dad986fb7c46d'
-CURRENT_RUNTIME_SHA256 = '6b3001e24a3a12559081f00df28cf2395e075193053e5ab33b95a0fe0f894e90'
+CURRENT_RUNTIME_SHA256 = '4971d980906637bbd0739c9f6f9353bebb4193cf27b891ddb5a3991192aaaa1f'
 UNCHANGED_SOURCE_SHA256 = 'e50b51edb503793ca20c8046a04b15412eeda34e3fc3da537375fecbde1ca26e'
 AUDITED_ADAPTATIONS = {
     # Native 0.4 Item grouping, compiler-derived Input discovery, and
     # source-OVAL unique lexical projection adaptations.
-    'v04_direct_authoring_contract.py': '5fa26ee62c5a636144ee182596e6faf972bfba364160de8c1a03208058aba98e',
+    'v04_direct_authoring_contract.py': '349185b825f1952d994baea05b1ee143a655e30c2e11dd2b6f601eae5b294a85',
     'v04_direct_converter.py': 'fa64e07c44c98f06567337052d56714143a510d021b6a18dec69d0653c777425',
     'v04_direct_datatypes.py': '8dacd7cc47a624c1a3cac31f87214aad43a3f32569d70b7ef0d2d718c9b09be3',
     'v04_direct_cmdlet_inputs.py': 'e830fbef8889123b81d059b87f2ef575440fb9559b4773ce2f26bc78473936ef',
