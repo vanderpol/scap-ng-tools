@@ -32,16 +32,16 @@ def test_requirement(source):
         return {'item_requirement': {'items_found': result['items_found']}}
     pairs = []
 
-    def policy(node, inherited=None, *, prune=False):
+    def policy(node, inherited=None, *, prune=False, record_member=False):
         own = node.get('field_requirement', inherited)
         if own is not None and (not isinstance(own, dict) or set(own) != set(PAIR)):
             raise ValueError('source converter produced incomplete inherited field policy')
         for key in LOGIC:
             for child in node.get(key, []):
-                policy(child, own, prune=prune)
+                policy(child, own, prune=prune, record_member=record_member)
         for predicate in node.get('fields', {}).values():
             if 'record' in predicate:
-                policy(predicate['record'], own, prune=prune)
+                policy(predicate['record'], own, prune=prune, record_member=True)
                 continue
             present = set(PAIR) & set(predicate)
             if predicate.get('values_found') == 'none' and not (set(predicate) - {'values_found'}):
@@ -52,7 +52,12 @@ def test_requirement(source):
             if effective is None:
                 raise ValueError('source comparison has no effective explicit field policy')
             pairs.append(effective)
-            if prune and present and effective == own:
+            if prune and record_member:
+                # Record wrappers can occur in canonical condition branches
+                # requiring explicit member policies. Preserve the effective
+                # source-derived pair at this boundary; never infer new defaults.
+                predicate.update(effective)
+            elif prune and present and effective == own:
                 for key in PAIR:
                     predicate.pop(key)
 
