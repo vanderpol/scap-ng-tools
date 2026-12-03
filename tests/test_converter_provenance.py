@@ -18,7 +18,7 @@ AUDITED_ADAPTATIONS = {
     'v04_direct_datatypes.py': '8dacd7cc47a624c1a3cac31f87214aad43a3f32569d70b7ef0d2d718c9b09be3',
     'v04_direct_cmdlet_inputs.py': 'e830fbef8889123b81d059b87f2ef575440fb9559b4773ce2f26bc78473936ef',
     'v04_direct_file_behaviors.py': '28c8544e8e7043757cd0577c413cfd398bead40245cf1d6ff36e3af3e83d3ed7',
-    'v04_direct_scap_source.py': 'e6a7d672014992ebd518e16914886a64c1a52ffbeef6e5d8b2cce772f3047fe1',
+    'v04_direct_scap_source.py': '40f9ca7d0a37eae4a40f594039760097ee016a062d8928925175118ea4620c00',
     'v04_draft_inputs.py': '704d506047a0a7d7a0937b60849e6ebaae255a34894ba32de9efc455c265268f',
     'v04_direct_inventory.py': 'd275992ce013a75945456da73678ebb29649a9e031e113af4c35b953c962a0b8',
     'v04_direct_scalar_behaviors.py': '158b9a8547d47af723a52df9af3ebb072f82f281ad2b7eb575b948f33e143d48',
