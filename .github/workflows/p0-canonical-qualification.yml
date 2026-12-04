@@ -71,4 +71,4 @@ jobs:
           name: tools-p0-${{ github.event.pull_request.head.sha || github.sha }}
           path: ${{ runner.temp }}/p0-tools
           if-no-files-found: warn
-          retention-days: 30
+          retention-days: 7
