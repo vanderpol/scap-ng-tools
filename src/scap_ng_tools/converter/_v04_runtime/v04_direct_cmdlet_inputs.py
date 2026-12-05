@@ -43,8 +43,8 @@ def cmdlet_input(element, contract, compare_field, scalar_parameter, *, native_r
     for child in element:
         attributes(child, {'name', 'datatype', 'operation', 'var_ref', 'var_check', 'entity_check'})
         name = child.get('name')
-        ensure(child.tag == '{' + OVAL + '}field' and name and name not in fields,
-               'invalid/duplicate original collector field')
+        ensure(child.tag == '{' + OVAL + '}field' and name and name not in fields and
+               not any('A' <= c <= 'Z' for c in name), 'invalid/duplicate original collector field')
         selection = child.get('entity_check', 'all')
         ensure(selection in SELECTION, 'unsupported collector field entity_check')
         scalar = deepcopy(child)
