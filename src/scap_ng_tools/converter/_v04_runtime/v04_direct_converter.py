@@ -145,7 +145,7 @@ def wmi_query_projection(wql):
     for the normal unsupported/held path.
     """
     match = re.fullmatch(
-        r'\s*select\s+(.+?)\s+from\s+[A-Za-z_][A-Za-z0-9_]*',
+        r'\s*select\s+(.+?)\s+from\s+[A-Za-z_][A-Za-z0-9_]*(?:\s+.*)?',
         wql or '', re.IGNORECASE | re.DOTALL)
     if not match:
         return {}

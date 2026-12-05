@@ -546,12 +546,12 @@ class LegacyWmiRecovery(unittest.TestCase):
         load_runtime()
         from v04_direct_converter import align_wmi_record_field, wmi_query_projection
 
-        query = 'SELECT DomainRole, InstallState FROM win32_computersystem'
+        query = "SELECT DomainRole, InstallState FROM win32_computersystem WHERE Name = 'x'"
         projection = wmi_query_projection(query)
         self.assertEqual(projection, {'domainrole': 'DomainRole', 'installstate': 'InstallState'})
         self.assertEqual(align_wmi_record_field('domainrole', projection), 'DomainRole')
         self.assertEqual(align_wmi_record_field('InstallState', projection), 'InstallState')
-        self.assertEqual(query, 'SELECT DomainRole, InstallState FROM win32_computersystem')
+        self.assertEqual(query, "SELECT DomainRole, InstallState FROM win32_computersystem WHERE Name = 'x'")
         self.assertEqual(wmi_query_projection('SELECT * FROM Win32_ComputerSystem'), {})
 
     def test_wmi_record_predicate_accepts_authored_uppercase_field_names(self):
