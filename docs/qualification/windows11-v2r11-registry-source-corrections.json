@@ -1,0 +1,19 @@
+{
+  "format": "scap-ng-tools-source-correction-overlay/1",
+  "source_archive_sha256": "c454948860e4f3235341c5571fdf4418b1afa836ec3f35dd8e7ff3a822e8e415",
+  "source_description": "U_MS_Windows_11_V2R11_STIG_SCAP_1-4_Benchmark-enhancedV19-signed.zip",
+  "corrections": [
+    {
+      "source_object_id": "oval:mil.disa.stig.win:obj:25340103",
+      "old": "(?i)SYSTEM\\\\CurrentControlSet\\\\Control\\\\CloudDomainJoin\\\\TenantInfo\\\\[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}",
+      "new": "(?i)^SYSTEM\\\\CurrentControlSet\\\\Control\\\\CloudDomainJoin\\\\TenantInfo\\\\[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}",
+      "reason": "OVAL authoring correction: key is hive-root-relative; prevent an unanchored search from matching unrelated descendant branches."
+    },
+    {
+      "source_object_id": "oval:navy.navwar.niwcatlantic.scc.windows:obj:25759201",
+      "old": "SYSTEM\\\\CurrentControlSet\\\\Services\\\\PortProxy\\\\v.tov.\\\\.*",
+      "new": "^SYSTEM\\\\CurrentControlSet\\\\Services\\\\PortProxy\\\\v.tov.\\\\.*",
+      "reason": "OVAL authoring correction: key is hive-root-relative; prevent an unanchored search from matching unrelated descendant branches."
+    }
+  ]
+}
