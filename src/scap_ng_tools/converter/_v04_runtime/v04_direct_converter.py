@@ -133,6 +133,40 @@ def legacy_wmi_selected_field(wql):
     return match.group(1)
 
 
+def wmi_query_projection(wql):
+    """Return named WQL projection spellings when the query is statically known.
+
+    WMI property lookup is case-insensitive, while a native SCAP-NG record keeps
+    the authored projection spelling.  OVAL content commonly writes a query as
+    ``SELECT DomainRole`` and its record State field as ``domainrole``.  Align
+    that source field to the exact projection spelling during conversion rather
+    than lowercasing the query or changing the common record evaluator.  A
+    variable/unsupported query shape returns no aliases and remains explicit
+    for the normal unsupported/held path.
+    """
+    match = re.fullmatch(
+        r'\s*select\s+(.+?)\s+from\s+[A-Za-z_][A-Za-z0-9_]*',
+        wql or '', re.IGNORECASE | re.DOTALL)
+    if not match:
+        return {}
+    projection = []
+    for part in match.group(1).split(','):
+        name = part.strip()
+        if not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*', name):
+            return {}
+        projection.append(name)
+    if not projection or len({name.casefold() for name in projection}) != len(projection):
+        return {}
+    return {name.casefold(): name for name in projection}
+
+
+def align_wmi_record_field(name, projection):
+    """Map an OVAL WMI State field to its case-preserving WQL projection."""
+    if not projection:
+        return name
+    return projection.get(name.casefold(), name)
+
+
 def legacy_wmi_record_predicate(element, field, visitor):
     """Adapt one legacy scalar result State to the existing WMI record State."""
     attributes(element, {'id', 'version', 'comment', 'operator'})
@@ -478,8 +512,13 @@ class AssessmentConverter:
         state_refs = []
         self._wmi_legacy_fields = {}
         self._wmi_mapping = mapping
+        self._wmi_projection = {}
         object_id = objects[0].get('object_ref')
         object_source = self.source.node(self.component_id, object_id, 'object')
+        if mapping['capability'] == 'windows.wmi.query' and local_name(object_source) == 'wmi57_object':
+            wql = next((child.text for child in object_source
+                        if local_name(child) == 'wql'), None)
+            self._wmi_projection = wmi_query_projection(wql)
         self._variable_result_datatype = ""
         # OVAL evaluates the Test check over logical Items produced by an
         # Object Set.  Flattening a UNION of Variable Objects into one
@@ -1765,10 +1804,17 @@ class AssessmentConverter:
             return {'record': {'records_found': 'none'}}
         fields, source_names = {}, set()
         for child in element:
-            name = child.get('name')
-            ensure(child.tag == f'{{{OVAL}}}field' and name and name not in source_names
-                   and not any('A' <= c <= 'Z' for c in name), 'invalid/duplicate original record field')
-            source_names.add(name)
+            source_name = child.get('name')
+            ensure(child.tag == f'{{{OVAL}}}field' and source_name and source_name not in source_names,
+                   'invalid/duplicate original record field')
+            source_names.add(source_name)
+            name = source_name
+            if mapping['capability'] == 'windows.wmi.query':
+                name = align_wmi_record_field(name, getattr(self, '_wmi_projection', {}))
+                # Two source names that differ only by case address the same
+                # WMI property. Do not silently collapse their independent
+                # predicates after aligning to the case-preserving projection.
+                ensure(name not in fields, 'duplicate WMI record field after case alignment')
             if mapping['capability'] == 'independent.yamlfilecontent':
                 from v04_direct_yaml_records import yaml_record_key
                 name = yaml_record_key(name)

@@ -541,6 +541,43 @@ class RemainingFunctionRecovery(unittest.TestCase):
             canonical_expression({'function': {'name': 'unique', 'arguments': [], 'options': {}}})
 
 class LegacyWmiRecovery(unittest.TestCase):
+    def test_wmi_projection_preserves_query_and_aligns_case_only_state_names(self):
+        from scap_ng_tools.converter.direct04 import load_runtime
+        load_runtime()
+        from v04_direct_converter import align_wmi_record_field, wmi_query_projection
+
+        query = 'SELECT DomainRole, InstallState FROM win32_computersystem'
+        projection = wmi_query_projection(query)
+        self.assertEqual(projection, {'domainrole': 'DomainRole', 'installstate': 'InstallState'})
+        self.assertEqual(align_wmi_record_field('domainrole', projection), 'DomainRole')
+        self.assertEqual(align_wmi_record_field('InstallState', projection), 'InstallState')
+        self.assertEqual(query, 'SELECT DomainRole, InstallState FROM win32_computersystem')
+        self.assertEqual(wmi_query_projection('SELECT * FROM Win32_ComputerSystem'), {})
+
+    def test_wmi_record_predicate_accepts_authored_uppercase_field_names(self):
+        import xml.etree.ElementTree as ET
+        from scap_ng_tools.converter.direct04 import load_runtime
+        load_runtime()
+        from v04_direct_converter import AssessmentConverter
+        from v04_direct_scap_source import OVAL
+
+        visitor = AssessmentConverter(None, None, [], human_compact=False)
+        visitor._wmi_projection = {'domainrole': 'DomainRole'}
+        record = ET.fromstring(
+            f'<result xmlns="{OVAL}" datatype="record" operation="equals">'
+            '<field name="domainrole" datatype="int">3</field></result>')
+        native = visitor.record_predicate(record, {
+            'capability': 'windows.wmi.query',
+            'native': {
+                'state_field_map': {'result': 'result'},
+                'state_value_crosswalk': {},
+                'field_datatypes': {'result': ['record']},
+            },
+            'migration_crosswalk': {},
+        })
+        self.assertIn('DomainRole', native['record']['fields'])
+        self.assertNotIn('domainrole', native['record']['fields'])
+
     def test_single_named_projection_is_the_only_migrated_shape(self):
         from scap_ng_tools.converter.direct04 import load_runtime
         load_runtime()
