@@ -19,6 +19,20 @@ def _xml(element):
     return ET.tostring(element, encoding="unicode")
 
 
+def _check_metadata(element):
+    """Preserve identity, composition and bindings, not executable check bodies."""
+    return {
+        "kind": element.tag.removeprefix(X),
+        "attributes": dict(element.attrib),
+        "references": [dict(child.attrib) for child in element.findall(X + "check-content-ref")],
+        "exports": [dict(child.attrib) for child in element.findall(X + "check-export")],
+        "imports": [dict(child.attrib) for child in element.findall(X + "check-import")],
+        "embedded_content_present": element.find(X + "check-content") is not None,
+        "children": [_check_metadata(child) for child in element
+                     if child.tag in (X + "check", X + "complex-check")],
+    }
+
+
 def _index(rows, key):
     result = {}
     for row in rows:
@@ -97,16 +111,16 @@ def build_xccdf_compatibility(source, documents, trace, coverage=None):
             "converted_subset" if binding else "outside_focused_selection")
         if disposition is not None and ((status in ("converted", "manual_only")) != bool(binding)):
             raise ValueError(f"XCCDF coverage/map disagreement for {source_id}")
-        # The source default role is full; never use a converter-hardcoded role.
+        # Authored role/default only; inherited/profile-refined effective role is not resolved here.
         row = {
             "source_id": source_id,
             "native_id": binding["native_rule"] if binding else None,
             "conversion_status": status,
             "group_path": ancestors(rule),
             "attributes": dict(rule.attrib),
-            "source_role": rule.get("role", "full"),
+            "source_role_or_default": rule.get("role", "full"),
             "version_xml": [_xml(e) for e in rule.findall(X + "version")],
-            "checks_xml": [_xml(e) for e in rule if e.tag in (X + "check", X + "complex-check")],
+            "checks": [_check_metadata(e) for e in rule if e.tag in (X + "check", X + "complex-check")],
         }
         if binding:
             row["source_rule_sha256"] = binding.get("source_rule_sha256")
@@ -130,6 +144,7 @@ def build_xccdf_compatibility(source, documents, trace, coverage=None):
             "datastream_sha256": source.xml_sha256,
             "member": source.member,
             "component_id": source.benchmark_component,
+            "checklist_reference_attributes": dict(source.checklist.attrib),
             "component_identity_sha256": source.component_hashes[source.benchmark_component],
         },
         "benchmark": {
