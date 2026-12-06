@@ -161,6 +161,26 @@ def native_items_found(source_value):
     return 'one_or_more' if source_value == 'all_exist' else EXISTENCE[source_value]
 
 
+def userright_empty_trustee_state(source, component_id, state_refs):
+    """Identify OVAL's generic "no user-right assignment" State shape.
+
+    The Windows ``userright_state`` grammar uses an empty ``trustee_name``
+    entity to ask whether the selected right has no assigned trustee.  That
+    assertion is true for a complete empty Item population: requiring a
+    synthetic Item would turn an authoritative empty collection into FALSE.
+    Keep this narrowly tied to the typed source shape (one empty trustee
+    entity), rather than changing all ``all_exist`` or all empty fields.
+    """
+    if len(state_refs) != 1:
+        return False
+    state = source.node(component_id, state_refs[0], 'state')
+    if local_name(state) != 'userright_state' or len(state) != 1:
+        return False
+    trustee = state[0]
+    return (local_name(trustee) == 'trustee_name' and not trustee.attrib and
+            not (trustee.text or '').strip())
+
+
 def load_mappings():
     mappings = [json.loads((ROOT / f'schema/capability-mappings/supported/{name}.json').read_text())
                 for name in CAPABILITIES]
@@ -552,6 +572,30 @@ class AssessmentConverter:
         # the approved one_or_more cardinality.  This is a representability
         # mapping, not an independent source-runtime equivalence claim.
         requirement = {'items_found': native_items_found(found)}
+        # In OVAL Windows userright content, an empty trustee_name State is
+        # the source-language assertion that no trustee is assigned.  A
+        # complete empty population therefore satisfies the State through the
+        # normal common evaluator's vacuous ``every`` matching; insisting on
+        # one wrapper Item is not equivalent and would cause false failures.
+        # Do not broaden this to generic all_exist/empty-field cases: only the
+        # typed, single-state userright form has this source meaning.
+        if (mapping['capability'] == 'windows.userright' and
+                found in ('at_least_one_exists', 'all_exist') and
+                element.get('check', 'all') == 'all' and
+                element.get('state_operator', 'AND') == 'AND' and
+                userright_empty_trustee_state(self.source, self.component_id, state_refs)):
+            requirement['items_found'] = 'zero_or_more'
+            self.conversion_warnings.append({
+                'code': 'oval_userright_empty_trustee_allows_empty_population',
+                'source_test': element.get('id'),
+                'source_test_sha256': digest(xml_identity(element)),
+                'source_state_refs': list(state_refs),
+                'original_check_existence': found,
+                'native_items_found': 'zero_or_more',
+                'semantic_basis': 'OVAL Windows userright empty trustee_name means no assigned trustee; complete empty population is decisive under common every matching',
+                'independent_static_proof': 'OVAL_5_12_3_WINDOWS_USERRIGHT_EMPTY_TRUSTEE',
+                'scanner_evaluated': False,
+            })
         if found == 'none_exist' and state_refs:
             # OVAL Test existence is evaluated before State matching. An
             # absent population has no Items on which a comparator or State
