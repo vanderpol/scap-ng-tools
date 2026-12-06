@@ -119,7 +119,8 @@ def validate_native_documents(snapshot, documents, *, include_semantic=False):
 
 
 def convert_focused(*, schema_root, source, sha256_pin, rule_ids,
-                    human_compact=True, native_recovery=False, include_applicability=False):
+                    human_compact=True, native_recovery=False, include_applicability=False,
+                    include_xccdf_compatibility=False):
     """Return a verified-structure native document set and original source trace.
 
     Output provenance may truthfully say schema-validated and source-traced, but
@@ -164,6 +165,9 @@ def convert_focused(*, schema_root, source, sha256_pin, rule_ids,
         raise QualifiedConversionError('0.4.1 native authoring lowering failed: ' +
                                        str(error)) from error
     validate_native_documents(snapshot, documents, include_semantic=True)
+    if include_xccdf_compatibility:
+        from .xccdf_compatibility import build_xccdf_compatibility
+        trace['xccdf_compatibility'] = build_xccdf_compatibility(source_model, documents, trace)
     return documents, trace
 
 
@@ -190,7 +194,8 @@ def inventory_benchmark(*, schema_root, source, sha256_pin):
 
 
 def convert_benchmark(*, schema_root, source, sha256_pin, human_compact=True,
-                      native_recovery=False, include_applicability=False, applicability_rule_ids=None):
+                      native_recovery=False, include_applicability=False, applicability_rule_ids=None,
+                      include_xccdf_compatibility=False):
     """Admit automated Rules through a pinned, strictly version-local semantic gate.
 
     Blocked Rules retain original inventory diagnostics. Admitted Rules are
@@ -248,6 +253,9 @@ def convert_benchmark(*, schema_root, source, sha256_pin, human_compact=True,
             native_recovery=native_recovery, rule_ids=applicability_rule_ids)
         trace['applicability'] = applicability_trace
         validate_native_documents(snapshot, documents)
+    if include_xccdf_compatibility:
+        from .xccdf_compatibility import build_xccdf_compatibility
+        trace['xccdf_compatibility'] = build_xccdf_compatibility(original, documents, trace, coverage)
     return documents, trace, coverage
 
 
@@ -392,6 +400,8 @@ def main():
     parser.add_argument('--source-path', help='original XML repository-relative source path')
     parser.add_argument('--recover-native', action='store_true', help='opt into owner-review native recovery candidates')
     parser.add_argument('--include-applicability', action='store_true', help='lower source platform applicability into shared native Assessments')
+    parser.add_argument('--include-xccdf-compatibility', action='store_true',
+                        help='emit optional XCCDF 1.2 source metadata for legacy Results export')
     for option in ('--verify', '--compile', '--all-rules', '--inventory-only', '--draft'):
         parser.add_argument(option, action='store_true')
     arguments = parser.parse_args()
@@ -417,6 +427,8 @@ def main():
         parser.error('--source-commit/--source-path require --oval-definition')
     if (arguments.oval_definition or arguments.oval_test) and (arguments.all_rules or arguments.include_applicability):
         parser.error('standalone OVAL is not benchmark or native-recovery mode')
+    if arguments.include_xccdf_compatibility and (arguments.inventory_only or arguments.oval_definition or arguments.oval_test):
+        parser.error('--include-xccdf-compatibility requires Benchmark conversion')
     if arguments.output.exists():
         parser.error('output path already exists; refusing overwrite')
     try:
@@ -451,13 +463,15 @@ def main():
             documents, trace, coverage = convert_benchmark(
                 schema_root=arguments.schema_root, source=selected_source,
                 sha256_pin=arguments.sha256, human_compact=arguments.human_compact,
-                native_recovery=arguments.recover_native, include_applicability=arguments.include_applicability)
+                native_recovery=arguments.recover_native, include_applicability=arguments.include_applicability,
+                include_xccdf_compatibility=arguments.include_xccdf_compatibility)
         else:
             documents, trace = convert_focused(
                 schema_root=arguments.schema_root, source=selected_source,
                 sha256_pin=arguments.sha256, rule_ids=arguments.rule,
                 human_compact=arguments.human_compact, native_recovery=arguments.recover_native,
-                include_applicability=arguments.include_applicability)
+                include_applicability=arguments.include_applicability,
+                include_xccdf_compatibility=arguments.include_xccdf_compatibility)
         snapshot = load_pinned_snapshot(arguments.schema_root)
         rendered = render_native_documents(snapshot, documents)
         targets = {name: safe_relative_filename(arguments.output, name)
@@ -468,6 +482,16 @@ def main():
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(json_text, encoding='utf-8')
             target.with_suffix('.yaml').write_text(yaml_text, encoding='utf-8')
+        compatibility = trace.pop('xccdf_compatibility', None)
+        if compatibility is not None:
+            relative = 'compatibility/xccdf-1.2.json'
+            sidecar = safe_relative_filename(arguments.output, relative)
+            sidecar.parent.mkdir(parents=True, exist_ok=True)
+            compatibility['native_content_binding']['emitted_json_sha256'] = {
+                path: sha256(targets[path].read_bytes()).hexdigest() for path in sorted(targets)}
+            raw = (json.dumps(compatibility, indent=2, ensure_ascii=False) + '\n').encode('utf-8')
+            sidecar.write_bytes(raw)
+            trace['xccdf_compatibility_ref'] = {'path': relative, 'sha256': sha256(raw).hexdigest()}
         (arguments.output / 'source-trace.json').write_text(
             json.dumps(trace, indent=2) + '\n', encoding='utf-8')
         if arguments.all_rules:
