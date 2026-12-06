@@ -15,7 +15,8 @@ import zipfile
 
 from v04_direct_scap_source import (
     SourceModel, UnsupportedSource, OVAL, XCCDF, attributes, digest, ensure,
-    local_name, native_identifier, source_native_identifier, xml_identity,
+    local_name, native_identifier, source_native_identifier, effective_xccdf_role,
+    xml_identity,
 )
 
 from v04_direct_datatypes import SOURCE_TYPES, SPECIAL_TYPES, native_datatype, literal, comparison
@@ -2129,7 +2130,7 @@ def convert_rule(source, source_id, mappings, *, human_compact=True, native_reco
     validate_relationship_targets(relationships, source.nodes[source.benchmark_component])
     source_metadata = source_standard_metadata(rule)
     native_rule = {'id': rule_id, 'version': rule.findtext(f'{{{XCCDF}}}version', ''), 'title': title,
-        'severity': rule.get('severity', 'unknown'), 'role': 'full', 'weight': float(rule.get('weight', '1')),
+        'severity': rule.get('severity', 'unknown'), 'role': effective_xccdf_role(rule), 'weight': float(rule.get('weight', '1')),
         'discussion': source_description_text(rule), 'rationale': None,
         'extensions': {}, 'warnings': [], 'identifiers': [], 'references': [],
         'requires': relationships['requires'], 'conflicts': relationships['conflicts'],

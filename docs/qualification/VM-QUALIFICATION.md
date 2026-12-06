@@ -10,7 +10,7 @@ Actions workflows; this is a relocation of execution, not a relaxed gate.
 Use fresh output directories outside all checkouts and never overwrite an
 existing receipt. Pin these inputs for the current #116 lane:
 
-- canonical SCAP-NG: `2d983fcbd7b2367d567ca8ccc689a378d08905e4`
+- canonical SCAP-NG: `1825b63b8c93002429239cf33b831acb02c1ca96`
 - RI candidate: `51f56101d4454120f036001df093d91ab411e54d`
 - OVAL 5.12.3: `2f140ee5c5dd1ed9606fcd5afc301f6baeb48706`
 - corrected Self-Assertion: `d91e6ba33841e3202dc27d3e0d469a7abd939b16`
@@ -51,8 +51,8 @@ Run the same source-root and schema-root arguments as
 python scripts/rebuild_issue59_full65.py \
   --schema-root "$CANONICAL/schema" \
   --source-root "$SIGNED_SOURCE" \
-  --canonical-schema-commit 2d983fcbd7b2367d567ca8ccc689a378d08905e4 \
-  --schema-aggregate-sha256 dc650646a24e727e68de242027cca3058683accc531f07bf6ace217609755b24 \
+  --canonical-schema-commit 1825b63b8c93002429239cf33b831acb02c1ca96 \
+  --schema-aggregate-sha256 743e3fb9266d5aa18a5426b24e2e9b3b0b8230e941626b75d6ec3853a01b1802 \
   --output "$OUT/full65-source-rule-rebuild.json"
 ```
 

@@ -8,17 +8,17 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 RUNTIME = ROOT / 'src/scap_ng_tools/converter/_v04_runtime'
 INITIAL_SOURCE_COPY_SHA256 = '893ca2bef18245d636b662d6d1536bfa1c2aa5643a62ab60d88dad986fb7c46d'
-CURRENT_RUNTIME_SHA256 = '4971d980906637bbd0739c9f6f9353bebb4193cf27b891ddb5a3991192aaaa1f'
+CURRENT_RUNTIME_SHA256 = '1b6a8bc5c9db93ed4587fc3eef98a983a1111d2256c567225ebb79815a9d8a70'
 UNCHANGED_SOURCE_SHA256 = 'e50b51edb503793ca20c8046a04b15412eeda34e3fc3da537375fecbde1ca26e'
 AUDITED_ADAPTATIONS = {
     # Native 0.4 Item grouping, compiler-derived Input discovery, and
     # source-OVAL unique lexical projection adaptations.
     'v04_direct_authoring_contract.py': '349185b825f1952d994baea05b1ee143a655e30c2e11dd2b6f601eae5b294a85',
-    'v04_direct_converter.py': 'fa64e07c44c98f06567337052d56714143a510d021b6a18dec69d0653c777425',
+    'v04_direct_converter.py': '94ef2825fab36f9eac7a42241fb657c5b05891e57d08e603c10ef006f9e0e3ca',
     'v04_direct_datatypes.py': '8dacd7cc47a624c1a3cac31f87214aad43a3f32569d70b7ef0d2d718c9b09be3',
     'v04_direct_cmdlet_inputs.py': 'e830fbef8889123b81d059b87f2ef575440fb9559b4773ce2f26bc78473936ef',
     'v04_direct_file_behaviors.py': '28c8544e8e7043757cd0577c413cfd398bead40245cf1d6ff36e3af3e83d3ed7',
-    'v04_direct_scap_source.py': '40f9ca7d0a37eae4a40f594039760097ee016a062d8928925175118ea4620c00',
+    'v04_direct_scap_source.py': '0943684ebd5304c33558fd91d53e09787506ea2c1a9547a632ff4caf861360a6',
     'v04_draft_inputs.py': '704d506047a0a7d7a0937b60849e6ebaae255a34894ba32de9efc455c265268f',
     'v04_direct_inventory.py': 'd275992ce013a75945456da73678ebb29649a9e031e113af4c35b953c962a0b8',
     'v04_direct_scalar_behaviors.py': '158b9a8547d47af723a52df9af3ebb072f82f281ad2b7eb575b948f33e143d48',
@@ -82,7 +82,7 @@ class DirectConverterSourceCopyTests(unittest.TestCase):
         self.assertEqual(len(pack['behavior_attributes']), 8)
         self.assertEqual(pack['format'], 'scap-ng-portable-0.4.1-semantic-pack/1')
         self.assertEqual(pack['schema_version'], '0.4.1')
-        self.assertEqual(pack['frozen_schema_digest'], 'dc650646a24e727e68de242027cca3058683accc531f07bf6ace217609755b24')
+        self.assertEqual(pack['frozen_schema_digest'], '743e3fb9266d5aa18a5426b24e2e9b3b0b8230e941626b75d6ec3853a01b1802')
         self.assertEqual(pack['oval_commit'], '2f140ee5c5dd1ed9606fcd5afc301f6baeb48706')
         self.assertEqual(pack['generator_helper_sha256']['v04_capability_source.py'], 'b2e4a1cb053acc574b7677ef7d94a38905ce9acdd8a418be613840b330ca44e5')
         self.assertFalse((directory / 'contracts-0.4.0.json').exists())

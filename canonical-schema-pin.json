@@ -40,7 +40,7 @@
     "ri_pin_sha256": "ecd96f3ed74a0fead8a2027a3cd9e493fcfaacd7dc8ca1bd3af3cb5c4ed0d762"
   },
   "canonical_repository": "vanderpol/scap-ng",
-  "canonical_sha": "2d983fcbd7b2367d567ca8ccc689a378d08905e4",
+  "canonical_sha": "1825b63b8c93002429239cf33b831acb02c1ca96",
   "files": {
     "applicability.schema.json": {
       "bytes": 5288,
@@ -632,8 +632,8 @@
     }
   },
   "oval_commit": "2f140ee5c5dd1ed9606fcd5afc301f6baeb48706",
-  "schema_family_sha256": "dc650646a24e727e68de242027cca3058683accc531f07bf6ace217609755b24",
+  "schema_family_sha256": "743e3fb9266d5aa18a5426b24e2e9b3b0b8230e941626b75d6ec3853a01b1802",
   "schema_version": "0.4.1",
-  "semantic_pack_sha256": "b6416656cf511d52b1badb174894fa86fb7836557ab802c038bacd74b7ec6b16",
+  "semantic_pack_sha256": "3b95108a1fc7a18f98ef14a7a98532ce707c90eba75f2e10ae020ba339f52fa9",
   "single_version": true
 }

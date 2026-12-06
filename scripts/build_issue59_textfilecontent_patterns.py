@@ -20,8 +20,8 @@ from pathlib import Path
 
 OVAL = "http://oval.mitre.org/XMLSchema/oval-definitions-5"
 OVAL_COMMIT = "2f140ee5c5dd1ed9606fcd5afc301f6baeb48706"
-SCHEMA_COMMIT = "2d983fcbd7b2367d567ca8ccc689a378d08905e4"
-SCHEMA_DIGEST = "dc650646a24e727e68de242027cca3058683accc531f07bf6ace217609755b24"
+SCHEMA_COMMIT = "1825b63b8c93002429239cf33b831acb02c1ca96"
+SCHEMA_DIGEST = "743e3fb9266d5aa18a5426b24e2e9b3b0b8230e941626b75d6ec3853a01b1802"
 
 
 def local(node):

@@ -19,8 +19,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 OVAL = "http://oval.mitre.org/XMLSchema/oval-definitions-5"
-CANONICAL_SCHEMA_COMMIT = "2d983fcbd7b2367d567ca8ccc689a378d08905e4"
-CANONICAL_SCHEMA_DIGEST = "dc650646a24e727e68de242027cca3058683accc531f07bf6ace217609755b24"
+CANONICAL_SCHEMA_COMMIT = "1825b63b8c93002429239cf33b831acb02c1ca96"
+CANONICAL_SCHEMA_DIGEST = "743e3fb9266d5aa18a5426b24e2e9b3b0b8230e941626b75d6ec3853a01b1802"
 
 
 def local(element):

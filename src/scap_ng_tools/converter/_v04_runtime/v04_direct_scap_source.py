@@ -22,6 +22,28 @@ class UnsupportedSource(ValueError):
     """Integrity, reference or admitted-grammar failure; never a partial success."""
 
 
+XCCDF_RULE_ROLES = frozenset({'full', 'unscored', 'unchecked'})
+
+
+def effective_xccdf_role(rule, *, override=None):
+    """Return the source-faithful effective XCCDF Rule role.
+
+    XCCDF's omitted ``role`` has the legacy ``full`` meaning.  Explicit role
+    values are policy metadata and must not be silently coerced: a malformed
+    or future value is rejected at conversion rather than emitted as a false
+    compliance result.  ``override`` is reserved for a validated
+    refine-rule/profile layer; the direct converter currently passes no
+    override because its admitted source profile grammar does not yet expose
+    refine-rule role overrides.
+    """
+    raw = rule.get('role') if override is None else override
+    if raw is None:
+        return 'full'
+    ensure(raw in XCCDF_RULE_ROLES,
+           f'unsupported XCCDF Rule role: {raw!r}')
+    return raw
+
+
 def ensure(condition, diagnostic):
     if not condition:
         raise UnsupportedSource(diagnostic)
