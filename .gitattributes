@@ -1,0 +1,2 @@
+# Semantic validation checks the SHA-256 of the exact serialized bytes.
+/src/scap_ng_tools/converter/_v04_semantic/contracts-0.4.1.json text eol=lf
