@@ -72,6 +72,12 @@ def cmdlet_input(element, contract, compare_field, scalar_parameter, *, native_r
             ensure(properties and all(properties),
                    'Select-Object property list contains an empty property')
             field['equals'] = properties
+            # Canonical object-record arrays require an explicit cardinality
+            # for the array members. Select-Object receives one ordered list
+            # argument, and every requested property participates in the
+            # selection; do not leave this implicit or let schema admission
+            # reject every converted property list.
+            field['value_match'] = 'every'
         fields[name] = {**field, 'selection_match': SELECTION[selection]}
         if local_name(element) == 'select':
             selected = fields[name].get('equals')

@@ -298,7 +298,8 @@ class NilSelectorRecovery(unittest.TestCase):
         result = cmdlet_input(element, {'schema_ref': 'object_record'},
                               lambda child: {'equals': child.text}, lambda _: None)
         self.assertEqual(result, {'fields': {'property': {
-            'equals': ['Name', 'Enabled', 'DefaultAction'], 'selection_match': 'every'}}})
+            'equals': ['Name', 'Enabled', 'DefaultAction'], 'value_match': 'every',
+            'selection_match': 'every'}}})
 
     def test_cmdlet_parameters_do_not_split_comma_values(self):
         import xml.etree.ElementTree as ET
