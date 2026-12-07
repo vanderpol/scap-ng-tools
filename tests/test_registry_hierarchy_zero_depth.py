@@ -75,12 +75,13 @@ class RegistryHierarchyBehaviorTests(unittest.TestCase):
                 ):
                     self.convert(attrs)
 
-    def test_downward_recursion_requires_equality_key(self):
-        with self.assertRaisesRegex(ValueError, "equality key"):
-            self.convert(
-                {"recurse_direction": "down", "max_depth": "1"},
-                key={"matches_regex": "SOFTWARE.*"},
-            )
+    def test_pattern_key_ignores_downward_recursion(self):
+        result, source = self.convert(
+            {"recurse_direction": "down", "max_depth": "1"},
+            key={"matches_regex": "SOFTWARE.*"},
+        )
+        self.assertEqual(result, {})
+        self.assertNotIn("traversal", source)
 
     def test_bad_depth_or_unknown_behavior_never_downgrades_to_none(self):
         for attrs, error in (

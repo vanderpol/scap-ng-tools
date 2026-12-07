@@ -11,13 +11,14 @@ FILESYSTEMS = {'all': 'all', 'local': 'local', 'defined': 'same'}
 
 
 def _drop_invalid_path_recursion(values, element, removed, warnings, *, path_kind):
-    """Drop only source-invalid recursion controls from a non-equality path.
+    """Ignore recursion controls attached to a pattern population.
 
-    OVAL Schematron disallows these controls on pattern/full paths. In native
-    recovery the path selector remains the source acquisition boundary; the
-    invalid controls cannot be represented without inventing traversal over a
-    pattern population, so they are removed and retained as an explicit
-    provenance warning. The historical/default path remains fail-closed.
+    A pattern selector already defines the population to search.  A depth,
+    direction, or recurse mode attached to that selector cannot further narrow
+    the authored pattern without inventing a different source meaning.  Keep
+    the selector, ignore only those controls, and retain an explicit
+    conversion warning so the source defect is visible in receipts.  Exact
+    path/equality selectors continue to validate their traversal controls.
     """
     if not removed:
         return values
@@ -32,8 +33,9 @@ def _drop_invalid_path_recursion(values, element, removed, warnings, *, path_kin
             'source_element_sha256': digest(xml_identity(element)) if element is not None else None,
             'path_kind': path_kind,
             'removed_attributes': {key: element.get(key) for key in sorted(removed)},
-            'semantic_basis': 'OVAL path recursion controls are invalid on non-equality selectors; native path population is retained without traversal',
-            'independent_static_proof': 'SOURCE_SCHEMATRON_REPAIR_UNPROVED',
+            'action': 'ignored',
+            'semantic_basis': 'pattern selector defines the candidate population; attached recursion controls cannot narrow it without changing the authored selector',
+            'independent_static_proof': 'OWNER_DIRECTED_PATTERN_POPULATION_RULE',
             'scanner_evaluated': False,
         })
     return values
@@ -53,28 +55,32 @@ def textfile_path_controls(element, acquisition, *, native_recovery=False, warni
                          else {'equals'})
     if directory is not None and not (directory_equality & set(directory)):
         removed = set(values) & {'max_depth', 'recurse_direction', 'recurse'}
-        if native_recovery:
-            values = _drop_invalid_path_recursion(values, element, removed, warnings, path_kind='pattern_path')
-        else:
-            ensure(not removed, 'invalid original textfile pattern-path recursion attributes')
+        values = _drop_invalid_path_recursion(values, element, removed, warnings,
+                                               path_kind='pattern_path')
     selector = full_path if full_path is not None else directory
     ensure(values.get('recurse_file_system') != 'defined' or
            isinstance(selector, dict) and bool(directory_equality & set(selector)),
            'invalid original textfile defined-filesystem pattern selection')
 
 
-def hierarchy_behaviors(element, acquisition, *, native_recovery=False):
-    """Approved downward Registry traversal; group/view controls stay blocked.
+def hierarchy_behaviors(element, acquisition, *, native_recovery=False, warnings=None):
+    """Translate Registry traversal while preserving pattern populations.
 
-    The recovery contract treats a typed case-insensitive equality selector as
-    an equality path only when the capability mapping uses the same lookup
-    domain. Pattern selectors remain non-recursive and the historical path
-    keeps its stricter literal-equality admission.
+    A pattern key selects a population; any attached recursion controls are
+    ignored and recorded rather than causing the whole Assessment to be
+    dropped. Equality selectors retain their normal bounded traversal rules.
     """
-    values = {} if element is None else element.attrib
+    values = {} if element is None else dict(element.attrib)
     if element is not None:
         attributes(element, {'max_depth', 'recurse_direction'})
         ensure(not len(element) and not (element.text or '').strip(), 'behaviors must have no content')
+    key = acquisition.get('key')
+    equality = {'equals', 'case_insensitive_equals'} if native_recovery else {'equals'}
+    if isinstance(key, dict) and 'matches_regex' in key:
+        removed = set(values) & {'max_depth', 'recurse_direction'}
+        _drop_invalid_path_recursion(values, element, removed, warnings,
+                                      path_kind='registry_pattern')
+        return {}
     try:
         depth = int(values.get('max_depth', '-1'))
     except ValueError as error:
@@ -84,8 +90,6 @@ def hierarchy_behaviors(element, acquisition, *, native_recovery=False):
     ensure(direction in ('none', 'down'), 'unsupported/deprecated hierarchy recursion direction')
     if direction == 'none':
         return {}
-    key = acquisition.get('key')
-    equality = {'equals', 'case_insensitive_equals'} if native_recovery else {'equals'}
     ensure('key' in acquisition and (key is None or isinstance(key, dict) and equality & set(key)),
            'hierarchy recursion requires an equality key or hive-root selector')
     return {'traversal': {'max_depth': 'unlimited' if depth == -1 else depth}}
@@ -117,11 +121,8 @@ def traversal_behaviors(element, acquisition, *, windows=False, selector_map=Non
         # population. This is not a general compatibility fallback.
         if directory is not None and not equality_ops & set(directory):
             removed = set(values) & {'max_depth', 'recurse', 'recurse_direction'}
-            if native_recovery:
-                values = _drop_invalid_path_recursion(values, element, removed, warnings,
-                                                       path_kind='pattern_path')
-            else:
-                ensure(not removed, 'invalid original pattern-path recursion attributes')
+            values = _drop_invalid_path_recursion(values, element, removed, warnings,
+                                                   path_kind='pattern_path')
         if full_path is not None:
             removed = set(values) & {'max_depth', 'recurse_direction'}
             if native_recovery:

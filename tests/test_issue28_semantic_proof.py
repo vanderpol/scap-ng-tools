@@ -253,7 +253,7 @@ class NilSelectorRecovery(unittest.TestCase):
         from v04_direct_cmdlet_inputs import cmdlet_input
         element = ET.fromstring('<parameters xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true"/>')
         self.assertIsNone(cmdlet_input(element, {'schema_ref': 'object_record', 'nullable': True},
-                                       lambda _: {}, lambda _: None, native_recovery=True))
+                                       lambda _: {}, lambda _: None))
 
     def test_record_cmdlet_nil_rejects_wrong_explicit_datatype(self):
         import xml.etree.ElementTree as ET
@@ -264,6 +264,28 @@ class NilSelectorRecovery(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'invalid nil input datatype'):
             cmdlet_input(element, {'schema_ref': 'object_record', 'nullable': True},
                          lambda _: {}, lambda _: None, native_recovery=True)
+
+    def test_cmdlet_enum_variable_reference_is_deferred(self):
+        import xml.etree.ElementTree as ET
+        from scap_ng_tools.converter.direct04 import load_runtime
+        load_runtime()
+        from v04_direct_cmdlet_inputs import cmdlet_input
+        from v04_direct_scap_source import OVAL
+        element = ET.fromstring('<verb xmlns="%s"><var_ref>verb-variable</var_ref></verb>' % OVAL)
+        result = cmdlet_input(element, {'enum': ['Get'], 'allow_variable': True},
+                              lambda _: {}, lambda _: {'variable': 'verb-variable'})
+        self.assertEqual(result, {'variable': 'verb-variable'})
+
+    def test_cmdlet_enum_computed_value_remains_rejected(self):
+        import xml.etree.ElementTree as ET
+        from scap_ng_tools.converter.direct04 import load_runtime
+        load_runtime()
+        from v04_direct_cmdlet_inputs import cmdlet_input
+        from scap_ng_tools.converter._v04_runtime.v04_direct_scap_source import OVAL
+        element = ET.fromstring('<verb xmlns="%s">Get</verb>' % OVAL)
+        with self.assertRaisesRegex(ValueError, 'unknown/computed cmdlet enum input'):
+            cmdlet_input(element, {'enum': ['Get'], 'allow_variable': True},
+                         lambda _: {}, lambda _: {'function': {'name': 'concat'}})
 
     def test_cmdlet_select_property_literal_is_lowered_to_typed_list(self):
         import xml.etree.ElementTree as ET
@@ -276,7 +298,8 @@ class NilSelectorRecovery(unittest.TestCase):
         result = cmdlet_input(element, {'schema_ref': 'object_record'},
                               lambda child: {'equals': child.text}, lambda _: None)
         self.assertEqual(result, {'fields': {'property': {
-            'equals': ['Name', 'Enabled', 'DefaultAction'], 'selection_match': 'every'}}})
+            'equals': ['Name', 'Enabled', 'DefaultAction'], 'value_match': 'every',
+            'selection_match': 'every'}}})
 
     def test_cmdlet_parameters_do_not_split_comma_values(self):
         import xml.etree.ElementTree as ET
@@ -330,15 +353,19 @@ class RecursionRecovery(unittest.TestCase):
         self.assertEqual(set(warnings[0]['removed_attributes']),
                          {'max_depth', 'recurse', 'recurse_direction'})
 
-    def test_pattern_path_still_rejects_recursion_in_historical_mode(self):
+    def test_pattern_path_ignores_recursion_in_default_mode_and_logs(self):
         import xml.etree.ElementTree as ET
         from scap_ng_tools.converter.direct04 import load_runtime
         load_runtime()
         from v04_direct_file_behaviors import traversal_behaviors
         behaviors = ET.fromstring('<behaviors max_depth="2" recurse_direction="down"/>')
         acquisition = {'directory': {'matches_regex': '^Windows$'}}
-        with self.assertRaisesRegex(ValueError, 'pattern-path recursion'):
-            traversal_behaviors(behaviors, acquisition, windows=True)
+        warnings = []
+        result = traversal_behaviors(behaviors, acquisition, windows=True, warnings=warnings)
+        self.assertEqual(result, {'filesystem': 'all'})
+        self.assertEqual(len(warnings), 1)
+        self.assertEqual(warnings[0]['action'], 'ignored')
+        self.assertEqual(warnings[0]['path_kind'], 'pattern_path')
 
     def test_full_path_recovery_drops_invalid_recursion_and_preserves_filesystem(self):
         import xml.etree.ElementTree as ET
@@ -354,6 +381,35 @@ class RecursionRecovery(unittest.TestCase):
         self.assertEqual(warnings[0]['path_kind'], 'full_path')
         self.assertEqual(set(warnings[0]['removed_attributes']),
                          {'max_depth', 'recurse_direction'})
+
+    def test_registry_pattern_ignores_malformed_recursion_and_logs(self):
+        import xml.etree.ElementTree as ET
+        from scap_ng_tools.converter.direct04 import load_runtime
+        load_runtime()
+        from v04_direct_file_behaviors import hierarchy_behaviors
+        behaviors = ET.fromstring('<behaviors max_depth="bogus" recurse_direction="up"/>')
+        acquisition = {'key': {'matches_regex': r'^SYSTEM\\.*'}}
+        warnings = []
+        result = hierarchy_behaviors(behaviors, acquisition, warnings=warnings)
+        self.assertEqual(result, {})
+        self.assertEqual(len(warnings), 1)
+        self.assertEqual(warnings[0]['action'], 'ignored')
+        self.assertEqual(warnings[0]['path_kind'], 'registry_pattern')
+        self.assertEqual(set(warnings[0]['removed_attributes']),
+                         {'max_depth', 'recurse_direction'})
+
+    def test_text_pattern_ignores_recursion_and_logs_in_default_mode(self):
+        import xml.etree.ElementTree as ET
+        from scap_ng_tools.converter.direct04 import load_runtime
+        load_runtime()
+        from v04_direct_file_behaviors import textfile_path_controls
+        behaviors = ET.fromstring('<behaviors max_depth="bogus" recurse="junctions" recurse_direction="up"/>')
+        acquisition = {'directory': {'matches_regex': r'^C:\\Windows$'}}
+        warnings = []
+        textfile_path_controls(behaviors, acquisition, warnings=warnings)
+        self.assertEqual(len(warnings), 1)
+        self.assertEqual(warnings[0]['action'], 'ignored')
+        self.assertEqual(warnings[0]['path_kind'], 'pattern_path')
 
     def test_typed_case_insensitive_hierarchy_key_allows_downward_traversal(self):
         import xml.etree.ElementTree as ET

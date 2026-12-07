@@ -19,10 +19,11 @@ def install() -> None:
         return
 
     @wraps(original)
-    def hierarchy_behaviors(element, acquisition, *, native_recovery=False):
-        result = original(element, acquisition, native_recovery=native_recovery)
-        # Never bypass source validation: deprecated up, non-equality recursive
-        # selectors and invalid attributes/depth have already raised here.
+    def hierarchy_behaviors(element, acquisition, *, native_recovery=False, warnings=None):
+        result = original(element, acquisition, native_recovery=native_recovery, warnings=warnings)
+        # Equality traversal remains bounded and validated. Pattern-key
+        # recursion is intentionally handled as an explicit ignored control by
+        # the shared helper, with provenance retained for the conversion receipt.
         if result.get("traversal") == {"max_depth": 0}:
             return {}
         return result
