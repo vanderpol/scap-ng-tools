@@ -52,6 +52,32 @@ This lifecycle applies to converter code, tests, documentation, generated-conten
 receipts, and cross-repository integration work. It does not authorize bypassing
 branch protection, skipping review gates, rewriting history, or deleting evidence.
 
+## MANDATORY CONVERTER RELEASE SYNCHRONIZATION — OWNER POLICY 2026-12-07
+
+Every merged change that can alter converter behavior or emitted authoring/package
+bytes requires a new corresponding content release candidate in
+[`vanderpol/scap-ng-content`](https://github.com/vanderpol/scap-ng-content). This
+includes converter code, source mappings, semantic admission, output layout,
+provenance generation, schema-driven lowering, and converter configuration that
+changes generated YAML or JSON. A documentation-only or test-only change that
+provably cannot affect emitted content is exempt, but the task receipt must state
+why.
+
+The synchronized update must regenerate the affected content (or the full pinned
+corpus when the change is global), validate YAML/JSON pairing and package
+admission, produce `.scapng` archives, and publish a content manifest recording
+the exact Tools commit, canonical schema pin, source pin, authoring hashes,
+package digests, archive hashes, conversion dispositions, and qualification
+holds. The content release must remain explicitly unqualified or draft when
+native RI/editor execution, signing, licensing, or source-equivalence gates are
+not complete. Never silently let RI or the editor consume stale generated
+content after a converter update.
+
+The converter PR receipt must link the matching content release candidate or
+explicitly record the bounded hold and owner of the regeneration. Content
+regeneration must not modify signed source files or claim runtime/SCC
+equivalence from conversion alone.
+
 ## OWNER-DIRECTED MAINLINE INTEGRATION POLICY — 2026-11-17 (takes precedence over older PR workflow)
 
 The owner prioritizes **preserving implemented pre-alpha work in `main`** over accumulating open draft PRs. `main` is the active **development** baseline, not a claim of product readiness. This overrides older instructions to keep all development draft-only; security, source/provenance checks, test honesty, canonical version coordination, and release gates still apply.
