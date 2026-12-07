@@ -20,11 +20,11 @@ def cmdlet_input(element, contract, compare_field, scalar_parameter, *, native_r
                not len(element) and not (element.text or '').strip(), 'unsupported cmdlet nil input')
         expected = 'record' if contract.get('schema_ref') == 'object_record' else (
             'version' if local_name(element) == 'module_version' else 'string')
-        if native_recovery and expected == 'record':
-            # xsi:nil carries no lexical value. For record-valued cmdlet
-            # inputs OVAL commonly omits datatype entirely; the capability
-            # position is already the approved type and native null preserves
-            # that absence.
+        if expected == 'record':
+            # xsi:nil carries no lexical value. OVAL commonly omits datatype
+            # on record-valued cmdlet inputs; the capability position already
+            # supplies the approved type and native null preserves that
+            # absence. An explicit conflicting datatype remains invalid.
             ensure(element.get('datatype', 'record') == 'record',
                    'invalid nil input datatype')
         else:
@@ -34,7 +34,15 @@ def cmdlet_input(element, contract, compare_field, scalar_parameter, *, native_r
     if contract.get('schema_ref') != 'object_record':
         value = scalar_parameter(element)
         if 'enum' in contract:
-            ensure(isinstance(value, str) and value in contract['enum'], 'unknown/computed cmdlet enum input')
+            # A source Variable is a valid deferred enum input; its value is
+            # checked by the native request/evaluator boundary. Computed
+            # expressions and arbitrary objects are not valid cmdlet enum
+            # arguments and remain fail-closed.
+            if isinstance(value, dict) and set(value) == {'variable'}:
+                ensure(contract.get('allow_variable'), 'unknown/computed cmdlet enum input')
+            else:
+                ensure(isinstance(value, str) and value in contract['enum'],
+                       'unknown/computed cmdlet enum input')
         return value
     attributes(element, {'datatype', 'operation'})
     ensure(element.get('datatype') == 'record' and element.get('operation', 'equals') == 'equals' and

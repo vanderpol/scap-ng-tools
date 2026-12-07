@@ -959,8 +959,8 @@ class AssessmentConverter:
                     contract = mapping['native']['collection_parameters'][target]
                     acquisition[target] = cmdlet_input(child, contract,
                         lambda entity: self.predicate(entity, mapping, selector=True),
-                        (lambda entity: self.parameter(entity, datatype=contract.get('semantic_datatype', contract.get('type', 'string')))
-                         if self.native_recovery else self.parameter),
+                        lambda entity: self.parameter(
+                            entity, datatype=contract.get('semantic_datatype', contract.get('type', 'string'))),
                         native_recovery=self.native_recovery)
                 else:
                     if field in selectors:
@@ -1026,7 +1026,8 @@ class AssessmentConverter:
             if mapping['native'].get('traversal_definition') == 'hierarchy_traversal':
                 from v04_direct_file_behaviors import hierarchy_behaviors
                 acquisition.update(hierarchy_behaviors(traversal_part, acquisition,
-                                                       native_recovery=self.native_recovery))
+                                                       native_recovery=self.native_recovery,
+                                                       warnings=self.conversion_warnings))
             if filters:
                 acquisition['filters'] = filters
         # Source identity, not payload equality, determines shared acquisitions.
