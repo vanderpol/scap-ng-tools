@@ -28,6 +28,30 @@ Before claiming ANY SCAP-NG engineering task complete, perform an adversarial se
 
 ---
 
+## MANDATORY BRANCH AND PR LIFECYCLE — OWNER POLICY 2026-12-07
+
+Before editing this repository, the agent **must audit the live repository state**:
+fetch the current `origin/main`, enumerate open and recently merged PRs, inspect
+all relevant branch heads and ancestry, check for stale or conflicting work, and
+confirm that the proposed change is not already implemented on `main` or in an
+existing PR. Never begin from a stale local branch or create a duplicate
+implementation because another branch was overlooked. Record the reviewed base
+SHA and relevant PR/branch dispositions in the task receipt.
+
+After a bounded change is tested, the owning agent must promptly integrate it
+into `main` through the repository's normal review/merge path. Verify that the
+exact tested commit is reachable from `origin/main`; do not leave a tested fix
+in an indefinitely open branch or PR. Once reachability is verified, delete the
+merged remote branch and close/archive the corresponding PR when appropriate.
+Delete stale or superseded branches only after proving their unique work is
+reachable or explicitly documenting why it is superseded. If a qualification or
+owner decision requires a temporary hold, label the PR/branch with the exact hold,
+owner, and next action rather than silently accumulating branch debt.
+
+This lifecycle applies to converter code, tests, documentation, generated-content
+receipts, and cross-repository integration work. It does not authorize bypassing
+branch protection, skipping review gates, rewriting history, or deleting evidence.
+
 ## OWNER-DIRECTED MAINLINE INTEGRATION POLICY — 2026-11-17 (takes precedence over older PR workflow)
 
 The owner prioritizes **preserving implemented pre-alpha work in `main`** over accumulating open draft PRs. `main` is the active **development** baseline, not a claim of product readiness. This overrides older instructions to keep all development draft-only; security, source/provenance checks, test honesty, canonical version coordination, and release gates still apply.
