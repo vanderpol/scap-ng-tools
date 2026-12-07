@@ -107,14 +107,13 @@ def _identity_digest(element: ET.Element) -> str:
 
 
 def source_standard_metadata(item: ET.Element) -> list[dict]:
-    """Capture ordered standard XCCDF Rule metadata without native projection.
+    """Capture ordered standard XCCDF Rule metadata losslessly.
 
     ``ident``, ``reference``, ``fix`` and ``fixtext`` are policy/source
-    metadata.  The active 0.4.1 Rule contract has no approved generic mapping
-    for all of their attributes and semantics, so the converter preserves an
-    exact, source-identity-linked ledger in the provenance binding only.
-    Child order and duplicate elements are intentional and must not be
-    collapsed into a dictionary.
+    metadata. The exact ledger is retained for provenance; the fix/fixtext
+    records are also projected to the Rule ``remediation`` object by
+    ``source_remediation``. Child order and duplicate elements are intentional
+    and must not be collapsed into a dictionary.
     """
     records = []
     metadata_kinds = {"ident", "reference", "fix", "fixtext"}
@@ -131,6 +130,21 @@ def source_standard_metadata(item: ET.Element) -> list[dict]:
             "source_xml_sha256": _identity_digest(child),
         })
     return records
+
+
+def source_remediation(item: ET.Element) -> dict:
+    """Return lossless native remediation records for XCCDF fix metadata.
+
+    Keep both ``fix`` (often executable/vendor-specific instructions) and
+    ``fixtext`` (human remediation guidance), including source order,
+    attributes and source identity. Do not collapse multiple platform-specific
+    fixes into one string or discard fix references.
+    """
+    remediation = {}
+    for row in source_standard_metadata(item):
+        if row["kind"] in ("fix", "fixtext"):
+            remediation.setdefault(row["kind"], []).append(row)
+    return remediation
 
 
 def source_description_text(item: ET.Element) -> str:

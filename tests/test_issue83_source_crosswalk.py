@@ -793,6 +793,9 @@ class Issue83ConverterRelationshipTests(unittest.TestCase):
         self.assertEqual([row['text'] for row in metadata],
                          ['CCE-MANUAL', 'Manual reference', 'echo manual', 'Manual fix text'])
         native = documents['authoring/direct-slice/rules/manual-rule.json']['rule']
+        self.assertEqual(native['remediation']['fix'][0]['text'], 'echo manual')
+        self.assertEqual(native['remediation']['fixtext'][0]['text'], 'Manual fix text')
+        self.assertEqual(native['remediation']['fixtext'][0]['attributes'], {'fixref': 'manual-fix'})
         self.assertNotIn('source_standard_metadata', native)
 
     def test_group_relationships_are_inventoried_without_rule_flattening(self):

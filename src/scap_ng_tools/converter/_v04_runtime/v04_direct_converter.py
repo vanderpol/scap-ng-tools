@@ -2169,7 +2169,8 @@ def convert_rule(source, source_id, mappings, *, human_compact=True, native_reco
     documents[f'authoring/direct-slice/assessments/{assessment_id}.json'] = {'assessment': assessment}
     # This is a compilation fixture, not a full Rule-policy renderer.
     from v04_source_metadata import (source_description_text, source_relationships,
-                                     source_standard_metadata, validate_relationship_targets)
+                                     source_remediation, source_standard_metadata,
+                                     validate_relationship_targets)
     relationships = source_relationships(rule)
     validate_relationship_targets(relationships, source.nodes[source.benchmark_component])
     source_metadata = source_standard_metadata(rule)
@@ -2178,7 +2179,7 @@ def convert_rule(source, source_id, mappings, *, human_compact=True, native_reco
         'discussion': source_description_text(rule), 'rationale': None,
         'extensions': {}, 'warnings': [], 'identifiers': [], 'references': [],
         'requires': relationships['requires'], 'conflicts': relationships['conflicts'],
-        'parameters': {}, 'remediation': {}, 'organizational_input_requirements': {},
+        'parameters': {}, 'remediation': source_remediation(rule), 'organizational_input_requirements': {},
         'assessment_choices': {'automated': {'assessment': assessment_id}}, 'default_assessment_choice': 'automated'}
     local_applicability = native_applicability(source.applicability_level(rule))
     if local_applicability is not None:
