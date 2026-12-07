@@ -52,6 +52,48 @@ This lifecycle applies to converter code, tests, documentation, generated-conten
 receipts, and cross-repository integration work. It does not authorize bypassing
 branch protection, skipping review gates, rewriting history, or deleting evidence.
 
+## MANDATORY CONVERSION GATE — OWNER POLICY 2026-12-07
+
+A converter invocation is not successful merely because the process exits zero or
+creates YAML/JSON files. The bulk converter intentionally supports diagnostic
+partial output, so a partial output tree must never be passed to package
+assembly, RI build, signing, or native qualification without an explicit
+conversion gate.
+
+For every content regeneration:
+
+1. Start from freshly reviewed Tools `main`, the exact canonical 0.4.1 schema
+   pin, and the exact source archive/hash. Record all three before conversion.
+2. Use `--inventory-only` only for discovery; it produces no executable content.
+   Use strict mode only when the source is expected to satisfy the strict
+   source admission contract. Use `--recover-native` for owner-reviewed native
+   recovery candidates, including the approved source-invalid OVAL path-recursion
+   recovery. Never silently switch modes. Record the exact command and mode in
+   the generation receipt.
+3. Treat every `blocked`, omitted, conversion warning, source Rule-count
+   mismatch, missing source identity, schema/semantic validation error, or
+   capability-count regression as a conversion failure until an existing
+   reviewed disposition proves it is intentional. The converter must stop the
+   release pipeline at that point; do not build RI or run native qualification
+   against the partial tree.
+4. Compare the new coverage and source trace with the previous accepted
+   disposition by original source Rule/Test identity and source hash. A Rule
+   previously converted must not become blocked or disappear without a failed
+   gate and an explicit reviewed disposition. Check capability counts for the
+   affected platform (for example, `windows.file`) before packaging.
+5. Only after the gate passes may the package adapter create `.scapng`
+   packages. Validate package member/crosswalk counts, signatures, hashes, and
+   trusted roots, then smoke-load the extracted packages with RI before any
+   Windows/Linux qualification. A bad content release is not repaired by a
+   newer scanner binary.
+
+If the selected source genuinely contains an unsupported or source-invalid
+construct, preserve the original source and emit the bounded diagnostic and
+provenance warning, but fail the release gate unless that exact Rule/construct
+was already present in the reviewed allowlist. Never hide the issue by editing
+source regexes, dropping Tests, or treating a successful partial conversion as
+complete.
+
 ## MANDATORY CONVERTER RELEASE SYNCHRONIZATION — OWNER POLICY 2026-12-07
 
 Every merged change that can alter converter behavior or emitted authoring/package
