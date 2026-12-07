@@ -265,6 +265,43 @@ class NilSelectorRecovery(unittest.TestCase):
             cmdlet_input(element, {'schema_ref': 'object_record', 'nullable': True},
                          lambda _: {}, lambda _: None, native_recovery=True)
 
+    def test_cmdlet_select_property_literal_is_lowered_to_typed_list(self):
+        import xml.etree.ElementTree as ET
+        from scap_ng_tools.converter.direct04 import load_runtime
+        load_runtime()
+        from v04_direct_cmdlet_inputs import cmdlet_input
+        from v04_direct_scap_source import OVAL
+        xml = '<select xmlns="%s" datatype="record"><field name="property"> Name, Enabled, DefaultAction </field></select>' % OVAL
+        element = ET.fromstring(xml)
+        result = cmdlet_input(element, {'schema_ref': 'object_record'},
+                              lambda child: {'equals': child.text}, lambda _: None)
+        self.assertEqual(result, {'fields': {'property': {
+            'equals': ['Name', 'Enabled', 'DefaultAction'], 'selection_match': 'every'}}})
+
+    def test_cmdlet_parameters_do_not_split_comma_values(self):
+        import xml.etree.ElementTree as ET
+        from scap_ng_tools.converter.direct04 import load_runtime
+        load_runtime()
+        from v04_direct_cmdlet_inputs import cmdlet_input
+        from v04_direct_scap_source import OVAL
+        xml = '<parameters xmlns="%s" datatype="record"><field name="filter">a,b</field></parameters>' % OVAL
+        element = ET.fromstring(xml)
+        result = cmdlet_input(element, {'schema_ref': 'object_record'},
+                              lambda child: {'equals': child.text}, lambda _: None)
+        self.assertEqual(result['fields']['filter']['equals'], 'a,b')
+
+    def test_cmdlet_select_property_rejects_empty_list_member(self):
+        import xml.etree.ElementTree as ET
+        from scap_ng_tools.converter.direct04 import load_runtime
+        load_runtime()
+        from v04_direct_cmdlet_inputs import cmdlet_input
+        from v04_direct_scap_source import OVAL
+        xml = '<select xmlns="%s" datatype="record"><field name="property">Name,,Enabled</field></select>' % OVAL
+        element = ET.fromstring(xml)
+        with self.assertRaisesRegex(ValueError, 'empty property'):
+            cmdlet_input(element, {'schema_ref': 'object_record'},
+                         lambda child: {'equals': child.text}, lambda _: None)
+
 class RecursionRecovery(unittest.TestCase):
     def test_typed_equality_path_allows_downward_traversal(self):
         import xml.etree.ElementTree as ET
