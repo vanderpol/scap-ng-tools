@@ -49,7 +49,24 @@ def cmdlet_input(element, contract, compare_field, scalar_parameter, *, native_r
         ensure(selection in SELECTION, 'unsupported collector field entity_check')
         scalar = deepcopy(child)
         scalar.attrib.pop('name'); scalar.attrib.pop('entity_check', None)
-        fields[name] = {**compare_field(scalar), 'selection_match': SELECTION[selection]}
+        field = compare_field(scalar)
+        if local_name(element) == 'select' and name.lower() == 'property':
+            # OVAL models Select-Object's property list as one field whose
+            # lexical value is comma-delimited in the source XML.  The native
+            # object_record contract and PowerShell invocation boundary model
+            # this as a typed list; preserving the scalar would pass one
+            # literal property name containing commas.  This is source
+            # semantics, not a generic comma split for arbitrary parameters.
+            properties = field.get('equals')
+            ensure(isinstance(properties, str),
+                   'Select-Object property list must be a literal string')
+            properties = [part.strip() for part in properties.split(',')]
+            ensure(properties and all(properties),
+                   'Select-Object property list contains an empty property')
+            field['equals'] = properties
+        fields[name] = {**field, 'selection_match': SELECTION[selection]}
         if local_name(element) == 'select':
-            ensure(fields[name].get('equals') != '*', 'wildcard output selection outside approved contract')
+            selected = fields[name].get('equals')
+            ensure(selected != '*' and not (isinstance(selected, list) and '*' in selected),
+                   'wildcard output selection outside approved contract')
     return {'fields': fields}
