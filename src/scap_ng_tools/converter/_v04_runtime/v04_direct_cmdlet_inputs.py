@@ -58,6 +58,31 @@ def cmdlet_input(element, contract, compare_field, scalar_parameter, *, native_r
         scalar = deepcopy(child)
         scalar.attrib.pop('name'); scalar.attrib.pop('entity_check', None)
         field = compare_field(scalar)
+        if local_name(element) == 'select' and name.lower() == 'unique':
+            # OVAL 5.12.3 represents Select-Object inputs as named record
+            # fields.  The affected Windows source uses ``unique`` for the
+            # positional comma-separated property list, but PowerShell's
+            # -Unique parameter is a Boolean switch.  Lower that source form
+            # to the equivalent typed -Property list plus -Unique:$true.
+            # This adaptation is limited to the reviewed Select-Object
+            # boundary; commas remain ordinary data for cmdlet parameters.
+            raw = field.get('equals')
+            ensure(isinstance(raw, (str, bool)),
+                   'Select-Object unique source value must be scalar')
+            if isinstance(raw, bool) or raw.strip().lower() in ('true', 'false', '1', '0'):
+                fields[name] = {**field, 'equals': raw if isinstance(raw, bool)
+                                else raw.strip().lower() in ('true', '1'),
+                                'selection_match': SELECTION[selection]}
+            else:
+                ensure('property' not in fields,
+                       'Select-Object property and unique source fields conflict')
+                properties = [part.strip() for part in raw.split(',')]
+                ensure(properties and all(properties) and '*' not in properties,
+                       'Select-Object property list contains an empty or wildcard property')
+                fields['property'] = {'equals': properties, 'value_match': 'every',
+                                      'selection_match': SELECTION[selection]}
+                fields[name] = {'equals': True, 'selection_match': SELECTION[selection]}
+            continue
         if local_name(element) == 'select' and name.lower() == 'property':
             # OVAL models Select-Object's property list as one field whose
             # lexical value is comma-delimited in the source XML.  The native

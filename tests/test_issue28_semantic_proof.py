@@ -301,6 +301,34 @@ class NilSelectorRecovery(unittest.TestCase):
             'equals': ['Name', 'Enabled', 'DefaultAction'], 'value_match': 'every',
             'selection_match': 'every'}}})
 
+    def test_cmdlet_select_unique_source_list_becomes_property_and_switch(self):
+        import xml.etree.ElementTree as ET
+        from scap_ng_tools.converter.direct04 import load_runtime
+        load_runtime()
+        from v04_direct_cmdlet_inputs import cmdlet_input
+        from v04_direct_scap_source import OVAL
+        xml = '<select xmlns="%s" datatype="record"><field name="unique">Name,PasswordExpires,Disabled,LocalAccount</field></select>' % OVAL
+        element = ET.fromstring(xml)
+        result = cmdlet_input(element, {'schema_ref': 'object_record'},
+                              lambda child: {'equals': child.text}, lambda _: None)
+        self.assertEqual(result, {'fields': {
+            'property': {'equals': ['Name', 'PasswordExpires', 'Disabled', 'LocalAccount'],
+                         'value_match': 'every', 'selection_match': 'every'},
+            'unique': {'equals': True, 'selection_match': 'every'},
+        }})
+
+    def test_cmdlet_select_unique_and_property_source_fields_cannot_conflict(self):
+        import xml.etree.ElementTree as ET
+        from scap_ng_tools.converter.direct04 import load_runtime
+        load_runtime()
+        from v04_direct_cmdlet_inputs import cmdlet_input
+        from v04_direct_scap_source import OVAL
+        xml = '<select xmlns="%s" datatype="record"><field name="property">Name</field><field name="unique">Name</field></select>' % OVAL
+        element = ET.fromstring(xml)
+        with self.assertRaisesRegex(ValueError, 'property and unique source fields conflict'):
+            cmdlet_input(element, {'schema_ref': 'object_record'},
+                         lambda child: {'equals': child.text}, lambda _: None)
+
     def test_cmdlet_parameters_do_not_split_comma_values(self):
         import xml.etree.ElementTree as ET
         from scap_ng_tools.converter.direct04 import load_runtime
