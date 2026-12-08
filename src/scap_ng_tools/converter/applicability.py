@@ -177,7 +177,7 @@ def _assessment_document(source, component, definition_id, assessment_id, title,
 def build_applicability(source, documents, coverage, mappings, *, human_compact=True,
                         native_recovery=False, rule_ids=None):
     """Attach source applicability to one converted benchmark document set."""
-    from ._v04_runtime.v04_direct_scap_source import source_native_identifier
+    from ._v04_runtime.v04_direct_scap_source import artifact_filename, source_native_identifier
     source_benchmark_id = source.benchmark.get('id') or 'benchmark'
     applicability_native_id = source_native_identifier(source_benchmark_id, 'applicability-')
     platform_native_id = source_native_identifier(source_benchmark_id + '\x00platform', 'platform-')
@@ -623,7 +623,7 @@ def build_applicability(source, documents, coverage, mappings, *, human_compact=
                 return found
         return None
 
-    from ._v04_runtime.v04_direct_scap_source import source_native_identifier
+    from ._v04_runtime.v04_direct_scap_source import artifact_filename, source_native_identifier
     for source_group in source.benchmark.findall('.//' + f'{{{XCCDF}}}Group'):
         record = group_level_records.get(source_group.get('id'))
         if not record or not record['conditions']:
@@ -640,7 +640,7 @@ def build_applicability(source, documents, coverage, mappings, *, human_compact=
     documents[catalog_path] = {'applicability': {
         'id': applicability_native_id, 'conditions': dict(conditions)}}
     for assessment_id, document in shared.items():
-        documents[f'authoring/direct-slice/assessments/{assessment_id}.json'] = document
+        documents[f"authoring/direct-slice/assessments/{artifact_filename(assessment_id, 'assessment')}"] = document
 
     # Deduplicate diagnostics while retaining complete source identities.
     unsupported = list({(_canonical(item)): item for item in unsupported}.values())

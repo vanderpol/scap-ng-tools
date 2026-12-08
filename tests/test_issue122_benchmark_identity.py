@@ -12,6 +12,7 @@ _runtime = load_runtime()
 assemble_subset = _runtime.assemble_subset
 SourceModel = _runtime.SourceModel
 source_native_identifier = _runtime.source_native_identifier
+artifact_filename = _runtime.artifact_filename
 
 
 UBUNTU_BENCHMARKS = (
@@ -39,6 +40,20 @@ class Issue122IdentityTests(unittest.TestCase):
         for identifier in ids:
             self.assertLessEqual(len(identifier), 64)
             self.assertRegex(identifier, r"^[a-z][a-z0-9-]*$")
+
+    def test_long_artifact_filenames_are_bounded_and_retain_kind_suffix(self):
+        assessment = "exchange-have-anti-spam-filtering-installed-sv-259689-assessment"
+        rule = "exchange-have-anti-spam-filtering-installed-sv-259689-rule"
+        assessment_path = artifact_filename(assessment, "assessment")
+        rule_path = artifact_filename(rule, "rule")
+        self.assertLessEqual(len(assessment_path), 48)
+        self.assertLessEqual(len(rule_path), 48)
+        self.assertTrue(assessment_path.endswith("-assessment.json"))
+        self.assertTrue(rule_path.endswith("-rule.json"))
+        self.assertIn("sv-259689", assessment_path)
+        self.assertIn("sv-259689", rule_path)
+        self.assertNotEqual(assessment_path, rule_path)
+        self.assertEqual(artifact_filename("short-assessment", "assessment"), "short-assessment.json")
 
     def test_four_authentic_ubuntu_benchmarks_publish_source_derived_identities(self):
         root = os.environ.get("SCAP_NG_UBUNTU_FIXTURES_ROOT")

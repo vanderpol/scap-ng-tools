@@ -65,6 +65,55 @@ def source_native_identifier(source_identity, prefix, suffix=""):
     return f'{prefix}{stem}-{token}{suffix}'
 
 
+def artifact_filename(identifier, kind):
+    """Return a bounded, deterministic authoring artifact filename.
+
+    Native IDs remain the canonical references and are retained inside each
+    document.  They are deliberately not used verbatim for every filesystem
+    member: a long source title combined with a deep content checkout can
+    exceed Windows MAX_PATH before the editor or scanner can open the package.
+    Preserve short historical names, but compact long Assessment/Rule names
+    while retaining the source-class suffix for existing discovery tooling.
+    """
+    ensure(isinstance(identifier, str) and identifier, 'artifact identifier is required')
+    ensure(kind in ('assessment', 'rule'), 'invalid artifact kind')
+    filename = identifier + '.json'
+    if len(filename) <= 48:
+        return filename
+    digest_token = sha256(identifier.encode('utf-8')).hexdigest()[:10]
+    words = [word for word in identifier.lower().split('-') if word]
+    suffix = kind
+    if words and words[-1] == suffix:
+        words = words[:-1]
+    # Keep the most useful source discriminator (normally sv-<number>), the
+    # manual/automated variant, and the collision-resistant digest.  The
+    # canonical document ID is never changed.
+    tail = []
+    for marker in ('sv', 'vuln', 'cci'):
+        if marker in words:
+            index = words.index(marker)
+            tail = words[index:index + 2]
+            # Preserve the manual/choice discriminator following the source
+            # control number when present.
+            for word in words[index + 2:]:
+                if word in ('manual', 'automated') or word.isdigit():
+                    tail.append(word)
+            break
+    if not tail:
+        for word in reversed(words):
+            tail.append(word)
+            if len(tail) >= 4:
+                break
+        tail.reverse()
+    prefix = kind[0] + '-'
+    ending = '-' + digest_token + '-' + suffix + '.json'
+    body = '-'.join(tail)
+    body_budget = max(0, 48 - len(prefix) - len(ending))
+    if len(body) > body_budget:
+        body = body[:body_budget].rstrip('-')
+    return prefix + body + ending
+
+
 def native_identifier(element, suffix, title=None):
     title = (title or element.get('comment') or element.findtext(f'{{{XCCDF}}}title') or
              element.findtext(f'{{{OVAL}}}metadata/{{{OVAL}}}title') or local_name(element))

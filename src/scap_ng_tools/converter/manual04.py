@@ -12,7 +12,7 @@ from copy import deepcopy
 
 
 def _choice_assessment(source, rule, check, *, assessment_id, title):
-    from v04_direct_scap_source import XCCDF, OCIL, attributes, digest, ensure, xml_identity
+    from v04_direct_scap_source import XCCDF, OCIL, artifact_filename, attributes, digest, ensure, xml_identity
 
     attributes(check, {'system', 'selector'})
     ensure(check.get('system') == OCIL and check.get('selector', '') in ('', 'manual'),
@@ -72,7 +72,7 @@ def _choice_assessment(source, rule, check, *, assessment_id, title):
 
 def manual_rule(source, rule, *, title, rule_id, assessment_id):
     """Return one native Rule and one manual Assessment for an OCIL Rule."""
-    from v04_direct_scap_source import XCCDF, OCIL, digest, ensure, xml_identity
+    from v04_direct_scap_source import XCCDF, OCIL, artifact_filename, digest, ensure, xml_identity
     from v04_source_metadata import (source_description_text, source_identifiers,
                                      source_relationships, source_remediation,
                                      source_references, source_standard_metadata,
@@ -114,5 +114,5 @@ def manual_rule(source, rule, *, title, rule_id, assessment_id):
         # Keep the same source-fidelity contract for OCIL-only Rules; do not
         # project unapproved metadata/remediation semantics into native Rule.
         binding['source_standard_metadata'] = metadata
-    return ({f'authoring/direct-slice/assessments/{assessment_id}.json': assessment,
-             f'authoring/direct-slice/rules/{rule_id}.json': {'rule': native_rule}}, binding)
+    return ({f"authoring/direct-slice/assessments/{artifact_filename(assessment_id, 'assessment')}": assessment,
+             f"authoring/direct-slice/rules/{artifact_filename(rule_id, 'rule')}": {'rule': native_rule}}, binding)

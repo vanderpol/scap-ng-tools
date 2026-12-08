@@ -15,7 +15,7 @@ import zipfile
 
 from v04_direct_scap_source import (
     SourceModel, UnsupportedSource, OVAL, XCCDF, attributes, digest, ensure,
-    local_name, native_identifier, source_native_identifier, xml_identity,
+    local_name, native_identifier, source_native_identifier, artifact_filename, xml_identity,
 )
 
 from v04_direct_datatypes import SOURCE_TYPES, SPECIAL_TYPES, native_datatype, literal, comparison
@@ -2166,7 +2166,7 @@ def convert_rule(source, source_id, mappings, *, human_compact=True, native_reco
     if converter.inputs:
         assessment['inputs']=converter.inputs
     assessment.update(tests=converter.tests, evaluate=expression)
-    documents[f'authoring/direct-slice/assessments/{assessment_id}.json'] = {'assessment': assessment}
+    documents[f"authoring/direct-slice/assessments/{artifact_filename(assessment_id, 'assessment')}"] = {'assessment': assessment}
     # This is a compilation fixture, not a full Rule-policy renderer.
     from v04_source_metadata import (source_description_text, source_identifiers,
                                      source_relationships, source_remediation,
@@ -2190,7 +2190,7 @@ def convert_rule(source, source_id, mappings, *, human_compact=True, native_reco
     omitted_metadata = [key for key in optional_metadata if native_rule[key] in (None, '', [], {})]
     for key in omitted_metadata:
         native_rule.pop(key)
-    documents[f'authoring/direct-slice/rules/{rule_id}.json'] = {'rule': native_rule}
+    documents[f"authoring/direct-slice/rules/{artifact_filename(rule_id, 'rule')}"] = {'rule': native_rule}
     # OCIL is an optional manual alternative.  It is never selected as the
     # default when an OVAL check exists, and its source graph is not executed.
     manual_alternatives = []
@@ -2199,7 +2199,7 @@ def convert_rule(source, source_id, mappings, *, human_compact=True, native_reco
         manual_id = native_identifier(rule, 'assessment', local_title + f' manual {number}')
         manual_document, manual_provenance = _choice_assessment(
             source, rule, check, assessment_id=manual_id, title=title)
-        manual_path = f'authoring/direct-slice/assessments/{manual_id}.json'
+        manual_path = f"authoring/direct-slice/assessments/{artifact_filename(manual_id, 'assessment')}"
         ensure(manual_path not in documents, 'duplicate OCIL manual Assessment identity')
         documents[manual_path] = manual_document
         native_rule['assessment_choices']['manual'] = {'assessment': manual_id}
