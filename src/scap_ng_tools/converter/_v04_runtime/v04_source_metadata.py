@@ -132,6 +132,39 @@ def source_standard_metadata(item: ET.Element) -> list[dict]:
     return records
 
 
+def source_identifiers(item: ET.Element) -> list[dict]:
+    """Project XCCDF ``ident`` elements into native Rule identifiers.
+
+    The provenance ledger retains the exact XML text and attributes. The
+    native projection uses the stable ``system``/``id`` shape consumed by
+    SCAP-NG readers while retaining any additional source attributes.
+    """
+    identifiers = []
+    for row in source_standard_metadata(item):
+        if row["kind"] != "ident":
+            continue
+        value = dict(row["attributes"])
+        value["id"] = row["text"].strip()
+        identifiers.append(value)
+    return identifiers
+
+
+def source_references(item: ET.Element) -> list[dict]:
+    """Project XCCDF ``reference`` elements into native Rule references.
+
+    ``source`` carries the authored reference label and the source attributes
+    (normally ``href``) remain at the top level for generic consumers.
+    """
+    references = []
+    for row in source_standard_metadata(item):
+        if row["kind"] != "reference":
+            continue
+        value = dict(row["attributes"])
+        value["source"] = row["text"].strip()
+        references.append(value)
+    return references
+
+
 def source_remediation(item: ET.Element) -> dict:
     """Return lossless native remediation records for XCCDF fix metadata.
 

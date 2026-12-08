@@ -8,14 +8,14 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 RUNTIME = ROOT / 'src/scap_ng_tools/converter/_v04_runtime'
 INITIAL_SOURCE_COPY_SHA256 = '893ca2bef18245d636b662d6d1536bfa1c2aa5643a62ab60d88dad986fb7c46d'
-CURRENT_RUNTIME_SHA256 = '8cea1fa79915d7468f820d2490754e54376f7ba08712f71226a0bc4e0155374b'
+CURRENT_RUNTIME_SHA256 = '871766bfbda21e55818ff0c4b0fe4c983a64089e5cdeb40796bc21ad795b9b7b'
 UNCHANGED_SOURCE_SHA256 = 'e50b51edb503793ca20c8046a04b15412eeda34e3fc3da537375fecbde1ca26e'
 AUDITED_ADAPTATIONS = {
     # Native 0.4 Item grouping, compiler-derived Input discovery, and
     # source-OVAL unique lexical projection adaptations.
     'v04_direct_authoring_contract.py': '349185b825f1952d994baea05b1ee143a655e30c2e11dd2b6f601eae5b294a85',
     # Empty Windows user-right population lowering is a reviewed source-fidelity adaptation.
-    'v04_direct_converter.py': 'a795e847429b7c92109e8c568dc07ce3371932eab90de97bf8fe1025a6e59180',
+    'v04_direct_converter.py': '6f7c489df917626b6480335335c4256e613ef5f11075302c3ef1ae83285d6d32',
     'v04_direct_datatypes.py': '8dacd7cc47a624c1a3cac31f87214aad43a3f32569d70b7ef0d2d718c9b09be3',
     'v04_direct_cmdlet_inputs.py': '86c6226c849dbf20747e9297bad5600b463727eaa43a97bd30abd365b855eca3',
     'v04_direct_file_behaviors.py': 'af2aa5a5e055ce0817c83c73e29ae38861a292dc39fe00fde70651c612b80059',
@@ -28,7 +28,7 @@ AUDITED_ADAPTATIONS = {
     # New source-fidelity helper; it is reviewed code, not a copied visitor.
     # The direct runtime registry also records pinned OVAL 5.12.3 platform
     # deprecations; its changed digest is intentionally allowlisted below.
-    'v04_source_metadata.py': '2dc15ed1cc3e96b48004a70f8c3e9abdf831ce678c168b5d89439aeb15fd02f1',
+    'v04_source_metadata.py': '970f7c3ff497dda4a6699e977bab5037d7b5eb3738571bf4d81a3f3d796c4330',
     'v04_direct_capabilities.json': '0386da0646e577ce88c0525054eadaaea40dd0ceea6e929c6e60ed44c79143c1',
 }
 SEMANTIC_PORT = {

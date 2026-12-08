@@ -2168,8 +2168,9 @@ def convert_rule(source, source_id, mappings, *, human_compact=True, native_reco
     assessment.update(tests=converter.tests, evaluate=expression)
     documents[f'authoring/direct-slice/assessments/{assessment_id}.json'] = {'assessment': assessment}
     # This is a compilation fixture, not a full Rule-policy renderer.
-    from v04_source_metadata import (source_description_text, source_relationships,
-                                     source_remediation, source_standard_metadata,
+    from v04_source_metadata import (source_description_text, source_identifiers,
+                                     source_relationships, source_remediation,
+                                     source_references, source_standard_metadata,
                                      validate_relationship_targets)
     relationships = source_relationships(rule)
     validate_relationship_targets(relationships, source.nodes[source.benchmark_component])
@@ -2177,7 +2178,8 @@ def convert_rule(source, source_id, mappings, *, human_compact=True, native_reco
     native_rule = {'id': rule_id, 'version': rule.findtext(f'{{{XCCDF}}}version', ''), 'title': title,
         'severity': rule.get('severity', 'unknown'), 'role': 'full', 'weight': float(rule.get('weight', '1')),
         'discussion': source_description_text(rule), 'rationale': None,
-        'extensions': {}, 'warnings': [], 'identifiers': [], 'references': [],
+        'extensions': {}, 'warnings': [], 'identifiers': source_identifiers(rule),
+        'references': source_references(rule),
         'requires': relationships['requires'], 'conflicts': relationships['conflicts'],
         'parameters': {}, 'remediation': source_remediation(rule), 'organizational_input_requirements': {},
         'assessment_choices': {'automated': {'assessment': assessment_id}}, 'default_assessment_choice': 'automated'}

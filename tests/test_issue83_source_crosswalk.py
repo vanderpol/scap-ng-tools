@@ -673,6 +673,12 @@ class Issue83ConverterRelationshipTests(unittest.TestCase):
         self.assertEqual(native['requires'], [{'any_of': ['rule-b', 'rule-c']}])
         self.assertEqual(native['conflicts'], ['rule-d'])
         self.assertEqual(native['discussion'], 'beforemiddleafter')
+        self.assertEqual(native['identifiers'], [{'system': 'cce', 'id': 'CCE-123'}])
+        self.assertEqual(native['references'], [{
+            'href': 'https://example.invalid/ref', 'source': 'Reference text'}])
+        self.assertEqual(native['remediation']['fix'][0]['text'], 'echo fix')
+        self.assertEqual(native['remediation']['fixtext'][0]['text'], 'Fix text with markup')
+        self.assertEqual(native['remediation']['fixtext'][0]['attributes'], {'fixref': 'fix-1'})
         metadata = _binding['source_standard_metadata']
         self.assertEqual([row['kind'] for row in metadata],
                          ['ident', 'reference', 'fix', 'fixtext'])
@@ -796,6 +802,9 @@ class Issue83ConverterRelationshipTests(unittest.TestCase):
         self.assertEqual(native['remediation']['fix'][0]['text'], 'echo manual')
         self.assertEqual(native['remediation']['fixtext'][0]['text'], 'Manual fix text')
         self.assertEqual(native['remediation']['fixtext'][0]['attributes'], {'fixref': 'manual-fix'})
+        self.assertEqual(native['identifiers'], [{'system': 'cce', 'id': 'CCE-MANUAL'}])
+        self.assertEqual(native['references'], [{
+            'href': 'https://example.invalid/manual', 'source': 'Manual reference'}])
         self.assertNotIn('source_standard_metadata', native)
 
     def test_group_relationships_are_inventoried_without_rule_flattening(self):
