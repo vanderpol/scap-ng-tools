@@ -12,6 +12,7 @@ _runtime = load_runtime()
 assemble_subset = _runtime.assemble_subset
 SourceModel = _runtime.SourceModel
 source_native_identifier = _runtime.source_native_identifier
+benchmark_native_identifier = _runtime.benchmark_native_identifier
 artifact_filename = _runtime.artifact_filename
 
 
@@ -32,6 +33,31 @@ UBUNTU_BENCHMARKS = (
 
 
 class Issue122IdentityTests(unittest.TestCase):
+    def test_benchmark_identity_is_readable_and_release_stable(self):
+        cases = (
+            (
+                "Canonical Ubuntu 24.04 LTS STIG SCAP Benchmark - NIWC Enhanced with Manual Questions",
+                "U_CAN_Ubuntu_24-04_LTS_V1R6_STIG_SCAP_1-4_Benchmark-enhancedV8-signed.zip",
+                "ubuntu-24-04-lts-stig",
+            ),
+            (
+                "Microsoft Windows 11 STIG SCAP Benchmark - NIWC Enhanced with Manual Questions",
+                "U_MS_Windows_11_V2R10_STIG_SCAP_1-4_Benchmark-enhancedV18-signed.zip",
+                "windows-11-stig",
+            ),
+            (
+                "Mozilla Firefox for Linux STIG SCAP Benchmark - NIWC Enhanced with Manual Questions",
+                "U_MOZ_Firefox_Linux_V6R7_STIG_SCAP_1-4_Benchmark-enhancedV12-signed.zip",
+                "firefox-linux-stig",
+            ),
+        )
+        for title, filename, expected in cases:
+            actual = benchmark_native_identifier(title, filename)
+            self.assertEqual(actual, expected)
+            self.assertLessEqual(len(actual), 64)
+            self.assertRegex(actual, r"^[a-z][a-z0-9-]*$")
+            self.assertNotRegex(actual, r"-[0-9a-f]{12}$")
+
     def test_source_native_identity_is_bounded_stable_and_collision_resistant(self):
         values = ["source/Ubuntu 24.04", "source/ubuntu-24.04", "source/Ubuntu 24.04"]
         ids = [source_native_identifier(value, "benchmark-") for value in values]
@@ -81,7 +107,11 @@ class Issue122IdentityTests(unittest.TestCase):
             )
             wrapper = documents["authoring/direct-slice/benchmark.json"]["benchmark"]
             catalog = documents["authoring/direct-slice/applicability.json"]["applicability"]
-            self.assertEqual(wrapper["id"], source_native_identifier(source_id, "benchmark-"))
+            self.assertEqual(wrapper["id"], benchmark_native_identifier(
+                source.benchmark.findtext("{http://checklists.nist.gov/xccdf/1.2}title"),
+                source.source_filename,
+            ))
+            self.assertNotRegex(wrapper["id"], r"-[0-9a-f]{12}$")
             self.assertEqual(wrapper["applicability_catalog"], catalog["id"])
             self.assertEqual(wrapper["platform"]["id"], source_native_identifier(source_id + "\x00platform", "platform-"))
             self.assertNotIn("direct-slice", wrapper["id"])

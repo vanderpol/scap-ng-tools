@@ -46,6 +46,55 @@ def digest(value):
     return sha256(json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(',', ':')).encode()).hexdigest()
 
 
+def benchmark_native_identifier(title, source_filename=None):
+    """Return the stable, human-readable Benchmark identity.
+
+    Benchmark IDs are used as content-store keys, report identities and
+    result-directory names.  They must therefore be readable without making
+    an operator decode a source XML identifier or a collision digest.  The
+    original source identity remains in metadata and the conversion trace;
+    this function deliberately derives the active native identity from the
+    publisher-facing Benchmark name (using the pinned source filename when it
+    provides a cleaner product/version spelling).
+
+    Source releases are represented by the Benchmark version, not by a random
+    identifier suffix.  If two source packages intentionally publish the same
+    useful identity, normal content-store version/supersession handling keeps
+    them distinct by package digest.
+    """
+    ensure(isinstance(title, str) and title.strip(),
+           'Benchmark title is required for useful native identity')
+    candidate = ''
+    if source_filename:
+        name = Path(source_filename).name
+        name = re.sub(r'(?i)\.zip$', '', name)
+        # SCAP 1.4 publisher archives conventionally carry the product name,
+        # release, and STIG marker before the SCAP/enhancement suffix.  Keep
+        # the product and STIG marker but discard release/enhancement noise.
+        match = re.search(r'(?i)(?:^|_)U?_(.+?)(?:_V\d+R\d+)?_STIG(?:_|$)', name)
+        if match:
+            candidate = match.group(1) + '_STIG'
+    if not candidate:
+        candidate = re.sub(r'(?i)\s+SCAP\s+Benchmark(?:\s*-.*)?$', '', title.strip())
+        candidate = re.sub(r'(?i)\s+Benchmark(?:\s*-.*)?$', '', candidate)
+    stem = re.sub(r'[^a-z0-9]+', '-', candidate.lower()).strip('-')
+    # Publisher abbreviations are transport/source labels, not useful native
+    # Benchmark names.  Keep product names that are meaningful in their own
+    # right (for example RHEL, SLES, Cisco and Adobe).
+    for prefix in ('can-', 'ms-', 'moz-', 'apple-'):
+        if stem.startswith(prefix):
+            stem = stem[len(prefix):]
+            break
+    if stem.startswith('sol-'):
+        stem = 'solaris-' + stem[len('sol-'):]
+    ensure(stem and re.match(r'^[a-z]', stem),
+           'Benchmark has no usable human-readable native identity')
+    # The canonical schemas bound identifiers.  Unlike the old source-ID
+    # projection, do not append an opaque digest: truncation is only a final
+    # defensive bound and collisions are detected by package/content checks.
+    return stem[:64].rstrip('-')
+
+
 def source_native_identifier(source_identity, prefix, suffix=""):
     """Create a stable, source-derived native identity within 0.4.1 bounds.
 
@@ -149,6 +198,7 @@ class SourceModel:
         archive = Path(archive_path).read_bytes()
         ensure(sha256(archive).hexdigest() == expected_sha256, 'source ZIP SHA-256 mismatch')
         self.zip_sha256 = expected_sha256
+        self.source_filename = Path(archive_path).name
         with zipfile.ZipFile(archive_path) as package:
             ensure(package.testzip() is None, 'source ZIP CRC failure')
             ensure(len(package.namelist()) == len(set(package.namelist())), 'duplicate ZIP member')

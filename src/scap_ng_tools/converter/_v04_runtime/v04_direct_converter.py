@@ -15,7 +15,8 @@ import zipfile
 
 from v04_direct_scap_source import (
     SourceModel, UnsupportedSource, OVAL, XCCDF, attributes, digest, ensure,
-    local_name, native_identifier, source_native_identifier, artifact_filename, xml_identity,
+    local_name, native_identifier, source_native_identifier, benchmark_native_identifier,
+    artifact_filename, xml_identity,
 )
 
 from v04_direct_datatypes import SOURCE_TYPES, SPECIAL_TYPES, native_datatype, literal, comparison
@@ -2341,7 +2342,8 @@ def assemble_subset(source, documents, rule_trace, mappings, *, native_recovery=
     benchmark = source.benchmark
     source_benchmark_id = benchmark.get('id')
     ensure(source_benchmark_id, 'source Benchmark has no id')
-    benchmark_native_id = source_native_identifier(source_benchmark_id, 'benchmark-')
+    benchmark_title = benchmark.findtext(f'{{{XCCDF}}}title', '')
+    benchmark_native_id = benchmark_native_identifier(benchmark_title, source.source_filename)
     platform_native_id = source_native_identifier(source_benchmark_id + '\x00platform', 'platform-')
     applicability_native_id = source_native_identifier(source_benchmark_id, 'applicability-')
     ensure(all(source.rule_selected(source.rules[identifier]) for identifier in rule_ids), 'disabled source defaults unsupported')
