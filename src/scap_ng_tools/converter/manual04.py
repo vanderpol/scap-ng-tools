@@ -72,7 +72,9 @@ def _choice_assessment(source, rule, check, *, assessment_id, title):
 
 def manual_rule(source, rule, *, title, rule_id, assessment_id):
     """Return one native Rule and one manual Assessment for an OCIL Rule."""
-    from v04_direct_scap_source import XCCDF, OCIL, artifact_filename, digest, ensure, xml_identity
+    from v04_direct_scap_source import (
+        XCCDF, OCIL, artifact_filename, digest, ensure, effective_xccdf_role,
+        xml_identity)
     from v04_source_metadata import (source_description_text, source_identifiers,
                                      source_relationships, source_remediation,
                                      source_references, source_standard_metadata,
@@ -96,7 +98,7 @@ def manual_rule(source, rule, *, title, rule_id, assessment_id):
     relationships = source_relationships(rule)
     validate_relationship_targets(relationships, source.nodes[source.benchmark_component])
     native_rule = {'id': rule_id, 'version': rule.findtext('{' + XCCDF + '}version', ''),
-        'title': title, 'severity': rule.get('severity', 'unknown'), 'role': 'full',
+        'title': title, 'severity': rule.get('severity', 'unknown'), 'role': effective_xccdf_role(rule),
         'weight': float(rule.get('weight', '1')), 'discussion': source_description_text(rule),
         'identifiers': source_identifiers(rule), 'references': source_references(rule),
         'requires': relationships['requires'], 'conflicts': relationships['conflicts'], 'parameters': {},
