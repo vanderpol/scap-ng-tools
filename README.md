@@ -22,9 +22,14 @@ references and aggregate SHA-256
 explicitly selected flat `schema/` directory.
 No schema files or source corpus are vendored into this tool package.
 
-The [direct 0.4 converter](docs/FOCUSED-CONVERTER-MIGRATION.md) is an
-independently installable, source-pinned runtime for **explicit Rule IDs** and
-**qualified automatic benchmark-wide authoring conversion**. Both use the
+The supported 0.4.1 converter is the `scapng-convert-v04` entry point
+(`scap_ng_tools.converter.direct04`). It is an independently installable,
+source-pinned runtime for **explicit Rule IDs** and **qualified automatic
+benchmark-wide authoring conversion**. Its package-local `_v04_runtime`
+engine is an internal implementation dependency; do not invoke the historical
+standalone direct converter or an external research checkout. See the
+[converter status and fix audit](docs/CONVERTER-AUDIT-20261209.md) and the
+[focused converter migration](docs/FOCUSED-CONVERTER-MIGRATION.md). Both use the
 frozen flat schema snapshot and produce native JSON/YAML and source traces
 without the original research checkout. Benchmark conversion also runs the
 original 0.4 Object, comparison, Variable and Input semantic gates through a
