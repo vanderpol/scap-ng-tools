@@ -51,7 +51,7 @@ pipeline itself.
 | `2813588` | Preserve empty Windows user-right populations | runtime user-right projection | Equivalent logic is present through `dc79edc` on `main`; original commit is not an ancestor |
 | `dc79edc` | Preserve empty user-right populations in the Windows path | runtime user-right projection | Present in active converter |
 | `e32bcde` | Restore OVAL lowercase record fields after correction review | runtime compatibility | Present in active converter |
-| `0933fce` / `6203182` | Preserve XCCDF Rule roles and repin the canonical schema | schema/source projection | **Not on `main`; pending merge review** |
+| `0933fce` / `6203182` | Preserve XCCDF Rule roles and repin the canonical schema | schema/source projection | Role behavior ported in `8a45e28`; broad schema-pin branch remains unmerged |
 | `d3dcb7f` | Add opt-in XCCDF compatibility sidecar | `direct04.py` | **Not on `main`; optional compatibility feature, pending review** |
 | `7c2963b9` | Preserve pattern populations and generic Cmdlet inputs | runtime authoring projection | Present in active converter |
 | `3fa431ff` / `e7b48131` | Preserve typed Cmdlet property-list cardinality | runtime Cmdlet projection | Present in active converter |
@@ -62,8 +62,9 @@ pipeline itself.
 | `37e795aa` | Publish readable benchmark identities | runtime/output manifest | Present in active converter |
 
 The two duplicate-looking pairs reflect the actual merge/review history.
-`2813588` was superseded in the active source by `dc79edc`, but the role/schema
-change and compatibility-sidecar change are not currently on `main`. No fix was
+`2813588` was superseded in the active source by `dc79edc`. The source-faithful
+role behavior from `6203182` was ported as `8a45e28`; its broad schema-pin
+branch and the compatibility-sidecar change remain separate review items. No fix was
 found on a separate, newer schema-to-schema converter branch.
 
 ## Important release finding
