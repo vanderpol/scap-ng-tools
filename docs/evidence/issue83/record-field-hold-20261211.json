@@ -1,0 +1,30 @@
+{
+  "format": "scap-ng-tools/schema-first-hold-evidence/1",
+  "status": "held",
+  "hold_class": "canonical-language-gap",
+  "source_construct": "OVAL Variable object_component@record_field",
+  "source_schema": "OVAL 5.12.3 variable/function source grammar",
+  "canonical_scap_ng_commit": "2d983fcbd7b2367d567ca8ccc689a378d08905e4",
+  "active_schema_file": "variable-expression.schema.json",
+  "active_schema_sha256": "f359958a0e968e8b6857d4f7841d357664b31d1a7e00db9bd1e50d5af0e39060",
+  "active_schema_pointer": "/$defs/expression/oneOf/3/properties/values/properties/values",
+  "active_shape": {
+    "required": ["object", "field"],
+    "additionalProperties": false
+  },
+  "source_shape": {
+    "required": ["object_ref", "item_field", "record_field"],
+    "examples": ["record_field=name", "record_field=data"]
+  },
+  "affected_rules": 6,
+  "affected_source_rules": [
+    "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213902r960864_rule",
+    "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213935r960864_rule",
+    "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213966r1051304_rule",
+    "xccdf_navy.navwar.niwcatlantic.scc_rule_SV-283667r1192917_rule",
+    "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271267r1108417_rule",
+    "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271309r1109243_rule"
+  ],
+  "disposition": "Do not add record_field to native values or flatten record data. The active 0.4.1 expression schema has no record-member selector and explicitly rejects additional properties. Preserve source closure and hold until canonical SCAP-NG language, RI semantics, and mapping contract add an owner-reviewed representation.",
+  "runtime_equivalence": "not_proved"
+}
