@@ -173,6 +173,60 @@ Every difference is classified as formatting/order, expected normalization,
 semantic change, missing/extra content, datatype/cardinality change, or
 unsupported/held behavior. There must be no unexplained source-ID loss.
 
+### Independent reverse-XML conformance probe
+
+A separate, non-production conformance tool will optionally perform a bounded
+reverse projection:
+
+```text
+SCAP source XML -> native SCAP-NG -> SCAP 1.2/OVAL XML
+```
+
+This probe is useful for detecting illegal XML choices, namespaces,
+cardinalities, datatypes, and loss in representable constructs. It must not be
+called by the converter, must not reuse converter lowering code, and must
+validate reconstructed XML against authoritative XSD/Schematron independently.
+
+The probe reports one of:
+
+- `exact-roundtrip`;
+- `semantic-roundtrip`;
+- `representable-but-normalized`;
+- `expected-noninvertible`;
+- `unsupported`;
+- `invalid`.
+
+It compares source identity, typed semantics, operators, datatypes,
+cardinalities, variables, applicability, inheritance, status, and provenance.
+Schema-valid reconstructed XML alone is not an equivalence result. Original XML
+must never be embedded and replayed merely to make the probe pass. Byte equality
+is required only for an explicitly defined representable subset.
+
+### Benchmark identity and presentation guard
+
+Benchmark identity is data, not an execution-mode label. The converter must
+keep these fields distinct:
+
+- canonical source Benchmark ID;
+- native SCAP-NG Benchmark ID;
+- source title and version;
+- human-readable display name;
+- conversion status, profile, and provenance metadata.
+
+Internal labels such as `direct slice`, `inventory`, `converted`, `unverified`,
+`manual`, `legacy`, worker names, or output-directory names must never be
+appended to or substituted into a normative Benchmark ID, Rule ID, title,
+version, or native reference. Execution mode and status belong only in receipts,
+diagnostics, and explicit provenance fields. A missing source identity must
+produce a stable generated identity with an explicit provenance marker, never a
+pipeline label.
+
+The conformance suite must include negative identity tests that inject each
+historical pipeline label and verify that the emitted native identity/title is
+rejected. It must also verify that two runs with different worker counts,
+output directories, or conversion modes produce identical normative IDs and
+references.
+
 Conformance is generated from the pinned normative source grammar, not from
 benchmark frequency. It includes positive and negative witnesses, malformed
 XML, namespace and inheritance cases, duplicate IDs, missing references,
@@ -205,8 +259,11 @@ reviewed 0.4.1 profile contract.
 - Implement one small end-to-end capability family using only generated
   profile contracts.
 - Implement `validate`, `diff`, and serial execution modes.
+- Implement source/native Benchmark identity separation and reject pipeline
+  labels from normative IDs, titles, versions, and references.
 
-**Gate:** positive/negative source witnesses, no legacy runtime imports, stable
+**Gate:** positive/negative source witnesses, identity negative tests, no legacy
+runtime imports, stable
 repeated hashes, and an independently reviewed semantic expectation.
 
 ### Phase 2: generic 0.4.1 conversion
@@ -238,9 +295,13 @@ receipt, bounded memory.
 - Repeat runs and compare output/receipt hashes.
 - Compare candidate output with existing 0.4.1 files and classify every
   difference.
+- Run the independent reverse-XML conformance probe on the bounded
+  representable subset.
+- Run identity/provenance audits across every emitted Benchmark and reference.
 - Publish performance and disposition reports.
 
-**Gate:** zero unexplained differences, no worker-dependent output, and
+**Gate:** zero unexplained differences, no worker-dependent output, no pipeline
+labels in normative identities, and
 explicit holds for all unresolved source features.
 
 ### Phase 5: Studio and downstream integration
@@ -313,8 +374,9 @@ for:
 3. source-to-native conversion semantics;
 4. deterministic, efficient 65--100 benchmark processing;
 5. normalizer correctness and performance;
-6. Assessment Studio integration; and
-7. RI/scanner execution, which remains a separate downstream qualification.
+6. independent reverse-XML conformance and identity audits;
+7. Assessment Studio integration; and
+8. RI/scanner execution, which remains a separate downstream qualification.
 
 A green Go test suite or a schema-valid corpus alone is not a converter release
 claim.
