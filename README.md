@@ -121,3 +121,13 @@ extension release or authorization to retask the editor.
 See [migration provenance](docs/MIGRATION-PROVENANCE.md) for exact source hashes,
 licensing boundaries and the gated next steps.
 
+
+## Schema-first Go converter prototype
+
+A new standalone Go command-line vertical slice is documented in
+[docs/GO-CONVERTER-PROTOTYPE.md](docs/GO-CONVERTER-PROTOTYPE.md). It verifies
+an exact canonical 0.4.1 schema checkout, ingests SCAP 1.4 ZIP/XML inputs with a
+bounded worker pool, and emits source inventories plus XCCDF 1.2 compatibility
+sidecars. It intentionally does not invoke the historical direct/observation
+runtime and does not yet emit native authoring documents; unsupported lowering
+is held explicitly.

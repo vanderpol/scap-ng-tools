@@ -1,0 +1,126 @@
+package profile
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"sort"
+)
+
+type FilePin struct {
+	Bytes  int    `json:"bytes"`
+	SHA256 string `json:"sha256"`
+}
+
+type Pin struct {
+	CanonicalSHA    string             `json:"canonical_sha"`
+	SchemaVersion   string             `json:"schema_version"`
+	SchemaFamilySHA string             `json:"schema_family_sha256"`
+	SingleVersion   bool               `json:"single_version"`
+	Files           map[string]FilePin `json:"files"`
+}
+
+type Identity struct {
+	SchemaVersion   string `json:"schema_version"`
+	CanonicalCommit string `json:"canonical_commit"`
+	SchemaFamilySHA string `json:"schema_family_sha256"`
+	FilesChecked    int    `json:"files_checked"`
+	SchemaRoot      string `json:"schema_root"`
+}
+
+type Loaded struct {
+	Identity Identity
+	Pin      Pin
+}
+
+func Load(schemaRoot, pinPath string) (Loaded, error) {
+	raw, err := os.ReadFile(pinPath)
+	if err != nil {
+		return Loaded{}, fmt.Errorf("read profile pin: %w", err)
+	}
+	var pin Pin
+	if err := json.Unmarshal(raw, &pin); err != nil {
+		return Loaded{}, fmt.Errorf("parse profile pin: %w", err)
+	}
+	if pin.SchemaVersion != "0.4.1" || !pin.SingleVersion {
+		return Loaded{}, fmt.Errorf("refusing non-single 0.4.1 profile: version=%q single_version=%v", pin.SchemaVersion, pin.SingleVersion)
+	}
+	if pin.CanonicalSHA == "" || pin.SchemaFamilySHA == "" || len(pin.Files) == 0 {
+		return Loaded{}, errors.New("profile pin is incomplete")
+	}
+	root, err := filepath.Abs(schemaRoot)
+	if err != nil {
+		return Loaded{}, err
+	}
+	if st, err := os.Stat(root); err != nil || !st.IsDir() {
+		return Loaded{}, fmt.Errorf("schema root is not a directory: %s", root)
+	}
+	keys := make([]string, 0, len(pin.Files))
+	for name := range pin.Files {
+		keys = append(keys, name)
+	}
+	sort.Strings(keys)
+	family := sha256.New()
+	for _, name := range keys {
+		expected := pin.Files[name]
+		path := filepath.Join(root, filepath.FromSlash(name))
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return Loaded{}, fmt.Errorf("profile file %s: %w", name, err)
+		}
+		if len(data) != expected.Bytes {
+			return Loaded{}, fmt.Errorf("profile file %s byte length mismatch: got %d want %d", name, len(data), expected.Bytes)
+		}
+		sum := sha256.Sum256(data)
+		got := hex.EncodeToString(sum[:])
+		if got != expected.SHA256 {
+			return Loaded{}, fmt.Errorf("profile file %s SHA-256 mismatch: got %s want %s", name, got, expected.SHA256)
+		}
+		family.Write([]byte(filepath.ToSlash(name)))
+		family.Write([]byte{0})
+		family.Write(data)
+	}
+	gotFamily := hex.EncodeToString(family.Sum(nil))
+	if gotFamily != pin.SchemaFamilySHA {
+		return Loaded{}, fmt.Errorf("profile family SHA-256 mismatch: got %s want %s", gotFamily, pin.SchemaFamilySHA)
+	}
+	commit := gitCommit(root)
+	if commit == "" {
+		return Loaded{}, fmt.Errorf("schema root is not an exact Git checkout; expected commit %s", pin.CanonicalSHA)
+	}
+	if commit != pin.CanonicalSHA {
+		return Loaded{}, fmt.Errorf("schema commit mismatch: got %s want %s", commit, pin.CanonicalSHA)
+	}
+	return Loaded{Pin: pin, Identity: Identity{
+		SchemaVersion: pin.SchemaVersion, CanonicalCommit: pin.CanonicalSHA,
+		SchemaFamilySHA: pin.SchemaFamilySHA, FilesChecked: len(pin.Files), SchemaRoot: root,
+	}}, nil
+}
+
+func gitCommit(schemaRoot string) string {
+	candidates := []string{schemaRoot, filepath.Dir(schemaRoot)}
+	for _, dir := range candidates {
+		cmd := exec.Command("git", "-C", dir, "rev-parse", "HEAD")
+		out, err := cmd.Output()
+		if err == nil {
+			return string(trimSpace(out))
+		}
+	}
+	return ""
+}
+
+func trimSpace(b []byte) []byte {
+	start, end := 0, len(b)
+	for start < end && (b[start] == ' ' || b[start] == '\n' || b[start] == '\r' || b[start] == '\t') {
+		start++
+	}
+	for end > start && (b[end-1] == ' ' || b[end-1] == '\n' || b[end-1] == '\r' || b[end-1] == '\t') {
+		end--
+	}
+	return b[start:end]
+}
