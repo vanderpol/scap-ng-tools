@@ -140,6 +140,29 @@ integrity; it does not assert compliance PASS/FAIL or scanner equivalence.
 Private signing keys must never be present in the converter, Assessment Studio,
 content authoring workspace, or ordinary CI test jobs.
 
+The signing service must support interchangeable credential backends behind one
+signing interface:
+
+- **Smart card/HSM:** PKCS#11 or the approved platform crypto provider, signing
+  with a non-exportable token key and selecting the certificate/key by an
+  explicit slot or key identifier;
+- **software certificate:** PEM plus protected key, PKCS#12/PFX, or an approved
+  operating-system certificate store, with passwords supplied through an
+  interactive secret provider or secret manager rather than command-line
+  arguments or receipts.
+
+Both backends must produce the same canonical signature-envelope contract and
+bind the certificate chain, signing-certificate fingerprint, algorithm, key
+identifier, payload digest, and manifest digest. The private key must never be
+copied into the bundle or emitted in logs. Smart-card access should be isolated
+in the signer process so the compiler and converter can remain key-agnostic.
+
+The cryptographic envelope format, algorithm allow-list, certificate key-usage
+policy, trust-root distribution, expiration/revocation behavior, and offline
+verification policy are separate security decisions. If X.509 interoperability
+is required, the selected envelope must carry the certificate chain without
+requiring the RI to export or access a private key.
+
 The RI verifies the signature, trust root, artifact digest, compiler/profile
 compatibility, and any signed sidecar before execution. Unsigned development
 bundles may be used only in an explicitly unqualified development mode. If the
@@ -334,8 +357,10 @@ input reordering, and equivalent source ordering.
 - Confirm exact canonical 0.4.1 schema/profile/pack pins.
 - Inventory source grammar and build the source-to-native crosswalk.
 - Define profile manifest, IR, receipt, diagnostic, diff, XCCDF 1.2
-  compatibility-sidecar, compiled-bundle manifest, and signature handoff
-  formats.
+  compatibility-sidecar, compiled-bundle manifest, and backend-neutral
+  signature handoff formats.
+- Define smart-card/PKCS#11 and soft-certificate credential policy without
+  putting credentials in converter or editor configuration.
 - Decide the minimum source metadata required for faithful result export and
   make its absence an explicit hold.
 - Quarantine old implementation paths and add a no-import/no-invocation CI
@@ -408,7 +433,8 @@ explicit holds for all unresolved source features.
 - Coordinate the RI-side XCCDF 1.2 result exporter contract: it consumes the
   versioned sidecar and native evaluation outcomes. Result generation remains
   owned by RI, not the converter or editor.
-- Coordinate compile/package/sign/verify handoff tests. The compiler and
+- Coordinate compile/package/sign/verify handoff tests for both a protected
+  software certificate and a PKCS#11/smart-card backend. The compiler and
   signing service remain separate tools with separate ownership and keys.
 - Add a thin Assessment Studio adapter and offline binary packaging.
 - Keep editor save/undo and lossless YAML handling outside the normalizer.
@@ -480,7 +506,8 @@ for:
 5. normalizer correctness and performance;
 6. independent reverse-XML conformance and identity audits;
 7. XCCDF 1.2 compatibility-sidecar and RI result export;
-8. compile/package/sign/verify handoff integrity;
+8. compile/package/sign/verify handoff integrity for smart-card and soft-cert
+   backends;
 9. Assessment Studio integration; and
 10. RI/scanner execution, which remains a separate downstream qualification.
 
