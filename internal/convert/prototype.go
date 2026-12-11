@@ -306,6 +306,16 @@ func holdClass(status, reason string) string {
 	if strings.Contains(reason, "sqlext") {
 		return "owner-excluded"
 	}
+	// These OVAL families are formally deprecated in the pinned 5.12.3
+	// schemas and have replacement families with different semantics.  Do not
+	// mistake their absent native mappings for an accidental converter gap.
+	if strings.Contains(reason, "accesstoken_test") ||
+		strings.Contains(reason, "wmi_test") ||
+		strings.Contains(reason, "wmi_object") ||
+		strings.Contains(reason, "wmi_state") ||
+		strings.Contains(reason, "user_test") {
+		return "deprecated-source-construct"
+	}
 	if strings.Contains(reason, "native schema validation failed") {
 		return "native-schema-gap"
 	}

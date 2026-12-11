@@ -41,13 +41,16 @@ func TestCountHeldRecordsIsAnExplicitStrictGate(t *testing.T) {
 
 func TestHoldClassIsConservativeAndExplicit(t *testing.T) {
 	cases := map[string]string{
-		"sqlext_test is owner-excluded":                                  "owner-excluded",
-		"source ID is duplicated":                                        "source-invalid",
-		"OVAL Test has no object_ref":                                    "source-invalid",
-		"OVAL variable Object has no var_ref":                            "source-invalid",
-		"no pinned capability mapping for OVAL Test":                     "schema-mapping-gap",
-		"OVAL external Variable has no XCCDF check-export/Input binding": "source-binding-gap",
-		"OVAL object_component record_field is not represented":          "unsupported-source-construct",
+		"sqlext_test is owner-excluded":                                   "owner-excluded",
+		"no pinned capability mapping for OVAL Test \"accesstoken_test\"": "deprecated-source-construct",
+		"no pinned capability mapping for OVAL Test \"wmi_test\"":         "deprecated-source-construct",
+		"no pinned capability mapping for OVAL Test \"user_test\"":        "deprecated-source-construct",
+		"source ID is duplicated":                                         "source-invalid",
+		"OVAL Test has no object_ref":                                     "source-invalid",
+		"OVAL variable Object has no var_ref":                             "source-invalid",
+		"no pinned capability mapping for OVAL Test":                      "schema-mapping-gap",
+		"OVAL external Variable has no XCCDF check-export/Input binding":  "source-binding-gap",
+		"OVAL object_component record_field is not represented":           "unsupported-source-construct",
 	}
 	for reason, want := range cases {
 		if got := holdClass("held", reason); got != want {

@@ -100,10 +100,11 @@ ZIP packages, 66 Benchmarks, and 9,293 source Rules with eight workers. The
 latest full smoke with the pinned OVAL schema checkout completed in approximately
 8.7 seconds and emitted 17,906 native documents for 8,887 Rules; 406 Rules
 remain explicit holds. Without `--oval-schema-root`, conversion conservatively
-retains six additional source-default holds. The dominant
-holds are unmapped `accesstoken_test`, `sqlext_test`, `wmi_test`, and
-`user_test` families, duplicate source IDs, unsupported Object `var_ref`, and
-source constructs without pinned defaults or mappings. All emitted resources
+retains six additional source-default holds. The hard-hold inventory is now
+classified as 167 formally deprecated source constructs (`accesstoken_test`,
+legacy `wmi_test`/`wmi_object`, and `user_test`), 113 owner-excluded
+`sqlext_test` Rules, 82 source-invalid Rules, 29 schema-mapping gaps, 9
+source-binding gaps, and 6 unsupported source constructs. All emitted resources
 that reached the writer passed the local native schema gate; held Rules are
 never passed as executable native output. This is a smoke measurement, not a
 qualification or performance claim. A worker-schedule determinism check on the
@@ -140,7 +141,9 @@ are not synthesized from native Assessments.
 
 The full 66-package reverse probe produced 66 well-formed and XCCDF-schema-valid
 XML documents, projecting 8,887 of 9,293 source Rules. No package was
-equivalent; 27 packages reported held Rule/group omissions, and every package
-reported that OVAL semantic reconstruction is outside this independent probe.
-Reverse XML remains a diagnostic and conformance probe, not a semantic or
-release-equivalence gate.
+equivalent: 27 packages are `unsupported` because held Rules/groups are
+omitted, while the remaining 39 are `expected-noninvertible`. The report now
+also identifies omitted Rule metadata, check content, Group metadata, Profile
+controls, Value content, and the intentionally absent OVAL semantic
+reconstruction. Reverse XML remains a diagnostic and conformance probe, not a
+semantic or release-equivalence gate.

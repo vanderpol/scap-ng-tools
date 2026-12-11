@@ -31,3 +31,30 @@ func TestValidateXCCDFRecordsSuccessfulExternalValidator(t *testing.T) {
 		t.Fatalf("validation=%#v", result)
 	}
 }
+
+func TestEquivalenceStatusSeparatesValidationAndLoss(t *testing.T) {
+	valid := &xccdfValidation{Status: "valid"}
+	if got := equivalenceStatus(valid, []issue{{Kind: "oval_semantics_not_reconstructed", Disposition: "unsupported"}}); got != "expected-noninvertible" {
+		t.Fatalf("expected noninvertible status=%q", got)
+	}
+	if got := equivalenceStatus(valid, []issue{{Kind: "source_rules_not_emitted", Disposition: "held"}}); got != "unsupported" {
+		t.Fatalf("unsupported status=%q", got)
+	}
+	if got := equivalenceStatus(&xccdfValidation{Status: "invalid"}, nil); got != "invalid" {
+		t.Fatalf("invalid status=%q", got)
+	}
+}
+
+func TestSourceNodeHelpersReadCompatibilityAST(t *testing.T) {
+	node := map[string]any{
+		"attributes": []any{map[string]any{"name": "idref", "value": "rule-1"}},
+		"children":   []any{map[string]any{"name": "description"}},
+	}
+	if got := sourceNodeAttribute(node, "idref"); got != "rule-1" {
+		t.Fatalf("idref=%q", got)
+	}
+	children := sourceNodeChildren(node)
+	if len(children) != 1 || children[0]["name"] != "description" {
+		t.Fatalf("children=%#v", children)
+	}
+}

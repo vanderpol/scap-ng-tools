@@ -42,6 +42,7 @@ type packageReport struct {
 	XMLWellFormed   bool             `json:"xml_well_formed"`
 	XCCDFValidation *xccdfValidation `json:"xccdf_validation,omitempty"`
 	Equivalent      bool             `json:"equivalent"`
+	Equivalence     string           `json:"equivalence"`
 	Issues          []issue          `json:"issues"`
 }
 
@@ -110,7 +111,7 @@ func probePackage(packageDir, output, validator string) (packageReport, error) {
 	var sidecar map[string]any
 	matches, _ := filepath.Glob(filepath.Join(packageDir, "compatibility", "xccdf-1.2", "metadata-*.json"))
 	if len(matches) == 0 {
-		return packageReport{Package: filepath.Base(packageDir), Equivalent: false, Issues: []issue{{Kind: "missing_sidecar", Detail: "no XCCDF compatibility sidecar", Disposition: "blocked"}}}, nil
+		return packageReport{Package: filepath.Base(packageDir), Equivalent: false, Equivalence: "unsupported", Issues: []issue{{Kind: "missing_sidecar", Detail: "no XCCDF compatibility sidecar", Disposition: "blocked"}}}, nil
 	}
 	sidecarBytes, err := os.ReadFile(matches[0])
 	if err != nil {
@@ -223,21 +224,7 @@ func probePackage(packageDir, output, validator string) (packageReport, error) {
 	if missingProfileSelections > 0 {
 		issues = append(issues, issue{Kind: "profile_selection_partial", Detail: fmt.Sprintf("%d source Profile selections refer to omitted items", missingProfileSelections), Disposition: "held"})
 	}
-	missingValueContent := 0
-	if values, ok := benchmark["values"].([]any); ok {
-		for _, rawValue := range values {
-			value, ok := rawValue.(map[string]any)
-			if !ok {
-				continue
-			}
-			if tree, ok := value["source_tree"].(map[string]any); !ok || tree["name"] != "Value" {
-				missingValueContent++
-			}
-		}
-	}
-	if missingValueContent > 0 {
-		issues = append(issues, issue{Kind: "value_content_partial", Detail: fmt.Sprintf("%d source Value declarations had no preserved source tree", missingValueContent), Disposition: "held"})
-	}
+	appendSourceProjectionIssues(&issues, benchmark, converted, emittedIDs)
 
 	issues = append(issues, issue{Kind: "oval_semantics_not_reconstructed", Detail: "The probe emits XCCDF check references but does not synthesize OVAL Definitions/Tests/Objects/States from native Assessments.", Disposition: "unsupported"})
 	var validation *xccdfValidation
@@ -257,7 +244,193 @@ func probePackage(packageDir, output, validator string) (packageReport, error) {
 			issues = append(issues, issue{Kind: "xccdf_schema_validation_" + validation.Status, Detail: detail, Disposition: disposition})
 		}
 	}
-	return packageReport{Package: name, SourceRules: len(rules), NativeRules: len(converted), EmittedRules: len(converted), XMLPath: xmlPath, XMLWellFormed: wellFormed, XCCDFValidation: validation, Equivalent: false, Issues: issues}, nil
+	equivalence := equivalenceStatus(validation, issues)
+	return packageReport{Package: name, SourceRules: len(rules), NativeRules: len(converted), EmittedRules: len(converted), XMLPath: xmlPath, XMLWellFormed: wellFormed, XCCDFValidation: validation, Equivalent: false, Equivalence: equivalence, Issues: issues}, nil
+}
+
+func equivalenceStatus(validation *xccdfValidation, issues []issue) string {
+	if validation != nil && validation.Status != "valid" {
+		return "invalid"
+	}
+	for _, item := range issues {
+		if item.Disposition == "held" || item.Disposition == "blocked" {
+			return "unsupported"
+		}
+	}
+	for _, item := range issues {
+		if item.Kind == "oval_semantics_not_reconstructed" ||
+			strings.HasSuffix(item.Kind, "_not_reconstructed") {
+			return "expected-noninvertible"
+		}
+	}
+	return "representable-but-normalized"
+}
+
+func appendSourceProjectionIssues(issues *[]issue, benchmark map[string]any, converted []map[string]any, emittedIDs map[string]bool) {
+	ruleCount, ruleNames, checkCount, checkNames := 0, map[string]bool{}, 0, map[string]bool{}
+	for _, rule := range converted {
+		tree, ok := rule["source_tree"].(map[string]any)
+		if !ok {
+			continue
+		}
+		metadata := false
+		for _, child := range sourceNodeChildren(tree) {
+			name, _ := child["name"].(string)
+			switch name {
+			case "title", "check":
+				if name != "check" {
+					continue
+				}
+				for _, nested := range sourceNodeChildren(child) {
+					nestedName, _ := nested["name"].(string)
+					if nestedName != "check-content-ref" {
+						checkCount++
+						checkNames[nestedName] = true
+					}
+				}
+			default:
+				metadata = true
+				ruleNames[name] = true
+			}
+		}
+		if metadata {
+			ruleCount++
+		}
+	}
+	if ruleCount > 0 {
+		*issues = append(*issues, issue{Kind: "rule_metadata_not_reconstructed", Detail: fmt.Sprintf("%d emitted source Rules contain metadata children omitted by the reverse surface projection (%s)", ruleCount, sortedNames(ruleNames)), Disposition: "unsupported"})
+	}
+	if checkCount > 0 {
+		*issues = append(*issues, issue{Kind: "check_content_not_reconstructed", Detail: fmt.Sprintf("%d source check child elements are not reconstructed from native Assessments (%s)", checkCount, sortedNames(checkNames)), Disposition: "unsupported"})
+	}
+
+	groupCount, groupNames := 0, map[string]bool{}
+	if groups, ok := benchmark["groups"].([]any); ok {
+		for _, raw := range groups {
+			group, ok := raw.(map[string]any)
+			if !ok {
+				continue
+			}
+			tree, ok := group["source_tree"].(map[string]any)
+			if !ok {
+				continue
+			}
+			metadata := false
+			for _, child := range sourceNodeChildren(tree) {
+				name, _ := child["name"].(string)
+				if name != "title" && name != "Rule" {
+					metadata = true
+					groupNames[name] = true
+				}
+			}
+			if metadata {
+				groupCount++
+			}
+		}
+	}
+	if groupCount > 0 {
+		*issues = append(*issues, issue{Kind: "group_metadata_not_reconstructed", Detail: fmt.Sprintf("%d source Groups contain children omitted by the reverse surface projection (%s)", groupCount, sortedNames(groupNames)), Disposition: "unsupported"})
+	}
+
+	profileCount, profileNames := 0, map[string]bool{}
+	if profiles, ok := benchmark["profiles"].([]any); ok {
+		for _, raw := range profiles {
+			profile, ok := raw.(map[string]any)
+			if !ok {
+				continue
+			}
+			tree, ok := profile["source_tree"].(map[string]any)
+			if !ok {
+				continue
+			}
+			metadata := false
+			for _, child := range sourceNodeChildren(tree) {
+				name, _ := child["name"].(string)
+				if name == "title" {
+					continue
+				}
+				if name == "select" && sourceNodeAttribute(child, "selected") == "true" && emittedIDs[sourceNodeAttribute(child, "idref")] {
+					continue
+				}
+				metadata = true
+				profileNames[name] = true
+			}
+			if metadata {
+				profileCount++
+			}
+		}
+	}
+	if profileCount > 0 {
+		*issues = append(*issues, issue{Kind: "profile_controls_not_reconstructed", Detail: fmt.Sprintf("%d source Profiles contain controls or metadata omitted by the reverse surface projection (%s)", profileCount, sortedNames(profileNames)), Disposition: "unsupported"})
+	}
+
+	valueCount, valueNames := 0, map[string]bool{}
+	if values, ok := benchmark["values"].([]any); ok {
+		for _, raw := range values {
+			value, ok := raw.(map[string]any)
+			if !ok {
+				continue
+			}
+			tree, ok := value["source_tree"].(map[string]any)
+			if !ok {
+				valueCount++
+				valueNames["source_tree"] = true
+				continue
+			}
+			metadata := false
+			for _, child := range sourceNodeChildren(tree) {
+				name, _ := child["name"].(string)
+				if name != "title" {
+					metadata = true
+					valueNames[name] = true
+				}
+			}
+			if metadata {
+				valueCount++
+			}
+		}
+	}
+	if valueCount > 0 {
+		*issues = append(*issues, issue{Kind: "value_content_not_reconstructed", Detail: fmt.Sprintf("%d source Value declarations contain content omitted by the reverse surface projection (%s)", valueCount, sortedNames(valueNames)), Disposition: "unsupported"})
+	}
+}
+
+func sourceNodeChildren(node map[string]any) []map[string]any {
+	var out []map[string]any
+	children, _ := node["children"].([]any)
+	for _, raw := range children {
+		if child, ok := raw.(map[string]any); ok {
+			out = append(out, child)
+		}
+	}
+	return out
+}
+
+func sourceNodeAttribute(node map[string]any, wanted string) string {
+	attrs, _ := node["attributes"].([]any)
+	for _, raw := range attrs {
+		attr, ok := raw.(map[string]any)
+		if !ok {
+			continue
+		}
+		name, _ := attr["name"].(string)
+		if name == wanted {
+			value, _ := attr["value"].(string)
+			return value
+		}
+	}
+	return ""
+}
+
+func sortedNames(names map[string]bool) string {
+	values := make([]string, 0, len(names))
+	for name := range names {
+		if name != "" {
+			values = append(values, name)
+		}
+	}
+	sort.Strings(values)
+	return strings.Join(values, ", ")
 }
 
 func validateXCCDF(path, validator string) *xccdfValidation {

@@ -545,11 +545,11 @@ Definitions/Tests/Objects/States are not synthesized from native Assessments and
 held source Rules cannot retain their Group memberships. This is conformance
 evidence, not runtime or semantic equivalence.
 
-Known remaining conversion holds include unmapped `accesstoken_test`,
-`sqlext_test`, `wmi_test`, and `user_test` families, duplicate source IDs,
-unsupported Object `var_ref`, source constructs without pinned defaults or
-mappings, and the separate need for complete normative source-language
-dispositions.
+Known remaining conversion holds include formally deprecated
+`accesstoken_test`, legacy `wmi_test`/`wmi_object`, and `user_test` families;
+owner-excluded `sqlext_test`; duplicate source IDs; unsupported Object
+`var_ref`; source constructs without pinned defaults or mappings; and the
+separate need for complete normative source-language dispositions.
 
 ### Hold disposition checkpoint
 
@@ -559,8 +559,11 @@ source/mapping decisions:
 
 - `sqlext_test` remains owner-excluded SQL content; it is not silently lowered
   as a generic capability.
-- `accesstoken_test`, legacy `wmi_test`, and `user_test` have no matching pinned
-  0.4.1 capability mapping and remain explicit representability holds.
+- `accesstoken_test`, legacy `wmi_test`/`wmi_object`, and `user_test` are
+  formally deprecated in the pinned OVAL 5.12.3 schemas; their replacements
+  have different source contracts, so they remain explicit
+  `deprecated-source-construct` holds rather than being guessed into a native
+  capability.
 - Missing `shell` values in `shellcommand_object` are source-invalid for the
   pinned OVAL schema: the element is `minOccurs=1`; prose describing a bash
   default does not authorize inventing a missing XML element.
