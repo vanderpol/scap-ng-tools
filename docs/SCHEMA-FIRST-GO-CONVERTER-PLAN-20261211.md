@@ -448,6 +448,8 @@ receipt, bounded memory.
   difference.
 - Run the independent reverse-XML conformance probe on the bounded
   representable subset.
+- Run the synthetic XCCDF 1.2 results-linkage probe with only `notchecked`
+  statuses; the production exporter remains an RI-owned separate tool.
 - Run identity/provenance audits across every emitted Benchmark and reference.
 - Run synthetic RI-result joins through the XCCDF 1.2 sidecar and validate the
   generated result XML, without claiming scanner execution equivalence.

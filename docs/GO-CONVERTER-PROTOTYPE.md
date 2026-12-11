@@ -188,6 +188,20 @@ produced approximately 776 MB of uncompressed output; per-Benchmark metadata
 is sharded, while compression and further scale optimization remain release
 holds.
 
+The independent synthetic XCCDF 1.2 results-linkage probe is also runnable
+against any output tree:
+
+```sh
+go run ./cmd/scapng-results-probe \
+  --input /tmp/scapng-go-prototype-full-20261213c \
+  --output /tmp/scapng-go-results-probe-20261213f \
+  --xccdf-validator /usr/bin/oscap
+```
+
+It emits only `notchecked` results and records missing native mappings. This is
+not an RI exporter or compliance result generator; its receipt is
+`docs/evidence/issue83/synthetic-results-probe-20261213.*`.
+
 The independent reverse probe is now runnable against any output tree:
 
 ```sh
