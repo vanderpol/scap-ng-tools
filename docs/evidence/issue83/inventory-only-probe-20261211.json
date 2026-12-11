@@ -1,6 +1,6 @@
 {
   "format": "scap-ng-tools/schema-first-go-inventory-receipt/1",
-  "converter_commit": "21923e9434cd68c4775a7f6b35a05fff36c13d8a",
+  "converter_commit": "ea3ff73",
   "input": "/home/u1239716047117002/Documents/scap-ng-vscode/.external/scap-content-library-q4/Current/U_Oracle_Linux_8_V2R10_STIG_SCAP_1-4_Benchmark-enhancedV20-signed.zip",
   "profile": {
     "schema_version": "0.4.1",
