@@ -210,6 +210,30 @@ func TestLowerObjectPreservesSourceTraversalDefaults(t *testing.T) {
 	}
 }
 
+func TestLowerObjectBehaviorsUsesHierarchyDepthWithoutRecurseVocabulary(t *testing.T) {
+	mapping := profile.Mapping{Capability: "windows.registry", Native: profile.NativeMapping{TraversalDefinition: "hierarchy_traversal"}}
+	out := map[string]any{}
+	err := lowerObjectBehaviors(&source.Node{Name: "behaviors", Attributes: []source.Attribute{{Name: "recurse_direction", Value: "down"}}}, mapping, out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	traversal, ok := out["traversal"].(map[string]any)
+	if !ok || traversal["max_depth"] != "unlimited" {
+		t.Fatalf("traversal=%#v", out["traversal"])
+	}
+	if _, exists := traversal["recurse"]; exists {
+		t.Fatalf("invented recurse token=%#v", traversal)
+	}
+}
+
+func TestLowerObjectBehaviorsHoldsMissingMappedRecurseDefault(t *testing.T) {
+	mapping := profile.Mapping{Capability: "independent.file", Native: profile.NativeMapping{TraversalDefinition: "file_traversal"}, MigrationCrosswalk: profile.MigrationCrosswalk{Traversal: map[string]string{"recurse.directories": "directories"}}}
+	out := map[string]any{}
+	if err := lowerObjectBehaviors(&source.Node{Name: "behaviors", Attributes: []source.Attribute{{Name: "recurse_direction", Value: "down"}}}, mapping, out); err == nil || !strings.Contains(err.Error(), "no pinned default traversal") {
+		t.Fatalf("err=%v", err)
+	}
+}
+
 func TestLowerObjectRejectsDeprecatedUpwardTraversal(t *testing.T) {
 	mapping := unixFileTraversalMapping()
 	object := &source.Node{Name: "file_object", Children: []*source.Node{{Name: "path", Text: "/etc"}, {Name: "behaviors", Attributes: []source.Attribute{{Name: "recurse_direction", Value: "up"}}}}}

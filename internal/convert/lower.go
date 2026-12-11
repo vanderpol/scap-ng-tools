@@ -1560,10 +1560,24 @@ func lowerObjectBehaviors(behaviors *source.Node, mapping profile.Mapping, out m
 				defaultRecurse = "junctions and directories"
 			}
 			target, exists := mapping.MigrationCrosswalk.Traversal["recurse."+defaultRecurse]
-			if !exists {
-				return fmt.Errorf("%s has no pinned default traversal for recurse=%q", mapping.Capability, defaultRecurse)
+			if exists {
+				traversal["recurse"] = target
+			} else {
+				// Hierarchical capabilities such as windows.registry model
+				// recursion through direction/depth only. When the canonical
+				// mapping has no recurse.* vocabulary, do not invent a file
+				// recursion token or turn an omitted OVAL default into a hold.
+				hasRecurseVocabulary := false
+				for key := range mapping.MigrationCrosswalk.Traversal {
+					if strings.HasPrefix(key, "recurse.") {
+						hasRecurseVocabulary = true
+						break
+					}
+				}
+				if hasRecurseVocabulary {
+					return fmt.Errorf("%s has no pinned default traversal for recurse=%q", mapping.Capability, defaultRecurse)
+				}
 			}
-			traversal["recurse"] = target
 		}
 		if _, ok := traversal["max_depth"]; !ok {
 			traversal["max_depth"] = "unlimited"
