@@ -17,14 +17,20 @@ import (
 )
 
 type Record struct {
-	SourceRuleID      string  `json:"source_rule_id"`
-	SourceBenchmarkID string  `json:"source_benchmark_id"`
-	Status            string  `json:"status"`
-	NativeID          *string `json:"native_id"`
-	AssessmentID      *string `json:"assessment_id,omitempty"`
-	NativeSHA256      string  `json:"native_sha256,omitempty"`
-	Reason            string  `json:"reason"`
-	HoldClass         string  `json:"hold_class,omitempty"`
+	SourceRuleID        string   `json:"source_rule_id"`
+	SourceBenchmarkID   string   `json:"source_benchmark_id"`
+	Status              string   `json:"status"`
+	NativeID            *string  `json:"native_id"`
+	AssessmentID        *string  `json:"assessment_id,omitempty"`
+	NativeSHA256        string   `json:"native_sha256,omitempty"`
+	Reason              string   `json:"reason"`
+	HoldClass           string   `json:"hold_class,omitempty"`
+	SourceCheckIDs      []string `json:"source_check_ids,omitempty"`
+	SourceDefinitionIDs []string `json:"source_definition_ids,omitempty"`
+	SourceTestIDs       []string `json:"source_test_ids,omitempty"`
+	SourceObjectIDs     []string `json:"source_object_ids,omitempty"`
+	SourceStateIDs      []string `json:"source_state_ids,omitempty"`
+	SourceVariableIDs   []string `json:"source_variable_ids,omitempty"`
 }
 type Sidecar struct {
 	Format           string                   `json:"format"`
@@ -215,7 +221,8 @@ func RunWithOptions(paths []string, schema profile.Loaded, out string, workers i
 						if id := lowered.NativeIDs[r.ID]; id != "" {
 							nativeID = &id
 						}
-						record := Record{SourceRuleID: r.ID, SourceBenchmarkID: b.ID, Status: lowered.Status, NativeID: nativeID, AssessmentID: assessmentID, NativeSHA256: nativeHash, Reason: lowered.Reason, HoldClass: holdClass(lowered.Status, lowered.Reason, deprecatedConstructs)}
+						refs := sourceRuleRefs(r, oval)
+						record := Record{SourceRuleID: r.ID, SourceBenchmarkID: b.ID, Status: lowered.Status, NativeID: nativeID, AssessmentID: assessmentID, NativeSHA256: nativeHash, Reason: lowered.Reason, HoldClass: holdClass(lowered.Status, lowered.Reason, deprecatedConstructs), SourceCheckIDs: refs.CheckIDs, SourceDefinitionIDs: refs.DefinitionIDs, SourceTestIDs: refs.TestIDs, SourceObjectIDs: refs.ObjectIDs, SourceStateIDs: refs.StateIDs, SourceVariableIDs: refs.VariableIDs}
 						benchmarkRecords = append(benchmarkRecords, record)
 						recs = append(recs, record)
 					}

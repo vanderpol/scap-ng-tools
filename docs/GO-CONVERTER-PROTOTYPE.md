@@ -87,7 +87,10 @@ structured fields for version, status/date, metadata, front matter, rear matter,
 notices, references, profiles, Groups, Values, Rules, checks, source hashes, and
 source-to-native linkage rows for Benchmark, Profile, Group, Value, Rule,
 check, Definition, Test, Object, State, Variable, and manual-questionnaire
-identities. Native linkage IDs are populated for the lowered Rule and its OVAL
+identities. Every Rule inventory record also carries a bounded, sorted source
+closure of check, Definition, Test, Object, State, and Variable IDs, including
+held Rules, so a hold is auditable without guessing from its diagnostic text.
+Native linkage IDs are populated for the lowered Rule and its OVAL
 Definition/Test/Object/State closure; the linkage status remains
 `converted_with_hold` because semantic equivalence and runtime qualification
 are not proved. Unlowered source entities remain explicitly `unmapped` or

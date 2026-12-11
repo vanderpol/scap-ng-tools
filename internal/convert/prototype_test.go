@@ -79,3 +79,52 @@ func TestSummarizeReportsExplicitHoldClasses(t *testing.T) {
 		t.Fatalf("hold counts=%#v", summary.HoldClassCounts)
 	}
 }
+
+func TestSourceRuleRefsPreserveBoundedOVALClosure(t *testing.T) {
+	pkg := source.Package{SourceTree: &source.Node{Name: "oval_definitions", Children: []*source.Node{
+		{Name: "definition", Attributes: []source.Attribute{{Name: "id", Value: "oval:def:1"}}, Children: []*source.Node{
+			{Name: "criteria", Children: []*source.Node{{Name: "criterion", Attributes: []source.Attribute{{Name: "test_ref", Value: "oval:test:1"}}}}},
+		}},
+		{Name: "shellcommand_test", Attributes: []source.Attribute{{Name: "id", Value: "oval:test:1"}}, Children: []*source.Node{
+			{Name: "object", Attributes: []source.Attribute{{Name: "object_ref", Value: "oval:obj:1"}}},
+			{Name: "state", Attributes: []source.Attribute{{Name: "state_ref", Value: "oval:state:1"}}},
+		}},
+		{Name: "shellcommand_object", Attributes: []source.Attribute{{Name: "id", Value: "oval:obj:1"}}, Children: []*source.Node{
+			{Name: "command", Attributes: []source.Attribute{{Name: "var_ref", Value: "oval:var:1"}}},
+			{Name: "set", Children: []*source.Node{{Name: "object_reference", Text: "oval:obj:1"}, {Name: "filter", Text: "oval:state:1"}}},
+		}},
+		{Name: "shellcommand_state", Attributes: []source.Attribute{{Name: "id", Value: "oval:state:1"}}},
+		{Name: "constant_variable", Attributes: []source.Attribute{{Name: "id", Value: "oval:var:1"}}},
+	}}}
+	refs := sourceRuleRefs(source.Rule{CheckRefs: []source.CheckRef{{System: "oval", Name: "oval:def:1"}}}, source.IndexOVAL(pkg))
+	if got, want := refs.CheckIDs, []string{"oval:def:1"}; !equalStrings(got, want) {
+		t.Fatalf("checks=%v want %v", got, want)
+	}
+	if got, want := refs.DefinitionIDs, []string{"oval:def:1"}; !equalStrings(got, want) {
+		t.Fatalf("definitions=%v want %v", got, want)
+	}
+	if got, want := refs.TestIDs, []string{"oval:test:1"}; !equalStrings(got, want) {
+		t.Fatalf("tests=%v want %v", got, want)
+	}
+	if got, want := refs.ObjectIDs, []string{"oval:obj:1"}; !equalStrings(got, want) {
+		t.Fatalf("objects=%v want %v", got, want)
+	}
+	if got, want := refs.StateIDs, []string{"oval:state:1"}; !equalStrings(got, want) {
+		t.Fatalf("states=%v want %v", got, want)
+	}
+	if got, want := refs.VariableIDs, []string{"oval:var:1"}; !equalStrings(got, want) {
+		t.Fatalf("variables=%v want %v", got, want)
+	}
+}
+
+func equalStrings(got, want []string) bool {
+	if len(got) != len(want) {
+		return false
+	}
+	for i := range got {
+		if got[i] != want[i] {
+			return false
+		}
+	}
+	return true
+}

@@ -561,7 +561,10 @@ The current pinned source crosswalk produced
 1,426 structural declarations, 42,567 grammar rows, and 1,017 top-level source
 features: 227 officially deprecated, 381 mapped-but-unproven, and 409 exact-
 mapping review holds. The matrix is source-grammar evidence only; it does not
-promote mappings into converter or RI proof.
+promote mappings into converter or RI proof. The converter now preserves a
+bounded source-graph identity closure on every Rule record, including held
+Rules, so each disposition can be joined to exact source Definition/Test/
+Object/State/Variable IDs.
 
 ### Hold disposition checkpoint
 
