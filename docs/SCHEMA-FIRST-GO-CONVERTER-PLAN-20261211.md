@@ -523,6 +523,34 @@ and #142) were closed with this disposition. The only remaining open PR is
 or deletion decision is recorded. Closing a PR does not imply that its
 implementation was correct or that its commits are reachable from `main`.
 
+## Latest implementation receipt (2026-12-11)
+
+The current Go vertical slice is on draft PR #149, branch
+`codex/schema-first-go-converter-plan-20261211`, based on Tools
+`origin/main@7d604c13fbc8ba8012bf4e193411144f73485909`. It consumes the pinned
+SCAP-NG 0.4.1 schema commit
+`2d983fcbd7b2367d567ca8ccc689a378d08905e4` and the Oracle Linux source ZIP
+SHA-256 `31ae6bb6d37920e2fac7451ff116719f87072132c1499a4af5c4def9c6b02d96`.
+
+The Oracle run produced 754 native documents for 376/378 Rules; the two
+remaining Rules are held because `variable_object` Object `var_ref` is absent
+from the pinned capability mapping. The full 66-package smoke produced 17,762
+native documents for 8,815/9,293 Rules, with 478 explicit holds. No held Rule
+is emitted as executable native content.
+
+The independent reverse probe, run with `/usr/bin/oscap` as an external
+validator, produced XCCDF-schema-valid XML for all 66 packages and projected
+8,815/9,293 Rules. It reports `equivalent: false` because OVAL
+Definitions/Tests/Objects/States are not synthesized from native Assessments and
+held source Rules cannot retain their Group memberships. This is conformance
+evidence, not runtime or semantic equivalence.
+
+Known remaining conversion holds include unmapped `accesstoken_test`,
+`sqlext_test`, `wmi_test`, and `user_test` families, duplicate source IDs,
+unsupported Object `var_ref`, source constructs without pinned defaults or
+mappings, and the separate need for complete normative source-language
+dispositions.
+
 ## Completion claims
 
 This plan is complete only when the implementation can show separate evidence

@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -25,15 +26,23 @@ type issue struct {
 	Disposition string `json:"disposition"`
 }
 
+type xccdfValidation struct {
+	Tool        string `json:"tool"`
+	Status      string `json:"status"`
+	ExitCode    int    `json:"exit_code,omitempty"`
+	Diagnostics string `json:"diagnostics,omitempty"`
+}
+
 type packageReport struct {
-	Package       string  `json:"package"`
-	SourceRules   int     `json:"source_rules"`
-	NativeRules   int     `json:"native_rules"`
-	EmittedRules  int     `json:"emitted_rules"`
-	XMLPath       string  `json:"xml_path"`
-	XMLWellFormed bool    `json:"xml_well_formed"`
-	Equivalent    bool    `json:"equivalent"`
-	Issues        []issue `json:"issues"`
+	Package         string           `json:"package"`
+	SourceRules     int              `json:"source_rules"`
+	NativeRules     int              `json:"native_rules"`
+	EmittedRules    int              `json:"emitted_rules"`
+	XMLPath         string           `json:"xml_path"`
+	XMLWellFormed   bool             `json:"xml_well_formed"`
+	XCCDFValidation *xccdfValidation `json:"xccdf_validation,omitempty"`
+	Equivalent      bool             `json:"equivalent"`
+	Issues          []issue          `json:"issues"`
 }
 
 type report struct {
@@ -45,6 +54,7 @@ type report struct {
 func main() {
 	input := flag.String("input", "", "converter output directory")
 	output := flag.String("output", "", "reverse XML output directory")
+	validator := flag.String("xccdf-validator", "", "optional XCCDF validator executable (for example /usr/bin/oscap)")
 	flag.Parse()
 	if *input == "" || *output == "" {
 		fmt.Fprintln(os.Stderr, "--input and --output are required")
@@ -70,7 +80,7 @@ func main() {
 	sort.Strings(packages)
 	result := report{Format: "scap-ng-tools/independent-reverse-xccdf-probe/1", Status: "incomplete"}
 	for _, packageDir := range packages {
-		p, err := probePackage(packageDir, *output)
+		p, err := probePackage(packageDir, *output, *validator)
 		if err != nil {
 			fatal(err)
 		}
@@ -96,7 +106,7 @@ func main() {
 	}
 }
 
-func probePackage(packageDir, output string) (packageReport, error) {
+func probePackage(packageDir, output, validator string) (packageReport, error) {
 	var sidecar map[string]any
 	matches, _ := filepath.Glob(filepath.Join(packageDir, "compatibility", "xccdf-1.2", "metadata-*.json"))
 	if len(matches) == 0 {
@@ -167,18 +177,111 @@ func probePackage(packageDir, output string) (packageReport, error) {
 	if len(converted) != len(rules) {
 		issues = append(issues, issue{Kind: "source_rules_not_emitted", Detail: fmt.Sprintf("%d of %d source Rules had no native Rule mapping", len(rules)-len(converted), len(rules)), Disposition: "held"})
 	}
-	if value, ok := sidecar["benchmark"].(map[string]any)["groups"]; ok && value != nil {
-		issues = append(issues, issue{Kind: "group_membership_not_reconstructed", Detail: "Group records are projected as empty Groups; source Rule membership is retained in the sidecar but not rebuilt", Disposition: "expected-noninvertible"})
+	emittedIDs := make(map[string]bool, len(converted))
+	for _, rule := range converted {
+		if id, ok := rule["id"].(string); ok {
+			emittedIDs[id] = true
+		}
 	}
-	if value, ok := sidecar["benchmark"].(map[string]any)["profiles"]; ok && value != nil {
-		issues = append(issues, issue{Kind: "profile_selection_partial", Detail: "Profile selections are projected only when their source Rule was converted", Disposition: "held"})
+	groups := groupsFromBenchmark(benchmark["groups"])
+	missingGroupMembers := 0
+	availableProfileIDs := make(map[string]bool, len(emittedIDs)+len(groups))
+	for id := range emittedIDs {
+		availableProfileIDs[id] = true
 	}
-	if value, ok := sidecar["benchmark"].(map[string]any)["values"]; ok && value != nil {
-		issues = append(issues, issue{Kind: "value_content_not_reconstructed", Detail: "Value declarations are not projected by this independent probe", Disposition: "expected-noninvertible"})
+	for _, group := range groups {
+		if id, ok := group["id"].(string); ok {
+			availableProfileIDs[id] = true
+		}
+		if ruleIDs, ok := group["rule_ids"].([]any); ok {
+			for _, rawID := range ruleIDs {
+				if id, ok := rawID.(string); ok && !emittedIDs[id] {
+					missingGroupMembers++
+				}
+			}
+		}
 	}
+	if missingGroupMembers > 0 {
+		issues = append(issues, issue{Kind: "group_membership_partial", Detail: fmt.Sprintf("%d source Group Rule memberships refer to held or omitted Rules", missingGroupMembers), Disposition: "held"})
+	}
+	missingProfileSelections := 0
+	if profiles, ok := benchmark["profiles"].([]any); ok {
+		for _, rawProfile := range profiles {
+			profile, ok := rawProfile.(map[string]any)
+			if !ok {
+				continue
+			}
+			if selected, ok := profile["selected_rule_ids"].([]any); ok {
+				for _, rawID := range selected {
+					if id, ok := rawID.(string); ok && !availableProfileIDs[id] {
+						missingProfileSelections++
+					}
+				}
+			}
+		}
+	}
+	if missingProfileSelections > 0 {
+		issues = append(issues, issue{Kind: "profile_selection_partial", Detail: fmt.Sprintf("%d source Profile selections refer to omitted items", missingProfileSelections), Disposition: "held"})
+	}
+	missingValueContent := 0
+	if values, ok := benchmark["values"].([]any); ok {
+		for _, rawValue := range values {
+			value, ok := rawValue.(map[string]any)
+			if !ok {
+				continue
+			}
+			if tree, ok := value["source_tree"].(map[string]any); !ok || tree["name"] != "Value" {
+				missingValueContent++
+			}
+		}
+	}
+	if missingValueContent > 0 {
+		issues = append(issues, issue{Kind: "value_content_partial", Detail: fmt.Sprintf("%d source Value declarations had no preserved source tree", missingValueContent), Disposition: "held"})
+	}
+
 	issues = append(issues, issue{Kind: "oval_semantics_not_reconstructed", Detail: "The probe emits XCCDF check references but does not synthesize OVAL Definitions/Tests/Objects/States from native Assessments.", Disposition: "unsupported"})
-	issues = append(issues, issue{Kind: "xccdf_schema_validation_unavailable", Detail: "The output is checked for XML well-formedness only; an authoritative XCCDF 1.2 XSD/Schematron was not supplied to this probe.", Disposition: "unqualified"})
-	return packageReport{Package: name, SourceRules: len(rules), NativeRules: len(converted), EmittedRules: len(converted), XMLPath: xmlPath, XMLWellFormed: wellFormed, Equivalent: false, Issues: issues}, nil
+	var validation *xccdfValidation
+	if validator == "" {
+		issues = append(issues, issue{Kind: "xccdf_schema_validation_unavailable", Detail: "The output is checked for XML well-formedness only; supply --xccdf-validator (for example /usr/bin/oscap) for independent XCCDF validation.", Disposition: "unqualified"})
+	} else {
+		validation = validateXCCDF(xmlPath, validator)
+		if validation.Status != "valid" {
+			detail := fmt.Sprintf("%s reported %s", validation.Tool, validation.Status)
+			if validation.Diagnostics != "" {
+				detail += ": " + validation.Diagnostics
+			}
+			disposition := "defect"
+			if validation.Status == "unavailable" {
+				disposition = "unqualified"
+			}
+			issues = append(issues, issue{Kind: "xccdf_schema_validation_" + validation.Status, Detail: detail, Disposition: disposition})
+		}
+	}
+	return packageReport{Package: name, SourceRules: len(rules), NativeRules: len(converted), EmittedRules: len(converted), XMLPath: xmlPath, XMLWellFormed: wellFormed, XCCDFValidation: validation, Equivalent: false, Issues: issues}, nil
+}
+
+func validateXCCDF(path, validator string) *xccdfValidation {
+	result := &xccdfValidation{Tool: validator, Status: "unavailable"}
+	cmd := exec.Command(validator, "xccdf", "validate", path)
+	output, err := cmd.CombinedOutput()
+	result.Diagnostics = truncateDiagnostics(strings.TrimSpace(string(output)))
+	if err == nil {
+		result.Status = "valid"
+		return result
+	}
+	if exitErr, ok := err.(*exec.ExitError); ok {
+		result.Status = "invalid"
+		result.ExitCode = exitErr.ExitCode()
+	}
+	return result
+}
+
+func truncateDiagnostics(value string) string {
+	const limit = 16384
+	if len(value) <= limit {
+		return value
+	}
+	return value[:limit] + "\n[diagnostics truncated]"
 }
 
 func emitBenchmark(enc *xml.Encoder, benchmark, sourceTree map[string]any, rules []map[string]any) error {
@@ -187,6 +290,12 @@ func emitBenchmark(enc *xml.Encoder, benchmark, sourceTree map[string]any, rules
 	start := xml.StartElement{Name: xml.Name{Space: xccdfNamespace, Local: "Benchmark"}, Attr: []xml.Attr{{Name: xml.Name{Local: "id"}, Value: id}}}
 	if version != "" {
 		start.Attr = append(start.Attr, xml.Attr{Name: xml.Name{Local: "version"}, Value: version})
+	}
+	if style, ok := benchmark["style"].(string); ok && style != "" {
+		start.Attr = append(start.Attr, xml.Attr{Name: xml.Name{Local: "style"}, Value: style})
+	}
+	if resolved, ok := benchmark["resolved"].(string); ok && resolved != "" {
+		start.Attr = append(start.Attr, xml.Attr{Name: xml.Name{Local: "resolved"}, Value: resolved})
 	}
 	if err := enc.EncodeToken(start); err != nil {
 		return err
@@ -214,6 +323,9 @@ func emitBenchmark(enc *xml.Encoder, benchmark, sourceTree map[string]any, rules
 	if err := emitNodeList(enc, benchmark["references"]); err != nil {
 		return err
 	}
+	if err := emitNodeList(enc, benchmark["platforms"]); err != nil {
+		return err
+	}
 	if versionValue, ok := benchmark["version_value"].(string); ok && versionValue != "" {
 		if err := enc.EncodeElement(versionValue, xml.StartElement{Name: xml.Name{Space: xccdfNamespace, Local: "version"}}); err != nil {
 			return err
@@ -228,18 +340,34 @@ func emitBenchmark(enc *xml.Encoder, benchmark, sourceTree map[string]any, rules
 			emittedRuleIDs[id] = true
 		}
 	}
+	for _, group := range groupsFromBenchmark(benchmark["groups"]) {
+		if id, ok := group["id"].(string); ok {
+			emittedRuleIDs[id] = true
+		}
+	}
 	if err := emitProfiles(enc, benchmark["profiles"], emittedRuleIDs); err != nil {
 		return err
 	}
 	if err := emitValues(enc, benchmark["values"]); err != nil {
 		return err
 	}
+	rulesByID := make(map[string]map[string]any, len(rules))
+	for _, rule := range rules {
+		if id, ok := rule["id"].(string); ok {
+			rulesByID[id] = rule
+		}
+	}
+	groupedRuleIDs := map[string]bool{}
 	for _, group := range groupsFromBenchmark(benchmark["groups"]) {
-		if err := emitGroup(enc, group); err != nil {
+		if err := emitGroup(enc, group, rulesByID, groupedRuleIDs); err != nil {
 			return err
 		}
 	}
 	for _, rule := range rules {
+		id, _ := rule["id"].(string)
+		if groupedRuleIDs[id] {
+			continue
+		}
 		if err := emitRule(enc, rule); err != nil {
 			return err
 		}
@@ -361,7 +489,7 @@ func groupsFromBenchmark(value any) []map[string]any {
 	return out
 }
 
-func emitGroup(enc *xml.Encoder, group map[string]any) error {
+func emitGroup(enc *xml.Encoder, group map[string]any, rulesByID map[string]map[string]any, groupedRuleIDs map[string]bool) error {
 	id, _ := group["id"].(string)
 	start := xml.StartElement{Name: xml.Name{Space: xccdfNamespace, Local: "Group"}, Attr: []xml.Attr{{Name: xml.Name{Local: "id"}, Value: id}}}
 	if err := enc.EncodeToken(start); err != nil {
@@ -373,17 +501,44 @@ func emitGroup(enc *xml.Encoder, group map[string]any) error {
 			return err
 		}
 	}
+	if ruleIDs, ok := group["rule_ids"].([]any); ok {
+		for _, rawID := range ruleIDs {
+			ruleID, ok := rawID.(string)
+			if !ok || groupedRuleIDs[ruleID] {
+				continue
+			}
+			if rule := rulesByID[ruleID]; rule != nil {
+				if err := emitRule(enc, rule); err != nil {
+					return err
+				}
+				groupedRuleIDs[ruleID] = true
+			}
+		}
+	}
 	return enc.EncodeToken(start.End())
 }
 
 func emitSourceChildren(enc *xml.Encoder, parent map[string]any, wanted string) error {
+	parentName, _ := parent["name"].(string)
 	children, _ := parent["children"].([]any)
+	if parentName == "Benchmark" {
+		for _, raw := range children {
+			child, ok := raw.(map[string]any)
+			if !ok || child["name"] != wanted {
+				continue
+			}
+			if err := emitNode(enc, child); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
 	for _, raw := range children {
 		child, ok := raw.(map[string]any)
-		if !ok || child["name"] != wanted {
+		if !ok {
 			continue
 		}
-		if err := emitNode(enc, child); err != nil {
+		if err := emitSourceChildren(enc, child, wanted); err != nil {
 			return err
 		}
 	}
@@ -410,7 +565,11 @@ func emitNode(enc *xml.Encoder, node map[string]any) error {
 	if name == "" {
 		return nil
 	}
-	start := xml.StartElement{Name: xml.Name{Space: xccdfNamespace, Local: name}}
+	namespace, _ := node["namespace"].(string)
+	if namespace == "" {
+		namespace = xccdfNamespace
+	}
+	start := xml.StartElement{Name: xml.Name{Space: namespace, Local: name}}
 	if attrs, ok := node["attributes"].([]any); ok {
 		for _, raw := range attrs {
 			attr, ok := raw.(map[string]any)
@@ -420,7 +579,8 @@ func emitNode(enc *xml.Encoder, node map[string]any) error {
 			attributeName, _ := attr["name"].(string)
 			attributeValue, _ := attr["value"].(string)
 			if attributeName != "" {
-				start.Attr = append(start.Attr, xml.Attr{Name: xml.Name{Local: attributeName}, Value: attributeValue})
+				attributeNamespace, _ := attr["namespace"].(string)
+				start.Attr = append(start.Attr, xml.Attr{Name: xml.Name{Space: attributeNamespace, Local: attributeName}, Value: attributeValue})
 			}
 		}
 	}
@@ -475,28 +635,52 @@ func emitRule(enc *xml.Encoder, rule map[string]any) error {
 		}
 	}
 	if refs, ok := rule["check_refs"].([]any); ok && len(refs) > 0 {
-		check := xml.StartElement{Name: xml.Name{Space: xccdfNamespace, Local: "check"}}
-		if err := enc.EncodeToken(check); err != nil {
-			return err
-		}
+		type checkKey struct{ system, selector string }
+		groups := make(map[checkKey][]map[string]any)
+		order := make([]checkKey, 0)
 		for _, raw := range refs {
-			if m, ok := raw.(map[string]any); ok {
-				attrs := []xml.Attr{}
-				for _, a := range []struct{ key, name string }{{"system", "system"}, {"selector", "selector"}, {"name", "name"}, {"href", "href"}} {
+			m, ok := raw.(map[string]any)
+			if !ok {
+				continue
+			}
+			key := checkKey{}
+			key.system, _ = m["system"].(string)
+			key.selector, _ = m["selector"].(string)
+			if _, exists := groups[key]; !exists {
+				order = append(order, key)
+			}
+			groups[key] = append(groups[key], m)
+		}
+		for _, key := range order {
+			attrs := []xml.Attr{}
+			if key.system != "" {
+				attrs = append(attrs, xml.Attr{Name: xml.Name{Local: "system"}, Value: key.system})
+			}
+			if key.selector != "" {
+				attrs = append(attrs, xml.Attr{Name: xml.Name{Local: "selector"}, Value: key.selector})
+			}
+			check := xml.StartElement{Name: xml.Name{Space: xccdfNamespace, Local: "check"}, Attr: attrs}
+			if err := enc.EncodeToken(check); err != nil {
+				return err
+			}
+			for _, m := range groups[key] {
+				refAttrs := []xml.Attr{}
+				for _, a := range []struct{ key, name string }{{"name", "name"}, {"href", "href"}} {
 					if value, ok := m[a.key].(string); ok && value != "" {
-						attrs = append(attrs, xml.Attr{Name: xml.Name{Local: a.name}, Value: value})
+						refAttrs = append(refAttrs, xml.Attr{Name: xml.Name{Local: a.name}, Value: value})
 					}
 				}
-				if err := enc.EncodeToken(xml.StartElement{Name: xml.Name{Space: xccdfNamespace, Local: "check-content-ref"}, Attr: attrs}); err != nil {
+				ref := xml.StartElement{Name: xml.Name{Space: xccdfNamespace, Local: "check-content-ref"}, Attr: refAttrs}
+				if err := enc.EncodeToken(ref); err != nil {
 					return err
 				}
-				if err := enc.EncodeToken(xml.EndElement{Name: xml.Name{Space: xccdfNamespace, Local: "check-content-ref"}}); err != nil {
+				if err := enc.EncodeToken(ref.End()); err != nil {
 					return err
 				}
 			}
-		}
-		if err := enc.EncodeToken(check.End()); err != nil {
-			return err
+			if err := enc.EncodeToken(check.End()); err != nil {
+				return err
+			}
 		}
 	}
 	return enc.EncodeToken(start.End())

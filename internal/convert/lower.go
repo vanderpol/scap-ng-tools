@@ -1332,6 +1332,9 @@ func lowerObjectSeen(object *source.Node, mapping profile.Mapping, index source.
 			value, err = variables.reference(ref)
 		} else {
 			value, err = typedLiteral(source.NodeText(child), source.AttributeValue(child, "datatype"))
+			if err == nil {
+				value, err = mappedSelectorValue(mapping, name, value)
+			}
 		}
 		if err != nil {
 			return nil, fmt.Errorf("OVAL Object field %q: %w", name, err)
@@ -1341,6 +1344,7 @@ func lowerObjectSeen(object *source.Node, mapping profile.Mapping, index source.
 			op = "equals"
 		}
 		op = mappedOperation(mapping, op)
+		op = normalizeSelectorOperation(mapping, name, op)
 		if op == "" {
 			return nil, fmt.Errorf("OVAL Object field %q has unsupported operation", name)
 		}
@@ -1633,6 +1637,9 @@ func lowerStateWithResolverMode(state *source.Node, mapping profile.Mapping, var
 			value, err = variables.reference(ref)
 		} else {
 			value, err = typedLiteral(source.NodeText(child), source.AttributeValue(child, "datatype"))
+			if err == nil {
+				value, err = mappedStateValue(mapping, child.Name, value)
+			}
 		}
 		if err != nil {
 			return nil, fmt.Errorf("OVAL State field %q: %w", child.Name, err)
@@ -1643,6 +1650,7 @@ func lowerStateWithResolverMode(state *source.Node, mapping profile.Mapping, var
 			operation = "equals"
 		}
 		op := mappedOperation(mapping, operation)
+		op = normalizeStateOperation(mapping, child.Name, op)
 		if op == "" {
 			return nil, fmt.Errorf("OVAL State field %q has unsupported operation %q", child.Name, operation)
 		}
@@ -1674,6 +1682,53 @@ func lowerStateWithResolverMode(state *source.Node, mapping profile.Mapping, var
 		out[target] = predicate
 	}
 	return out, nil
+}
+
+func mappedSelectorValue(mapping profile.Mapping, field string, value any) (any, error) {
+	return mappedCapabilityValue(mapping, field, value, mapping.Native.SelectorValueCrosswalk)
+}
+
+func mappedStateValue(mapping profile.Mapping, field string, value any) (any, error) {
+	return mappedCapabilityValue(mapping, field, value, mapping.Native.StateValueCrosswalk)
+}
+
+func mappedCapabilityValue(mapping profile.Mapping, field string, value any, crosswalk map[string]string) (any, error) {
+	literal, ok := value.(string)
+	if !ok {
+		return value, nil
+	}
+	mapName := field
+	if mappedName := crosswalk[field]; mappedName != "" {
+		mapName = mappedName
+	}
+	values := mapping.MigrationCrosswalk.ValueMaps[mapName]
+	if len(values) == 0 {
+		return value, nil
+	}
+	mapped, ok := values[literal]
+	if !ok {
+		return nil, fmt.Errorf("source value %q for field %q is absent from pinned %s crosswalk", literal, field, mapName)
+	}
+	if strings.Contains(mapped, "variable_reference_artifact") {
+		return nil, fmt.Errorf("source value %q for field %q is a non-native variable-reference artifact", literal, field)
+	}
+	return mapped, nil
+}
+
+func normalizeSelectorOperation(mapping profile.Mapping, field, operation string) string {
+	if operation == "case_insensitive_equals" && len(mapping.Native.SelectorValueEnums[field]) > 0 {
+		// The schema-owned enum crosswalk canonicalizes the source value before
+		// comparison; enum equality is therefore the native operation.
+		return "equals"
+	}
+	return operation
+}
+
+func normalizeStateOperation(mapping profile.Mapping, field, operation string) string {
+	if operation == "case_insensitive_equals" && len(mapping.Native.StateValueEnums[field]) > 0 {
+		return "equals"
+	}
+	return operation
 }
 
 func mappedCheck(mapping profile.Mapping, check, defaultValue string) string {

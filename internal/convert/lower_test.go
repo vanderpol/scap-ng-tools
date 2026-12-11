@@ -327,3 +327,30 @@ func TestLowerStateFilterUsesOVALDefaultAndConjoinsFields(t *testing.T) {
 		}
 	}
 }
+
+func TestLowerObjectUsesSchemaValueCrosswalkAndEnumOperation(t *testing.T) {
+	mapping := profile.Mapping{
+		Native: profile.NativeMapping{
+			SelectorMap:            map[string]string{"hive": "hive"},
+			SelectorValueCrosswalk: map[string]string{"hive": "hive"},
+			SelectorValueEnums:     map[string][]string{"hive": {"local_machine"}},
+		},
+		MigrationCrosswalk: profile.MigrationCrosswalk{
+			ValueMaps: map[string]map[string]string{"hive": {"HKEY_LOCAL_MACHINE": "local_machine"}},
+			Operation: map[string]string{"case insensitive equals": "case_insensitive_equals"},
+		},
+	}
+	object, err := lowerObject(&source.Node{Name: "registry_object", Children: []*source.Node{{
+		Name: "hive", Text: "HKEY_LOCAL_MACHINE", Attributes: []source.Attribute{{Name: "operation", Value: "case insensitive equals"}},
+	}}}, mapping)
+	if err != nil {
+		t.Fatal(err)
+	}
+	predicate := object["hive"].(map[string]any)
+	if predicate["equals"] != "local_machine" {
+		t.Fatalf("crosswalked registry selector=%#v", object)
+	}
+	if _, invalid := predicate["case_insensitive_equals"]; invalid {
+		t.Fatalf("enum selector retained invalid native operation=%#v", object)
+	}
+}

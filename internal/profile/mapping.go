@@ -1,5 +1,7 @@
 package profile
 
+import "encoding/json"
+
 // Mapping is the schema-owned source-to-native capability contract.  The
 // converter consumes this data; it does not maintain a second capability
 // registry in Go.
@@ -30,6 +32,10 @@ type NativeMapping struct {
 	UsesFileTraversal          bool                 `json:"uses_file_traversal"`
 	TraversalDefinition        string               `json:"traversal_definition"`
 	PostAlignmentReady         bool                 `json:"post_alignment_ready"`
+	SelectorValueCrosswalk     map[string]string    `json:"selector_value_crosswalk"`
+	StateValueCrosswalk        map[string]string    `json:"state_value_crosswalk"`
+	SelectorValueEnums         map[string][]string  `json:"selector_value_enums"`
+	StateValueEnums            map[string][]string  `json:"state_value_enums"`
 }
 
 type Parameter struct {
@@ -54,4 +60,35 @@ type MigrationCrosswalk struct {
 	Datatype             map[string]string `json:"datatype"`
 	Deprecated           map[string]string `json:"deprecated"`
 	MaterializedDefaults map[string]any    `json:"materialized_defaults"`
+	// ValueMaps captures schema-owned source enum/value crosswalks whose keys
+	// are capability-specific (for example hive or registry_type). The
+	// converter must consume these maps rather than hard-code source tokens.
+	ValueMaps map[string]map[string]string `json:"-"`
+}
+
+// UnmarshalJSON retains arbitrary string-to-string value crosswalks in the
+// migration contract. The canonical mappings intentionally use capability-
+// specific names, so a fixed Go field list would silently discard new schema
+// vocabulary. Non-string/object metadata remains available through the typed
+// fields above and is not treated as a value map.
+func (m *MigrationCrosswalk) UnmarshalJSON(data []byte) error {
+	type plain MigrationCrosswalk
+	var decoded plain
+	if err := json.Unmarshal(data, &decoded); err != nil {
+		return err
+	}
+	var raw map[string]json.RawMessage
+	if err := json.Unmarshal(data, &raw); err != nil {
+		return err
+	}
+	valueMaps := make(map[string]map[string]string)
+	for key, item := range raw {
+		var values map[string]string
+		if err := json.Unmarshal(item, &values); err == nil && values != nil {
+			valueMaps[key] = values
+		}
+	}
+	*m = MigrationCrosswalk(decoded)
+	m.ValueMaps = valueMaps
+	return nil
 }
