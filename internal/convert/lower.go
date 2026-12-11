@@ -81,7 +81,7 @@ func lowerManualRule(pkg source.Package, benchmark source.Benchmark, rule source
 	sum := sha256.Sum256(canonical)
 	result.Document.DocumentSHA256 = hex.EncodeToString(sum[:])
 	ruleID := stableNativeID("rule", rule.ID, "")
-	ruleDocument, err := makeNativeRule(rule, ruleID, assessmentID, pkg.SourceSHA256)
+	ruleDocument, err := makeNativeRule(rule, ruleID, assessmentID, pkg.SourceSHA256, nil)
 	if err != nil {
 		return held(result, err.Error())
 	}
@@ -93,7 +93,7 @@ func lowerManualRule(pkg source.Package, benchmark source.Benchmark, rule source
 	return result
 }
 
-func makeNativeRule(rule source.Rule, ruleID, assessmentID, sourceHash string) (*NativeDocument, error) {
+func makeNativeRule(rule source.Rule, ruleID, assessmentID, sourceHash string, inputBindings map[string]string) (*NativeDocument, error) {
 	version := rule.Version
 	if version == "" {
 		version = "1"
@@ -107,17 +107,56 @@ func makeNativeRule(rule source.Rule, ruleID, assessmentID, sourceHash string) (
 		weight = parsed
 	}
 	choice := map[string]any{"assessment": assessmentID}
-	document := map[string]any{"rule": map[string]any{
+	if len(inputBindings) > 0 {
+		inputs := map[string]any{}
+		for inputName, parameterID := range inputBindings {
+			inputs[inputName] = map[string]any{"parameter": parameterID}
+		}
+		choice["inputs"] = inputs
+	}
+	ruleValue := map[string]any{
 		"id": ruleID, "version": version, "title": firstTitle(rule.Titles), "severity": rule.Severity,
 		"role": rule.Role, "weight": weight, "requires": []any{}, "conflicts": []any{}, "parameters": map[string]any{},
 		"assessment_choices": map[string]any{"source": choice}, "default_assessment_choice": "source",
-	}}
-	if document["rule"].(map[string]any)["severity"] == "" {
-		document["rule"].(map[string]any)["severity"] = "unknown"
 	}
-	if document["rule"].(map[string]any)["role"] == "" {
-		document["rule"].(map[string]any)["role"] = "full"
+	if ruleValue["severity"] == "" {
+		ruleValue["severity"] = "unknown"
 	}
+	if ruleValue["role"] == "" {
+		ruleValue["role"] = "full"
+	}
+	// These fields are native Rule policy, not scanner evidence. Preserve the
+	// source-facing XCCDF content in the canonical fields while retaining the
+	// exact source tree in the compatibility sidecar.
+	if tree := rule.SourceTree; tree != nil {
+		if description := source.Child(tree, "description"); description != nil {
+			ruleValue["discussion"] = deepNodeText(description)
+		}
+		if rationale := source.Child(tree, "rationale"); rationale != nil {
+			ruleValue["rationale"] = deepNodeText(rationale)
+		}
+		if identifiers := nodeValues(source.Children(tree, "ident")); len(identifiers) > 0 {
+			ruleValue["identifiers"] = identifiers
+		}
+		if references := nodeValues(source.Children(tree, "reference")); len(references) > 0 {
+			ruleValue["references"] = references
+		}
+		if warnings := nodeValues(source.Children(tree, "warning")); len(warnings) > 0 {
+			ruleValue["warnings"] = warnings
+		}
+		fix, fixtext := source.Child(tree, "fix"), source.Child(tree, "fixtext")
+		if fix != nil || fixtext != nil {
+			remediation := map[string]any{}
+			if fix != nil {
+				remediation["fix"] = nodeValue(fix)
+			}
+			if fixtext != nil {
+				remediation["fixtext"] = nodeValue(fixtext)
+			}
+			ruleValue["remediation"] = remediation
+		}
+	}
+	document := map[string]any{"rule": ruleValue}
 	canonical, err := json.Marshal(document)
 	if err != nil {
 		return nil, err
@@ -131,10 +170,118 @@ func makeNativeBenchmark(benchmark source.Benchmark, sourceHash string, nativeID
 	if benchmarkID == "" {
 		return nil, fmt.Errorf("source Benchmark has no id")
 	}
+	nativeIDs[benchmarkID] = benchmarkID
 	rules := make([]any, 0, len(benchmark.Rules))
 	for _, rule := range benchmark.Rules {
 		if id := nativeIDs[rule.ID]; id != "" {
 			rules = append(rules, id)
+		}
+	}
+	groups := nativeBenchmarkGroups(benchmark, nativeIDs)
+	profiles := nativeBenchmarkProfiles(benchmark, nativeIDs)
+	parameters := nativeBenchmarkParameters(benchmark, nativeIDs)
+	platform, applicability, err := nativeBenchmarkPlatform(benchmark, sourceHash)
+	if err != nil {
+		return nil, err
+	}
+	if len(benchmark.Platforms) > 0 {
+		if idref := source.AttributeValue(benchmark.Platforms[0], "idref"); idref != "" {
+			if expression, ok := platform["applicability"].(map[string]any); ok {
+				if condition, ok := expression["condition"].(string); ok {
+					nativeIDs[idref] = condition
+				}
+			}
+		}
+	}
+	applicabilityCatalog := "source-xccdf-1.2"
+	if applicability != nil {
+		applicabilityCatalog = stableNativeID("applicability", benchmarkID, "-catalog")
+	}
+	version := map[string]any{"attribute": benchmark.Version, "value": benchmark.VersionValue}
+	document := map[string]any{"benchmark": map[string]any{
+		"id": benchmarkID, "ng_schema_version": "0.4.1", "use_case": "compliance",
+		"title": textValues(benchmark.Titles), "description": benchmarkDescription(benchmark),
+		"language": nil, "status": statusValues(benchmark.Statuses), "version": version,
+		"metadata": map[string]any{"source_nodes": nodeValues(benchmark.Metadata)}, "notices": nodeValues(benchmark.Notices),
+		"front_matter": contentValues(benchmark.FrontMatter), "rear_matter": contentValues(benchmark.RearMatter),
+		"references": nodeValues(benchmark.References), "text_blocks": []any{},
+		"platform":              platform,
+		"applicability_catalog": applicabilityCatalog, "scoring": []any{}, "parameters": parameters,
+		"default_selection": true, "groups": groups, "profiles": profiles, "rules": rules,
+		"assessment_specifications": assessmentSpecifications(hasAutomatedAssessments),
+	}}
+	canonical, err := json.Marshal(document)
+	if err != nil {
+		return nil, fmt.Errorf("marshal native Benchmark for hashing: %w", err)
+	}
+	sum := sha256.Sum256(canonical)
+	return &NativeDocument{Kind: "benchmark", Path: "benchmarks/" + stableNativeID("benchmark", benchmarkID, "") + ".json", SourceRule: "", SourceHash: sourceHash, DocumentSHA256: hex.EncodeToString(sum[:]), Document: document}, nil
+}
+
+func nativeBenchmarkPlatform(benchmark source.Benchmark, sourceHash string) (map[string]any, *NativeDocument, error) {
+	platformID := benchmark.ID + "-platform"
+	platformTitle := firstTitle(benchmark.Titles)
+	if len(benchmark.Platforms) == 0 {
+		return map[string]any{"id": platformID, "title": platformTitle}, nil, nil
+	}
+	platform := benchmark.Platforms[0]
+	idref := source.AttributeValue(platform, "idref")
+	if idref == "" {
+		return nil, nil, fmt.Errorf("Benchmark platform has no idref")
+	}
+	platformID = idref
+	if title := deepNodeText(platform); title != "" {
+		platformTitle = title
+	}
+	result := map[string]any{"id": platformID, "title": platformTitle}
+	if !strings.HasPrefix(strings.ToLower(idref), "cpe:/") && !strings.HasPrefix(strings.ToLower(idref), "cpe:2.3:") {
+		return result, nil, nil
+	}
+	binding := "cpe_uri_2_2"
+	if strings.HasPrefix(strings.ToLower(idref), "cpe:2.3:") {
+		binding = "cpe_formatted_string_2_3"
+	}
+	platformData, err := json.Marshal(platform)
+	if err != nil {
+		return nil, nil, fmt.Errorf("marshal source platform %q: %w", idref, err)
+	}
+	platformSum := sha256.Sum256(platformData)
+	platformSHA := hex.EncodeToString(platformSum[:])
+	conditionID := stableNativeID("cpe-condition", idref, "")
+	conditionSource := map[string]any{"kind": "cpe_platform", "id": idref, "idref": idref, "sha256": platformSHA}
+	if benchmark.SourceTree != nil {
+		if specification := source.Child(benchmark.SourceTree, "platform-specification"); specification != nil {
+			conditionSource["cpe_expression"] = nodeValue(specification)
+		}
+	}
+	condition := map[string]any{"source": conditionSource}
+	catalogID := stableNativeID("applicability", benchmark.ID, "-catalog")
+	appDocument := map[string]any{"applicability": map[string]any{"id": catalogID, "conditions": map[string]any{conditionID: condition}}}
+	appCanonical, err := json.Marshal(appDocument)
+	if err != nil {
+		return nil, nil, fmt.Errorf("marshal applicability catalog: %w", err)
+	}
+	appSum := sha256.Sum256(appCanonical)
+	appNative := &NativeDocument{Kind: "applicability", Path: "applicability/" + catalogID + ".json", SourceHash: sourceHash, DocumentSHA256: hex.EncodeToString(appSum[:]), Document: appDocument}
+	result["applicability"] = map[string]any{"condition": conditionID}
+	result["expected_cpe_identities"] = []any{map[string]any{"value": idref, "binding": binding, "source": map[string]any{"kind": "cpe_platform", "id": idref, "idref": idref, "sha256": platformSHA}}}
+	return result, appNative, nil
+}
+
+func makeNativeApplicability(benchmark source.Benchmark, sourceHash string) (*NativeDocument, error) {
+	_, applicability, err := nativeBenchmarkPlatform(benchmark, sourceHash)
+	return applicability, err
+}
+
+func nativeBenchmarkGroups(benchmark source.Benchmark, nativeIDs map[string]string) []any {
+	if benchmark.SourceTree != nil {
+		rawGroups := source.Children(benchmark.SourceTree, "Group")
+		if len(rawGroups) > 0 {
+			groups := make([]any, 0, len(rawGroups))
+			for _, group := range rawGroups {
+				groups = append(groups, nativeBenchmarkGroup(group, nativeIDs))
+			}
+			return groups
 		}
 	}
 	groups := make([]any, 0, len(benchmark.Groups))
@@ -149,8 +296,44 @@ func makeNativeBenchmark(benchmark source.Benchmark, sourceHash string, nativeID
 		}
 		groups = append(groups, map[string]any{"id": id, "title": nullableString(group.Title), "groups": []any{}, "rules": groupRules})
 	}
+	return groups
+}
+
+func nativeBenchmarkGroup(group *source.Node, nativeIDs map[string]string) map[string]any {
+	sourceID := source.AttributeValue(group, "id")
+	id := stableNativeID("group", sourceID, "")
+	nativeIDs[sourceID] = id
+	groupRules := make([]any, 0)
+	for _, rule := range source.Children(group, "Rule") {
+		if nativeID := nativeIDs[source.AttributeValue(rule, "id")]; nativeID != "" {
+			groupRules = append(groupRules, nativeID)
+		}
+	}
+	children := make([]any, 0)
+	for _, child := range source.Children(group, "Group") {
+		children = append(children, nativeBenchmarkGroup(child, nativeIDs))
+	}
+	result := map[string]any{"id": id, "title": nullableString(deepNodeText(source.Child(group, "title"))), "groups": children, "rules": groupRules}
+	if description := source.Child(group, "description"); description != nil {
+		result["description"] = deepNodeText(description)
+	}
+	return result
+}
+
+func nativeBenchmarkProfiles(benchmark source.Benchmark, nativeIDs map[string]string) []any {
+	if benchmark.SourceTree != nil {
+		rawProfiles := source.Children(benchmark.SourceTree, "Profile")
+		if len(rawProfiles) > 0 {
+			profiles := make([]any, 0, len(rawProfiles))
+			for _, profile := range rawProfiles {
+				profiles = append(profiles, nativeBenchmarkProfile(profile, benchmark, nativeIDs))
+			}
+			return profiles
+		}
+	}
 	profiles := make([]any, 0, len(benchmark.Profiles))
 	for _, profile := range benchmark.Profiles {
+		nativeIDs[profile.ID] = profile.ID
 		selected := make([]any, 0, len(profile.SelectedRuleIDs))
 		for _, sourceRuleID := range profile.SelectedRuleIDs {
 			if id := nativeIDs[sourceRuleID]; id != "" {
@@ -158,12 +341,53 @@ func makeNativeBenchmark(benchmark source.Benchmark, sourceHash string, nativeID
 			}
 		}
 		profiles = append(profiles, map[string]any{
-			"id":             profile.ID,
-			"title":          nullableString(profile.Title),
-			"description":    nil,
-			"disabled_rules": []any{},
-			"parameters":     map[string]any{"selected_rules": selected},
+			"id": profile.ID, "title": nullableString(profile.Title), "description": nil,
+			"disabled_rules": []any{}, "parameters": map[string]any{"selected_rules": selected},
 		})
+	}
+	return profiles
+}
+
+func nativeBenchmarkProfile(profile *source.Node, benchmark source.Benchmark, nativeIDs map[string]string) map[string]any {
+	profileID := source.AttributeValue(profile, "id")
+	nativeIDs[profileID] = profileID
+	disabled := make([]any, 0)
+	selects := make([]any, 0)
+	for _, selection := range source.Children(profile, "select") {
+		ruleID := source.AttributeValue(selection, "idref")
+		selected := !strings.EqualFold(source.AttributeValue(selection, "selected"), "false")
+		selects = append(selects, nodeValue(selection))
+		if !selected {
+			if nativeRuleID := nativeIDs[ruleID]; nativeRuleID != "" {
+				disabled = append(disabled, nativeRuleID)
+			}
+		}
+	}
+	result := map[string]any{
+		"id": profileID, "title": nullableString(deepNodeText(source.Child(profile, "title"))),
+		"description":    nullableNodeText(source.Child(profile, "description")),
+		"disabled_rules": disabled, "parameters": map[string]any{"source_selects": selects},
+	}
+	return result
+}
+
+func nullableNodeText(node *source.Node) any {
+	if node == nil {
+		return nil
+	}
+	return deepNodeText(node)
+}
+
+func nativeBenchmarkParameters(benchmark source.Benchmark, nativeIDs map[string]string) []any {
+	if benchmark.SourceTree != nil {
+		rawValues := source.Children(benchmark.SourceTree, "Value")
+		if len(rawValues) > 0 {
+			parameters := make([]any, 0, len(rawValues))
+			for _, value := range rawValues {
+				parameters = append(parameters, nativeBenchmarkParameter(value, nativeIDs))
+			}
+			return parameters
+		}
 	}
 	parameters := make([]any, 0, len(benchmark.Values))
 	for _, value := range benchmark.Values {
@@ -171,35 +395,18 @@ func makeNativeBenchmark(benchmark source.Benchmark, sourceHash string, nativeID
 		nativeIDs[value.ID] = id
 		parameters = append(parameters, map[string]any{"id": id, "source_id": value.ID, "version": value.Version, "type": value.Type, "title": value.Title})
 	}
-	platformID, platformTitle := benchmarkID+"-platform", firstTitle(benchmark.Titles)
-	if len(benchmark.Platforms) > 0 {
-		platform := benchmark.Platforms[0]
-		if id := source.AttributeValue(platform, "idref"); id != "" {
-			platformID = id
-		}
-		if title := source.NodeText(platform); title != "" {
-			platformTitle = title
-		}
+	return parameters
+}
+
+func nativeBenchmarkParameter(value *source.Node, nativeIDs map[string]string) map[string]any {
+	sourceID := source.AttributeValue(value, "id")
+	id := stableNativeID("input", sourceID, "-input")
+	nativeIDs[sourceID] = id
+	parameter := map[string]any{"id": id, "source_id": sourceID, "version": source.AttributeValue(value, "version"), "datatype": source.AttributeValue(value, "type"), "source_node": nodeValue(value)}
+	if title := source.Child(value, "title"); title != nil {
+		parameter["title"] = deepNodeText(title)
 	}
-	version := map[string]any{"attribute": benchmark.Version, "value": benchmark.VersionValue}
-	document := map[string]any{"benchmark": map[string]any{
-		"id": benchmarkID, "ng_schema_version": "0.4.1", "use_case": "compliance",
-		"title": textValues(benchmark.Titles), "description": benchmarkDescription(benchmark),
-		"language": nil, "status": statusValues(benchmark.Statuses), "version": version,
-		"metadata": map[string]any{"source_nodes": nodeValues(benchmark.Metadata)}, "notices": nodeValues(benchmark.Notices),
-		"front_matter": contentValues(benchmark.FrontMatter), "rear_matter": contentValues(benchmark.RearMatter),
-		"references": nodeValues(benchmark.References), "text_blocks": []any{},
-		"platform":              map[string]any{"id": platformID, "title": platformTitle},
-		"applicability_catalog": "source-xccdf-1.2", "scoring": []any{}, "parameters": parameters,
-		"default_selection": true, "groups": groups, "profiles": profiles, "rules": rules,
-		"assessment_specifications": assessmentSpecifications(hasAutomatedAssessments),
-	}}
-	canonical, err := json.Marshal(document)
-	if err != nil {
-		return nil, fmt.Errorf("marshal native Benchmark for hashing: %w", err)
-	}
-	sum := sha256.Sum256(canonical)
-	return &NativeDocument{Kind: "benchmark", Path: "benchmarks/" + stableNativeID("benchmark", benchmarkID, "") + ".json", SourceRule: "", SourceHash: sourceHash, DocumentSHA256: hex.EncodeToString(sum[:]), Document: document}, nil
+	return parameter
 }
 
 func nullableString(value string) any {
@@ -248,6 +455,19 @@ func nodeValue(value *source.Node) any {
 	return out
 }
 
+func deepNodeText(value *source.Node) string {
+	if value == nil {
+		return ""
+	}
+	parts := []string{value.Text}
+	for _, child := range value.Children {
+		if text := deepNodeText(child); text != "" {
+			parts = append(parts, text)
+		}
+	}
+	return strings.Join(strings.Fields(strings.Join(parts, " ")), " ")
+}
+
 func contentValues(values []*source.Node) []any {
 	out := make([]any, 0)
 	for _, value := range values {
@@ -280,10 +500,20 @@ func assessmentSpecifications(automated bool) []any {
 	return []any{map[string]any{"id": "scap-ng.pre-alpha.assessment", "version": "0.4.1"}}
 }
 
+type externalBinding struct {
+	inputName   string
+	parameterID string
+	contract    map[string]any
+}
+
 type variableLowerer struct {
-	index        source.OVALIndex
-	declarations map[string]any
-	resolving    map[string]bool
+	index         source.OVALIndex
+	mappings      map[string]profile.Mapping
+	external      map[string]externalBinding
+	inputs        map[string]map[string]any
+	inputBindings map[string]string
+	declarations  map[string]any
+	resolving     map[string]bool
 }
 
 func (v *variableLowerer) nativeName(sourceID string) string {
@@ -313,14 +543,21 @@ func (v *variableLowerer) lower(sourceID string) (string, error) {
 	v.resolving[sourceID] = true
 	defer delete(v.resolving, sourceID)
 	kind := "local"
-	if node.Name == "constant_variable" {
-		kind = "constant"
-	}
 	var expression map[string]any
 	var err error
-	if kind == "constant" {
+	switch node.Name {
+	case "constant_variable":
+		kind = "constant"
 		expression, err = v.constantExpression(node)
-	} else {
+	case "external_variable":
+		binding, ok := v.external[sourceID]
+		if !ok {
+			return "", fmt.Errorf("OVAL external Variable %q has no XCCDF check-export/Input binding", sourceID)
+		}
+		v.inputs[binding.inputName] = binding.contract
+		v.inputBindings[binding.inputName] = binding.parameterID
+		expression = map[string]any{"input": binding.inputName}
+	default:
 		expression, err = v.localExpression(node)
 	}
 	if err != nil {
@@ -366,6 +603,9 @@ func (v *variableLowerer) localExpression(node *source.Node) (map[string]any, er
 }
 
 func (v *variableLowerer) expression(node *source.Node) (map[string]any, error) {
+	if node == nil {
+		return nil, fmt.Errorf("OVAL Variable expression is missing")
+	}
 	switch node.Name {
 	case "literal_component":
 		value, err := typedLiteral(source.NodeText(node), source.AttributeValue(node, "datatype"))
@@ -374,40 +614,225 @@ func (v *variableLowerer) expression(node *source.Node) (map[string]any, error) 
 		}
 		return map[string]any{"literal": value}, nil
 	case "variable_component":
-		return v.reference(source.AttributeValue(node, "var_ref"))
+		ref := source.AttributeValue(node, "var_ref")
+		if ref == "" {
+			return nil, fmt.Errorf("OVAL variable_component has no var_ref")
+		}
+		return v.reference(ref)
+	case "object_component":
+		return v.objectComponentExpression(node)
 	case "concat":
-		parts := make([]any, 0, len(node.Children))
-		for _, child := range node.Children {
-			part, err := v.expression(child)
-			if err != nil {
-				return nil, err
-			}
-			parts = append(parts, part)
+		parts, err := v.componentExpressions(node)
+		if err != nil {
+			return nil, err
 		}
 		if len(parts) < 2 {
 			return nil, fmt.Errorf("OVAL concat requires at least two components")
 		}
 		return map[string]any{"concat": parts}, nil
-	case "substring":
-		start, err := strconv.Atoi(source.AttributeValue(node, "substring_start"))
-		if err != nil {
-			return nil, fmt.Errorf("invalid substring_start: %w", err)
-		}
-		length, err := strconv.Atoi(source.AttributeValue(node, "substring_length"))
-		if err != nil {
-			return nil, fmt.Errorf("invalid substring_length: %w", err)
-		}
-		if len(node.Children) != 1 {
-			return nil, fmt.Errorf("OVAL substring requires one operand")
-		}
-		value, err := v.expression(node.Children[0])
+	case "begin", "end":
+		parts, err := v.componentExpressions(node)
 		if err != nil {
 			return nil, err
 		}
-		return map[string]any{"substring": map[string]any{"substring_start": start, "substring_length": length, "value": value}}, nil
+		if len(parts) != 1 {
+			return nil, fmt.Errorf("OVAL %s requires one component", node.Name)
+		}
+		character := source.AttributeValue(node, "character")
+		if character == "" {
+			return nil, fmt.Errorf("OVAL %s has no character", node.Name)
+		}
+		return map[string]any{node.Name: map[string]any{"character": character, "value": parts[0]}}, nil
+	case "split":
+		parts, err := v.componentExpressions(node)
+		if err != nil {
+			return nil, err
+		}
+		if len(parts) != 1 {
+			return nil, fmt.Errorf("OVAL split requires one component")
+		}
+		return map[string]any{"split": map[string]any{"delimiter": source.AttributeValue(node, "delimiter"), "value": parts[0]}}, nil
+	case "substring":
+		parts, err := v.componentExpressions(node)
+		if err != nil {
+			return nil, err
+		}
+		if len(parts) != 1 {
+			return nil, fmt.Errorf("OVAL substring requires one component")
+		}
+		start, err := parseFunctionInt(node, "substring_start")
+		if err != nil {
+			return nil, err
+		}
+		length, err := parseFunctionInt(node, "substring_length")
+		if err != nil {
+			return nil, err
+		}
+		return map[string]any{"substring": map[string]any{"substring_start": start, "substring_length": length, "value": parts[0]}}, nil
+	case "time_difference":
+		parts, err := v.componentExpressions(node)
+		if err != nil {
+			return nil, err
+		}
+		if len(parts) < 1 || len(parts) > 2 {
+			return nil, fmt.Errorf("OVAL time_difference requires one or two components")
+		}
+		format1 := source.AttributeValue(node, "format_1")
+		format2 := source.AttributeValue(node, "format_2")
+		if format1 == "" {
+			format1 = "year_month_day"
+		}
+		if format2 == "" {
+			format2 = "year_month_day"
+		}
+		return map[string]any{"time_difference": map[string]any{"values": parts, "format_1": format1, "format_2": format2}}, nil
+	case "regex_capture":
+		parts, err := v.componentExpressions(node)
+		if err != nil {
+			return nil, err
+		}
+		if len(parts) != 1 {
+			return nil, fmt.Errorf("OVAL regex_capture requires one component")
+		}
+		pattern := source.AttributeValue(node, "pattern")
+		if pattern == "" {
+			return nil, fmt.Errorf("OVAL regex_capture has no pattern")
+		}
+		return map[string]any{"regex_capture": map[string]any{"pattern": pattern, "value": parts[0]}}, nil
+	case "unique":
+		parts, err := v.componentExpressions(node)
+		if err != nil {
+			return nil, err
+		}
+		if len(parts) == 0 {
+			return nil, fmt.Errorf("OVAL unique requires at least one component")
+		}
+		var value any = parts[0]
+		if len(parts) > 1 {
+			value = parts
+		}
+		return map[string]any{"unique": value}, nil
+	case "count":
+		parts, err := v.componentExpressions(node)
+		if err != nil {
+			return nil, err
+		}
+		if len(parts) != 1 {
+			return nil, fmt.Errorf("OVAL count with %d components is not representable without changing population semantics", len(parts))
+		}
+		return map[string]any{"count": parts[0]}, nil
+	case "merge":
+		parts, err := v.componentExpressions(node)
+		if err != nil {
+			return nil, err
+		}
+		if len(parts) == 0 {
+			return nil, fmt.Errorf("OVAL merge requires at least one component")
+		}
+		var values any = parts[0]
+		if len(parts) > 1 {
+			values = parts
+		}
+		sortMode := source.AttributeValue(node, "sort")
+		if sortMode == "" {
+			sortMode = "document"
+		}
+		order := source.AttributeValue(node, "order")
+		if order == "" {
+			order = "ascending"
+		}
+		return map[string]any{"merge": map[string]any{"delimiter": source.AttributeValue(node, "delimiter"), "sort": sortMode, "order": order, "values": values}}, nil
+	case "arithmetic":
+		parts, err := v.componentExpressions(node)
+		if err != nil {
+			return nil, err
+		}
+		if len(parts) < 2 {
+			return nil, fmt.Errorf("OVAL arithmetic requires at least two components")
+		}
+		op := source.AttributeValue(node, "arithmetic_operation")
+		if op != "add" && op != "multiply" {
+			return nil, fmt.Errorf("OVAL arithmetic operation %q is unsupported", op)
+		}
+		return map[string]any{"arithmetic": map[string]any{"arithmetic_operation": op, "values": parts}}, nil
+	case "escape_regex", "glob_to_regex":
+		return nil, fmt.Errorf("OVAL Variable expression %q is not yet represented", node.Name)
 	default:
 		return nil, fmt.Errorf("OVAL Variable expression %q is not yet represented", node.Name)
 	}
+}
+
+func (v *variableLowerer) objectComponentExpression(node *source.Node) (map[string]any, error) {
+	objectRef := source.AttributeValue(node, "object_ref")
+	itemField := source.AttributeValue(node, "item_field")
+	if objectRef == "" || itemField == "" {
+		return nil, fmt.Errorf("OVAL object_component requires object_ref and item_field")
+	}
+	if recordField := source.AttributeValue(node, "record_field"); recordField != "" {
+		return nil, fmt.Errorf("OVAL object_component record_field %q is not represented by the native values expression", recordField)
+	}
+	object, err := v.index.Object(objectRef)
+	if err != nil {
+		return nil, err
+	}
+	mapping, ok := mappingForObject(object, v.mappings)
+	if !ok {
+		return nil, fmt.Errorf("no pinned capability mapping for OVAL Object %q", object.Name)
+	}
+	objectValue, err := lowerObjectWithResolver(object, mapping, v.index, v)
+	if err != nil {
+		return nil, err
+	}
+	field, ok := mapping.Native.StateFieldMap[itemField]
+	if !ok {
+		field = mapping.MigrationCrosswalk.State[itemField]
+	}
+	if field == "" || strings.Contains(field, ".") {
+		return nil, fmt.Errorf("OVAL object_component item_field %q is absent from the pinned capability mapping", itemField)
+	}
+	return map[string]any{"values": map[string]any{"object": objectValue, "field": field}}, nil
+}
+
+func mappingForObject(object *source.Node, mappings map[string]profile.Mapping) (profile.Mapping, bool) {
+	if object == nil {
+		return profile.Mapping{}, false
+	}
+	capabilities := make([]string, 0, len(mappings))
+	for capability := range mappings {
+		capabilities = append(capabilities, capability)
+	}
+	sort.Strings(capabilities)
+	for _, capability := range capabilities {
+		mapping := mappings[capability]
+		if strings.EqualFold(mapping.Source.Object, object.Name) && (mapping.Source.Namespace == "" || mapping.Source.Namespace == object.Namespace) {
+			return mapping, true
+		}
+	}
+	return profile.Mapping{}, false
+}
+
+func (v *variableLowerer) componentExpressions(node *source.Node) ([]any, error) {
+	parts := make([]any, 0, len(node.Children))
+	for _, child := range node.Children {
+		part, err := v.expression(child)
+		if err != nil {
+			return nil, err
+		}
+		parts = append(parts, part)
+	}
+	return parts, nil
+}
+
+func parseFunctionInt(node *source.Node, name string) (int, error) {
+	value := source.AttributeValue(node, name)
+	if value == "" {
+		return 0, fmt.Errorf("OVAL %s has no %s", node.Name, name)
+	}
+	parsed, err := strconv.Atoi(value)
+	if err != nil {
+		return 0, fmt.Errorf("invalid %s: %w", name, err)
+	}
+	return parsed, nil
 }
 
 func nativeVariableDatatype(datatype string) string {
@@ -416,6 +841,140 @@ func nativeVariableDatatype(datatype string) string {
 		return "integer"
 	default:
 		return datatype
+	}
+}
+
+func collectExternalBindings(rule source.Rule, benchmark source.Benchmark, index source.OVALIndex) (map[string]externalBinding, error) {
+	bindings := map[string]externalBinding{}
+	if rule.SourceTree == nil {
+		return bindings, nil
+	}
+	var exports []*source.Node
+	var walk func(*source.Node)
+	walk = func(node *source.Node) {
+		if node == nil {
+			return
+		}
+		if node.Name == "check-export" {
+			exports = append(exports, node)
+		}
+		for _, child := range node.Children {
+			walk(child)
+		}
+	}
+	walk(rule.SourceTree)
+	for _, export := range exports {
+		exportName := source.AttributeValue(export, "export-name")
+		valueID := source.AttributeValue(export, "value-id")
+		if exportName == "" || valueID == "" {
+			return nil, fmt.Errorf("XCCDF check-export requires export-name and value-id")
+		}
+		variable := index.Variables[exportName]
+		if variable == nil || variable.Name != "external_variable" {
+			return nil, fmt.Errorf("XCCDF check-export %q does not resolve to an external OVAL Variable", exportName)
+		}
+		var value *source.Value
+		for i := range benchmark.Values {
+			if benchmark.Values[i].ID == valueID {
+				value = &benchmark.Values[i]
+				break
+			}
+		}
+		if value == nil {
+			return nil, fmt.Errorf("XCCDF check-export %q references Value %q that is not present", exportName, valueID)
+		}
+		binding, err := makeExternalBinding(exportName, variable, *value)
+		if err != nil {
+			return nil, err
+		}
+		if prior, exists := bindings[exportName]; exists && prior.parameterID != binding.parameterID {
+			return nil, fmt.Errorf("external OVAL Variable %q has conflicting XCCDF check-export bindings", exportName)
+		}
+		bindings[exportName] = binding
+	}
+	return bindings, nil
+}
+
+func makeExternalBinding(sourceID string, variable *source.Node, value source.Value) (externalBinding, error) {
+	sourceDatatype := source.AttributeValue(variable, "datatype")
+	nativeDatatype := nativeVariableDatatype(sourceDatatype)
+	valueDatatype := source.AttributeValue(value.SourceTree, "type")
+	if valueDatatype == "" {
+		valueDatatype = "string"
+	}
+	nativeValueDatatype, ok := nativeInputDatatype(valueDatatype)
+	if !ok {
+		return externalBinding{}, fmt.Errorf("XCCDF Value %q type %q is not representable as a native Input", value.ID, valueDatatype)
+	}
+	if !(valueDatatype == "number" && (nativeDatatype == "integer" || nativeDatatype == "float")) && nativeDatatype != nativeValueDatatype {
+		return externalBinding{}, fmt.Errorf("check-export source/Variable datatype mismatch for %q: OVAL %q versus XCCDF Value %q", sourceID, sourceDatatype, valueDatatype)
+	}
+	contract := map[string]any{"datatype": nativeDatatype, "cardinality": "exactly_one", "required": true}
+	if variableComment := source.AttributeValue(variable, "comment"); variableComment != "" {
+		contract["description"] = variableComment
+	} else if value.Title != "" {
+		contract["description"] = value.Title
+	}
+	allowed := make([]any, 0)
+	if value.SourceTree != nil {
+		for range source.Children(value.SourceTree, "complex-value") {
+			return externalBinding{}, fmt.Errorf("XCCDF Value %q complex-value is not yet represented as a native Input constraint", value.ID)
+		}
+		for _, child := range source.Children(value.SourceTree, "value") {
+			literal, err := typedLiteral(source.NodeText(child), sourceDatatype)
+			if err != nil {
+				return externalBinding{}, fmt.Errorf("XCCDF Value %q: %w", value.ID, err)
+			}
+			allowed = append(allowed, literal)
+		}
+	}
+	for _, child := range source.Children(variable, "possible_restriction") {
+		_ = child
+		return externalBinding{}, fmt.Errorf("external OVAL Variable %q possible_restriction is not yet represented", sourceID)
+	}
+	for _, child := range source.Children(variable, "possible_value") {
+		literal, err := typedLiteral(source.NodeText(child), sourceDatatype)
+		if err != nil {
+			return externalBinding{}, fmt.Errorf("external OVAL Variable %q: %w", sourceID, err)
+		}
+		allowed = append(allowed, literal)
+	}
+	if len(allowed) > 0 {
+		contract["constraints"] = map[string]any{"allowed": allowed}
+	}
+	return externalBinding{
+		inputName:   stableNativeID("input", sourceID, "-input"),
+		parameterID: stableNativeID("input", value.ID, "-input"),
+		contract:    contract,
+	}, nil
+}
+
+func nativeInputDatatype(datatype string) (string, bool) {
+	switch strings.ToLower(datatype) {
+	case "string":
+		return "string", true
+	case "boolean":
+		return "boolean", true
+	case "int", "integer":
+		return "integer", true
+	case "float", "number":
+		return "float", true
+	case "version":
+		return "version", true
+	case "binary":
+		return "binary", true
+	case "evr_string", "rpm_evr":
+		return "rpm_evr", true
+	case "debian_evr_string", "debian_evr":
+		return "debian_evr", true
+	case "fileset_revision", "ios_version":
+		return datatype, true
+	case "ipv4_address", "ipv4":
+		return "ipv4", true
+	case "ipv6_address", "ipv6":
+		return "ipv6", true
+	default:
+		return "", false
 	}
 }
 
@@ -449,7 +1008,11 @@ func LowerRule(pkg source.Package, benchmark source.Benchmark, rule source.Rule,
 		return held(result, err.Error())
 	}
 	assessmentID := stableNativeID("assessment", benchmark.ID+"\x00"+rule.ID, "-assessment")
-	variables := &variableLowerer{index: index, declarations: map[string]any{}, resolving: map[string]bool{}}
+	external, err := collectExternalBindings(rule, benchmark, index)
+	if err != nil {
+		return held(result, err.Error())
+	}
+	variables := &variableLowerer{index: index, mappings: mappings, external: external, inputs: map[string]map[string]any{}, inputBindings: map[string]string{}, declarations: map[string]any{}, resolving: map[string]bool{}}
 	lowerer := &definitionLowerer{
 		index: index, mappings: mappings, assessmentID: assessmentID, variables: variables,
 		tests: map[string]loweredTest{}, nativeIDs: map[string]string{}, definitions: map[string]bool{},
@@ -478,6 +1041,9 @@ func LowerRule(pkg source.Package, benchmark source.Benchmark, rule source.Rule,
 	if len(variables.declarations) > 0 {
 		document["assessment"].(map[string]any)["variables"] = variables.declarations
 	}
+	if len(variables.inputs) > 0 {
+		document["assessment"].(map[string]any)["inputs"] = variables.inputs
+	}
 	result.Document = &NativeDocument{Kind: "assessment", Path: "assessments/" + assessmentID + ".json", SourceRule: rule.ID, SourceHash: pkg.SourceSHA256, Document: document}
 	canonical, err := json.Marshal(document)
 	if err != nil {
@@ -486,7 +1052,7 @@ func LowerRule(pkg source.Package, benchmark source.Benchmark, rule source.Rule,
 	sum := sha256.Sum256(canonical)
 	result.Document.DocumentSHA256 = hex.EncodeToString(sum[:])
 	ruleID := stableNativeID("rule", rule.ID, "")
-	ruleDocument, err := makeNativeRule(rule, ruleID, assessmentID, pkg.SourceSHA256)
+	ruleDocument, err := makeNativeRule(rule, ruleID, assessmentID, pkg.SourceSHA256, lowerer.variables.inputBindings)
 	if err != nil {
 		return held(result, err.Error())
 	}
@@ -635,7 +1201,7 @@ func lowerSourceTest(test *source.Node, index source.OVALIndex, mappings map[str
 	if err != nil {
 		return result, err
 	}
-	require := map[string]any{"item_requirement": map[string]any{"items_found": existence(source.AttributeValue(test, "check_existence"))}}
+	require := map[string]any{"item_requirement": map[string]any{"items_found": existence(mapping, source.AttributeValue(test, "check_existence"))}}
 	if len(fields) > 0 {
 		require["item_requirement"].(map[string]any)["items_satisfying"] = "every"
 		require["field_requirement"] = map[string]any{"values_found": "one_or_more", "values_matching": "every"}
@@ -714,26 +1280,8 @@ func lowerObjectSeen(object *source.Node, mapping profile.Mapping, index source.
 	for _, child := range object.Children {
 		name := child.Name
 		if name == "behaviors" {
-			for _, behavior := range child.Attributes {
-				targetRef, ok := mapping.MigrationCrosswalk.Behaviors[behavior.Name]
-				if !ok {
-					if _, parameterExists := mapping.Native.CollectionParameters[behavior.Name]; parameterExists {
-						targetRef = "object." + behavior.Name
-						ok = true
-					}
-				}
-				if !ok {
-					return nil, fmt.Errorf("%s behavior %q is absent from the pinned mapping", mapping.Capability, behavior.Name)
-				}
-				target, ok := objectTarget(targetRef)
-				if !ok {
-					return nil, fmt.Errorf("%s behavior %q has non-object mapping %q", mapping.Capability, behavior.Name, targetRef)
-				}
-				literal, err := typedLiteral(behavior.Value, parameterDatatype(mapping, target))
-				if err != nil {
-					return nil, fmt.Errorf("behavior %q: %w", behavior.Name, err)
-				}
-				out[target] = literal
+			if err := lowerObjectBehaviors(child, mapping, out); err != nil {
+				return nil, err
 			}
 			continue
 		}
@@ -784,11 +1332,18 @@ func lowerObjectSeen(object *source.Node, mapping profile.Mapping, index source.
 		if op == "" {
 			op = "equals"
 		}
-		op = nativeOperation(op)
+		op = mappedOperation(mapping, op)
 		if op == "" {
 			return nil, fmt.Errorf("OVAL Object field %q has unsupported operation", name)
 		}
-		out[target] = map[string]any{op: value}
+		predicate := map[string]any{op: value}
+		if ref := source.AttributeValue(child, "var_ref"); ref != "" {
+			predicate["value_match"] = mappedCheck(mapping, source.AttributeValue(child, "var_check"), "every")
+		}
+		if check := source.AttributeValue(child, "entity_check"); check != "" {
+			predicate["values_matching"] = mappedCheck(mapping, check, "every")
+		}
+		out[target] = predicate
 	}
 	for sourceDefault, value := range mapping.MigrationCrosswalk.MaterializedDefaults {
 		if !strings.HasPrefix(sourceDefault, "behaviors.") {
@@ -819,6 +1374,100 @@ func lowerObjectSeen(object *source.Node, mapping profile.Mapping, index source.
 		}
 	}
 	return out, nil
+}
+
+func lowerObjectBehaviors(behaviors *source.Node, mapping profile.Mapping, out map[string]any) error {
+	traversal := map[string]any{}
+	traversalSeen := false
+	direction := source.AttributeValue(behaviors, "recurse_direction")
+	if direction == "" {
+		direction = "none"
+	}
+	for _, behavior := range behaviors.Attributes {
+		switch behavior.Name {
+		case "recurse_direction":
+			if behavior.Value != "none" && behavior.Value != "down" && behavior.Value != "up" {
+				return fmt.Errorf("%s behavior %q has unsupported value %q", mapping.Capability, behavior.Name, behavior.Value)
+			}
+			if behavior.Value == "up" {
+				return fmt.Errorf("%s behavior recurse_direction=up is deprecated and not representable", mapping.Capability)
+			}
+		case "max_depth":
+			if direction == "down" {
+				depth, err := strconv.Atoi(behavior.Value)
+				if err != nil || depth < -1 {
+					return fmt.Errorf("%s behavior max_depth has invalid value %q", mapping.Capability, behavior.Value)
+				}
+				if depth == -1 {
+					traversal["max_depth"] = "unlimited"
+				} else {
+					traversal["max_depth"] = depth
+				}
+				traversalSeen = true
+			}
+		case "recurse":
+			if direction == "down" {
+				target, ok := mapping.MigrationCrosswalk.Traversal["recurse."+behavior.Value]
+				if !ok {
+					return fmt.Errorf("%s behavior recurse=%q is absent from the pinned mapping", mapping.Capability, behavior.Value)
+				}
+				traversal["recurse"] = target
+				traversalSeen = true
+			}
+		case "recurse_file_system":
+			target, ok := mapping.MigrationCrosswalk.Traversal["recurse_file_system."+behavior.Value]
+			if !ok {
+				return fmt.Errorf("%s behavior recurse_file_system=%q is absent from the pinned mapping", mapping.Capability, behavior.Value)
+			}
+			out["filesystem"] = target
+		default:
+			targetRef, ok := mapping.MigrationCrosswalk.Behaviors[behavior.Name]
+			if !ok {
+				if _, parameterExists := mapping.Native.CollectionParameters[behavior.Name]; parameterExists {
+					targetRef = "object." + behavior.Name
+					ok = true
+				}
+			}
+			if !ok {
+				return fmt.Errorf("%s behavior %q is absent from the pinned mapping", mapping.Capability, behavior.Name)
+			}
+			target, ok := objectTarget(targetRef)
+			if !ok {
+				return fmt.Errorf("%s behavior %q has non-object mapping %q", mapping.Capability, behavior.Name, targetRef)
+			}
+			literal, err := typedLiteral(behavior.Value, parameterDatatype(mapping, target))
+			if err != nil {
+				return fmt.Errorf("behavior %q: %w", behavior.Name, err)
+			}
+			out[target] = literal
+		}
+	}
+	if direction == "down" {
+		if _, ok := traversal["recurse"]; !ok {
+			defaultRecurse := "symlinks and directories"
+			if strings.Contains(mapping.Native.TraversalDefinition, "windows") {
+				defaultRecurse = "junctions and directories"
+			}
+			target, exists := mapping.MigrationCrosswalk.Traversal["recurse."+defaultRecurse]
+			if !exists {
+				return fmt.Errorf("%s has no pinned default traversal for recurse=%q", mapping.Capability, defaultRecurse)
+			}
+			traversal["recurse"] = target
+		}
+		if _, ok := traversal["max_depth"]; !ok {
+			traversal["max_depth"] = "unlimited"
+		}
+		traversalSeen = true
+	}
+	if direction == "none" {
+		traversalSeen = false
+	}
+	if traversalSeen {
+		out["traversal"] = traversal
+	} else {
+		delete(out, "traversal")
+	}
+	return nil
 }
 
 func lowerSet(setNode *source.Node, mapping profile.Mapping, index source.OVALIndex, variables *variableLowerer, seen map[string]bool) (map[string]any, error) {
@@ -959,13 +1608,59 @@ func lowerStateWithResolver(state *source.Node, mapping profile.Mapping, variabl
 		if err != nil {
 			return nil, fmt.Errorf("OVAL State field %q: %w", child.Name, err)
 		}
-		op := nativeOperation(source.AttributeValue(child, "operation"))
-		if op == "" {
-			return nil, fmt.Errorf("OVAL State field %q has no supported operation", child.Name)
+		operation := source.AttributeValue(child, "operation")
+		if operation == "" {
+			// OVAL EntityAttributeGroup declares equals as the source default.
+			operation = "equals"
 		}
-		out[target] = map[string]any{op: value}
+		op := mappedOperation(mapping, operation)
+		if op == "" {
+			return nil, fmt.Errorf("OVAL State field %q has unsupported operation %q", child.Name, operation)
+		}
+		predicate := map[string]any{op: value}
+		if ref := source.AttributeValue(child, "var_ref"); ref != "" {
+			predicate["value_match"] = mappedCheck(mapping, source.AttributeValue(child, "var_check"), "every")
+		}
+		if check := source.AttributeValue(child, "entity_check"); check != "" {
+			predicate["values_matching"] = mappedCheck(mapping, check, "every")
+		}
+		out[target] = predicate
 	}
 	return out, nil
+}
+
+func mappedCheck(mapping profile.Mapping, check, defaultValue string) string {
+	if check == "" {
+		return defaultValue
+	}
+	if mapping.MigrationCrosswalk.Check != nil {
+		if mapped := mapping.MigrationCrosswalk.Check[check]; mapped != "" {
+			return mapped
+		}
+		return ""
+	}
+	switch strings.ToLower(strings.TrimSpace(check)) {
+	case "all":
+		return "every"
+	case "at least one":
+		return "one_or_more"
+	case "only one":
+		return "exactly_one"
+	case "none satisfy":
+		return "none"
+	default:
+		return ""
+	}
+}
+
+func mappedOperation(mapping profile.Mapping, operation string) string {
+	if mapping.MigrationCrosswalk.Operation != nil {
+		if mapped := mapping.MigrationCrosswalk.Operation[operation]; mapped != "" {
+			return mapped
+		}
+		return ""
+	}
+	return nativeOperation(operation)
 }
 
 func nativeOperation(operation string) string {
@@ -992,6 +1687,12 @@ func typedLiteral(value, datatype string) (any, error) {
 			return nil, fmt.Errorf("invalid boolean literal %q: %w", value, err)
 		}
 		return parsed, nil
+	case "float":
+		parsed, err := strconv.ParseFloat(value, 64)
+		if err != nil {
+			return nil, fmt.Errorf("invalid float literal %q: %w", value, err)
+		}
+		return parsed, nil
 	default:
 		return value, nil
 	}
@@ -1003,7 +1704,16 @@ func parseBool(value string) bool {
 
 func mappingTestAttr(test *source.Node, name string) string { return source.AttributeValue(test, name) }
 
-func existence(value string) string {
+func existence(mapping profile.Mapping, value string) string {
+	if mapping.MigrationCrosswalk.Existence != nil {
+		if value == "" {
+			value = "at_least_one_exists"
+		}
+		if mapped := mapping.MigrationCrosswalk.Existence[value]; mapped != "" {
+			return mapped
+		}
+		return ""
+	}
 	switch strings.ToLower(value) {
 	case "none_exist":
 		return "none"

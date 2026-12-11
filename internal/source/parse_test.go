@@ -46,6 +46,9 @@ func TestBenchmarkTitleDoesNotCollectRuleTitles(t *testing.T) {
 	if len(b.Rules[0].CheckRefs) != 1 || b.Rules[0].CheckRefs[0].Name != "oval:example:def:1" {
 		t.Fatalf("check refs=%#v", b.Rules[0].CheckRefs)
 	}
+	if b.Rules[0].SourceTree == nil || Child(b.Rules[0].SourceTree, "title") == nil {
+		t.Fatalf("rule source tree=%#v", b.Rules[0].SourceTree)
+	}
 	if len(p.SourceEntities) < 3 {
 		t.Fatalf("source entities=%#v", p.SourceEntities)
 	}

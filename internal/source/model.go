@@ -62,10 +62,11 @@ type Rule struct {
 }
 
 type Group struct {
-	ID      string   `json:"id"`
-	Version string   `json:"version,omitempty"`
-	Title   string   `json:"title,omitempty"`
-	RuleIDs []string `json:"rule_ids,omitempty"`
+	ID         string   `json:"id"`
+	Version    string   `json:"version,omitempty"`
+	Title      string   `json:"title,omitempty"`
+	RuleIDs    []string `json:"rule_ids,omitempty"`
+	SourceTree *Node    `json:"source_tree,omitempty"`
 }
 
 type Profile struct {
@@ -73,13 +74,15 @@ type Profile struct {
 	Version         string   `json:"version,omitempty"`
 	Title           string   `json:"title,omitempty"`
 	SelectedRuleIDs []string `json:"selected_rule_ids,omitempty"`
+	SourceTree      *Node    `json:"source_tree,omitempty"`
 }
 
 type Value struct {
-	ID      string `json:"id"`
-	Version string `json:"version,omitempty"`
-	Type    string `json:"type,omitempty"`
-	Title   string `json:"title,omitempty"`
+	ID         string `json:"id"`
+	Version    string `json:"version,omitempty"`
+	Type       string `json:"type,omitempty"`
+	Title      string `json:"title,omitempty"`
+	SourceTree *Node  `json:"source_tree,omitempty"`
 }
 
 type Benchmark struct {

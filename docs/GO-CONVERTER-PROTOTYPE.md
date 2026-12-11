@@ -13,9 +13,10 @@ bounded worker pool.
 
 It now includes a profile-directed native-lowering slice. OVAL Definitions
 with nested `and`/`or`/`one`/`xor` criteria, single inheritance, representable
-Object/State predicates, source Variables, and representable set/filter forms
-emit native Assessment plus Rule JSON; non-OVAL source checks emit traceable
-manual Assessments; and a source-linked native Benchmark graph is emitted.
+Object/State predicates, source Variables, representable set/filter forms, file traversal behavior,
+XCCDF check-export Inputs, and CPE applicability provenance emit native
+Assessment plus Rule JSON; non-OVAL source checks emit traceable manual
+Assessments; and a source-linked native Benchmark graph is emitted.
 Every emitted native resource is validated against the pinned local schema
 graph. Unsupported source features remain explicitly `held`; this is not yet
 a complete conversion or native-content release.
@@ -97,10 +98,12 @@ sharding/compression without dropping metadata or linkages.
 
 ## Current vertical-slice receipt
 
-The Oracle Linux 8 source package emitted 257 native documents for 128 of
-378 Rules (128 Assessment/Rule pairs plus one native Benchmark graph). The
-remaining 250 Rules are explicit holds. This is an improvement over the
-pre-Variable/set slice, not a completeness claim. The earlier full Q4 smoke
+The latest Oracle Linux 8 source package emitted 362 native documents for
+180 of 378 Rules (180 Assessment/Rule pairs, one native Benchmark graph, and
+one CPE applicability catalog). The remaining 198 Rules are explicit holds.
+This is an improvement over the earlier Variable/set slice, not a completeness
+claim. Native Inputs retain dynamic check-export bindings; no XCCDF default is
+substituted into an Input. The earlier full Q4 smoke
 receipt (before these increments) emitted 2,712 native documents for 9,293
 Rules; it must be rerun before using it as a current aggregate measurement.
 This is a schema-valid authoring result only; no RI execution or

@@ -250,6 +250,9 @@ func parseXML(path string, data []byte, sum [32]byte, name string) (Package, err
 				currentProfileSelectID = ""
 			case "Rule":
 				if currentRule != nil && currentBenchmark != nil {
+					if len(nodeStack) > 0 {
+						currentRule.SourceTree = nodeStack[len(nodeStack)-1]
+					}
 					currentBenchmark.Rules = append(currentBenchmark.Rules, *currentRule)
 					if currentGroup != nil {
 						currentGroup.RuleIDs = append(currentGroup.RuleIDs, currentRule.ID)
@@ -258,16 +261,25 @@ func parseXML(path string, data []byte, sum [32]byte, name string) (Package, err
 				currentRule = nil
 			case "Group":
 				if currentGroup != nil && currentBenchmark != nil {
+					if len(nodeStack) > 0 {
+						currentGroup.SourceTree = nodeStack[len(nodeStack)-1]
+					}
 					currentBenchmark.Groups = append(currentBenchmark.Groups, *currentGroup)
 				}
 				currentGroup = nil
 			case "Profile":
 				if currentProfile != nil && currentBenchmark != nil {
+					if len(nodeStack) > 0 {
+						currentProfile.SourceTree = nodeStack[len(nodeStack)-1]
+					}
 					currentBenchmark.Profiles = append(currentBenchmark.Profiles, *currentProfile)
 				}
 				currentProfile = nil
 			case "Value":
 				if currentValue != nil && currentBenchmark != nil {
+					if len(nodeStack) > 0 {
+						currentValue.SourceTree = nodeStack[len(nodeStack)-1]
+					}
 					currentBenchmark.Values = append(currentBenchmark.Values, *currentValue)
 				}
 				currentValue = nil

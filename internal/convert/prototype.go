@@ -205,6 +205,16 @@ func RunWithOptions(paths []string, schema profile.Loaded, out string, workers i
 							break
 						}
 					}
+					applicabilityNative, applicabilityErr := makeNativeApplicability(b, p.SourceSHA256)
+					if applicabilityErr != nil {
+						benchmarkHolds = append(benchmarkHolds, "Benchmark "+b.ID+" applicability: "+applicabilityErr.Error())
+					} else if applicabilityNative != nil {
+						if err := validator.ValidateKind(applicabilityNative.Kind, applicabilityNative.Document); err != nil {
+							benchmarkHolds = append(benchmarkHolds, "Benchmark "+b.ID+" applicability schema validation failed: "+err.Error())
+						} else {
+							nativeDocuments = append(nativeDocuments, *applicabilityNative)
+						}
+					}
 					benchmarkNative, benchmarkErr := makeNativeBenchmark(b, p.SourceSHA256, nativeIDs, hasAutomatedAssessments)
 					if benchmarkErr != nil {
 						benchmarkHolds = append(benchmarkHolds, "Benchmark "+b.ID+": "+benchmarkErr.Error())
@@ -283,6 +293,11 @@ func entityLinks(p source.Package, b source.Benchmark) []source.EntityLink {
 				id = c.IDRef
 			}
 			add("check", "check-content-ref", c.System, id, "", "assessment")
+		}
+	}
+	for _, platform := range b.Platforms {
+		if idref := source.AttributeValue(platform, "idref"); idref != "" {
+			add("platform", "platform", platform.Namespace, idref, "", "applicability")
 		}
 	}
 	return links

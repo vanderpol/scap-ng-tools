@@ -27,6 +27,8 @@ type NativeMapping struct {
 	CollectionParameters       map[string]Parameter `json:"collection_parameters"`
 	StateFieldMap              map[string]string    `json:"state_field_map"`
 	FieldDatatypes             map[string][]string  `json:"field_datatypes"`
+	UsesFileTraversal          bool                 `json:"uses_file_traversal"`
+	TraversalDefinition        string               `json:"traversal_definition"`
 	PostAlignmentReady         bool                 `json:"post_alignment_ready"`
 }
 
@@ -45,5 +47,11 @@ type MigrationCrosswalk struct {
 	Object               map[string]string `json:"object"`
 	State                map[string]string `json:"state"`
 	Behaviors            map[string]string `json:"behaviors"`
+	Traversal            map[string]string `json:"traversal"`
+	Operation            map[string]string `json:"operation"`
+	Check                map[string]string `json:"check"`
+	Existence            map[string]string `json:"existence"`
+	Datatype             map[string]string `json:"datatype"`
+	Deprecated           map[string]string `json:"deprecated"`
 	MaterializedDefaults map[string]any    `json:"materialized_defaults"`
 }

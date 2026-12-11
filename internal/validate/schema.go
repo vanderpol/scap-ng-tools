@@ -15,9 +15,10 @@ import (
 // native documents without consulting the network. Relative refs and the
 // canonical scap-ng.dev $id URLs are both registered against local files.
 type NativeValidator struct {
-	assessment *jsonschema.Schema
-	rule       *jsonschema.Schema
-	benchmark  *jsonschema.Schema
+	assessment    *jsonschema.Schema
+	rule          *jsonschema.Schema
+	benchmark     *jsonschema.Schema
+	applicability *jsonschema.Schema
 }
 
 func LoadNative(schemaRoot string) (*NativeValidator, error) {
@@ -79,7 +80,11 @@ func LoadNative(schemaRoot string) (*NativeValidator, error) {
 	if err != nil {
 		return nil, fmt.Errorf("compile benchmark schema offline: %w", err)
 	}
-	return &NativeValidator{assessment: assessment, rule: rule, benchmark: benchmark}, nil
+	applicability, err := compiler.Compile(base + "applicability.schema.json")
+	if err != nil {
+		return nil, fmt.Errorf("compile applicability schema offline: %w", err)
+	}
+	return &NativeValidator{assessment: assessment, rule: rule, benchmark: benchmark, applicability: applicability}, nil
 }
 
 func (v *NativeValidator) Validate(document map[string]any) error {
@@ -104,6 +109,11 @@ func (v *NativeValidator) ValidateKind(kind string, document map[string]any) err
 			return fmt.Errorf("native Benchmark schema validator is not initialized")
 		}
 		return v.benchmark.Validate(document)
+	case "applicability":
+		if v == nil || v.applicability == nil {
+			return fmt.Errorf("native applicability schema validator is not initialized")
+		}
+		return v.applicability.Validate(document)
 	default:
 		return v.Validate(document)
 	}

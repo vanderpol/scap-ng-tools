@@ -10,14 +10,15 @@
 The working branch now has a profile-directed lowering slice: embedded OVAL
 components are indexed with inheritance and duplicate-ID holds; mapped
 Test/Object/State closures lower to native Assessment and Rule JSON; source
-constant/local Variables and Object set/filter forms are retained where the
-0.4.1 schema can represent them; non-OVAL checks produce traceable manual
-Assessments; and a source-linked native Benchmark graph is emitted. Native
+constant/local Variables, Object set/filter forms, file traversal behaviors,
+check-export Input bindings, and CPE applicability provenance are retained
+where the 0.4.1 schema can represent them; non-OVAL checks produce traceable
+manual Assessments; and a source-linked native Benchmark graph is emitted. Native
 JSON is validated offline against the pinned local schema `$id` graph and
 package artifacts are written atomically by bounded workers. This remains
 partial: external component resolution, unsupported variable functions and
-field semantics, complete Group/Profile/Value semantic lowering, and
-semantic/RI parity remain held. The independent reverse-XML probe reports
+field semantics, complete Group/Profile/Value semantic lowering, executable applicability
+Assessments, external component closure, and semantic/RI parity remain held. The independent reverse-XML probe reports
 those omissions rather than claiming equivalence.
 
 ## Decision requested

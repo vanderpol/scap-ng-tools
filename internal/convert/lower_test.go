@@ -166,10 +166,108 @@ func TestLowerRuleHoldsOnUnsupportedVariableObjectComponent(t *testing.T) {
 	pkg, benchmark, rule := rpminfoFixture()
 	pkg.SourceTree.Children[3].Children[0].Attributes = []source.Attribute{{Name: "var_ref", Value: "oval:example:var:1"}}
 	pkg.SourceTree.Children = append(pkg.SourceTree.Children,
-		&source.Node{Name: "local_variable", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:var:1"}}, Children: []*source.Node{{Name: "object_component", Attributes: []source.Attribute{{Name: "object_ref", Value: "oval:example:obj:1"}}}}},
+		&source.Node{Name: "local_variable", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:var:1"}}, Children: []*source.Node{{Name: "object_component", Attributes: []source.Attribute{{Name: "object_ref", Value: "oval:example:obj:1"}, {Name: "item_field", Value: "name"}, {Name: "record_field", Value: "field"}}}}},
 	)
 	lowered := LowerRule(pkg, benchmark, rule, source.IndexOVAL(pkg), rpminfoMapping())
-	if lowered.Document != nil || lowered.Status != "held" || !strings.Contains(lowered.Reason, `Variable expression "object_component" is not yet represented`) {
+	if lowered.Document != nil || lowered.Status != "held" || !strings.Contains(lowered.Reason, `record_field "field" is not represented`) {
 		t.Fatalf("lowered=%#v", lowered)
+	}
+}
+
+func unixFileTraversalMapping() profile.Mapping {
+	return profile.Mapping{
+		Capability: "unix.file",
+		Source:     profile.SourceMapping{Object: "file_object"},
+		Native: profile.NativeMapping{
+			SelectorMap:         map[string]string{"path": "path", "filename": "filename"},
+			TraversalDefinition: "file_traversal",
+		},
+		MigrationCrosswalk: profile.MigrationCrosswalk{Traversal: map[string]string{
+			"recurse.symlinks and directories": "symlinks_and_directories",
+			"recurse.directories":              "directories",
+			"recurse_direction.down":           "implicit_downward_traversal",
+			"recurse_direction.none":           "no_traversal",
+			"recurse_file_system.all":          "all",
+			"recurse_file_system.local":        "local",
+			"recurse_file_system.defined":      "same",
+		}},
+	}
+}
+
+func TestLowerObjectPreservesSourceTraversalDefaults(t *testing.T) {
+	mapping := unixFileTraversalMapping()
+	object := &source.Node{Name: "file_object", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:1"}}, Children: []*source.Node{
+		{Name: "path", Text: "/etc"},
+		{Name: "behaviors", Attributes: []source.Attribute{{Name: "recurse_direction", Value: "down"}}},
+	}}
+	lowered, err := lowerObjectWithResolver(object, mapping, source.OVALIndex{}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	traversal, ok := lowered["traversal"].(map[string]any)
+	if !ok || traversal["recurse"] != "symlinks_and_directories" || traversal["max_depth"] != "unlimited" {
+		t.Fatalf("lowered=%#v", lowered)
+	}
+}
+
+func TestLowerObjectRejectsDeprecatedUpwardTraversal(t *testing.T) {
+	mapping := unixFileTraversalMapping()
+	object := &source.Node{Name: "file_object", Children: []*source.Node{{Name: "path", Text: "/etc"}, {Name: "behaviors", Attributes: []source.Attribute{{Name: "recurse_direction", Value: "up"}}}}}
+	if _, err := lowerObjectWithResolver(object, mapping, source.OVALIndex{}, nil); err == nil || !strings.Contains(err.Error(), "deprecated") {
+		t.Fatalf("err=%v", err)
+	}
+}
+
+func TestNativeApplicabilityRetainsCPEIdentityAndSourceDigest(t *testing.T) {
+	benchmark := source.Benchmark{ID: "xccdf.example.benchmark", Titles: []source.Text{{Value: "Example"}}, Platforms: []*source.Node{{Name: "platform", Attributes: []source.Attribute{{Name: "idref", Value: "cpe:/o:example:linux:1"}}}}, SourceTree: &source.Node{Name: "Benchmark", Children: []*source.Node{{Name: "platform-specification"}}}}
+	native, err := makeNativeApplicability(benchmark, "source-sha")
+	if err != nil || native == nil {
+		t.Fatalf("native=%#v err=%v", native, err)
+	}
+	catalog := native.Document["applicability"].(map[string]any)
+	conditions := catalog["conditions"].(map[string]any)
+	if len(conditions) != 1 {
+		t.Fatalf("catalog=%#v", catalog)
+	}
+	for _, raw := range conditions {
+		condition := raw.(map[string]any)
+		sourceValue := condition["source"].(map[string]any)
+		if sourceValue["kind"] != "cpe_platform" || sourceValue["sha256"] == "" {
+			t.Fatalf("condition=%#v", condition)
+		}
+	}
+}
+
+func TestLowerRuleBindsExternalVariableToNativeInput(t *testing.T) {
+	pkg, benchmark, rule := rpminfoFixture()
+	variableID := "oval:example:var:external"
+	valueID := "xccdf.example.value"
+	pkg.SourceTree.Children[3].Children[0].Attributes = []source.Attribute{{Name: "var_ref", Value: variableID}}
+	pkg.SourceTree.Children = append(pkg.SourceTree.Children, &source.Node{Name: "external_variable", Attributes: []source.Attribute{{Name: "id", Value: variableID}, {Name: "datatype", Value: "string"}, {Name: "comment", Value: "external package name"}}})
+	benchmark.Values = []source.Value{{ID: valueID, Type: "string", Title: "Package name", SourceTree: &source.Node{Name: "Value", Attributes: []source.Attribute{{Name: "id", Value: valueID}, {Name: "type", Value: "string"}}, Children: []*source.Node{{Name: "value", Text: "example-package"}}}}}
+	rule.SourceTree = &source.Node{Name: "Rule", Children: []*source.Node{{Name: "check", Children: []*source.Node{{Name: "check-export", Attributes: []source.Attribute{{Name: "export-name", Value: variableID}, {Name: "value-id", Value: valueID}}}}}}}
+	lowered := LowerRule(pkg, benchmark, rule, source.IndexOVAL(pkg), rpminfoMapping())
+	if lowered.Document == nil {
+		t.Fatalf("lowered=%#v", lowered)
+	}
+	assessment := lowered.Document.Document["assessment"].(map[string]any)
+	inputs := assessment["inputs"].(map[string]map[string]any)
+	if len(inputs) != 1 {
+		t.Fatalf("inputs=%#v", inputs)
+	}
+	variables := assessment["variables"].(map[string]any)
+	if len(variables) != 1 {
+		t.Fatalf("variables=%#v", variables)
+	}
+	for _, declaration := range variables {
+		expression := declaration.(map[string]any)["expression"].(map[string]any)
+		if _, ok := expression["input"]; !ok {
+			t.Fatalf("declaration=%#v", declaration)
+		}
+	}
+	ruleDoc := lowered.Documents[1].Document["rule"].(map[string]any)
+	choice := ruleDoc["assessment_choices"].(map[string]any)["source"].(map[string]any)
+	if _, ok := choice["inputs"]; !ok {
+		t.Fatalf("choice=%#v", choice)
 	}
 }
