@@ -126,6 +126,7 @@ type Options struct {
 	SourceRoot     string
 	OVALSchemaRoot string
 	Strict         bool
+	InventoryOnly  bool
 }
 
 func makeCompatibilitySidecar(p source.Package, b source.Benchmark, status string, links []source.EntityLink, mappings []Record) Sidecar {
@@ -220,6 +221,13 @@ func RunWithOptions(paths []string, schema profile.Loaded, out string, workers i
 					benchmarkRecords := make([]Record, 0, len(b.Rules))
 					nativeIDs := map[string]string{}
 					for _, r := range b.Rules {
+						if options.InventoryOnly {
+							refs := sourceRuleRefs(r, oval)
+							record := Record{SourceRuleID: r.ID, SourceRuleASTSHA256: source.CanonicalNodeSHA256(r.SourceTree), SourceRulePath: r.SourcePath, SourceBenchmarkID: b.ID, Status: "inventory_only", Reason: "inventory-only discovery; native lowering was not attempted", SourceCheckIDs: refs.CheckIDs, SourceDefinitionIDs: refs.DefinitionIDs, SourceTestIDs: refs.TestIDs, SourceObjectIDs: refs.ObjectIDs, SourceStateIDs: refs.StateIDs, SourceVariableIDs: refs.VariableIDs}
+							benchmarkRecords = append(benchmarkRecords, record)
+							recs = append(recs, record)
+							continue
+						}
 						lowered := LowerRuleWithDefaults(p, b, r, oval, schema.Mappings, ovalDefaults)
 						if len(lowered.Documents) > 0 {
 							for _, native := range lowered.Documents {
@@ -262,6 +270,10 @@ func RunWithOptions(paths []string, schema profile.Loaded, out string, workers i
 						record := Record{SourceRuleID: r.ID, SourceRuleASTSHA256: source.CanonicalNodeSHA256(r.SourceTree), SourceRulePath: r.SourcePath, SourceBenchmarkID: b.ID, Status: lowered.Status, NativeID: nativeID, AssessmentID: assessmentID, NativeSHA256: nativeHash, Reason: lowered.Reason, HoldClass: holdClass(lowered.Status, lowered.Reason, deprecatedConstructs), SourceCheckIDs: refs.CheckIDs, SourceDefinitionIDs: refs.DefinitionIDs, SourceTestIDs: refs.TestIDs, SourceObjectIDs: refs.ObjectIDs, SourceStateIDs: refs.StateIDs, SourceVariableIDs: refs.VariableIDs}
 						benchmarkRecords = append(benchmarkRecords, record)
 						recs = append(recs, record)
+					}
+					if options.InventoryOnly {
+						sidecars = append(sidecars, makeCompatibilitySidecar(p, b, "inventory_only", entityLinks(p, b), benchmarkRecords))
+						continue
 					}
 					hasAutomatedAssessments := false
 					for _, native := range nativeDocuments[nativeBefore:] {

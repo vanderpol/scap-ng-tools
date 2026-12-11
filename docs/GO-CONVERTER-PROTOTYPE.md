@@ -52,7 +52,23 @@ remains held. The strict diagnostic aggregates the total held Rules, affected
 packages, and hold classes, so partial output cannot be mistaken for a releasable
 content tree.
 
-## Run one source package
+## Run source discovery without native lowering
+
+Inventory mode is a discovery-only gate. It writes source inventories,
+compatibility sidecars, and explicit `inventory_only` provenance records, but
+never writes native Assessment/Rule/Benchmark documents. It is not a partial
+conversion release.
+
+```sh
+go run ./cmd/scapng \
+  --input /path/to/source.zip \
+  --schema-root /path/to/scap-ng/schema \
+  --pin-file ./canonical-schema-pin.json \
+  --oval-schema-root /path/to/oval-v5.12.3 \
+  --inventory-only --output /tmp/scapng-inventory
+```
+
+Run one source package
 
 From the Tools repository root:
 

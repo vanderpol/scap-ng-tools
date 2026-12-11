@@ -1,0 +1,20 @@
+{
+  "format": "scap-ng-tools/schema-first-go-inventory-receipt/1",
+  "converter_commit": "21923e9434cd68c4775a7f6b35a05fff36c13d8a",
+  "input": "/home/u1239716047117002/Documents/scap-ng-vscode/.external/scap-content-library-q4/Current/U_Oracle_Linux_8_V2R10_STIG_SCAP_1-4_Benchmark-enhancedV20-signed.zip",
+  "profile": {
+    "schema_version": "0.4.1",
+    "canonical_commit": "2d983fcbd7b2367d567ca8ccc689a378d08905e4",
+    "oval_commit": "2f140ee5c5dd1ed9606fcd5afc301f6baeb48706"
+  },
+  "mode": "inventory_only",
+  "packages": 1,
+  "benchmarks": 1,
+  "source_rules": 378,
+  "inventory_records": 378,
+  "native_json_documents": 0,
+  "native_yaml_documents": 0,
+  "sidecar_status": "inventory_only",
+  "native_lowering_attempted": false,
+  "runtime_execution": "not_run"
+}

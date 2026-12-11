@@ -19,6 +19,7 @@ func main() {
 	sourceRoot := flag.String("source-root", "", "directory containing referenced external SCAP XML components")
 	ovalSchemaRoot := flag.String("oval-schema-root", "", "exact OVAL-Community 5.12.3 checkout for source-schema defaults")
 	strict := flag.Bool("strict", false, "fail after writing diagnostics if any source Rule remains held")
+	inventoryOnly := flag.Bool("inventory-only", false, "discover source identities/provenance without native lowering")
 	flag.Parse()
 	if *input == "" || *schemaRoot == "" || *out == "" {
 		flag.Usage()
@@ -38,7 +39,7 @@ func main() {
 		fmt.Fprintf(os.Stderr, "input error: %v\n", err)
 		os.Exit(1)
 	}
-	if err := convert.RunWithOptions(inputs, prof, *out, *workers, convert.Options{SourceRoot: *sourceRoot, OVALSchemaRoot: *ovalSchemaRoot, Strict: *strict}); err != nil {
+	if err := convert.RunWithOptions(inputs, prof, *out, *workers, convert.Options{SourceRoot: *sourceRoot, OVALSchemaRoot: *ovalSchemaRoot, Strict: *strict, InventoryOnly: *inventoryOnly}); err != nil {
 		fmt.Fprintf(os.Stderr, "conversion error: %v\n", err)
 		os.Exit(1)
 	}
