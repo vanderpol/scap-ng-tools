@@ -26,5 +26,11 @@
   },
   "semantic_equivalence": "not_proved",
   "runtime_execution": "not_run",
-  "qualification": "schema validation and deterministic JSON idempotence only; no semantic repair or RI proof"
+  "qualification": "schema validation and deterministic JSON idempotence only; no semantic repair or RI proof",
+  "negative_mutation": {
+    "mutation": "set native Rule /rule/id to empty string",
+    "status": "rejected",
+    "diagnostic": "/rule/id minLength: got 0, want 1",
+    "rewritten": "false"
+  }
 }

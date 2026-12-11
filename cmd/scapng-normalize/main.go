@@ -141,7 +141,7 @@ func main() {
 		}
 		reportValue := makeReport(root, *output, prof, *workers, *write, results, errorsOut, time.Since(started))
 		writeReport(*reportPath, reportValue)
-		fatal(fmt.Errorf("normalization failed for %d document(s)", len(errorsOut)))
+		fatal(fmt.Errorf("normalization failed for %d document(s): %s", len(errorsOut), strings.Join(errorsOut, "; ")))
 	}
 	if staging != "" {
 		if err := os.Rename(staging, *output); err != nil {
