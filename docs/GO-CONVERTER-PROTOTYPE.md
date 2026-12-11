@@ -316,3 +316,14 @@ native-ID non-reuse differences. Candidate mapping rows now also carry a
 parsed-AST provenance hash, explicitly distinct from the source archive/XML
 byte hash and not a semantic-equivalence claim. This proves the differential
 join and provenance audit only, not source semantic equivalence.
+
+## Windows typed-value acceptance follow-up
+
+Commit `6a242e7` adds a generic, schema-owned Registry type proof for the
+Windows `REG_DWORD` conversion failure found in the owner scan. A source
+`dword`/`dword_big_endian` guard plus canonical decimal constant is emitted as
+an integer comparison; unsafe or unresolved cases remain explicit holds. The
+source lexical/datatype remains in the compatibility sidecar. See
+`docs/evidence/issue83/windows-registry-dword-typed-lowering-20261211.*` for
+fixture, Chrome, full-corpus, and independent reverse-probe receipts. This
+does not establish RI replay or semantic equivalence.
