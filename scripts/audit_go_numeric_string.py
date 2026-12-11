@@ -215,11 +215,14 @@ def source_comparisons(zip_path: Path, by_state):
                     continue
                 if operation not in COMPARISONS and normalize_token(operation) not in COMPARISONS:
                     continue
+                value_map_name = state_crosswalk.get(source_field, source_field)
+                mapped_value = value_maps.get(value_map_name, {}).get(text(child), text(child))
                 records.append({
                     "archive": zip_path.name, "zip_sha256": sha256(raw_zip), "member": member,
                     "state_id": attr(node, "id"), "state_name": name, "capability": capability,
                     "source_field": source_field, "native_field": target, "source_datatype": datatype,
-                    "operation": operation, "value": text(child), "var_ref": attr(child, "var_ref"),
+                    "operation": operation, "value": text(child), "expected_native_value": mapped_value,
+                    "var_ref": attr(child, "var_ref"),
                     "constant_variable": constants.get(attr(child, "var_ref")),
                     "expected_native_operation": (mapping.get("migration_crosswalk", {}).get("operation", {}).get(operation) or ("matches_regex" if normalize_token(operation) == "pattern_match" else normalize_token(operation, "equals"))),
                     "source_entity_check": attr(child, "entity_check") or "all",
@@ -358,12 +361,29 @@ def expected_operand(source, rule):
             parsed, parser = _parse_compat(constant["value"], rule)
             return parsed, parser
         return {"variable": native_id("variable", source["var_ref"], "-variable")}, "variable_reference"
-    if source["source_datatype"] in NUMERIC:
+    source_datatype = norm_datatype(source.get("source_datatype", ""))
+    if source_datatype in NUMERIC:
         try:
+            # OVAL integer-like datatypes are emitted as JSON numbers.  Keep
+            # the independent expectation typed; comparing the lexical XML
+            # spelling to a JSON number would manufacture an operand mismatch.
+            if source_datatype in {"float", "number"}:
+                return float(source["value"]), "source_numeric"
             return int(source["value"]), "source_numeric"
-        except ValueError:
+        except (TypeError, ValueError):
             return source["value"], "source_invalid_numeric"
-    return source["value"], "source_lexical"
+    if source_datatype in {"boolean", "bool"}:
+        # Boolean lexical values are source typed, not arbitrary strings.
+        # Do not accept alternate spellings or silently coerce malformed
+        # source text: malformed booleans remain visible to the audit.
+        lexical = norm_datatype(source.get("value", ""))
+        if lexical == "true":
+            return True, "source_boolean"
+        if lexical == "false":
+            return False, "source_boolean"
+        return source.get("value", ""), "source_invalid_boolean"
+    mapped = source.get("expected_native_value", source.get("value", ""))
+    return mapped, "source_crosswalk" if mapped != source.get("value", "") else "source_lexical"
 
 
 def compare_candidate(source, candidate, rule):
@@ -412,6 +432,28 @@ def compare_candidate(source, candidate, rule):
                 mismatches.append("guard_operand_mismatch")
     return mismatches
 
+
+
+def mismatch_disposition(classification, causes, linked):
+    """Separate an observed mismatch from its qualification disposition.
+
+    A ``converted_with_hold`` record is diagnostic native output, not a
+    semantic-success claim.  Its mismatch is therefore a legitimate hold until
+    the source contract is proven; it is not a converter defect.  Only a
+    mismatch attached to a fully converted Rule is a defect candidate.
+    """
+    if classification != "semantic_mismatch":
+        return ""
+    statuses = {row.get("status", "") for row in linked}
+    if any(c in {"source_invalid_boolean", "source_invalid_numeric"} for c in causes):
+        return "source_invalid_lexical"
+    if "converted" in statuses:
+        return "converter_defect_candidate"
+    if "converted_with_hold" in statuses:
+        return "legitimate_conversion_hold"
+    if "held" in statuses:
+        return "held_without_qualified_native"
+    return "unclassified_mismatch"
 
 def classify(source, linked, assessments, records_by_rule=None, package_status=None):
     rule = profile_rule_for(source)
@@ -503,8 +545,9 @@ def main():
         rule = profile_rule_for(source)
         expected, parser_provenance = expected_operand(source, rule)
         details.append({
-            **{k: source.get(k) for k in ("archive", "zip_sha256", "member", "state_id", "source_test_ids", "source_rule_ids", "capability", "source_field", "native_field", "source_datatype", "operation", "expected_native_operation", "value", "var_ref", "constant_variable", "source_entity_check", "source_check_existence", "source_var_check", "source_state_operator", "source_test_existence")},
+            **{k: source.get(k) for k in ("archive", "zip_sha256", "member", "state_id", "source_test_ids", "source_rule_ids", "capability", "source_field", "native_field", "source_datatype", "operation", "expected_native_operation", "value", "expected_native_value", "var_ref", "constant_variable", "source_entity_check", "source_check_existence", "source_var_check", "source_state_operator", "source_test_existence")},
             "native_datatypes": source["native_datatypes"], "classification": classification, "causes": causes,
+            "mismatch_disposition": mismatch_disposition(classification, causes, linked),
             "linked_statuses": sorted({x.get("status", "") for x in linked}), "linked_rules": sorted({x.get("source_rule_id", "") for x in linked}),
             "native_candidates": candidates, "compatibility_rule": rule, "guard_proven": guard_proven(rule, source),
             "unlinked_cause": classification if not linked else "",
@@ -512,6 +555,7 @@ def main():
             "comparison_level_provenance": {"source_archive_sha256": source["zip_sha256"], "source_state_id": source["state_id"], "source_test_ids": source.get("source_test_ids", []), "source_rule_ids": source.get("source_rule_ids", [])},
         })
     compat = [x for x in all_records if x["source_datatype"] == "string" and set(x["native_datatypes"]) & {"integer", "float", "number"}]
+    mismatch_dispositions = Counter(x["mismatch_disposition"] for x in details if x["mismatch_disposition"])
     report = {
         "format": "scap-ng-tools/go-numeric-string-audit/2", "schema_version": pin.get("schema_version"),
         "canonical_sha": pin.get("canonical_sha"), "input_root": str(args.input), "output_root": str(args.output),
@@ -519,6 +563,7 @@ def main():
         "numeric_capable_string_comparisons": len(compat), "linked_comparisons": sum(bool(links.get((x["zip_sha256"], x["state_id"]))) for x in all_records),
         "linked_numeric_capable_string_comparisons": sum(bool(links.get((x["zip_sha256"], x["state_id"]))) for x in compat),
         "unlinked_source_comparison_count": sum(not bool(links.get((x["zip_sha256"], x["state_id"]))) for x in all_records),
+        "mismatch_dispositions": dict(sorted(mismatch_dispositions.items())),
         "unlinked_cause_counts": {cause: Counter(x["unlinked_cause"] for x in details if x["unlinked_cause"]).get(cause, 0) for cause in (
             "intentional_exclusion", "unsupported_source_construct", "missing_provenance",
             "converter_defect", "source_invalid", "consolidated_source_duplicate_not_admitted",

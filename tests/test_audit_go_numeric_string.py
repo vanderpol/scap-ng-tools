@@ -85,3 +85,35 @@ def test_out_of_range_numeric_literal_is_reported():
     classification, _, causes = audit.classify(row, [{"status": "converted", "source_rule_id": "rule", "assessment_id": "a"}], {"a": {"assessment": {"tests": {audit.native_id("test", "test", "-test"): {"require": {"item_requirement": {"items_found": "one_or_more"}, "fields": {"value": {"equals": 4294967296}, "type": {"equals": "dword"}}}}}}}}, {})
     assert classification == "semantic_mismatch"
     assert "operand_mismatch" in causes
+
+
+def test_boolean_lexical_operand_is_compared_as_boolean():
+    row = source(source_datatype="boolean", value="false", compatibility=[], native_datatypes=["boolean"])
+    candidate_row = candidate(value=False)
+    assert audit.compare_candidate(row, candidate_row[0], None) == []
+
+
+def test_invalid_boolean_lexical_operand_is_not_coerced():
+    row = source(source_datatype="boolean", value="0", compatibility=[], native_datatypes=["boolean"])
+    candidate_row = candidate(value=False)
+    assert "operand_mismatch" in audit.compare_candidate(row, candidate_row[0], None)
+
+
+def test_float_lexical_operand_is_compared_as_number():
+    row = source(source_datatype="float", value="10.0", compatibility=[], native_datatypes=["number"])
+    candidate_row = candidate(value=10)
+    assert audit.compare_candidate(row, candidate_row[0], None) == []
+
+
+def test_schema_crosswalk_operand_is_compared_after_mapping():
+    row = source(source_datatype="string", value="reg_dword", expected_native_value="dword", compatibility=[], native_datatypes=["string"])
+    candidate_row = candidate(value="dword")
+    assert audit.compare_candidate(row, candidate_row[0], None) == []
+
+
+def test_hold_mismatch_is_not_reported_as_converter_defect():
+    assert audit.mismatch_disposition("semantic_mismatch", ["guard_operation_mismatch"], [{"status": "converted_with_hold"}]) == "legitimate_conversion_hold"
+
+
+def test_fully_converted_mismatch_is_defect_candidate():
+    assert audit.mismatch_disposition("semantic_mismatch", ["operand_mismatch"], [{"status": "converted"}]) == "converter_defect_candidate"
