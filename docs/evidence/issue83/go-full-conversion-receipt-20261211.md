@@ -32,3 +32,5 @@ release qualification. Legacy direct and observation conversion logic was not
 used.
 
 The current converter was rerun with eight and one worker after YAML pair emission. All **36,036/36,036** non-`run.json` files matched SHA-256, with no missing or extra files; both runs processed 9,293 Rules, emitted 17,952 JSON documents plus 17,952 YAML documents, and held 383 Rules.
+
+The independent reverse probe was rerun against the current JSON/YAML output: 66/66 XML documents were well formed and XCCDF-valid, projecting 8,910/9,293 Rules; equivalence remained explicitly unqualified. The synthetic results probe linked 9,293 `notchecked` records and retained its 66/66 XCCDF TestResult schema holds.

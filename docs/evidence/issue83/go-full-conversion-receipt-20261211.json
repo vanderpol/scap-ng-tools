@@ -43,7 +43,9 @@
       "Group metadata and held membership",
       "Profile controls",
       "Value content"
-    ]
+    ],
+    "input": "/tmp/scapng-go-full-yaml-w8",
+    "output": "/tmp/scapng-go-reverse-yaml-current"
   },
   "deterministic_worker_comparison": {
     "workers": [
@@ -58,5 +60,15 @@
     "run_json_duration_bytes_excluded": true
   },
   "native_yaml_documents": 17952,
-  "native_output_files": 35904
+  "native_output_files": 35904,
+  "results_probe": {
+    "input": "/tmp/scapng-go-full-yaml-w8",
+    "output": "/tmp/scapng-go-results-yaml-current",
+    "probe_commit": "bab3af85dc0ac31c462c66011fe11f5a94700626",
+    "synthetic_rule_results": 9293,
+    "status": "synthetic_notchecked_probe_with_schema_hold",
+    "nested_testresult_validation": "invalid for 66/66",
+    "standalone_testresult_validation": "invalid for 66/66",
+    "runtime_execution": "not_run"
+  }
 }
