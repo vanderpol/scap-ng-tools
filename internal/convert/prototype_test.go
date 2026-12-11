@@ -53,12 +53,13 @@ func TestHoldClassIsConservativeAndExplicit(t *testing.T) {
 		"OVAL external Variable has no XCCDF check-export/Input binding":  "source-binding-gap",
 		"OVAL object_component record_field is not represented":           "unsupported-source-construct",
 	}
+	deprecated := map[string]bool{"accesstoken_test": true, "wmi_test": true, "wmi_object": true, "user_test": true, "nomd5": true}
 	for reason, want := range cases {
-		if got := holdClass("held", reason); got != want {
+		if got := holdClass("held", reason, deprecated); got != want {
 			t.Errorf("holdClass(%q)=%q, want %q", reason, got, want)
 		}
 	}
-	if got := holdClass("converted_with_hold", "no pinned capability mapping"); got != "" {
+	if got := holdClass("converted_with_hold", "no pinned capability mapping", deprecated); got != "" {
 		t.Fatalf("converted status got hold class %q", got)
 	}
 }

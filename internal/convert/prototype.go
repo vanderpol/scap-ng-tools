@@ -142,6 +142,7 @@ func RunWithOptions(paths []string, schema profile.Loaded, out string, workers i
 		}
 		ovalDefaults = &loaded
 	}
+	deprecatedConstructs := deprecatedConstructNames(schema, ovalDefaults)
 	start := time.Now()
 	if err := os.MkdirAll(out, 0o755); err != nil {
 		return err
@@ -214,7 +215,7 @@ func RunWithOptions(paths []string, schema profile.Loaded, out string, workers i
 						if id := lowered.NativeIDs[r.ID]; id != "" {
 							nativeID = &id
 						}
-						record := Record{SourceRuleID: r.ID, SourceBenchmarkID: b.ID, Status: lowered.Status, NativeID: nativeID, AssessmentID: assessmentID, NativeSHA256: nativeHash, Reason: lowered.Reason, HoldClass: holdClass(lowered.Status, lowered.Reason)}
+						record := Record{SourceRuleID: r.ID, SourceBenchmarkID: b.ID, Status: lowered.Status, NativeID: nativeID, AssessmentID: assessmentID, NativeSHA256: nativeHash, Reason: lowered.Reason, HoldClass: holdClass(lowered.Status, lowered.Reason, deprecatedConstructs)}
 						benchmarkRecords = append(benchmarkRecords, record)
 						recs = append(recs, record)
 					}
@@ -298,7 +299,22 @@ func RunWithOptions(paths []string, schema profile.Loaded, out string, workers i
 	}
 	return nil
 }
-func holdClass(status, reason string) string {
+func deprecatedConstructNames(schema profile.Loaded, ovalDefaults *source.OVALSchemaDefaults) map[string]bool {
+	names := map[string]bool{}
+	if ovalDefaults != nil {
+		for name := range ovalDefaults.DeprecatedConstructs {
+			names[name] = true
+		}
+	}
+	for _, mapping := range schema.Mappings {
+		for name := range mapping.MigrationCrosswalk.Deprecated {
+			names[name] = true
+		}
+	}
+	return names
+}
+
+func holdClass(status, reason string, deprecatedConstructs map[string]bool) string {
 	if status != "held" {
 		return ""
 	}
@@ -308,17 +324,25 @@ func holdClass(status, reason string) string {
 	if strings.Contains(reason, "sqlext") {
 		return "owner-excluded"
 	}
-	// These OVAL families are formally deprecated in the pinned 5.12.3
-	// schemas and have replacement families with different semantics.  Do not
-	// mistake their absent native mappings for an accidental converter gap.
-	if strings.Contains(reason, "accesstoken_test") ||
-		strings.Contains(reason, "wmi_test") ||
-		strings.Contains(reason, "wmi_object") ||
-		strings.Contains(reason, "wmi_state") ||
-		strings.Contains(reason, "user_test") ||
-		strings.Contains(reason, "nomd5") ||
-		strings.Contains(reason, "md5_differs") {
-		return "deprecated-source-construct"
+	// Deprecation names come from the pinned OVAL XSD annotations and the
+	// schema-owned mapping crosswalk. Match quoted source tokens so a generic
+	// alias such as "wmi" cannot accidentally classify unrelated prose.
+	deprecatedNames := make([]string, 0, len(deprecatedConstructs))
+	for name := range deprecatedConstructs {
+		if name != "" {
+			deprecatedNames = append(deprecatedNames, strings.ToLower(name))
+		}
+	}
+	sort.Slice(deprecatedNames, func(i, j int) bool {
+		if len(deprecatedNames[i]) != len(deprecatedNames[j]) {
+			return len(deprecatedNames[i]) > len(deprecatedNames[j])
+		}
+		return deprecatedNames[i] < deprecatedNames[j]
+	})
+	for _, name := range deprecatedNames {
+		if strings.Contains(reason, `"`+name+`"`) {
+			return "deprecated-source-construct"
+		}
 	}
 	if strings.Contains(reason, "native schema validation failed") {
 		return "native-schema-gap"

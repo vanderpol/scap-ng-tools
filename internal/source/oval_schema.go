@@ -20,6 +20,7 @@ type OVALSchemaDefaults struct {
 	Root                    string            `json:"root"`
 	GitCommit               string            `json:"git_commit"`
 	UniqueAttributeDefaults map[string]string `json:"unique_attribute_defaults"`
+	DeprecatedConstructs    map[string]bool   `json:"deprecated_constructs,omitempty"`
 }
 
 // LoadOVALSchemaDefaults reads defaults from an exact OVAL schema checkout.
@@ -42,6 +43,7 @@ func LoadOVALSchemaDefaults(root, expectedCommit string) (OVALSchemaDefaults, er
 		return OVALSchemaDefaults{}, fmt.Errorf("OVAL schema commit mismatch: got %s want %s", commit, expectedCommit)
 	}
 	occurrences := map[string]map[string]bool{}
+	deprecatedConstructs := map[string]bool{}
 	err = filepath.WalkDir(filepath.Join(root, "oval-schemas"), func(path string, d fs.DirEntry, walkErr error) error {
 		if walkErr != nil {
 			return walkErr
@@ -53,34 +55,8 @@ func LoadOVALSchemaDefaults(root, expectedCommit string) (OVALSchemaDefaults, er
 		if err != nil {
 			return fmt.Errorf("read OVAL schema %s: %w", path, err)
 		}
-		decoder := xml.NewDecoder(bytes.NewReader(data))
-		for {
-			tok, err := decoder.Token()
-			if err == io.EOF {
-				break
-			}
-			if err != nil {
-				return fmt.Errorf("parse OVAL schema %s: %w", path, err)
-			}
-			start, ok := tok.(xml.StartElement)
-			if !ok || start.Name.Local != "attribute" {
-				continue
-			}
-			name, value := "", ""
-			for _, attr := range start.Attr {
-				switch attr.Name.Local {
-				case "name":
-					name = attr.Value
-				case "default":
-					value = attr.Value
-				}
-			}
-			if name != "" && value != "" {
-				if occurrences[name] == nil {
-					occurrences[name] = map[string]bool{}
-				}
-				occurrences[name][value] = true
-			}
+		if err := parseOVALSchemaMetadata(data, occurrences, deprecatedConstructs); err != nil {
+			return fmt.Errorf("parse OVAL schema %s: %w", path, err)
 		}
 		return nil
 	})
@@ -101,7 +77,68 @@ func LoadOVALSchemaDefaults(root, expectedCommit string) (OVALSchemaDefaults, er
 			}
 		}
 	}
-	return OVALSchemaDefaults{Root: root, GitCommit: commit, UniqueAttributeDefaults: defaults}, nil
+	return OVALSchemaDefaults{Root: root, GitCommit: commit, UniqueAttributeDefaults: defaults, DeprecatedConstructs: deprecatedConstructs}, nil
+}
+
+// schemaFrame tracks the nearest XSD declaration while reading annotation
+// metadata. OVAL deprecation annotations apply to their containing xsd:element
+// or xsd:attribute; the local declaration name is sufficient for source-hold
+// classification because source diagnostics preserve the QName local token.
+type schemaFrame struct {
+	local string
+	name  string
+}
+
+func parseOVALSchemaMetadata(data []byte, occurrences map[string]map[string]bool, deprecated map[string]bool) error {
+	decoder := xml.NewDecoder(bytes.NewReader(data))
+	stack := []schemaFrame{}
+	for {
+		tok, err := decoder.Token()
+		if err == io.EOF {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		switch value := tok.(type) {
+		case xml.StartElement:
+			frame := schemaFrame{local: value.Name.Local}
+			for _, attr := range value.Attr {
+				if attr.Name.Local == "name" {
+					frame.name = attr.Value
+				}
+			}
+			if value.Name.Local == "deprecated_info" {
+				for i := len(stack) - 1; i >= 0; i-- {
+					if stack[i].local == "element" || stack[i].local == "attribute" {
+						if stack[i].name != "" {
+							deprecated[stack[i].name] = true
+						}
+						break
+					}
+				}
+			}
+			if value.Name.Local == "attribute" {
+				name, defaultValue := frame.name, ""
+				for _, attr := range value.Attr {
+					if attr.Name.Local == "default" {
+						defaultValue = attr.Value
+					}
+				}
+				if name != "" && defaultValue != "" {
+					if occurrences[name] == nil {
+						occurrences[name] = map[string]bool{}
+					}
+					occurrences[name][defaultValue] = true
+				}
+			}
+			stack = append(stack, frame)
+		case xml.EndElement:
+			if len(stack) > 0 {
+				stack = stack[:len(stack)-1]
+			}
+		}
+	}
 }
 
 func trimSpace(data []byte) []byte {
