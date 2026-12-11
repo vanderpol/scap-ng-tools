@@ -401,3 +401,29 @@ func TestLowerObjectMaterializesPinnedOVALAttributeDefault(t *testing.T) {
 		t.Fatalf("object=%#v", object)
 	}
 }
+
+func TestNativeRulePreservesXCCDFRequiresAndConflicts(t *testing.T) {
+	pkg, benchmark, rule := rpminfoFixture()
+	rule.Requires = []string{"xccdf.example.one xccdf.example.two", "xccdf.example.three"}
+	rule.Conflicts = []string{"xccdf.example.four"}
+	lowered := LowerRule(pkg, benchmark, rule, source.IndexOVAL(pkg), rpminfoMapping())
+	if len(lowered.Documents) != 2 {
+		t.Fatalf("documents=%#v", lowered.Documents)
+	}
+	nativeRule := lowered.Documents[1].Document["rule"].(map[string]any)
+	requires := nativeRule["requires"].([]any)
+	if len(requires) != 2 || requires[0].(map[string]any)["any_of"].([]any)[0] != "xccdf.example.one" || requires[1] != "xccdf.example.three" {
+		t.Fatalf("requires=%#v", requires)
+	}
+	conflicts := nativeRule["conflicts"].([]any)
+	if len(conflicts) != 1 || conflicts[0] != "xccdf.example.four" {
+		t.Fatalf("conflicts=%#v", conflicts)
+	}
+}
+
+func TestNativeBenchmarkHoldsUnrepresentedGroupRelationships(t *testing.T) {
+	benchmark := source.Benchmark{ID: "xccdf.example.benchmark", Groups: []source.Group{{ID: "xccdf.example.group", Requires: []string{"xccdf.example.other"}}}}
+	if _, err := makeNativeBenchmark(benchmark, "source-sha", map[string]string{}, false); err == nil || !strings.Contains(err.Error(), "Group") {
+		t.Fatalf("err=%v", err)
+	}
+}

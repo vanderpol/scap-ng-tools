@@ -11,8 +11,11 @@ ZIP/XML inputs, records source identity/provenance, emits XCCDF 1.2
 compatibility metadata, and processes independent source packages with a
 bounded worker pool.
 
-It now includes a profile-directed native-lowering slice. OVAL Definitions
-with nested `and`/`or`/`one`/`xor` criteria, single inheritance, representable
+It now includes a profile-directed native-lowering slice. XCCDF Rule
+`requires`/`conflicts` clauses are preserved in the native Rule contract;
+Group relationships remain explicit benchmark holds because the pinned Group
+contract has no equivalent field. OVAL Definitions with nested
+`and`/`or`/`one`/`xor` criteria, single inheritance, representable
 Object/State predicates, source Variables, representable set/filter forms, file traversal behavior,
 XCCDF check-export Inputs, and CPE applicability provenance emit native
 Assessment plus Rule JSON. OCIL and other non-OVAL check references are

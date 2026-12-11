@@ -57,6 +57,8 @@ type Rule struct {
 	Attributes []Attribute `json:"attributes,omitempty"`
 	Titles     []Text      `json:"titles,omitempty"`
 	CheckRefs  []CheckRef  `json:"check_refs,omitempty"`
+	Requires   []string    `json:"requires,omitempty"`
+	Conflicts  []string    `json:"conflicts,omitempty"`
 	SourceTree *Node       `json:"source_tree,omitempty"`
 	SourcePath string      `json:"source_path"`
 }
@@ -66,6 +68,8 @@ type Group struct {
 	Version    string   `json:"version,omitempty"`
 	Title      string   `json:"title,omitempty"`
 	RuleIDs    []string `json:"rule_ids,omitempty"`
+	Requires   []string `json:"requires,omitempty"`
+	Conflicts  []string `json:"conflicts,omitempty"`
 	SourceTree *Node    `json:"source_tree,omitempty"`
 }
 

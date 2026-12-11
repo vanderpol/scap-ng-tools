@@ -18,6 +18,7 @@ func TestBenchmarkTitleDoesNotCollectRuleTitles(t *testing.T) {
     <rear-matter><p>Rear matter</p></rear-matter>
     <Group id="xccdf.example.group"><title>Example group</title>
       <Rule id="xccdf.example.rule" severity="medium"><title>Example rule</title>
+        <requires idref="xccdf.example.one xccdf.example.two"/><conflicts idref="xccdf.example.three"/>
         <check><check-content-ref system="http://oval.mitre.org" name="oval:example:def:1"/>
         </check>
       </Rule>
@@ -45,6 +46,9 @@ func TestBenchmarkTitleDoesNotCollectRuleTitles(t *testing.T) {
 	}
 	if len(b.Rules[0].CheckRefs) != 1 || b.Rules[0].CheckRefs[0].Name != "oval:example:def:1" {
 		t.Fatalf("check refs=%#v", b.Rules[0].CheckRefs)
+	}
+	if len(b.Rules[0].Requires) != 1 || b.Rules[0].Requires[0] != "xccdf.example.one xccdf.example.two" || len(b.Rules[0].Conflicts) != 1 || b.Rules[0].Conflicts[0] != "xccdf.example.three" {
+		t.Fatalf("relationships requires=%#v conflicts=%#v", b.Rules[0].Requires, b.Rules[0].Conflicts)
 	}
 	if b.Rules[0].SourceTree == nil || Child(b.Rules[0].SourceTree, "title") == nil {
 		t.Fatalf("rule source tree=%#v", b.Rules[0].SourceTree)

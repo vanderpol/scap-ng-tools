@@ -114,9 +114,28 @@ func makeNativeRule(rule source.Rule, ruleID, assessmentID, sourceHash string, i
 		}
 		choice["inputs"] = inputs
 	}
+	requires := make([]any, 0, len(rule.Requires))
+	for _, clause := range rule.Requires {
+		ids := strings.Fields(clause)
+		if len(ids) == 1 {
+			requires = append(requires, ids[0])
+		} else if len(ids) > 1 {
+			anyOf := make([]any, 0, len(ids))
+			for _, id := range ids {
+				anyOf = append(anyOf, id)
+			}
+			requires = append(requires, map[string]any{"any_of": anyOf})
+		}
+	}
+	conflicts := make([]any, 0, len(rule.Conflicts))
+	for _, id := range rule.Conflicts {
+		for _, token := range strings.Fields(id) {
+			conflicts = append(conflicts, token)
+		}
+	}
 	ruleValue := map[string]any{
 		"id": ruleID, "version": version, "title": firstTitle(rule.Titles), "severity": rule.Severity,
-		"role": rule.Role, "weight": weight, "requires": []any{}, "conflicts": []any{}, "parameters": map[string]any{},
+		"role": rule.Role, "weight": weight, "requires": requires, "conflicts": conflicts, "parameters": map[string]any{},
 		"assessment_choices": map[string]any{"source": choice}, "default_assessment_choice": "source",
 	}
 	if ruleValue["severity"] == "" {
@@ -169,6 +188,11 @@ func makeNativeBenchmark(benchmark source.Benchmark, sourceHash string, nativeID
 	benchmarkID := benchmark.ID
 	if benchmarkID == "" {
 		return nil, fmt.Errorf("source Benchmark has no id")
+	}
+	for _, group := range benchmark.Groups {
+		if len(group.Requires) > 0 || len(group.Conflicts) > 0 {
+			return nil, fmt.Errorf("source Group %q requires/conflicts are not represented by the pinned 0.4.1 Group contract", group.ID)
+		}
 	}
 	nativeIDs[benchmarkID] = benchmarkID
 	rules := make([]any, 0, len(benchmark.Rules))

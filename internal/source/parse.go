@@ -189,6 +189,18 @@ func parseXML(path string, data []byte, sum [32]byte, name string) (Package, err
 				if currentRule != nil {
 					currentCheck = &CheckRef{System: currentCheckSystem, Selector: currentCheckSelector, Name: attr(t.Attr, "name"), Href: attr(t.Attr, "href"), IDRef: attr(t.Attr, "idref")}
 				}
+			case "requires":
+				if currentRule != nil && attr(t.Attr, "idref") != "" {
+					currentRule.Requires = append(currentRule.Requires, attr(t.Attr, "idref"))
+				} else if currentGroup != nil && attr(t.Attr, "idref") != "" {
+					currentGroup.Requires = append(currentGroup.Requires, attr(t.Attr, "idref"))
+				}
+			case "conflicts":
+				if currentRule != nil && attr(t.Attr, "idref") != "" {
+					currentRule.Conflicts = append(currentRule.Conflicts, attr(t.Attr, "idref"))
+				} else if currentGroup != nil && attr(t.Attr, "idref") != "" {
+					currentGroup.Conflicts = append(currentGroup.Conflicts, attr(t.Attr, "idref"))
+				}
 			case "select":
 				if currentProfile != nil {
 					currentProfileSelectID = attr(t.Attr, "idref")
