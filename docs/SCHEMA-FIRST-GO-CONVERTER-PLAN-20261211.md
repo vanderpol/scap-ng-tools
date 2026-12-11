@@ -551,6 +551,18 @@ owner-excluded `sqlext_test`; duplicate source IDs; unsupported Object
 `var_ref`; source constructs without pinned defaults or mappings; and the
 separate need for complete normative source-language dispositions.
 
+### Normative inventory checkpoint
+
+The current pinned source crosswalk produced
+`docs/evidence/issue83/normative-completion-matrix-20261212.*` from OVAL
+5.12.3 `2f140ee5c5dd1ed9606fcd5afc301f6baeb48706`, canonical mapping commit
+`2d983fcbd7b2367d567ca8ccc689a378d08905e4`, and crosswalk SHA-256
+`fc2258e372d890f01d6e1a876b3a91dd00b8c34b5bd4db7771ca3373eddae447`. It records
+1,426 structural declarations, 42,567 grammar rows, and 1,017 top-level source
+features: 227 officially deprecated, 381 mapped-but-unproven, and 409 exact-
+mapping review holds. The matrix is source-grammar evidence only; it does not
+promote mappings into converter or RI proof.
+
 ### Hold disposition checkpoint
 
 A source-schema audit of the conservative 412-hold inventory (406 holds when the

@@ -114,6 +114,20 @@ Oracle package produced identical hashes for all 760 output files (excluding
 run.json) with one and four workers. The output was approximately 987 MB
 uncompressed, so sharding/compression and memory use remain release holds.
 
+## Current normative source inventory
+
+The current schema-first inventory is recorded in
+`docs/evidence/issue83/normative-completion-matrix-20261212.md` and its
+machine-readable companion. It is generated from source crosswalk
+`fc2258e372d890f01d6e1a876b3a91dd00b8c34b5bd4db7771ca3373eddae447`, the
+pinned OVAL 5.12.3 schema, and canonical 0.4.1 mapping commit
+`2d983fcbd7b2367d567ca8ccc689a378d08905e4`. It inventories 1,426 structural
+declarations, 42,567 grammar rows, and 1,017 distinct top-level features:
+227 deprecated, 381 mapped-but-unproven, and 409 unmapped review holds.
+These are normative coverage dimensions, not converter success counts; the
+matrix explicitly leaves converter parity, RI execution, and equivalence
+unproved.
+
 ## Current vertical-slice receipt
 
 The latest Oracle Linux 8 source package emitted 758 native documents for
