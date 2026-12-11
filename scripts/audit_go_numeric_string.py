@@ -399,6 +399,10 @@ def compare_candidate(source, candidate, rule):
     if op != expected_op:
         mismatches.append("operation_mismatch")
     expected, parser = expected_operand(source, rule)
+    if parser in {"source_invalid_boolean", "source_invalid_numeric", "noncanonical decimal", "out of range", "unsupported parser"}:
+        # Preserve the operand mismatch while exposing that the lexical source
+        # itself is not admissible for the typed/profiled comparison.
+        mismatches.append("source_invalid_lexical")
     if candidate.get("value") != expected:
         mismatches.append("operand_mismatch")
     source_require = candidate.get("require", {})
@@ -445,7 +449,7 @@ def mismatch_disposition(classification, causes, linked):
     if classification != "semantic_mismatch":
         return ""
     statuses = {row.get("status", "") for row in linked}
-    if any(c in {"source_invalid_boolean", "source_invalid_numeric"} for c in causes):
+    if "source_invalid_lexical" in causes or any(c in {"source_invalid_boolean", "source_invalid_numeric"} for c in causes):
         return "source_invalid_lexical"
     if "converted" in statuses:
         return "converter_defect_candidate"

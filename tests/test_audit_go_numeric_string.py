@@ -117,3 +117,8 @@ def test_hold_mismatch_is_not_reported_as_converter_defect():
 
 def test_fully_converted_mismatch_is_defect_candidate():
     assert audit.mismatch_disposition("semantic_mismatch", ["operand_mismatch"], [{"status": "converted"}]) == "converter_defect_candidate"
+
+
+def test_invalid_typed_lexical_value_gets_explicit_source_disposition():
+    row = source(source_datatype="boolean", value="0", compatibility=[], native_datatypes=["boolean"])
+    assert "source_invalid_lexical" in audit.compare_candidate(row, candidate(value=False)[0], None)

@@ -65,7 +65,7 @@
     "The Python run used the same 66 Q4 ZIP inputs and archive hashes as Go. The consolidated 65-benchmark ZIP is intentionally not admitted by the historical Python CLI, while its 36 Rules are explicitly classified as consolidated_duplicate_not_admitted.",
     "The Python converter covers an automated subset. 712 non-consolidated Rules are explicitly classified python_automated_subset_omission; missing rows are not parity.",
     "Source identity hashes, native IDs, native artifact hashes and status labels are retained as raw receipt differences but are not treated as semantic equality fields across different implementations.",
-    "The ledger found 3641 equal semantic projections; 3664 Go qualification-only holds; 785 profile/cardinality holds; 433 source closure/provenance differences; 22 source/owner disposition holds; and no unresolved Go-hold root-cause category.",
+    "The audit found 709 semantic mismatches attached to converted_with_hold diagnostic output and 230 source-invalid lexical mismatches; no fully converted Rule is credited with a mismatch-free semantic result.",
     "No RI execution, reverse-XML semantic equivalence, signing, or content-release qualification is claimed."
   ],
   "source": {
@@ -89,14 +89,15 @@
       "string_preserved": 391,
       "string_to_numeric_emitted_profiled": 11
     },
-    "external_report": "/tmp/scapng-go-typed-20261211e/typed-audit-v4.json",
+    "external_report": "/tmp/scapng-go-typed-20261211e/typed-audit-v6.json",
     "linked_comparisons": 5239,
     "linked_numeric_capable_string_comparisons": 641,
     "mismatch_dispositions": {
-      "legitimate_conversion_hold": 939
+      "legitimate_conversion_hold": 709,
+      "source_invalid_lexical": 230
     },
     "numeric_capable_string_comparisons": 1306,
-    "report_sha256": "4fb5166c4b4cb719dabd5d49ba57f72b851849e1ed6864f143dd413ae6b89726",
+    "report_sha256": "0f8c6c088f4fa05bf204d8d9778d556546301eee066c1ad285ef5c39b7173f5b",
     "source_comparisons": 10952,
     "unlinked_cause_counts": {
       "consolidated_source_duplicate_not_admitted": 4783,

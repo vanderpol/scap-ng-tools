@@ -668,9 +668,10 @@ lowering. Its complete 10,952-comparison report is retained outside Git at
 `4fb5166c4b4cb719dabd5d49ba57f72b851849e1ed6864f143dd413ae6b89726`) and
 summarized in
 `docs/evidence/issue83/typed-datatype-compatibility-audit-20261211-v3.json`.
-The corrected audit reports 939 semantic mismatches, all attached to
-`converted_with_hold` diagnostic output and therefore classified as
-`legitimate_conversion_hold`; no fully converted Rule is credited with a
+The corrected audit reports 939 semantic mismatches: 709 are attached to
+`converted_with_hold` diagnostic output and classified as
+`legitimate_conversion_hold`, while 230 are explicitly
+`source_invalid_lexical`; no fully converted Rule is credited with a
 mismatch-free semantic result. The 5,713 unlinked rows remain fully
 dispositioned: 4,783 are duplicate observations from the consolidated archive
 and 930 are consolidated or nested source states not reachable from an XCCDF
