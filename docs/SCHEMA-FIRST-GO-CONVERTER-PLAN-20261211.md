@@ -110,6 +110,46 @@ Assessment Studio's lossless editor remains responsible for comment- and
 source-preserving document edits; the normalizer must not be inserted into
 ordinary editor save operations.
 
+### Compile and signing boundary
+
+Compilation and digital signing are later, separate stages:
+
+```text
+source -> convert -> normalize/validate -> compile -> canonical JSON bundle
+                                                     |
+                                                     v
+                                             sign exact bundle + manifest
+                                                     |
+                                                     v
+                                             verify before RI execution
+```
+
+The converter produces authoring content, provenance, compatibility sidecars,
+and explicit qualification statuses. It must not contain signing keys, invoke a
+signing service, or claim that schema-valid authoring content is executable.
+
+A separate compiler/package builder consumes validated native content and emits
+a deterministic executable SCAP-NG JSON bundle. The compiled bundle should
+include or hash-bind the native content, schema/profile pack, compatibility
+sidecar, source manifest, compiler version, and build inputs. Compilation must
+fail closed on schema/profile mismatch or unresolved blocking diagnostics.
+
+A separate signing tool or release service then signs the exact canonical bundle
+bytes plus its manifest. The signature authenticates artifact provenance and
+integrity; it does not assert compliance PASS/FAIL or scanner equivalence.
+Private signing keys must never be present in the converter, Assessment Studio,
+content authoring workspace, or ordinary CI test jobs.
+
+The RI verifies the signature, trust root, artifact digest, compiler/profile
+compatibility, and any signed sidecar before execution. Unsigned development
+bundles may be used only in an explicitly unqualified development mode. If the
+compatibility sidecar is distributed separately, its digest must be included in
+the signed manifest and the RI must reject a mismatched sidecar.
+
+The exact compiler/signing ownership and cryptographic format are a separate
+cross-repository contract. The converter plan owns the handoff manifest and
+integration tests, not the compiler or release signing implementation.
+
 ## Efficiency and concurrency design
 
 Performance must be measured by phase rather than guessed. Every run records
@@ -293,8 +333,9 @@ input reordering, and equivalent source ordering.
 
 - Confirm exact canonical 0.4.1 schema/profile/pack pins.
 - Inventory source grammar and build the source-to-native crosswalk.
-- Define profile manifest, IR, receipt, diagnostic, diff, and XCCDF 1.2
-  compatibility-sidecar formats.
+- Define profile manifest, IR, receipt, diagnostic, diff, XCCDF 1.2
+  compatibility-sidecar, compiled-bundle manifest, and signature handoff
+  formats.
 - Decide the minimum source metadata required for faithful result export and
   make its absence an explicit hold.
 - Quarantine old implementation paths and add a no-import/no-invocation CI
@@ -367,6 +408,8 @@ explicit holds for all unresolved source features.
 - Coordinate the RI-side XCCDF 1.2 result exporter contract: it consumes the
   versioned sidecar and native evaluation outcomes. Result generation remains
   owned by RI, not the converter or editor.
+- Coordinate compile/package/sign/verify handoff tests. The compiler and
+  signing service remain separate tools with separate ownership and keys.
 - Add a thin Assessment Studio adapter and offline binary packaging.
 - Keep editor save/undo and lossless YAML handling outside the normalizer.
 - Integrate generated profiles and receipts, not private converter internals.
@@ -437,8 +480,9 @@ for:
 5. normalizer correctness and performance;
 6. independent reverse-XML conformance and identity audits;
 7. XCCDF 1.2 compatibility-sidecar and RI result export;
-8. Assessment Studio integration; and
-9. RI/scanner execution, which remains a separate downstream qualification.
+8. compile/package/sign/verify handoff integrity;
+9. Assessment Studio integration; and
+10. RI/scanner execution, which remains a separate downstream qualification.
 
 A green Go test suite or a schema-valid corpus alone is not a converter release
 claim.
