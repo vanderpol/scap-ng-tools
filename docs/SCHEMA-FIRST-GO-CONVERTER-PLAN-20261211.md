@@ -533,8 +533,8 @@ SCAP-NG 0.4.1 schema commit
 SHA-256 `31ae6bb6d37920e2fac7451ff116719f87072132c1499a4af5c4def9c6b02d96`.
 
 The Oracle run produced 758 native documents for 378/378 Rules; schema-declared
-variable Test lowering resolved the two earlier Oracle holds. The full 66-package smoke with the pinned OVAL schema checkout produced 17,918
-native documents for 8,893/9,293 Rules, with 400 explicit holds. Embedded
+variable Test lowering resolved the two earlier Oracle holds. The full 66-package smoke with the pinned OVAL schema checkout produced 17,952
+native documents for 8,910/9,293 Rules, with 383 explicit holds. Embedded
 SCAP data-stream components are recognized as present, so this run has no
 source-component closure holds. Without the
 source-schema checkout, the converter conservatively retains six additional
@@ -542,15 +542,17 @@ default-related holds. No held Rule is emitted as executable native content.
 
 The independent reverse probe, run with `/usr/bin/oscap` as an external
 validator, produced XCCDF-schema-valid XML for all 66 packages and projected
-8,893/9,293 Rules. It reports `equivalent: false` because OVAL
+8,910/9,293 Rules. It reports `equivalent: false` because OVAL
 Definitions/Tests/Objects/States are not synthesized from native Assessments and
 held source Rules cannot retain their Group memberships. This is conformance
 evidence, not runtime or semantic equivalence.
 
-Known remaining conversion holds include formally deprecated
+The 17 former collection-parameter mapping holds were resolved generically
+at Object Set boundaries. Known remaining conversion holds include
 `accesstoken_test`, legacy `wmi_test`/`wmi_object`, and `user_test` families;
-owner-excluded `sqlext_test`; duplicate source IDs; unsupported Object
-`var_ref`; source constructs without pinned defaults or mappings; and the
+owner-excluded `sqlext_test`; duplicate source IDs; four source-invalid IIS
+`appcmd_test` references to `variable_object`; unsupported Object `var_ref`;
+source constructs without pinned defaults or mappings; and the
 separate need for complete normative source-language dispositions.
 
 ### Normative inventory checkpoint

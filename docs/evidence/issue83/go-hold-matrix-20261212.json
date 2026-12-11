@@ -1,9 +1,9 @@
 {
   "format": "scap-ng-tools/schema-first-go-converter/hold-matrix/1",
-  "input_root": "/tmp/scapng-go-prototype-full-20261212",
+  "input_root": "/tmp/scapng-go-prototype-full-20261212b",
   "mapping_capabilities": 86,
   "qualification": "audit matrix only; no support, semantic equivalence, or runtime proof inferred",
-  "records": 400,
+  "records": 383,
   "records_detail": [
     {
       "hold_class": "deprecated-source-construct",
@@ -7508,237 +7508,6 @@
       ]
     },
     {
-      "hold_class": "schema-mapping-gap",
-      "mapping_candidates": [
-        "independent.shellcommand"
-      ],
-      "reason": "OVAL Object field \"command\": required collection parameter \"command\" has no source value or materialized default",
-      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_F5_NGINX_STIG",
-      "source_check_ids": [
-        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:301",
-        "oval:navy.navwar.niwcatlantic.scc.nginx:def:278381"
-      ],
-      "source_definition_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:def:278381"
-      ],
-      "source_object_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:obj:27838101"
-      ],
-      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-278381r1259862_rule",
-      "source_state_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:ste:27838101",
-        "oval:navy.navwar.niwcatlantic.scc.nginx:ste:27838102"
-      ],
-      "source_test_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:tst:27838101"
-      ],
-      "source_test_names": [
-        "shellcommand_test"
-      ],
-      "source_variable_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:var:27838101"
-      ]
-    },
-    {
-      "hold_class": "schema-mapping-gap",
-      "mapping_candidates": [
-        "independent.shellcommand"
-      ],
-      "reason": "OVAL Object field \"command\": OVAL Object field \"filepath\": required collection parameter \"command\" has no source value or materialized default",
-      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_F5_NGINX_STIG",
-      "source_check_ids": [
-        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:501",
-        "oval:navy.navwar.niwcatlantic.scc.nginx:def:278382"
-      ],
-      "source_definition_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:def:278382"
-      ],
-      "source_object_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:obj:27838201"
-      ],
-      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-278382r1259863_rule",
-      "source_state_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:ste:27838201"
-      ],
-      "source_test_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:tst:27838201"
-      ],
-      "source_test_names": [
-        "shellcommand_test"
-      ],
-      "source_variable_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:var:27838201"
-      ]
-    },
-    {
-      "hold_class": "schema-mapping-gap",
-      "mapping_candidates": [
-        "independent.shellcommand"
-      ],
-      "reason": "OVAL Object field \"command\": OVAL Object field \"filepath\": required collection parameter \"command\" has no source value or materialized default",
-      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_F5_NGINX_STIG",
-      "source_check_ids": [
-        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:701",
-        "oval:navy.navwar.niwcatlantic.scc.nginx:def:278383"
-      ],
-      "source_definition_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:def:278383"
-      ],
-      "source_object_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:obj:27838301"
-      ],
-      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-278383r1171901_rule",
-      "source_state_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:ste:27838301",
-        "oval:navy.navwar.niwcatlantic.scc.nginx:ste:27838302",
-        "oval:navy.navwar.niwcatlantic.scc.nginx:ste:27838303",
-        "oval:navy.navwar.niwcatlantic.scc.nginx:ste:27838304",
-        "oval:navy.navwar.niwcatlantic.scc.nginx:ste:27838305",
-        "oval:navy.navwar.niwcatlantic.scc.nginx:ste:27838306"
-      ],
-      "source_test_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:tst:27838301"
-      ],
-      "source_test_names": [
-        "shellcommand_test"
-      ],
-      "source_variable_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:var:27838301"
-      ]
-    },
-    {
-      "hold_class": "schema-mapping-gap",
-      "mapping_candidates": [
-        "independent.textfilecontent"
-      ],
-      "reason": "OVAL Object field \"filepath\": required collection parameter \"command\" has no source value or materialized default",
-      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_F5_NGINX_STIG",
-      "source_check_ids": [
-        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1101",
-        "oval:navy.navwar.niwcatlantic.scc.nginx:def:278385"
-      ],
-      "source_definition_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:def:278385"
-      ],
-      "source_object_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:obj:27838501"
-      ],
-      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-278385r1259876_rule",
-      "source_state_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:ste:27838501"
-      ],
-      "source_test_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:tst:27838501",
-        "oval:navy.navwar.niwcatlantic.scc.nginx:tst:27838503"
-      ],
-      "source_test_names": [
-        "textfilecontent54_test"
-      ],
-      "source_variable_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:var:27838501",
-        "oval:navy.navwar.niwcatlantic.scc.nginx:var:27838502"
-      ]
-    },
-    {
-      "hold_class": "schema-mapping-gap",
-      "mapping_candidates": [
-        "unix.file",
-        "windows.file"
-      ],
-      "reason": "OVAL Object field \"filepath\": required collection parameter \"command\" has no source value or materialized default",
-      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_F5_NGINX_STIG",
-      "source_check_ids": [
-        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1301",
-        "oval:navy.navwar.niwcatlantic.scc.nginx:def:278386"
-      ],
-      "source_definition_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:def:278386"
-      ],
-      "source_object_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:obj:27838601"
-      ],
-      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-278386r1171910_rule",
-      "source_state_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:ste:27838601"
-      ],
-      "source_test_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:tst:27838601"
-      ],
-      "source_test_names": [
-        "file_test"
-      ],
-      "source_variable_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:var:27838601"
-      ]
-    },
-    {
-      "hold_class": "schema-mapping-gap",
-      "mapping_candidates": [
-        "unix.file",
-        "windows.file"
-      ],
-      "reason": "OVAL Object field \"path\": OVAL Object field \"filepath\": required collection parameter \"command\" has no source value or materialized default",
-      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_F5_NGINX_STIG",
-      "source_check_ids": [
-        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1501",
-        "oval:navy.navwar.niwcatlantic.scc.nginx:def:278387"
-      ],
-      "source_definition_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:def:278387"
-      ],
-      "source_object_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:obj:27838701"
-      ],
-      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-278387r1172701_rule",
-      "source_state_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:ste:27838701"
-      ],
-      "source_test_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:tst:27838701"
-      ],
-      "source_test_names": [
-        "file_test"
-      ],
-      "source_variable_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:var:27838701"
-      ]
-    },
-    {
-      "hold_class": "schema-mapping-gap",
-      "mapping_candidates": [
-        "unix.file",
-        "windows.file"
-      ],
-      "reason": "OVAL Object field \"filepath\": OVAL Object field \"command\": required collection parameter \"command\" has no source value or materialized default",
-      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_F5_NGINX_STIG",
-      "source_check_ids": [
-        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1701",
-        "oval:navy.navwar.niwcatlantic.scc.nginx:def:278388"
-      ],
-      "source_definition_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:def:278388"
-      ],
-      "source_object_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:obj:27838801",
-        "oval:navy.navwar.niwcatlantic.scc.nginx:obj:27838802"
-      ],
-      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-278388r1171916_rule",
-      "source_state_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:ste:27838801"
-      ],
-      "source_test_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:tst:27838801",
-        "oval:navy.navwar.niwcatlantic.scc.nginx:tst:27838802"
-      ],
-      "source_test_names": [
-        "file_test"
-      ],
-      "source_variable_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:var:27838801",
-        "oval:navy.navwar.niwcatlantic.scc.nginx:var:27838802"
-      ]
-    },
-    {
       "hold_class": "source-invalid",
       "mapping_candidates": [
         "independent.shellcommand",
@@ -7771,232 +7540,6 @@
       ]
     },
     {
-      "hold_class": "schema-mapping-gap",
-      "mapping_candidates": [
-        "independent.shellcommand"
-      ],
-      "reason": "OVAL Object field \"command\": required collection parameter \"command\" has no source value or materialized default",
-      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_F5_NGINX_STIG",
-      "source_check_ids": [
-        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:2301",
-        "oval:navy.navwar.niwcatlantic.scc.nginx:def:278391"
-      ],
-      "source_definition_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:def:278391"
-      ],
-      "source_object_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:obj:27839101",
-        "oval:navy.navwar.niwcatlantic.scc.nginx:obj:27839106"
-      ],
-      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-278391r1259867_rule",
-      "source_state_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:ste:27839101",
-        "oval:navy.navwar.niwcatlantic.scc.nginx:ste:27839106"
-      ],
-      "source_test_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:tst:27839101",
-        "oval:navy.navwar.niwcatlantic.scc.nginx:tst:27839106"
-      ],
-      "source_test_names": [
-        "shellcommand_test"
-      ],
-      "source_variable_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:var:27839101"
-      ]
-    },
-    {
-      "hold_class": "schema-mapping-gap",
-      "mapping_candidates": [
-        "unix.file",
-        "windows.file"
-      ],
-      "reason": "OVAL Object field \"filepath\": OVAL Object field \"command\": required collection parameter \"command\" has no source value or materialized default",
-      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_F5_NGINX_STIG",
-      "source_check_ids": [
-        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:2501",
-        "oval:navy.navwar.niwcatlantic.scc.nginx:def:278392"
-      ],
-      "source_definition_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:def:278392"
-      ],
-      "source_object_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:obj:27839201"
-      ],
-      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-278392r1171928_rule",
-      "source_state_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:ste:27839201"
-      ],
-      "source_test_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:tst:27839201"
-      ],
-      "source_test_names": [
-        "file_test"
-      ],
-      "source_variable_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:var:27839201"
-      ]
-    },
-    {
-      "hold_class": "schema-mapping-gap",
-      "mapping_candidates": [
-        "independent.shellcommand"
-      ],
-      "reason": "OVAL Object field \"command\": required collection parameter \"command\" has no source value or materialized default",
-      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_F5_NGINX_STIG",
-      "source_check_ids": [
-        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:2901",
-        "oval:navy.navwar.niwcatlantic.scc.nginx:def:278394"
-      ],
-      "source_definition_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:def:278394"
-      ],
-      "source_object_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:obj:27839401"
-      ],
-      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-278394r1171934_rule",
-      "source_state_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:ste:27839401"
-      ],
-      "source_test_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:tst:27839401"
-      ],
-      "source_test_names": [
-        "shellcommand_test"
-      ],
-      "source_variable_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:var:27839401",
-        "oval:navy.navwar.niwcatlantic.scc.nginx:var:27839402"
-      ]
-    },
-    {
-      "hold_class": "schema-mapping-gap",
-      "mapping_candidates": [
-        "independent.shellcommand"
-      ],
-      "reason": "OVAL Object field \"command\": required collection parameter \"command\" has no source value or materialized default",
-      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_F5_NGINX_STIG",
-      "source_check_ids": [
-        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:3101",
-        "oval:navy.navwar.niwcatlantic.scc.nginx:def:278395"
-      ],
-      "source_definition_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:def:278395"
-      ],
-      "source_object_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:obj:27839501"
-      ],
-      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-278395r1172748_rule",
-      "source_state_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:ste:27839501",
-        "oval:navy.navwar.niwcatlantic.scc.nginx:ste:27839502"
-      ],
-      "source_test_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:tst:27839501"
-      ],
-      "source_test_names": [
-        "shellcommand_test"
-      ],
-      "source_variable_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:var:27839501"
-      ]
-    },
-    {
-      "hold_class": "schema-mapping-gap",
-      "mapping_candidates": [
-        "independent.shellcommand"
-      ],
-      "reason": "OVAL Object field \"command\": required collection parameter \"command\" has no source value or materialized default",
-      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_F5_NGINX_STIG",
-      "source_check_ids": [
-        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:3301",
-        "oval:navy.navwar.niwcatlantic.scc.nginx:def:278396"
-      ],
-      "source_definition_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:def:278396"
-      ],
-      "source_object_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:obj:27839601",
-        "oval:navy.navwar.niwcatlantic.scc.nginx:obj:27839602"
-      ],
-      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-278396r1172699_rule",
-      "source_state_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:ste:27839601"
-      ],
-      "source_test_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:tst:27839601",
-        "oval:navy.navwar.niwcatlantic.scc.nginx:tst:27839602"
-      ],
-      "source_test_names": [
-        "shellcommand_test"
-      ],
-      "source_variable_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:var:27839601"
-      ]
-    },
-    {
-      "hold_class": "schema-mapping-gap",
-      "mapping_candidates": [
-        "unix.file",
-        "windows.file"
-      ],
-      "reason": "OVAL Object field \"path\": required collection parameter \"command\" has no source value or materialized default",
-      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_F5_NGINX_STIG",
-      "source_check_ids": [
-        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:3501",
-        "oval:navy.navwar.niwcatlantic.scc.nginx:def:278397"
-      ],
-      "source_definition_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:def:278397"
-      ],
-      "source_object_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:obj:27839701"
-      ],
-      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-278397r1171943_rule",
-      "source_state_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:ste:27839701"
-      ],
-      "source_test_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:tst:27839701"
-      ],
-      "source_test_names": [
-        "file_test"
-      ],
-      "source_variable_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:var:27839701"
-      ]
-    },
-    {
-      "hold_class": "schema-mapping-gap",
-      "mapping_candidates": [
-        "independent.textfilecontent"
-      ],
-      "reason": "OVAL Object field \"filepath\": required collection parameter \"command\" has no source value or materialized default",
-      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_F5_NGINX_STIG",
-      "source_check_ids": [
-        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:3901",
-        "oval:navy.navwar.niwcatlantic.scc.nginx:def:278399"
-      ],
-      "source_definition_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:def:278399"
-      ],
-      "source_object_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:obj:27839901"
-      ],
-      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-278399r1259870_rule",
-      "source_state_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:ste:27839901"
-      ],
-      "source_test_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:tst:27839901"
-      ],
-      "source_test_names": [
-        "textfilecontent54_test"
-      ],
-      "source_variable_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:var:27839901"
-      ]
-    },
-    {
       "hold_class": "source-invalid",
       "mapping_candidates": [
         "independent.shellcommand",
@@ -8026,109 +7569,6 @@
       ],
       "source_variable_ids": [
         "oval:navy.navwar.niwcatlantic.scc.nginx:var:27840101"
-      ]
-    },
-    {
-      "hold_class": "schema-mapping-gap",
-      "mapping_candidates": [
-        "independent.shellcommand"
-      ],
-      "reason": "OVAL Object field \"command\": required collection parameter \"command\" has no source value or materialized default",
-      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_F5_NGINX_STIG",
-      "source_check_ids": [
-        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:4901",
-        "oval:navy.navwar.niwcatlantic.scc.nginx:def:278404"
-      ],
-      "source_definition_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:def:278404"
-      ],
-      "source_object_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:obj:27840401",
-        "oval:navy.navwar.niwcatlantic.scc.nginx:obj:27840402"
-      ],
-      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-278404r1171964_rule",
-      "source_state_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:ste:27840401",
-        "oval:navy.navwar.niwcatlantic.scc.nginx:ste:27840402"
-      ],
-      "source_test_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:tst:27840401",
-        "oval:navy.navwar.niwcatlantic.scc.nginx:tst:27840402"
-      ],
-      "source_test_names": [
-        "shellcommand_test"
-      ],
-      "source_variable_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:var:27840401"
-      ]
-    },
-    {
-      "hold_class": "schema-mapping-gap",
-      "mapping_candidates": [
-        "independent.shellcommand"
-      ],
-      "reason": "OVAL Object field \"command\": required collection parameter \"command\" has no source value or materialized default",
-      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_F5_NGINX_STIG",
-      "source_check_ids": [
-        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:5101",
-        "oval:navy.navwar.niwcatlantic.scc.nginx:def:278405"
-      ],
-      "source_definition_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:def:278405"
-      ],
-      "source_object_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:obj:27840501",
-        "oval:navy.navwar.niwcatlantic.scc.nginx:obj:27840505",
-        "oval:navy.navwar.niwcatlantic.scc.nginx:obj:27840506"
-      ],
-      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-278405r1171967_rule",
-      "source_state_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:ste:27840501",
-        "oval:navy.navwar.niwcatlantic.scc.nginx:ste:27840502",
-        "oval:navy.navwar.niwcatlantic.scc.nginx:ste:27840505",
-        "oval:navy.navwar.niwcatlantic.scc.nginx:ste:27840506"
-      ],
-      "source_test_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:tst:27840501",
-        "oval:navy.navwar.niwcatlantic.scc.nginx:tst:27840505",
-        "oval:navy.navwar.niwcatlantic.scc.nginx:tst:27840506"
-      ],
-      "source_test_names": [
-        "shellcommand_test"
-      ],
-      "source_variable_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:var:27840501"
-      ]
-    },
-    {
-      "hold_class": "schema-mapping-gap",
-      "mapping_candidates": [
-        "independent.shellcommand"
-      ],
-      "reason": "OVAL Object field \"command\": OVAL Object field \"filepath\": required collection parameter \"command\" has no source value or materialized default",
-      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_F5_NGINX_STIG",
-      "source_check_ids": [
-        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:5701",
-        "oval:navy.navwar.niwcatlantic.scc.nginx:def:278408"
-      ],
-      "source_definition_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:def:278408"
-      ],
-      "source_object_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:obj:27840801"
-      ],
-      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-278408r1171976_rule",
-      "source_state_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:ste:27840801"
-      ],
-      "source_test_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:tst:27840801"
-      ],
-      "source_test_names": [
-        "shellcommand_test"
-      ],
-      "source_variable_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.nginx:var:27840801"
       ]
     },
     {
@@ -8198,11 +7638,11 @@
       ]
     },
     {
-      "hold_class": "schema-mapping-gap",
+      "hold_class": "source-invalid",
       "mapping_candidates": [
         "windows.appcmd"
       ],
-      "reason": "OVAL Object \"variable_object\" does not match mapping \"appcmd_object\"",
+      "reason": "source-invalid: OVAL Test \"oval:navy.navwar.niwcatlantic.scc.ms.iis.10.site:tst:21874102\" requires Object \"appcmd_object\" but references \"variable_object\"",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_IIS_10-0_Site_STIG",
       "source_check_ids": [
         "ocil:navy.navwar.niwcatlantic.scc.10.site:questionnaire:1101",
@@ -8234,11 +7674,11 @@
       ]
     },
     {
-      "hold_class": "schema-mapping-gap",
+      "hold_class": "source-invalid",
       "mapping_candidates": [
         "windows.appcmd"
       ],
-      "reason": "OVAL Object \"variable_object\" does not match mapping \"appcmd_object\"",
+      "reason": "source-invalid: OVAL Test \"oval:navy.navwar.niwcatlantic.scc.ms.iis.10.site:tst:21874205\" requires Object \"appcmd_object\" but references \"variable_object\"",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_IIS_10-0_Site_STIG",
       "source_check_ids": [
         "ocil:navy.navwar.niwcatlantic.scc.10.site:questionnaire:1301",
@@ -8488,11 +7928,11 @@
       ]
     },
     {
-      "hold_class": "schema-mapping-gap",
+      "hold_class": "source-invalid",
       "mapping_candidates": [
         "windows.appcmd"
       ],
-      "reason": "OVAL Object \"variable_object\" does not match mapping \"appcmd_object\"",
+      "reason": "source-invalid: OVAL Test \"oval:navy.navwar.niwcatlantic.scc.ms.iis.8.5.site:tst:80\" requires Object \"appcmd_object\" but references \"variable_object\"",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_IIS_8-5_Site_STIG",
       "source_check_ids": [
         "ocil:navy.navwar.niwcatlantic.scc.8.5.site:questionnaire:1501",
@@ -8524,11 +7964,11 @@
       ]
     },
     {
-      "hold_class": "schema-mapping-gap",
+      "hold_class": "source-invalid",
       "mapping_candidates": [
         "windows.appcmd"
       ],
-      "reason": "OVAL Object \"variable_object\" does not match mapping \"appcmd_object\"",
+      "reason": "source-invalid: OVAL Test \"oval:navy.navwar.niwcatlantic.scc.ms.iis.8.5.site:tst:93\" requires Object \"appcmd_object\" but references \"variable_object\"",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_IIS_8-5_Site_STIG",
       "source_check_ids": [
         "ocil:navy.navwar.niwcatlantic.scc.8.5.site:questionnaire:1701",
@@ -13681,26 +13121,18 @@
     "by_hold_class": {
       "deprecated-source-construct": 169,
       "owner-excluded": 113,
-      "schema-mapping-gap": 21,
       "source-binding-gap": 9,
-      "source-invalid": 82,
+      "source-invalid": 86,
       "unsupported-source-construct": 6
     },
     "by_reason": {
-      "OVAL Object \"variable_object\" does not match mapping \"appcmd_object\"": 4,
-      "OVAL Object field \"command\": OVAL Object field \"filepath\": required collection parameter \"command\" has no source value or materialized default": 3,
       "OVAL Object field \"command\": OVAL object_component record_field \"name\" is not represented by the native values expression": 4,
       "OVAL Object field \"command\": no pinned capability mapping for OVAL Object \"wmi_object\"": 4,
-      "OVAL Object field \"command\": required collection parameter \"command\" has no source value or materialized default": 7,
-      "OVAL Object field \"filepath\": OVAL Object field \"command\": required collection parameter \"command\" has no source value or materialized default": 2,
       "OVAL Object field \"filepath\": OVAL Object field \"path\": no pinned capability mapping for OVAL Object \"wmi_object\"": 2,
       "OVAL Object field \"filepath\": OVAL State field \"path\": no pinned capability mapping for OVAL Object \"wmi_object\"": 2,
-      "OVAL Object field \"filepath\": required collection parameter \"command\" has no source value or materialized default": 3,
       "OVAL Object field \"key\": OVAL object_component record_field \"data\" is not represented by the native values expression": 2,
-      "OVAL Object field \"path\": OVAL Object field \"filepath\": required collection parameter \"command\" has no source value or materialized default": 1,
       "OVAL Object field \"path\": OVAL Object field \"pid\": invalid int literal \"\": strconv.ParseInt: parsing \"\": invalid syntax": 5,
       "OVAL Object field \"path\": no pinned capability mapping for OVAL Object \"wmi_object\"": 2,
-      "OVAL Object field \"path\": required collection parameter \"command\" has no source value or materialized default": 1,
       "OVAL State field \"stdout_line\": OVAL Object field \"pid\": invalid int literal \"\": strconv.ParseInt: parsing \"\": invalid syntax": 4,
       "OVAL State field \"subexpression\": OVAL external Variable \"oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:var:21395202\" has no XCCDF check-export/Input binding": 1,
       "OVAL State field \"subexpression\": OVAL external Variable \"oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:var:27128602\" has no XCCDF check-export/Input binding": 1,
@@ -13752,24 +13184,28 @@
       "source ID \"oval:mil.disa.stig.solaris11:obj:101\" is duplicated": 20,
       "source ID \"oval:mil.disa.stig.solaris11:tst:101\" is duplicated": 1,
       "source ID \"oval:mil.disa.stig.win:obj:10000001\" is duplicated": 1,
-      "source ID \"oval:mil.disa.stig.windows10:def:1\" is duplicated": 1
+      "source ID \"oval:mil.disa.stig.windows10:def:1\" is duplicated": 1,
+      "source-invalid: OVAL Test \"oval:navy.navwar.niwcatlantic.scc.ms.iis.10.site:tst:21874102\" requires Object \"appcmd_object\" but references \"variable_object\"": 1,
+      "source-invalid: OVAL Test \"oval:navy.navwar.niwcatlantic.scc.ms.iis.10.site:tst:21874205\" requires Object \"appcmd_object\" but references \"variable_object\"": 1,
+      "source-invalid: OVAL Test \"oval:navy.navwar.niwcatlantic.scc.ms.iis.8.5.site:tst:80\" requires Object \"appcmd_object\" but references \"variable_object\"": 1,
+      "source-invalid: OVAL Test \"oval:navy.navwar.niwcatlantic.scc.ms.iis.8.5.site:tst:93\" requires Object \"appcmd_object\" but references \"variable_object\"": 1
     },
     "by_source_test": {
       "accesstoken_test": 127,
       "appcmd_test": 5,
       "cmdlet_test": 4,
       "family_test": 1,
-      "file_test": 35,
+      "file_test": 30,
       "fileeffectiverights53_test": 1,
       "passwordpolicy_test": 4,
       "registry_test": 23,
       "rpmverifyfile_test": 2,
       "service_test": 2,
-      "shellcommand_test": 77,
+      "shellcommand_test": 67,
       "sid_test": 2,
       "smf_test": 13,
       "sqlext_test": 122,
-      "textfilecontent54_test": 28,
+      "textfilecontent54_test": 26,
       "uname_test": 21,
       "unknown_test": 48,
       "user_test": 10,

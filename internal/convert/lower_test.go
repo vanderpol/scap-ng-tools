@@ -480,3 +480,41 @@ func TestStrictGateAggregatesHoldClasses(t *testing.T) {
 		t.Fatalf("source component strict error=%v", err)
 	}
 }
+
+func TestLowerObjectSetDoesNotRequireEnclosingCollectionParameters(t *testing.T) {
+	mapping := profile.Mapping{
+		Capability: "independent.shellcommand",
+		Native: profile.NativeMapping{
+			SelectorMap:          map[string]string{"command": "command"},
+			CollectionParameters: map[string]profile.Parameter{"command": {Type: "string", Required: true}},
+		},
+		MigrationCrosswalk: profile.MigrationCrosswalk{},
+	}
+	object := &source.Node{
+		Name:     "shellcommand_object",
+		Children: []*source.Node{{Name: "set", Attributes: []source.Attribute{{Name: "set_operator", Value: "UNION"}}, Children: []*source.Node{{Name: "object_reference", Text: "oval:example:obj:operand"}}}},
+	}
+	operand := &source.Node{Name: "shellcommand_object", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:operand"}}, Children: []*source.Node{{Name: "command", Text: "printf test"}}}
+	root := &source.Node{Name: "data-stream-collection", Children: []*source.Node{operand}}
+	index := source.IndexOVAL(source.Package{SourceTree: root})
+	got, err := lowerObjectWithResolver(object, mapping, index, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := got["set"]; !ok {
+		t.Fatalf("set=%#v", got)
+	}
+	if _, ok := got["command"]; ok {
+		t.Fatalf("enclosing set unexpectedly received command=%#v", got)
+	}
+	mixed := &source.Node{
+		Name: "shellcommand_object",
+		Children: []*source.Node{
+			{Name: "set", Attributes: []source.Attribute{{Name: "set_operator", Value: "UNION"}}, Children: []*source.Node{{Name: "object_reference", Text: "oval:example:obj:operand"}}},
+			{Name: "command", Text: "not valid with a set"},
+		},
+	}
+	if _, err := lowerObjectWithResolver(mixed, mapping, index, nil); err == nil || !strings.Contains(err.Error(), "source-invalid") {
+		t.Fatalf("mixed set object err=%v", err)
+	}
+}

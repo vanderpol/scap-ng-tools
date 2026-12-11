@@ -420,7 +420,8 @@ func holdClass(status, reason string, deprecatedConstructs map[string]bool) stri
 		strings.Contains(reason, "datatype mismatch") {
 		return "source-binding-gap"
 	}
-	if strings.Contains(reason, "duplicate") ||
+	if strings.Contains(reason, "source-invalid:") ||
+		strings.Contains(reason, "duplicate") ||
 		strings.Contains(reason, "no object_ref") ||
 		strings.Contains(reason, "has no var_ref") ||
 		strings.Contains(reason, "invalid ") ||

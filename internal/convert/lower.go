@@ -1223,8 +1223,11 @@ func lowerSourceTest(test *source.Node, index source.OVALIndex, mappings map[str
 	if err != nil {
 		return result, err
 	}
-	if mapping.Source.Object == "" || !strings.EqualFold(object.Name, mapping.Source.Object) {
-		return result, fmt.Errorf("OVAL Object %q does not match mapping %q", object.Name, mapping.Source.Object)
+	if mapping.Source.Object == "" {
+		return result, fmt.Errorf("schema-mapping-gap: capability mapping for OVAL Test %q has no source Object", source.AttributeValue(test, "id"))
+	}
+	if !strings.EqualFold(object.Name, mapping.Source.Object) {
+		return result, fmt.Errorf("source-invalid: OVAL Test %q requires Object %q but references %q", source.AttributeValue(test, "id"), mapping.Source.Object, object.Name)
 	}
 	stateRef := source.AttributeValue(source.Child(test, "state"), "state_ref")
 	var state *source.Node
@@ -1233,8 +1236,11 @@ func lowerSourceTest(test *source.Node, index source.OVALIndex, mappings map[str
 		if err != nil {
 			return result, err
 		}
-		if mapping.Source.State == "" || !strings.EqualFold(state.Name, mapping.Source.State) {
-			return result, fmt.Errorf("OVAL State %q does not match mapping %q", state.Name, mapping.Source.State)
+		if mapping.Source.State == "" {
+			return result, fmt.Errorf("schema-mapping-gap: capability mapping for OVAL Test %q has no source State", source.AttributeValue(test, "id"))
+		}
+		if !strings.EqualFold(state.Name, mapping.Source.State) {
+			return result, fmt.Errorf("source-invalid: OVAL Test %q requires State %q but references %q", source.AttributeValue(test, "id"), mapping.Source.State, state.Name)
 		}
 	}
 	var objectValue map[string]any
@@ -1346,15 +1352,20 @@ func lowerObjectSeen(object *source.Node, mapping profile.Mapping, index source.
 		defer delete(seen, objectID)
 	}
 	out := map[string]any{}
+	setSeen := false
+	directFieldSeen := false
+	behaviorsSeen := false
 	for _, child := range object.Children {
 		name := child.Name
 		if name == "behaviors" {
+			behaviorsSeen = true
 			if err := lowerObjectBehaviors(child, mapping, out); err != nil {
 				return nil, err
 			}
 			continue
 		}
 		if name == "set" {
+			setSeen = true
 			if _, exists := out["set"]; exists {
 				return nil, fmt.Errorf("OVAL Object contains multiple set expressions")
 			}
@@ -1400,6 +1411,7 @@ func lowerObjectSeen(object *source.Node, mapping profile.Mapping, index source.
 		if err != nil {
 			return nil, fmt.Errorf("OVAL Object field %q: %w", name, err)
 		}
+		directFieldSeen = true
 		op := source.AttributeValue(child, "operation")
 		if op == "" {
 			op = "equals"
@@ -1417,6 +1429,18 @@ func lowerObjectSeen(object *source.Node, mapping profile.Mapping, index source.
 			predicate["values_matching"] = mappedCheck(mapping, check, "every")
 		}
 		out[target] = predicate
+	}
+	// OVAL Object Sets are compositions of already-typed Objects. Their
+	// operands carry the collection parameters; requiring the enclosing set
+	// node to repeat those parameters would invent values and rejects valid
+	// source such as a shellcommand set built from command-bearing operands.
+	// Preserve any explicitly authored set/filter structure and do not apply
+	// collection defaults to the composition node itself.
+	if setSeen {
+		if directFieldSeen || behaviorsSeen {
+			return nil, fmt.Errorf("source-invalid: OVAL Object Set contains direct fields or behaviors")
+		}
+		return out, nil
 	}
 	defaultNames := make([]string, 0, len(mapping.MigrationCrosswalk.MaterializedDefaults))
 	for sourceDefault := range mapping.MigrationCrosswalk.MaterializedDefaults {
