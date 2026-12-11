@@ -17,6 +17,7 @@ import (
 type NativeValidator struct {
 	assessment *jsonschema.Schema
 	rule       *jsonschema.Schema
+	benchmark  *jsonschema.Schema
 }
 
 func LoadNative(schemaRoot string) (*NativeValidator, error) {
@@ -74,7 +75,11 @@ func LoadNative(schemaRoot string) (*NativeValidator, error) {
 	if err != nil {
 		return nil, fmt.Errorf("compile rule schema offline: %w", err)
 	}
-	return &NativeValidator{assessment: assessment, rule: rule}, nil
+	benchmark, err := compiler.Compile(base + "benchmark.schema.json")
+	if err != nil {
+		return nil, fmt.Errorf("compile benchmark schema offline: %w", err)
+	}
+	return &NativeValidator{assessment: assessment, rule: rule, benchmark: benchmark}, nil
 }
 
 func (v *NativeValidator) Validate(document map[string]any) error {
@@ -88,11 +93,18 @@ func (v *NativeValidator) Validate(document map[string]any) error {
 }
 
 func (v *NativeValidator) ValidateKind(kind string, document map[string]any) error {
-	if kind == "rule" {
+	switch kind {
+	case "rule":
 		if v == nil || v.rule == nil {
 			return fmt.Errorf("native Rule schema validator is not initialized")
 		}
 		return v.rule.Validate(document)
+	case "benchmark":
+		if v == nil || v.benchmark == nil {
+			return fmt.Errorf("native Benchmark schema validator is not initialized")
+		}
+		return v.benchmark.Validate(document)
+	default:
+		return v.Validate(document)
 	}
-	return v.Validate(document)
 }

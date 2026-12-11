@@ -149,6 +149,7 @@ func RunWithOptions(paths []string, schema profile.Loaded, out string, workers i
 				var recs []Record
 				var sidecars []Sidecar
 				var nativeDocuments []NativeDocument
+				var benchmarkHolds []string
 				oval := source.IndexOVAL(p)
 				for _, b := range p.Benchmarks {
 					nativeBefore := len(nativeDocuments)
@@ -197,6 +198,21 @@ func RunWithOptions(paths []string, schema profile.Loaded, out string, workers i
 						benchmarkRecords = append(benchmarkRecords, record)
 						recs = append(recs, record)
 					}
+					hasAutomatedAssessments := false
+					for _, native := range nativeDocuments[nativeBefore:] {
+						if native.Kind == "assessment" {
+							hasAutomatedAssessments = true
+							break
+						}
+					}
+					benchmarkNative, benchmarkErr := makeNativeBenchmark(b, p.SourceSHA256, nativeIDs, hasAutomatedAssessments)
+					if benchmarkErr != nil {
+						benchmarkHolds = append(benchmarkHolds, "Benchmark "+b.ID+": "+benchmarkErr.Error())
+					} else if err := validator.ValidateKind(benchmarkNative.Kind, benchmarkNative.Document); err != nil {
+						benchmarkHolds = append(benchmarkHolds, "Benchmark "+b.ID+" native schema validation failed: "+err.Error())
+					} else {
+						nativeDocuments = append(nativeDocuments, *benchmarkNative)
+					}
 					links := entityLinks(p, b)
 					applyNativeIDs(links, nativeIDs)
 					status := "incomplete"
@@ -210,6 +226,9 @@ func RunWithOptions(paths []string, schema profile.Loaded, out string, workers i
 				if len(nativeDocuments) > 0 {
 					status = "prototype_partial_native"
 					reason = "one schema-directed native lowering slice emitted; unresolved source constructs remain held and native/runtime equivalence is not qualified"
+				}
+				if len(benchmarkHolds) > 0 {
+					reason += "; " + strings.Join(benchmarkHolds, "; ")
 				}
 				result := Result{SourcePath: p.SourcePath, SourceSHA256: p.SourceSHA256, Status: status, Reason: reason, Benchmarks: p.Benchmarks, Records: recs, Sidecars: sidecars, NativeDocuments: nativeDocuments, DurationMS: time.Since(t).Milliseconds()}
 				summaries[i] = summarize(result)

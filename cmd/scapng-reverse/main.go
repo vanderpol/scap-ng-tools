@@ -110,6 +110,7 @@ func probePackage(packageDir, output string) (packageReport, error) {
 		return packageReport{}, err
 	}
 	benchmark, _ := sidecar["benchmark"].(map[string]any)
+	sourceTree, _ := sidecar["source_tree"].(map[string]any)
 	rules, _ := benchmark["rules"].([]any)
 	records := map[string]map[string]any{}
 	if raw, ok := sidecar["native_mappings"].([]any); ok {
@@ -146,7 +147,7 @@ func probePackage(packageDir, output string) (packageReport, error) {
 	}
 	enc := xml.NewEncoder(f)
 	enc.Indent("", "  ")
-	if err := emitBenchmark(enc, benchmark, converted); err != nil {
+	if err := emitBenchmark(enc, benchmark, sourceTree, converted); err != nil {
 		_ = f.Close()
 		return packageReport{}, err
 	}
@@ -166,16 +167,21 @@ func probePackage(packageDir, output string) (packageReport, error) {
 	if len(converted) != len(rules) {
 		issues = append(issues, issue{Kind: "source_rules_not_emitted", Detail: fmt.Sprintf("%d of %d source Rules had no native Rule mapping", len(rules)-len(converted), len(rules)), Disposition: "held"})
 	}
-	for _, field := range []string{"metadata", "front_matter", "rear_matter", "notices", "references", "profiles", "groups", "values"} {
-		if value, ok := sidecar["benchmark"].(map[string]any)[field]; ok && value != nil {
-			issues = append(issues, issue{Kind: "metadata_surface_not_reconstructed", Detail: field + " is retained in the sidecar but not projected by this independent probe", Disposition: "expected-noninvertible"})
-		}
+	if value, ok := sidecar["benchmark"].(map[string]any)["groups"]; ok && value != nil {
+		issues = append(issues, issue{Kind: "group_membership_not_reconstructed", Detail: "Group records are projected as empty Groups; source Rule membership is retained in the sidecar but not rebuilt", Disposition: "expected-noninvertible"})
+	}
+	if value, ok := sidecar["benchmark"].(map[string]any)["profiles"]; ok && value != nil {
+		issues = append(issues, issue{Kind: "profile_selection_partial", Detail: "Profile selections are projected only when their source Rule was converted", Disposition: "held"})
+	}
+	if value, ok := sidecar["benchmark"].(map[string]any)["values"]; ok && value != nil {
+		issues = append(issues, issue{Kind: "value_content_not_reconstructed", Detail: "Value declarations are not projected by this independent probe", Disposition: "expected-noninvertible"})
 	}
 	issues = append(issues, issue{Kind: "oval_semantics_not_reconstructed", Detail: "The probe emits XCCDF check references but does not synthesize OVAL Definitions/Tests/Objects/States from native Assessments.", Disposition: "unsupported"})
+	issues = append(issues, issue{Kind: "xccdf_schema_validation_unavailable", Detail: "The output is checked for XML well-formedness only; an authoritative XCCDF 1.2 XSD/Schematron was not supplied to this probe.", Disposition: "unqualified"})
 	return packageReport{Package: name, SourceRules: len(rules), NativeRules: len(converted), EmittedRules: len(converted), XMLPath: xmlPath, XMLWellFormed: wellFormed, Equivalent: false, Issues: issues}, nil
 }
 
-func emitBenchmark(enc *xml.Encoder, benchmark map[string]any, rules []map[string]any) error {
+func emitBenchmark(enc *xml.Encoder, benchmark, sourceTree map[string]any, rules []map[string]any) error {
 	id, _ := benchmark["id"].(string)
 	version, _ := benchmark["version"].(string)
 	start := xml.StartElement{Name: xml.Name{Space: xccdfNamespace, Local: "Benchmark"}, Attr: []xml.Attr{{Name: xml.Name{Local: "id"}, Value: id}}}
@@ -185,14 +191,254 @@ func emitBenchmark(enc *xml.Encoder, benchmark map[string]any, rules []map[strin
 	if err := enc.EncodeToken(start); err != nil {
 		return err
 	}
+	if err := emitStatuses(enc, benchmark["statuses"]); err != nil {
+		return err
+	}
 	for _, raw := range titleValues(benchmark["titles"]) {
 		if err := enc.EncodeElement(raw, xml.StartElement{Name: xml.Name{Space: xccdfNamespace, Local: "title"}}); err != nil {
+			return err
+		}
+	}
+	if err := emitSourceChildren(enc, sourceTree, "description"); err != nil {
+		return err
+	}
+	if err := emitNodeList(enc, benchmark["notices"]); err != nil {
+		return err
+	}
+	if err := emitNodeList(enc, benchmark["front_matter"]); err != nil {
+		return err
+	}
+	if err := emitNodeList(enc, benchmark["rear_matter"]); err != nil {
+		return err
+	}
+	if err := emitNodeList(enc, benchmark["references"]); err != nil {
+		return err
+	}
+	if versionValue, ok := benchmark["version_value"].(string); ok && versionValue != "" {
+		if err := enc.EncodeElement(versionValue, xml.StartElement{Name: xml.Name{Space: xccdfNamespace, Local: "version"}}); err != nil {
+			return err
+		}
+	}
+	if err := emitNodeList(enc, benchmark["metadata"]); err != nil {
+		return err
+	}
+	emittedRuleIDs := make(map[string]bool, len(rules))
+	for _, rule := range rules {
+		if id, ok := rule["id"].(string); ok {
+			emittedRuleIDs[id] = true
+		}
+	}
+	if err := emitProfiles(enc, benchmark["profiles"], emittedRuleIDs); err != nil {
+		return err
+	}
+	if err := emitValues(enc, benchmark["values"]); err != nil {
+		return err
+	}
+	for _, group := range groupsFromBenchmark(benchmark["groups"]) {
+		if err := emitGroup(enc, group); err != nil {
 			return err
 		}
 	}
 	for _, rule := range rules {
 		if err := emitRule(enc, rule); err != nil {
 			return err
+		}
+	}
+	return enc.EncodeToken(start.End())
+}
+
+func emitStatuses(enc *xml.Encoder, value any) error {
+	list, ok := value.([]any)
+	if !ok || len(list) == 0 {
+		return nil
+	}
+	for _, raw := range list {
+		m, ok := raw.(map[string]any)
+		if !ok {
+			continue
+		}
+		attrs := []xml.Attr{}
+		if date, ok := m["date"].(string); ok && date != "" {
+			attrs = append(attrs, xml.Attr{Name: xml.Name{Local: "date"}, Value: date})
+		}
+		status, _ := m["value"].(string)
+		if err := enc.EncodeElement(status, xml.StartElement{Name: xml.Name{Space: xccdfNamespace, Local: "status"}, Attr: attrs}); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func emitProfiles(enc *xml.Encoder, value any, emittedRuleIDs map[string]bool) error {
+	list, ok := value.([]any)
+	if !ok {
+		return nil
+	}
+	for _, raw := range list {
+		profile, ok := raw.(map[string]any)
+		if !ok {
+			continue
+		}
+		id, _ := profile["id"].(string)
+		start := xml.StartElement{Name: xml.Name{Space: xccdfNamespace, Local: "Profile"}, Attr: []xml.Attr{{Name: xml.Name{Local: "id"}, Value: id}}}
+		if err := enc.EncodeToken(start); err != nil {
+			return err
+		}
+		title, _ := profile["title"].(string)
+		if title == "" {
+			title = id
+		}
+		if err := enc.EncodeElement(title, xml.StartElement{Name: xml.Name{Space: xccdfNamespace, Local: "title"}}); err != nil {
+			return err
+		}
+		if selected, ok := profile["selected_rule_ids"].([]any); ok {
+			for _, rawID := range selected {
+				if ruleID, ok := rawID.(string); ok && ruleID != "" && emittedRuleIDs[ruleID] {
+					selectStart := xml.StartElement{Name: xml.Name{Space: xccdfNamespace, Local: "select"}, Attr: []xml.Attr{{Name: xml.Name{Local: "idref"}, Value: ruleID}, {Name: xml.Name{Local: "selected"}, Value: "true"}}}
+					if err := enc.EncodeToken(selectStart); err != nil {
+						return err
+					}
+					if err := enc.EncodeToken(selectStart.End()); err != nil {
+						return err
+					}
+				}
+			}
+		}
+		if err := enc.EncodeToken(start.End()); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func emitValues(enc *xml.Encoder, value any) error {
+	list, ok := value.([]any)
+	if !ok {
+		return nil
+	}
+	for _, raw := range list {
+		item, ok := raw.(map[string]any)
+		if !ok {
+			continue
+		}
+		id, _ := item["id"].(string)
+		attrs := []xml.Attr{{Name: xml.Name{Local: "id"}, Value: id}}
+		if typ, ok := item["type"].(string); ok && typ != "" {
+			attrs = append(attrs, xml.Attr{Name: xml.Name{Local: "type"}, Value: typ})
+		}
+		start := xml.StartElement{Name: xml.Name{Space: xccdfNamespace, Local: "Value"}, Attr: attrs}
+		if err := enc.EncodeToken(start); err != nil {
+			return err
+		}
+		title, _ := item["title"].(string)
+		if title != "" {
+			if err := enc.EncodeElement(title, xml.StartElement{Name: xml.Name{Space: xccdfNamespace, Local: "title"}}); err != nil {
+				return err
+			}
+		}
+		valueStart := xml.StartElement{Name: xml.Name{Space: xccdfNamespace, Local: "value"}}
+		if err := enc.EncodeToken(valueStart); err != nil {
+			return err
+		}
+		if err := enc.EncodeToken(valueStart.End()); err != nil {
+			return err
+		}
+		if err := enc.EncodeToken(start.End()); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func groupsFromBenchmark(value any) []map[string]any {
+	list, _ := value.([]any)
+	out := make([]map[string]any, 0, len(list))
+	for _, raw := range list {
+		if group, ok := raw.(map[string]any); ok {
+			out = append(out, group)
+		}
+	}
+	return out
+}
+
+func emitGroup(enc *xml.Encoder, group map[string]any) error {
+	id, _ := group["id"].(string)
+	start := xml.StartElement{Name: xml.Name{Space: xccdfNamespace, Local: "Group"}, Attr: []xml.Attr{{Name: xml.Name{Local: "id"}, Value: id}}}
+	if err := enc.EncodeToken(start); err != nil {
+		return err
+	}
+	title, _ := group["title"].(string)
+	if title != "" {
+		if err := enc.EncodeElement(title, xml.StartElement{Name: xml.Name{Space: xccdfNamespace, Local: "title"}}); err != nil {
+			return err
+		}
+	}
+	return enc.EncodeToken(start.End())
+}
+
+func emitSourceChildren(enc *xml.Encoder, parent map[string]any, wanted string) error {
+	children, _ := parent["children"].([]any)
+	for _, raw := range children {
+		child, ok := raw.(map[string]any)
+		if !ok || child["name"] != wanted {
+			continue
+		}
+		if err := emitNode(enc, child); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func emitNodeList(enc *xml.Encoder, value any) error {
+	list, ok := value.([]any)
+	if !ok {
+		return nil
+	}
+	for _, raw := range list {
+		if node, ok := raw.(map[string]any); ok {
+			if err := emitNode(enc, node); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+func emitNode(enc *xml.Encoder, node map[string]any) error {
+	name, _ := node["name"].(string)
+	if name == "" {
+		return nil
+	}
+	start := xml.StartElement{Name: xml.Name{Space: xccdfNamespace, Local: name}}
+	if attrs, ok := node["attributes"].([]any); ok {
+		for _, raw := range attrs {
+			attr, ok := raw.(map[string]any)
+			if !ok {
+				continue
+			}
+			attributeName, _ := attr["name"].(string)
+			attributeValue, _ := attr["value"].(string)
+			if attributeName != "" {
+				start.Attr = append(start.Attr, xml.Attr{Name: xml.Name{Local: attributeName}, Value: attributeValue})
+			}
+		}
+	}
+	if err := enc.EncodeToken(start); err != nil {
+		return err
+	}
+	if text, ok := node["text"].(string); ok && text != "" {
+		if err := enc.EncodeToken(xml.CharData([]byte(text))); err != nil {
+			return err
+		}
+	}
+	if children, ok := node["children"].([]any); ok {
+		for _, raw := range children {
+			if child, ok := raw.(map[string]any); ok {
+				if err := emitNode(enc, child); err != nil {
+					return err
+				}
+			}
 		}
 	}
 	return enc.EncodeToken(start.End())

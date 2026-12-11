@@ -12,12 +12,13 @@ compatibility metadata, and processes independent source packages with a
 bounded worker pool.
 
 It now includes a profile-directed native-lowering slice. OVAL Definitions
-with nested `and`/`or`/`one`/`xor` criteria, single inheritance, and
-representable Object/State predicates emit native Assessment plus Rule JSON;
-non-OVAL source checks emit traceable manual Assessments. Every emitted native
-resource is validated against the pinned local schema graph. Unsupported source
-features remain explicitly `held`; this is not yet a complete conversion or
-native-content release.
+with nested `and`/`or`/`one`/`xor` criteria, single inheritance, representable
+Object/State predicates, source Variables, and representable set/filter forms
+emit native Assessment plus Rule JSON; non-OVAL source checks emit traceable
+manual Assessments; and a source-linked native Benchmark graph is emitted.
+Every emitted native resource is validated against the pinned local schema
+graph. Unsupported source features remain explicitly `held`; this is not yet
+a complete conversion or native-content release.
 
 ## Prerequisites
 
@@ -96,10 +97,12 @@ sharding/compression without dropping metadata or linkages.
 
 ## Current vertical-slice receipt
 
-The Oracle Linux 8 source package emitted 240 native documents for 120 of
-378 Rules (automated Assessments plus native Rules, with manual Assessments
-where the source check was non-OVAL). The remaining 258 Rules are explicit
-holds. The full Q4 smoke emitted 2,712 native documents for 9,293 Rules.
+The Oracle Linux 8 source package emitted 257 native documents for 128 of
+378 Rules (128 Assessment/Rule pairs plus one native Benchmark graph). The
+remaining 250 Rules are explicit holds. This is an improvement over the
+pre-Variable/set slice, not a completeness claim. The earlier full Q4 smoke
+receipt (before these increments) emitted 2,712 native documents for 9,293
+Rules; it must be rerun before using it as a current aggregate measurement.
 This is a schema-valid authoring result only; no RI execution or
 source-equivalence claim is made. The current eight-worker smoke is bounded but
 memory-heavy (about 1.1 GB RSS and 684 MB output), so scale optimization and
@@ -114,9 +117,10 @@ go run ./cmd/scapng-reverse \
 ```
 
 It emits a well-formed XCCDF 1.2 projection and a `reverse-report.json` that
-reports omitted Rules, metadata not reconstructed, and the deliberate hold that
-OVAL Definitions/Tests/Objects/States are not yet synthesized from native
-Assessments. It is a conformance probe, not part of conversion and not an
-equivalence claim. The next conversion increment is source Variables,
-Set/Filter semantics, and the remaining mapped capability families; reverse
-XML will be rerun after those source constructs are covered.
+projects retained status/title/description/front matter/rear matter/notices/
+references, while reporting partial Rules, Group membership, Profile/Value
+limitations, absent OVAL reconstruction, and the lack of authoritative XCCDF
+XSD/Schematron validation. The Oracle run emitted 128 of 378 source Rules;
+`equivalent` is false. It is a conformance probe, not part of conversion and
+not an equivalence claim. Reverse XML must be rerun after external component
+resolution and the remaining mapped capability families are covered.

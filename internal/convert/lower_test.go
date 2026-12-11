@@ -94,3 +94,82 @@ func TestLowerRuleHoldsOnInvalidTypedLiteral(t *testing.T) {
 		t.Fatalf("lowered=%#v", lowered)
 	}
 }
+
+func TestLowerRuleLowersObjectSetWithoutFlattening(t *testing.T) {
+	pkg, benchmark, rule := rpminfoFixture()
+	object := pkg.SourceTree.Children[3]
+	object.Children = []*source.Node{{Name: "set", Attributes: []source.Attribute{{Name: "set_operator", Value: "UNION"}}, Children: []*source.Node{
+		{Name: "object_reference", Text: "oval:example:obj:2"},
+		{Name: "object_reference", Text: "oval:example:obj:3"},
+	}}}
+	pkg.SourceTree.Children = append(pkg.SourceTree.Children,
+		&source.Node{Name: "rpminfo_object", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:2"}}, Children: []*source.Node{{Name: "name", Text: "one"}}},
+		&source.Node{Name: "rpminfo_object", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:3"}}, Children: []*source.Node{{Name: "name", Text: "two"}}},
+	)
+	lowered := LowerRule(pkg, benchmark, rule, source.IndexOVAL(pkg), rpminfoMapping())
+	if lowered.Document == nil {
+		t.Fatalf("lowered=%#v", lowered)
+	}
+	for _, raw := range lowered.Document.Document["assessment"].(map[string]any)["tests"].(map[string]any) {
+		object := raw.(map[string]any)["object"].(map[string]any)
+		set := object["set"].(map[string]any)
+		if set["operator"] != "union" || len(set["operands"].([]any)) != 2 {
+			t.Fatalf("set=%#v", set)
+		}
+	}
+}
+
+func TestLowerRulePreservesConstantVariableReference(t *testing.T) {
+	pkg, benchmark, rule := rpminfoFixture()
+	pkg.SourceTree.Children[3].Children[0].Attributes = []source.Attribute{{Name: "var_ref", Value: "oval:example:var:1"}}
+	pkg.SourceTree.Children = append(pkg.SourceTree.Children, &source.Node{Name: "constant_variable", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:var:1"}, {Name: "datatype", Value: "string"}}, Children: []*source.Node{{Name: "value", Text: "example-package"}}})
+	lowered := LowerRule(pkg, benchmark, rule, source.IndexOVAL(pkg), rpminfoMapping())
+	if lowered.Document == nil {
+		t.Fatalf("lowered=%#v", lowered)
+	}
+	assessment := lowered.Document.Document["assessment"].(map[string]any)
+	variables := assessment["variables"].(map[string]any)
+	if len(variables) != 1 {
+		t.Fatalf("variables=%#v", variables)
+	}
+	for _, raw := range assessment["tests"].(map[string]any) {
+		object := raw.(map[string]any)["object"].(map[string]any)
+		if _, ok := object["package_name"].(map[string]any)["equals"].(map[string]any)["variable"]; !ok {
+			t.Fatalf("object=%#v", object)
+		}
+	}
+}
+
+func TestLowerRuleHoldsOnMissingVariableReference(t *testing.T) {
+	pkg, benchmark, rule := rpminfoFixture()
+	pkg.SourceTree.Children[3].Children[0].Attributes = []source.Attribute{{Name: "var_ref", Value: "oval:example:var:missing"}}
+	lowered := LowerRule(pkg, benchmark, rule, source.IndexOVAL(pkg), rpminfoMapping())
+	if lowered.Document != nil || lowered.Status != "held" || !strings.Contains(lowered.Reason, `OVAL Variable "oval:example:var:missing" not found`) {
+		t.Fatalf("lowered=%#v", lowered)
+	}
+}
+
+func TestLowerRuleHoldsOnVariableCycle(t *testing.T) {
+	pkg, benchmark, rule := rpminfoFixture()
+	pkg.SourceTree.Children[3].Children[0].Attributes = []source.Attribute{{Name: "var_ref", Value: "oval:example:var:a"}}
+	pkg.SourceTree.Children = append(pkg.SourceTree.Children,
+		&source.Node{Name: "local_variable", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:var:a"}}, Children: []*source.Node{{Name: "variable_component", Attributes: []source.Attribute{{Name: "var_ref", Value: "oval:example:var:b"}}}}},
+		&source.Node{Name: "local_variable", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:var:b"}}, Children: []*source.Node{{Name: "variable_component", Attributes: []source.Attribute{{Name: "var_ref", Value: "oval:example:var:a"}}}}},
+	)
+	lowered := LowerRule(pkg, benchmark, rule, source.IndexOVAL(pkg), rpminfoMapping())
+	if lowered.Document != nil || lowered.Status != "held" || !strings.Contains(lowered.Reason, "Variable cycle") {
+		t.Fatalf("lowered=%#v", lowered)
+	}
+}
+
+func TestLowerRuleHoldsOnUnsupportedVariableObjectComponent(t *testing.T) {
+	pkg, benchmark, rule := rpminfoFixture()
+	pkg.SourceTree.Children[3].Children[0].Attributes = []source.Attribute{{Name: "var_ref", Value: "oval:example:var:1"}}
+	pkg.SourceTree.Children = append(pkg.SourceTree.Children,
+		&source.Node{Name: "local_variable", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:var:1"}}, Children: []*source.Node{{Name: "object_component", Attributes: []source.Attribute{{Name: "object_ref", Value: "oval:example:obj:1"}}}}},
+	)
+	lowered := LowerRule(pkg, benchmark, rule, source.IndexOVAL(pkg), rpminfoMapping())
+	if lowered.Document != nil || lowered.Status != "held" || !strings.Contains(lowered.Reason, `Variable expression "object_component" is not yet represented`) {
+		t.Fatalf("lowered=%#v", lowered)
+	}
+}

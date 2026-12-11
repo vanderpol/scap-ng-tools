@@ -126,6 +126,299 @@ func makeNativeRule(rule source.Rule, ruleID, assessmentID, sourceHash string) (
 	return &NativeDocument{Kind: "rule", Path: "rules/" + ruleID + ".json", SourceRule: rule.ID, SourceHash: sourceHash, DocumentSHA256: hex.EncodeToString(sum[:]), Document: document}, nil
 }
 
+func makeNativeBenchmark(benchmark source.Benchmark, sourceHash string, nativeIDs map[string]string, hasAutomatedAssessments bool) (*NativeDocument, error) {
+	benchmarkID := benchmark.ID
+	if benchmarkID == "" {
+		return nil, fmt.Errorf("source Benchmark has no id")
+	}
+	rules := make([]any, 0, len(benchmark.Rules))
+	for _, rule := range benchmark.Rules {
+		if id := nativeIDs[rule.ID]; id != "" {
+			rules = append(rules, id)
+		}
+	}
+	groups := make([]any, 0, len(benchmark.Groups))
+	for _, group := range benchmark.Groups {
+		id := stableNativeID("group", group.ID, "")
+		nativeIDs[group.ID] = id
+		groupRules := make([]any, 0, len(group.RuleIDs))
+		for _, sourceRuleID := range group.RuleIDs {
+			if id := nativeIDs[sourceRuleID]; id != "" {
+				groupRules = append(groupRules, id)
+			}
+		}
+		groups = append(groups, map[string]any{"id": id, "title": nullableString(group.Title), "groups": []any{}, "rules": groupRules})
+	}
+	profiles := make([]any, 0, len(benchmark.Profiles))
+	for _, profile := range benchmark.Profiles {
+		selected := make([]any, 0, len(profile.SelectedRuleIDs))
+		for _, sourceRuleID := range profile.SelectedRuleIDs {
+			if id := nativeIDs[sourceRuleID]; id != "" {
+				selected = append(selected, id)
+			}
+		}
+		profiles = append(profiles, map[string]any{
+			"id":             profile.ID,
+			"title":          nullableString(profile.Title),
+			"description":    nil,
+			"disabled_rules": []any{},
+			"parameters":     map[string]any{"selected_rules": selected},
+		})
+	}
+	parameters := make([]any, 0, len(benchmark.Values))
+	for _, value := range benchmark.Values {
+		id := stableNativeID("input", value.ID, "-input")
+		nativeIDs[value.ID] = id
+		parameters = append(parameters, map[string]any{"id": id, "source_id": value.ID, "version": value.Version, "type": value.Type, "title": value.Title})
+	}
+	platformID, platformTitle := benchmarkID+"-platform", firstTitle(benchmark.Titles)
+	if len(benchmark.Platforms) > 0 {
+		platform := benchmark.Platforms[0]
+		if id := source.AttributeValue(platform, "idref"); id != "" {
+			platformID = id
+		}
+		if title := source.NodeText(platform); title != "" {
+			platformTitle = title
+		}
+	}
+	version := map[string]any{"attribute": benchmark.Version, "value": benchmark.VersionValue}
+	document := map[string]any{"benchmark": map[string]any{
+		"id": benchmarkID, "ng_schema_version": "0.4.1", "use_case": "compliance",
+		"title": textValues(benchmark.Titles), "description": benchmarkDescription(benchmark),
+		"language": nil, "status": statusValues(benchmark.Statuses), "version": version,
+		"metadata": map[string]any{"source_nodes": nodeValues(benchmark.Metadata)}, "notices": nodeValues(benchmark.Notices),
+		"front_matter": contentValues(benchmark.FrontMatter), "rear_matter": contentValues(benchmark.RearMatter),
+		"references": nodeValues(benchmark.References), "text_blocks": []any{},
+		"platform":              map[string]any{"id": platformID, "title": platformTitle},
+		"applicability_catalog": "source-xccdf-1.2", "scoring": []any{}, "parameters": parameters,
+		"default_selection": true, "groups": groups, "profiles": profiles, "rules": rules,
+		"assessment_specifications": assessmentSpecifications(hasAutomatedAssessments),
+	}}
+	canonical, err := json.Marshal(document)
+	if err != nil {
+		return nil, fmt.Errorf("marshal native Benchmark for hashing: %w", err)
+	}
+	sum := sha256.Sum256(canonical)
+	return &NativeDocument{Kind: "benchmark", Path: "benchmarks/" + stableNativeID("benchmark", benchmarkID, "") + ".json", SourceRule: "", SourceHash: sourceHash, DocumentSHA256: hex.EncodeToString(sum[:]), Document: document}, nil
+}
+
+func nullableString(value string) any {
+	if value == "" {
+		return nil
+	}
+	return value
+}
+
+func textValues(values []source.Text) []any {
+	out := make([]any, 0, len(values))
+	for _, value := range values {
+		out = append(out, map[string]any{"text": value.Value, "language": nullableString(value.Language)})
+	}
+	return out
+}
+
+func statusValues(values []source.Status) []any {
+	out := make([]any, 0, len(values))
+	for _, value := range values {
+		out = append(out, map[string]any{"value": value.Value, "date": nullableString(value.Date), "attributes": value.Attributes})
+	}
+	return out
+}
+
+func nodeValues(values []*source.Node) []any {
+	out := make([]any, 0, len(values))
+	for _, value := range values {
+		out = append(out, nodeValue(value))
+	}
+	return out
+}
+
+func nodeValue(value *source.Node) any {
+	if value == nil {
+		return map[string]any{}
+	}
+	data, err := json.Marshal(value)
+	if err != nil {
+		return map[string]any{"name": value.Name, "text": source.NodeText(value)}
+	}
+	var out any
+	if err := json.Unmarshal(data, &out); err != nil {
+		return map[string]any{"name": value.Name, "text": source.NodeText(value)}
+	}
+	return out
+}
+
+func contentValues(values []*source.Node) []any {
+	out := make([]any, 0)
+	for _, value := range values {
+		if len(value.Children) == 0 {
+			out = append(out, map[string]any{"text": source.NodeText(value), "language": nullableString(source.AttributeValue(value, "lang"))})
+			continue
+		}
+		for _, child := range value.Children {
+			out = append(out, map[string]any{"text": source.NodeText(child), "language": nullableString(source.AttributeValue(child, "lang"))})
+		}
+	}
+	return out
+}
+
+func benchmarkDescription(benchmark source.Benchmark) []any {
+	if benchmark.SourceTree == nil {
+		return []any{}
+	}
+	description := source.Child(benchmark.SourceTree, "description")
+	if description == nil {
+		return []any{}
+	}
+	return []any{map[string]any{"text": source.NodeText(description), "language": nullableString(source.AttributeValue(description, "lang"))}}
+}
+
+func assessmentSpecifications(automated bool) []any {
+	if !automated {
+		return []any{}
+	}
+	return []any{map[string]any{"id": "scap-ng.pre-alpha.assessment", "version": "0.4.1"}}
+}
+
+type variableLowerer struct {
+	index        source.OVALIndex
+	declarations map[string]any
+	resolving    map[string]bool
+}
+
+func (v *variableLowerer) nativeName(sourceID string) string {
+	return stableNativeID("variable", sourceID, "-variable")
+}
+
+func (v *variableLowerer) reference(sourceID string) (map[string]any, error) {
+	name, err := v.lower(sourceID)
+	if err != nil {
+		return nil, err
+	}
+	return map[string]any{"variable": name}, nil
+}
+
+func (v *variableLowerer) lower(sourceID string) (string, error) {
+	name := v.nativeName(sourceID)
+	if _, ok := v.declarations[name]; ok {
+		return name, nil
+	}
+	if v.resolving[sourceID] {
+		return "", fmt.Errorf("OVAL Variable cycle at %q", sourceID)
+	}
+	node := v.index.Variables[sourceID]
+	if node == nil {
+		return "", fmt.Errorf("OVAL Variable %q not found", sourceID)
+	}
+	v.resolving[sourceID] = true
+	defer delete(v.resolving, sourceID)
+	kind := "local"
+	if node.Name == "constant_variable" {
+		kind = "constant"
+	}
+	var expression map[string]any
+	var err error
+	if kind == "constant" {
+		expression, err = v.constantExpression(node)
+	} else {
+		expression, err = v.localExpression(node)
+	}
+	if err != nil {
+		return "", err
+	}
+	declaration := map[string]any{"kind": kind, "expression": expression}
+	if title := source.AttributeValue(node, "comment"); title != "" {
+		declaration["title"] = title
+	}
+	v.declarations[name] = declaration
+	return name, nil
+}
+
+func (v *variableLowerer) constantExpression(node *source.Node) (map[string]any, error) {
+	values := source.Children(node, "value")
+	if len(values) == 0 {
+		return nil, fmt.Errorf("constant Variable %q has no value", source.AttributeValue(node, "id"))
+	}
+	items := make([]any, 0, len(values))
+	datatype := source.AttributeValue(node, "datatype")
+	for _, value := range values {
+		literal, err := typedLiteral(source.NodeText(value), datatype)
+		if err != nil {
+			return nil, err
+		}
+		items = append(items, literal)
+	}
+	var literal any = items[0]
+	if len(items) > 1 {
+		literal = items
+	}
+	if datatype != "" {
+		literal = map[string]any{"datatype": nativeVariableDatatype(datatype), "value": literal}
+	}
+	return map[string]any{"literal": literal}, nil
+}
+
+func (v *variableLowerer) localExpression(node *source.Node) (map[string]any, error) {
+	if len(node.Children) != 1 {
+		return nil, fmt.Errorf("local Variable %q has %d expression roots", source.AttributeValue(node, "id"), len(node.Children))
+	}
+	return v.expression(node.Children[0])
+}
+
+func (v *variableLowerer) expression(node *source.Node) (map[string]any, error) {
+	switch node.Name {
+	case "literal_component":
+		value, err := typedLiteral(source.NodeText(node), source.AttributeValue(node, "datatype"))
+		if err != nil {
+			return nil, err
+		}
+		return map[string]any{"literal": value}, nil
+	case "variable_component":
+		return v.reference(source.AttributeValue(node, "var_ref"))
+	case "concat":
+		parts := make([]any, 0, len(node.Children))
+		for _, child := range node.Children {
+			part, err := v.expression(child)
+			if err != nil {
+				return nil, err
+			}
+			parts = append(parts, part)
+		}
+		if len(parts) < 2 {
+			return nil, fmt.Errorf("OVAL concat requires at least two components")
+		}
+		return map[string]any{"concat": parts}, nil
+	case "substring":
+		start, err := strconv.Atoi(source.AttributeValue(node, "substring_start"))
+		if err != nil {
+			return nil, fmt.Errorf("invalid substring_start: %w", err)
+		}
+		length, err := strconv.Atoi(source.AttributeValue(node, "substring_length"))
+		if err != nil {
+			return nil, fmt.Errorf("invalid substring_length: %w", err)
+		}
+		if len(node.Children) != 1 {
+			return nil, fmt.Errorf("OVAL substring requires one operand")
+		}
+		value, err := v.expression(node.Children[0])
+		if err != nil {
+			return nil, err
+		}
+		return map[string]any{"substring": map[string]any{"substring_start": start, "substring_length": length, "value": value}}, nil
+	default:
+		return nil, fmt.Errorf("OVAL Variable expression %q is not yet represented", node.Name)
+	}
+}
+
+func nativeVariableDatatype(datatype string) string {
+	switch strings.ToLower(datatype) {
+	case "int", "long", "unsigned_int", "unsigned_long":
+		return "integer"
+	default:
+		return datatype
+	}
+}
+
 type definitionLowerer struct {
 	index        source.OVALIndex
 	mappings     map[string]profile.Mapping
@@ -133,6 +426,7 @@ type definitionLowerer struct {
 	tests        map[string]loweredTest
 	nativeIDs    map[string]string
 	definitions  map[string]bool
+	variables    *variableLowerer
 }
 
 func LowerRule(pkg source.Package, benchmark source.Benchmark, rule source.Rule, index source.OVALIndex, mappings map[string]profile.Mapping) Lowered {
@@ -155,8 +449,9 @@ func LowerRule(pkg source.Package, benchmark source.Benchmark, rule source.Rule,
 		return held(result, err.Error())
 	}
 	assessmentID := stableNativeID("assessment", benchmark.ID+"\x00"+rule.ID, "-assessment")
+	variables := &variableLowerer{index: index, declarations: map[string]any{}, resolving: map[string]bool{}}
 	lowerer := &definitionLowerer{
-		index: index, mappings: mappings, assessmentID: assessmentID,
+		index: index, mappings: mappings, assessmentID: assessmentID, variables: variables,
 		tests: map[string]loweredTest{}, nativeIDs: map[string]string{}, definitions: map[string]bool{},
 	}
 	expression, err := lowerer.lowerDefinition(check.Name)
@@ -180,6 +475,9 @@ func LowerRule(pkg source.Package, benchmark source.Benchmark, rule source.Rule,
 		"tests":            tests,
 		"evaluate":         expression,
 	}}
+	if len(variables.declarations) > 0 {
+		document["assessment"].(map[string]any)["variables"] = variables.declarations
+	}
 	result.Document = &NativeDocument{Kind: "assessment", Path: "assessments/" + assessmentID + ".json", SourceRule: rule.ID, SourceHash: pkg.SourceSHA256, Document: document}
 	canonical, err := json.Marshal(document)
 	if err != nil {
@@ -287,7 +585,7 @@ func (l *definitionLowerer) lowerTestRef(id string) (map[string]any, error) {
 	if err != nil {
 		return nil, err
 	}
-	lowered, err := lowerSourceTest(test, l.index, l.mappings)
+	lowered, err := lowerSourceTest(test, l.index, l.mappings, l.variables)
 	if err != nil {
 		return nil, err
 	}
@@ -298,7 +596,7 @@ func (l *definitionLowerer) lowerTestRef(id string) (map[string]any, error) {
 	return map[string]any{"test": lowered.ID}, nil
 }
 
-func lowerSourceTest(test *source.Node, index source.OVALIndex, mappings map[string]profile.Mapping) (loweredTest, error) {
+func lowerSourceTest(test *source.Node, index source.OVALIndex, mappings map[string]profile.Mapping, variables *variableLowerer) (loweredTest, error) {
 	result := loweredTest{ID: stableNativeID("test", source.AttributeValue(test, "id"), "-test"), NativeIDs: map[string]string{}}
 	mapping, ok := mappingForTest(test, mappings)
 	if !ok {
@@ -329,11 +627,11 @@ func lowerSourceTest(test *source.Node, index source.OVALIndex, mappings map[str
 			return result, fmt.Errorf("OVAL State %q does not match mapping %q", state.Name, mapping.Source.State)
 		}
 	}
-	objectValue, err := lowerObject(object, mapping)
+	objectValue, err := lowerObjectWithResolver(object, mapping, index, variables)
 	if err != nil {
 		return result, err
 	}
-	fields, err := lowerState(state, mapping)
+	fields, err := lowerStateWithResolver(state, mapping, variables)
 	if err != nil {
 		return result, err
 	}
@@ -389,8 +687,28 @@ func mappingTarget(mapping profile.Mapping, sourceName string) (string, bool) {
 }
 
 func lowerObject(object *source.Node, mapping profile.Mapping) (map[string]any, error) {
+	return lowerObjectWithIndex(object, mapping, source.OVALIndex{})
+}
+
+func lowerObjectWithIndex(object *source.Node, mapping profile.Mapping, index source.OVALIndex) (map[string]any, error) {
+	return lowerObjectWithResolver(object, mapping, index, nil)
+}
+
+func lowerObjectWithResolver(object *source.Node, mapping profile.Mapping, index source.OVALIndex, variables *variableLowerer) (map[string]any, error) {
+	return lowerObjectSeen(object, mapping, index, variables, map[string]bool{})
+}
+
+func lowerObjectSeen(object *source.Node, mapping profile.Mapping, index source.OVALIndex, variables *variableLowerer, seen map[string]bool) (map[string]any, error) {
 	if object == nil {
 		return nil, fmt.Errorf("OVAL Object is missing")
+	}
+	objectID := source.AttributeValue(object, "id")
+	if objectID != "" {
+		if seen[objectID] {
+			return nil, fmt.Errorf("OVAL Object set cycle at %q", objectID)
+		}
+		seen[objectID] = true
+		defer delete(seen, objectID)
 	}
 	out := map[string]any{}
 	for _, child := range object.Children {
@@ -419,8 +737,28 @@ func lowerObject(object *source.Node, mapping profile.Mapping) (map[string]any, 
 			}
 			continue
 		}
-		if strings.HasSuffix(name, "_entity") || name == "set" || name == "filter" {
-			return nil, fmt.Errorf("OVAL Object child %q requires Set/Filter lowering", name)
+		if name == "set" {
+			if _, exists := out["set"]; exists {
+				return nil, fmt.Errorf("OVAL Object contains multiple set expressions")
+			}
+			set, err := lowerSet(child, mapping, index, variables, seen)
+			if err != nil {
+				return nil, err
+			}
+			out["set"] = set
+			continue
+		}
+		if name == "filter" {
+			filter, err := lowerStateFilter(child, mapping, index, variables)
+			if err != nil {
+				return nil, err
+			}
+			filters, _ := out["filters"].([]any)
+			out["filters"] = append(filters, filter)
+			continue
+		}
+		if strings.HasSuffix(name, "_entity") {
+			return nil, fmt.Errorf("OVAL Object child %q requires generic entity lowering", name)
 		}
 		target, ok := mapping.Native.SelectorMap[name]
 		if !ok {
@@ -429,8 +767,18 @@ func lowerObject(object *source.Node, mapping profile.Mapping) (map[string]any, 
 		if !ok {
 			return nil, fmt.Errorf("OVAL Object field %q is absent from the pinned capability mapping", name)
 		}
+		var value any
+		var err error
 		if ref := source.AttributeValue(child, "var_ref"); ref != "" {
-			return nil, fmt.Errorf("OVAL Object field %q uses unsupported Variable reference %q", name, ref)
+			if variables == nil {
+				return nil, fmt.Errorf("OVAL Object field %q uses Variable reference %q but no Variable resolver is available", name, ref)
+			}
+			value, err = variables.reference(ref)
+		} else {
+			value, err = typedLiteral(source.NodeText(child), source.AttributeValue(child, "datatype"))
+		}
+		if err != nil {
+			return nil, fmt.Errorf("OVAL Object field %q: %w", name, err)
 		}
 		op := source.AttributeValue(child, "operation")
 		if op == "" {
@@ -440,11 +788,7 @@ func lowerObject(object *source.Node, mapping profile.Mapping) (map[string]any, 
 		if op == "" {
 			return nil, fmt.Errorf("OVAL Object field %q has unsupported operation", name)
 		}
-		literal, err := typedLiteral(source.NodeText(child), source.AttributeValue(child, "datatype"))
-		if err != nil {
-			return nil, fmt.Errorf("OVAL Object field %q: %w", name, err)
-		}
-		out[target] = map[string]any{op: literal}
+		out[target] = map[string]any{op: value}
 	}
 	for sourceDefault, value := range mapping.MigrationCrosswalk.MaterializedDefaults {
 		if !strings.HasPrefix(sourceDefault, "behaviors.") {
@@ -465,21 +809,99 @@ func lowerObject(object *source.Node, mapping profile.Mapping) (map[string]any, 
 		if !ok {
 			continue
 		}
-		if _, exists := out[target]; exists {
-			continue
+		if _, exists := out[target]; !exists {
+			out[target] = value
 		}
-		out[target] = value
 	}
 	for target, parameter := range mapping.Native.CollectionParameters {
-		if _, exists := out[target]; exists {
-			continue
+		if _, exists := out[target]; !exists && parameter.Required {
+			return nil, fmt.Errorf("required collection parameter %q has no source value or materialized default", target)
 		}
-		if !parameter.Required {
-			continue
-		}
-		return nil, fmt.Errorf("required collection parameter %q has no source value or materialized default", target)
 	}
 	return out, nil
+}
+
+func lowerSet(setNode *source.Node, mapping profile.Mapping, index source.OVALIndex, variables *variableLowerer, seen map[string]bool) (map[string]any, error) {
+	op := strings.ToLower(source.AttributeValue(setNode, "set_operator"))
+	if op == "" {
+		op = "union"
+	}
+	switch op {
+	case "union", "intersection":
+	case "complement":
+		op = "difference"
+	default:
+		return nil, fmt.Errorf("OVAL set operator %q is unsupported", op)
+	}
+	operands := make([]any, 0)
+	for _, child := range setNode.Children {
+		switch child.Name {
+		case "object_reference":
+			ref := source.NodeText(child)
+			if ref == "" {
+				return nil, fmt.Errorf("OVAL set object_reference is empty")
+			}
+			object, err := index.Object(ref)
+			if err != nil {
+				return nil, err
+			}
+			objectValue, err := lowerObjectSeen(object, mapping, index, variables, seen)
+			if err != nil {
+				return nil, err
+			}
+			operands = append(operands, map[string]any{"object": objectValue, "filters": []any{}})
+		case "filter":
+			// A filter belongs to the immediately preceding Object operand.
+			if len(operands) == 0 {
+				return nil, fmt.Errorf("OVAL set filter has no preceding object operand")
+			}
+			filter, err := lowerStateFilter(child, mapping, index, variables)
+			if err != nil {
+				return nil, err
+			}
+			operand, ok := operands[len(operands)-1].(map[string]any)
+			if !ok {
+				return nil, fmt.Errorf("internal set operand shape")
+			}
+			filters, _ := operand["filters"].([]any)
+			operand["filters"] = append(filters, filter)
+		case "set":
+			nested, err := lowerSet(child, mapping, index, variables, seen)
+			if err != nil {
+				return nil, err
+			}
+			operands = append(operands, map[string]any{"set": nested})
+		default:
+			return nil, fmt.Errorf("OVAL set child %q is unsupported", child.Name)
+		}
+	}
+	if len(operands) == 0 {
+		return nil, fmt.Errorf("OVAL set has no operands")
+	}
+	if op == "difference" && len(operands) > 2 {
+		return nil, fmt.Errorf("OVAL difference set has %d operands", len(operands))
+	}
+	return map[string]any{"operator": op, "operands": operands}, nil
+}
+
+func lowerStateFilter(filter *source.Node, mapping profile.Mapping, index source.OVALIndex, variables *variableLowerer) (map[string]any, error) {
+	action := strings.ToLower(source.AttributeValue(filter, "action"))
+	if action == "" {
+		action = "include"
+	}
+	if action != "include" && action != "exclude" {
+		return nil, fmt.Errorf("OVAL filter action %q is unsupported", action)
+	}
+	stateRef := source.NodeText(filter)
+	state, err := index.State(stateRef)
+	if err != nil {
+		return nil, err
+	}
+	fields, err := lowerStateWithResolver(state, mapping, variables)
+	if err != nil {
+		return nil, err
+	}
+	return map[string]any{action: fields}, nil
 }
 
 func objectTarget(target string) (string, bool) {
@@ -505,6 +927,10 @@ func parameterDatatype(mapping profile.Mapping, target string) string {
 }
 
 func lowerState(state *source.Node, mapping profile.Mapping) (map[string]any, error) {
+	return lowerStateWithResolver(state, mapping, nil)
+}
+
+func lowerStateWithResolver(state *source.Node, mapping profile.Mapping, variables *variableLowerer) (map[string]any, error) {
 	if state == nil {
 		return nil, nil
 	}
@@ -520,18 +946,24 @@ func lowerState(state *source.Node, mapping profile.Mapping) (map[string]any, er
 				return nil, fmt.Errorf("OVAL State field %q is absent from the pinned capability mapping", child.Name)
 			}
 		}
+		var value any
+		var err error
 		if ref := source.AttributeValue(child, "var_ref"); ref != "" {
-			return nil, fmt.Errorf("OVAL State field %q uses unsupported Variable reference %q", child.Name, ref)
+			if variables == nil {
+				return nil, fmt.Errorf("OVAL State field %q uses Variable reference %q but no Variable resolver is available", child.Name, ref)
+			}
+			value, err = variables.reference(ref)
+		} else {
+			value, err = typedLiteral(source.NodeText(child), source.AttributeValue(child, "datatype"))
+		}
+		if err != nil {
+			return nil, fmt.Errorf("OVAL State field %q: %w", child.Name, err)
 		}
 		op := nativeOperation(source.AttributeValue(child, "operation"))
 		if op == "" {
 			return nil, fmt.Errorf("OVAL State field %q has no supported operation", child.Name)
 		}
-		literal, err := typedLiteral(source.NodeText(child), source.AttributeValue(child, "datatype"))
-		if err != nil {
-			return nil, fmt.Errorf("OVAL State field %q: %w", child.Name, err)
-		}
-		out[target] = map[string]any{op: literal}
+		out[target] = map[string]any{op: value}
 	}
 	return out, nil
 }
