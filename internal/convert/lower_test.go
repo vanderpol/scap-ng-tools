@@ -439,3 +439,16 @@ func TestNativeBenchmarkHoldsUnrepresentedGroupRelationships(t *testing.T) {
 		t.Fatalf("err=%v", err)
 	}
 }
+
+func TestStrictGateAggregatesHoldClasses(t *testing.T) {
+	err := strictGateError([]PackageSummary{
+		{HeldCount: 2, HoldClassCounts: map[string]int{"source-invalid": 1, "schema-mapping-gap": 1}},
+		{HeldCount: 1, HoldClassCounts: map[string]int{"source-invalid": 1}},
+	})
+	if err == nil || !strings.Contains(err.Error(), "3 source Rules remain held across 2 package(s)") || !strings.Contains(err.Error(), "schema-mapping-gap=1") || !strings.Contains(err.Error(), "source-invalid=2") {
+		t.Fatalf("strict error=%v", err)
+	}
+	if err := strictGateError([]PackageSummary{{HeldCount: 0}}); err != nil {
+		t.Fatalf("unexpected strict error=%v", err)
+	}
+}

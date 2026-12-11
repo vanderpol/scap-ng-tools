@@ -271,11 +271,6 @@ func RunWithOptions(paths []string, schema profile.Loaded, out string, workers i
 				result := Result{SourcePath: p.SourcePath, SourceSHA256: p.SourceSHA256, Status: status, Reason: reason, Benchmarks: p.Benchmarks, Records: recs, Sidecars: sidecars, NativeDocuments: nativeDocuments, DurationMS: time.Since(t).Milliseconds()}
 				summaries[i] = summarize(result)
 				writeErrors[i] = writePackage(out, i, result)
-				if options.Strict && writeErrors[i] == nil {
-					if held := countHeldRecords(result.Records); held > 0 {
-						writeErrors[i] = fmt.Errorf("strict conversion gate: %d source Rules remain held for %s", held, paths[i])
-					}
-				}
 			}
 		}()
 	}
@@ -286,6 +281,11 @@ func RunWithOptions(paths []string, schema profile.Loaded, out string, workers i
 	wg.Wait()
 	for _, err := range writeErrors {
 		if err != nil {
+			return err
+		}
+	}
+	if options.Strict {
+		if err := strictGateError(summaries); err != nil {
 			return err
 		}
 	}
@@ -306,6 +306,45 @@ func RunWithOptions(paths []string, schema profile.Loaded, out string, workers i
 	}
 	return nil
 }
+func countHeldRecords(records []Record) int {
+	count := 0
+	for _, record := range records {
+		if record.Status == "held" {
+			count++
+		}
+	}
+	return count
+}
+
+func strictGateError(summaries []PackageSummary) error {
+	totalHeld := 0
+	packageCount := 0
+	classes := map[string]int{}
+	for _, summary := range summaries {
+		if summary.HeldCount == 0 {
+			continue
+		}
+		packageCount++
+		totalHeld += summary.HeldCount
+		for class, count := range summary.HoldClassCounts {
+			classes[class] += count
+		}
+	}
+	if totalHeld == 0 {
+		return nil
+	}
+	classNames := make([]string, 0, len(classes))
+	for class := range classes {
+		classNames = append(classNames, class)
+	}
+	sort.Strings(classNames)
+	disposition := make([]string, 0, len(classNames))
+	for _, class := range classNames {
+		disposition = append(disposition, fmt.Sprintf("%s=%d", class, classes[class]))
+	}
+	return fmt.Errorf("strict conversion gate: %d source Rules remain held across %d package(s) (%s)", totalHeld, packageCount, strings.Join(disposition, ", "))
+}
+
 func deprecatedConstructNames(schema profile.Loaded, ovalDefaults *source.OVALSchemaDefaults) map[string]bool {
 	names := map[string]bool{}
 	if ovalDefaults != nil {
@@ -379,16 +418,6 @@ func holdClass(status, reason string, deprecatedConstructs map[string]bool) stri
 		return "schema-mapping-gap"
 	}
 	return "unclassified-hold"
-}
-
-func countHeldRecords(records []Record) int {
-	count := 0
-	for _, record := range records {
-		if record.Status == "held" {
-			count++
-		}
-	}
-	return count
 }
 
 func entityLinks(p source.Package, b source.Benchmark) []source.EntityLink {
