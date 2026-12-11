@@ -570,7 +570,7 @@ witness run validated 803/803 bounded positive source closures and rejected
 803/803 negative check mutations, with zero unresolved closures; its compact
 receipt is `docs/evidence/issue83/source-witness-receipt-20261212.*`. This
 witness gate does not imply converter or runtime equivalence. The generated
-`go-hold-matrix-20261212.*` joins all 406 hard holds to exact source closure
+`go-hold-matrix-20261212.*` joins all 383 hard holds to exact source closure
 IDs and mapping candidates; it is an audit artifact, not a support decision.
 The converter now preserves a bounded source-graph identity closure on every
 Rule record, including held Rules, so each disposition can be joined to exact
@@ -579,7 +579,7 @@ Object/State/Variable IDs.
 
 ### Hold disposition checkpoint
 
-A source-schema audit of the conservative 412-hold inventory (406 holds when the
+A source-schema audit of the current 389-hold inventory (383 holds when the
 pinned OVAL defaults contract is supplied) distinguishes converter gaps from
 source/mapping decisions:
 

@@ -1,7 +1,7 @@
 {
   "format": "scap-ng-tools/issue83-reverse-xccdf-probe-summary/1",
-  "input": "/tmp/scapng-go-prototype-full-20261212b",
-  "reverse_output": "/tmp/scapng-go-prototype-full-20261212b-reverse",
+  "input": "/tmp/scapng-go-prototype-full-20261213",
+  "reverse_output": "/tmp/scapng-go-prototype-full-20261213-reverse",
   "packages": 66,
   "source_rules": 9293,
   "native_rule_mappings": 8910,

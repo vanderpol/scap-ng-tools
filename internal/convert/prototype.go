@@ -33,14 +33,18 @@ type Record struct {
 	SourceVariableIDs   []string `json:"source_variable_ids,omitempty"`
 }
 type Sidecar struct {
-	Format           string                   `json:"format"`
-	Status           string                   `json:"status"`
-	SourcePath       string                   `json:"source_path"`
-	SourceSHA256     string                   `json:"source_sha256"`
-	XMLSHA256        string                   `json:"xml_sha256"`
-	XMLMembers       []string                 `json:"xml_members"`
-	SourceDocument   source.DocumentInfo      `json:"source_document"`
-	SourceEntities   []source.SourceEntity    `json:"source_entities"`
+	Format         string                `json:"format"`
+	Status         string                `json:"status"`
+	SourcePath     string                `json:"source_path"`
+	SourceSHA256   string                `json:"source_sha256"`
+	XMLSHA256      string                `json:"xml_sha256"`
+	XMLMembers     []string              `json:"xml_members"`
+	SourceDocument source.DocumentInfo   `json:"source_document"`
+	SourceEntities []source.SourceEntity `json:"source_entities"`
+	// SourceTree is the XCCDF Benchmark subtree, not the full datastream.
+	// OVAL/CPE identities remain in SourceEntities and referenced component
+	// provenance remains in SourceComponents; do not duplicate the full OVAL
+	// AST into every compatibility sidecar.
 	SourceTree       *source.Node             `json:"source_tree,omitempty"`
 	SourceComponents []source.SourceComponent `json:"source_components,omitempty"`
 	BenchmarkID      string                   `json:"benchmark_id"`
@@ -267,7 +271,7 @@ func RunWithOptions(paths []string, schema profile.Loaded, out string, workers i
 					if len(nativeDocuments) > nativeBefore {
 						status = "partial"
 					}
-					sidecars = append(sidecars, Sidecar{Format: "scap-ng-tools/xccdf-1.2-compatibility/2", Status: status, SourcePath: p.SourcePath, SourceSHA256: p.SourceSHA256, XMLSHA256: p.XMLSHA256, XMLMembers: p.XMLMembers, SourceDocument: p.SourceDocument, SourceEntities: p.SourceEntities, SourceTree: p.SourceTree, SourceComponents: p.SourceComponents, BenchmarkID: b.ID, BenchmarkVersion: b.Version, BenchmarkTitles: b.Titles, Benchmark: b, Links: links, NativeMappings: benchmarkRecords})
+					sidecars = append(sidecars, Sidecar{Format: "scap-ng-tools/xccdf-1.2-compatibility/2", Status: status, SourcePath: p.SourcePath, SourceSHA256: p.SourceSHA256, XMLSHA256: p.XMLSHA256, XMLMembers: p.XMLMembers, SourceDocument: p.SourceDocument, SourceEntities: p.SourceEntities, SourceTree: b.SourceTree, SourceComponents: p.SourceComponents, BenchmarkID: b.ID, BenchmarkVersion: b.Version, BenchmarkTitles: b.Titles, Benchmark: b, Links: links, NativeMappings: benchmarkRecords})
 				}
 				status := "prototype_inventory_only"
 				reason := "source AST, identity, provenance, and compatibility sidecar only; no native authoring documents emitted"
