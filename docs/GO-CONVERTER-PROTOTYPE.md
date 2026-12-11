@@ -131,6 +131,13 @@ These are normative coverage dimensions, not converter success counts; the
 matrix explicitly leaves converter parity, RI execution, and equivalence
 unproved.
 
+A separate pinned OVAL Self-Assertion witness run is summarized in
+`docs/evidence/issue83/source-witness-receipt-20261212.*`: 803/803 bounded
+positive witnesses passed the pinned source-schema/key-reference checks, and
+803/803 negative check mutations were rejected, with zero unresolved closures.
+This is source grammar evidence only; the standalone OVAL corpus was not
+promoted to converter or runtime equivalence.
+
 ## Current vertical-slice receipt
 
 The latest Oracle Linux 8 source package emitted 758 native documents for

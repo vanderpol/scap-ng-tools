@@ -561,8 +561,12 @@ The current pinned source crosswalk produced
 1,426 structural declarations, 42,567 grammar rows, and 1,017 top-level source
 features: 227 officially deprecated, 381 mapped-but-unproven, and 409 exact-
 mapping review holds. The matrix is source-grammar evidence only; it does not
-promote mappings into converter or RI proof. The converter now preserves a
-bounded source-graph identity closure on every Rule record, including held
+promote mappings into converter or RI proof. A separate pinned Self-Assertion
+witness run validated 803/803 bounded positive source closures and rejected
+803/803 negative check mutations, with zero unresolved closures; its compact
+receipt is `docs/evidence/issue83/source-witness-receipt-20261212.*`. This
+witness gate does not imply converter or runtime equivalence. The converter now
+preserves a bounded source-graph identity closure on every Rule record, including held
 Rules, so each disposition can be joined to exact source Definition/Test/
 Object/State/Variable IDs.
 
