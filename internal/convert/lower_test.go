@@ -251,7 +251,7 @@ func TestLowerRuleBindsExternalVariableToNativeInput(t *testing.T) {
 		t.Fatalf("lowered=%#v", lowered)
 	}
 	assessment := lowered.Document.Document["assessment"].(map[string]any)
-	inputs := assessment["inputs"].(map[string]map[string]any)
+	inputs := assessment["inputs"].(map[string]any)
 	if len(inputs) != 1 {
 		t.Fatalf("inputs=%#v", inputs)
 	}

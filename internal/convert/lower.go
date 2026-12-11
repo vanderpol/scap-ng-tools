@@ -510,7 +510,7 @@ type variableLowerer struct {
 	index         source.OVALIndex
 	mappings      map[string]profile.Mapping
 	external      map[string]externalBinding
-	inputs        map[string]map[string]any
+	inputs        map[string]any
 	inputBindings map[string]string
 	declarations  map[string]any
 	resolving     map[string]bool
@@ -1020,7 +1020,7 @@ func LowerRule(pkg source.Package, benchmark source.Benchmark, rule source.Rule,
 	if err != nil {
 		return held(result, err.Error())
 	}
-	variables := &variableLowerer{index: index, mappings: mappings, external: external, inputs: map[string]map[string]any{}, inputBindings: map[string]string{}, declarations: map[string]any{}, resolving: map[string]bool{}}
+	variables := &variableLowerer{index: index, mappings: mappings, external: external, inputs: map[string]any{}, inputBindings: map[string]string{}, declarations: map[string]any{}, resolving: map[string]bool{}}
 	lowerer := &definitionLowerer{
 		index: index, mappings: mappings, assessmentID: assessmentID, variables: variables,
 		tests: map[string]loweredTest{}, nativeIDs: map[string]string{}, definitions: map[string]bool{},

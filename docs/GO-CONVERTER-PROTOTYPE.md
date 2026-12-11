@@ -90,13 +90,16 @@ used as normative IDs or titles.
 
 Using the local Q4 `Current` directory, the prototype processed 66 SCAP 1.4
 ZIP packages, 66 Benchmarks, and 9,293 source Rules with eight workers. The
-current full smoke completed in approximately 4.9 seconds, emitted 2,712 native
-documents, and produced approximately 684 MB of uncompressed sidecar/native
-output. Peak RSS was approximately 1.1 GB. This is a smoke measurement, not a
-qualification or performance claim; normalization and complete source-component
-resolution are not yet included. The artifact size and memory footprint are
-explicit optimization holds: publication should use reviewed per-Benchmark
-sharding/compression without dropping metadata or linkages.
+current full smoke completed in approximately 12.6 seconds and emitted 14,844
+native documents for 7,356 Rules; 1,937 Rules remain explicit holds. The
+principal holds are missing pinned mappings for `accesstoken_test`,
+`sqlext_test`, `wmi_test`, and `user_test`, duplicate source IDs, unsupported
+Object `var_ref`, and a small set of native schema/literal/default defects.
+This is a smoke measurement, not a qualification or performance claim;
+normalization and complete source-component resolution are not yet included.
+The artifact size and memory footprint remain explicit optimization holds:
+publication should use reviewed per-Benchmark sharding/compression without
+dropping metadata or linkages.
 
 ## Current vertical-slice receipt
 
@@ -105,13 +108,9 @@ The latest Oracle Linux 8 source package emitted 754 native documents for
 one CPE applicability catalog). The remaining 2 Rules are explicit holds for
 a pinned capability-mapping gap (`var_ref` on an OVAL Object field). This is
 an improvement over the earlier Variable/set slice, not a completeness claim. Native Inputs retain dynamic check-export bindings; no XCCDF default is
-substituted into an Input. The earlier full Q4 smoke
-receipt (before these increments) emitted 2,712 native documents for 9,293
-Rules; it must be rerun before using it as a current aggregate measurement.
-This is a schema-valid authoring result only; no RI execution or
-source-equivalence claim is made. The current eight-worker smoke is bounded but
-memory-heavy (about 1.1 GB RSS and 684 MB output), so scale optimization and
-metadata sharding remain release holds.
+substituted into an Input. This is a schema-valid authoring result only; no RI execution or
+source-equivalence claim is made. The current eight-worker smoke produced approximately 975 MB of uncompressed
+output; scale optimization and metadata sharding remain release holds.
 
 The independent reverse probe is now runnable against any output tree:
 
