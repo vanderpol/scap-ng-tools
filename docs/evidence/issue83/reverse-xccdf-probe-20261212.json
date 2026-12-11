@@ -1,7 +1,7 @@
 {
   "format": "scap-ng-tools/issue83-reverse-xccdf-probe-summary/1",
-  "input": "/tmp/scapng-go-prototype-full-20261213b",
-  "reverse_output": "/tmp/scapng-go-prototype-full-20261213b-reverse",
+  "input": "/tmp/scapng-go-prototype-full-20261213c",
+  "reverse_output": "/tmp/scapng-go-prototype-full-20261213c-reverse",
   "packages": 66,
   "source_rules": 9293,
   "native_rule_mappings": 8910,
@@ -10,6 +10,11 @@
   "xccdf_schema_valid": 66,
   "missing_source_component_issues": 0,
   "equivalent_packages": 0,
+  "deterministic_xml_comparison": {
+    "baseline_output": "/tmp/scapng-go-prototype-full-20261213b-reverse",
+    "compared_files_excluding_reverse_report": 66,
+    "identical_sha256": true
+  },
   "status": "partial_probe",
   "issues_by_kind": {
     "source_rules_not_emitted": 26,

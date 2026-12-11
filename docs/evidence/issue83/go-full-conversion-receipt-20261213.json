@@ -2,9 +2,9 @@
   "format": "scap-ng-tools/schema-first-go-full-conversion-receipt/1",
   "tool": "scapng-go",
   "branch": "codex/schema-first-go-converter-plan-20261211",
-  "commit": "b09f7b4fc4726c5a67313b29169f5aa341d5cf09",
+  "commit": "92238cb6407f8ddc9b8c4eb1985390f165d47f2a",
   "input_root": "/home/u1239716047117002/Documents/scap-ng-vscode/.external/scap-content-library-q4/Current",
-  "output_root": "/tmp/scapng-go-prototype-full-20261213b",
+  "output_root": "/tmp/scapng-go-prototype-full-20261213c",
   "workers": 8,
   "packages": 66,
   "benchmarks": 66,
@@ -16,6 +16,11 @@
   "output_bytes": 771570825,
   "compatibility_sidecars": 66,
   "largest_compatibility_sidecar_bytes": 31045177,
+  "deterministic_worker_comparison": {
+    "baseline_output": "/tmp/scapng-go-prototype-full-20261213b",
+    "compared_files_excluding_run_json": 18084,
+    "identical_sha256": true
+  },
   "compatibility_source_tree": "xccdf_benchmark_subtree",
   "hold_class_counts": {
     "deprecated-source-construct": 169,
