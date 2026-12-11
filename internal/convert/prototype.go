@@ -126,6 +126,27 @@ type Options struct {
 	Strict         bool
 }
 
+func makeCompatibilitySidecar(p source.Package, b source.Benchmark, status string, links []source.EntityLink, mappings []Record) Sidecar {
+	return Sidecar{
+		Format:           "scap-ng-tools/xccdf-1.2-compatibility/3",
+		Status:           status,
+		SourcePath:       p.SourcePath,
+		SourceSHA256:     p.SourceSHA256,
+		XMLSHA256:        p.XMLSHA256,
+		XMLMembers:       p.XMLMembers,
+		SourceDocument:   p.SourceDocument,
+		SourceEntities:   p.SourceEntities,
+		SourceTree:       b.SourceTree,
+		SourceComponents: p.SourceComponents,
+		BenchmarkID:      b.ID,
+		BenchmarkVersion: b.Version,
+		BenchmarkTitles:  b.Titles,
+		Benchmark:        b,
+		Links:            links,
+		NativeMappings:   mappings,
+	}
+}
+
 func Run(paths []string, schema profile.Loaded, out string, workers int) error {
 	return RunWithOptions(paths, schema, out, workers, Options{})
 }
@@ -271,7 +292,7 @@ func RunWithOptions(paths []string, schema profile.Loaded, out string, workers i
 					if len(nativeDocuments) > nativeBefore {
 						status = "partial"
 					}
-					sidecars = append(sidecars, Sidecar{Format: "scap-ng-tools/xccdf-1.2-compatibility/3", Status: status, SourcePath: p.SourcePath, SourceSHA256: p.SourceSHA256, XMLSHA256: p.XMLSHA256, XMLMembers: p.XMLMembers, SourceDocument: p.SourceDocument, SourceEntities: p.SourceEntities, SourceTree: b.SourceTree, SourceComponents: p.SourceComponents, BenchmarkID: b.ID, BenchmarkVersion: b.Version, BenchmarkTitles: b.Titles, Benchmark: b, Links: links, NativeMappings: benchmarkRecords})
+					sidecars = append(sidecars, makeCompatibilitySidecar(p, b, status, links, benchmarkRecords))
 				}
 				status := "prototype_inventory_only"
 				reason := "source AST, identity, provenance, and compatibility sidecar only; no native authoring documents emitted"

@@ -138,3 +138,28 @@ func equalStrings(got, want []string) bool {
 	}
 	return true
 }
+
+func TestCompatibilitySidecarUsesBenchmarkSubtreeAndCompactEntityIndex(t *testing.T) {
+	benchmarkTree := &source.Node{Name: "Benchmark", Children: []*source.Node{{Name: "metadata"}}}
+	packageTree := &source.Node{Name: "data-stream-collection", Children: []*source.Node{{Name: "component"}}}
+	pkg := source.Package{
+		SourcePath:     "source.zip",
+		SourceSHA256:   "source-sha",
+		XMLSHA256:      "xml-sha",
+		XMLMembers:     []string{"source.xml"},
+		SourceDocument: source.DocumentInfo{XMLName: "data-stream-collection"},
+		SourceTree:     packageTree,
+		SourceEntities: []source.SourceEntity{{XMLName: "shellcommand_test", ID: "oval:example:tst:1"}},
+	}
+	b := source.Benchmark{ID: "xccdf.example.benchmark", SourceTree: benchmarkTree}
+	sidecar := makeCompatibilitySidecar(pkg, b, "partial", nil, nil)
+	if sidecar.Format != "scap-ng-tools/xccdf-1.2-compatibility/3" {
+		t.Fatalf("format=%q", sidecar.Format)
+	}
+	if sidecar.SourceTree != benchmarkTree || sidecar.SourceTree.Name != "Benchmark" {
+		t.Fatalf("source tree=%#v", sidecar.SourceTree)
+	}
+	if len(sidecar.SourceEntities) != 1 || sidecar.SourceEntities[0].XMLName != "shellcommand_test" {
+		t.Fatalf("entities=%#v", sidecar.SourceEntities)
+	}
+}
