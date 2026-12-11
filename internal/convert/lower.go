@@ -1387,7 +1387,13 @@ func lowerObjectSeen(object *source.Node, mapping profile.Mapping, index source.
 		}
 		out[target] = predicate
 	}
-	for sourceDefault, value := range mapping.MigrationCrosswalk.MaterializedDefaults {
+	defaultNames := make([]string, 0, len(mapping.MigrationCrosswalk.MaterializedDefaults))
+	for sourceDefault := range mapping.MigrationCrosswalk.MaterializedDefaults {
+		defaultNames = append(defaultNames, sourceDefault)
+	}
+	sort.Strings(defaultNames)
+	for _, sourceDefault := range defaultNames {
+		value := mapping.MigrationCrosswalk.MaterializedDefaults[sourceDefault]
 		if !strings.HasPrefix(sourceDefault, "behaviors.") {
 			continue
 		}
@@ -1410,7 +1416,13 @@ func lowerObjectSeen(object *source.Node, mapping profile.Mapping, index source.
 			out[target] = value
 		}
 	}
-	for target, parameter := range mapping.Native.CollectionParameters {
+	parameterNames := make([]string, 0, len(mapping.Native.CollectionParameters))
+	for target := range mapping.Native.CollectionParameters {
+		parameterNames = append(parameterNames, target)
+	}
+	sort.Strings(parameterNames)
+	for _, target := range parameterNames {
+		parameter := mapping.Native.CollectionParameters[target]
 		if _, exists := out[target]; exists || !parameter.Required {
 			continue
 		}
