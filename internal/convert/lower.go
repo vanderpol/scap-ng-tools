@@ -1003,7 +1003,7 @@ func LowerRule(pkg source.Package, benchmark source.Benchmark, rule source.Rule,
 	if check.Name == "" {
 		// OCIL and other non-OVAL checks remain executable as an explicit
 		// manual Assessment. This is a source-kind dispatch, not a legacy
-		// direct/observation fallback: the emitted document still conforms to
+		// procedure-conversion fallback: the emitted document still conforms to
 		// the pinned native Assessment schema and retains every source check
 		// linkage in the compatibility sidecar.
 		if len(rule.CheckRefs) > 0 {
