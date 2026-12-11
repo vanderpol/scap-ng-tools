@@ -24,6 +24,7 @@ type Record struct {
 	AssessmentID      *string `json:"assessment_id,omitempty"`
 	NativeSHA256      string  `json:"native_sha256,omitempty"`
 	Reason            string  `json:"reason"`
+	HoldClass         string  `json:"hold_class,omitempty"`
 }
 type Sidecar struct {
 	Format           string                   `json:"format"`
@@ -211,7 +212,7 @@ func RunWithOptions(paths []string, schema profile.Loaded, out string, workers i
 						if id := lowered.NativeIDs[r.ID]; id != "" {
 							nativeID = &id
 						}
-						record := Record{SourceRuleID: r.ID, SourceBenchmarkID: b.ID, Status: lowered.Status, NativeID: nativeID, AssessmentID: assessmentID, NativeSHA256: nativeHash, Reason: lowered.Reason}
+						record := Record{SourceRuleID: r.ID, SourceBenchmarkID: b.ID, Status: lowered.Status, NativeID: nativeID, AssessmentID: assessmentID, NativeSHA256: nativeHash, Reason: lowered.Reason, HoldClass: holdClass(lowered.Status, lowered.Reason)}
 						benchmarkRecords = append(benchmarkRecords, record)
 						recs = append(recs, record)
 					}
@@ -295,6 +296,46 @@ func RunWithOptions(paths []string, schema profile.Loaded, out string, workers i
 	}
 	return nil
 }
+func holdClass(status, reason string) string {
+	if status != "held" {
+		return ""
+	}
+	reason = strings.ToLower(reason)
+	// Keep owner dispositions ahead of generic mapping diagnostics: the
+	// excluded SQLEXT family is intentionally absent from the active mapping.
+	if strings.Contains(reason, "sqlext") {
+		return "owner-excluded"
+	}
+	if strings.Contains(reason, "native schema validation failed") {
+		return "native-schema-gap"
+	}
+	if strings.Contains(reason, "check-export") ||
+		strings.Contains(reason, "external oval variable") ||
+		strings.Contains(reason, "datatype mismatch") {
+		return "source-binding-gap"
+	}
+	if strings.Contains(reason, "duplicate") ||
+		strings.Contains(reason, "no object_ref") ||
+		strings.Contains(reason, "has no var_ref") ||
+		strings.Contains(reason, "invalid ") ||
+		strings.Contains(reason, "source rule") {
+		return "source-invalid"
+	}
+	if strings.Contains(reason, "unsupported") ||
+		strings.Contains(reason, "not represented") ||
+		strings.Contains(reason, "not representable") ||
+		strings.Contains(reason, "deprecated") {
+		return "unsupported-source-construct"
+	}
+	if strings.Contains(reason, "pinned") ||
+		strings.Contains(reason, "mapping") ||
+		strings.Contains(reason, "default") ||
+		strings.Contains(reason, "collection parameter") {
+		return "schema-mapping-gap"
+	}
+	return "unclassified-hold"
+}
+
 func countHeldRecords(records []Record) int {
 	count := 0
 	for _, record := range records {
