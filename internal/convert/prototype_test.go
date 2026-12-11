@@ -50,18 +50,19 @@ func TestCountHeldRecordsIsAnExplicitStrictGate(t *testing.T) {
 
 func TestHoldClassIsConservativeAndExplicit(t *testing.T) {
 	cases := map[string]string{
-		"sqlext_test is owner-excluded":                                   "owner-excluded",
-		"no pinned capability mapping for OVAL Test \"accesstoken_test\"": "deprecated-source-construct",
-		"no pinned capability mapping for OVAL Test \"wmi_test\"":         "deprecated-source-construct",
-		"no pinned capability mapping for OVAL Test \"user_test\"":        "deprecated-source-construct",
-		"linux.rpmverifyfile behavior \"nomd5\" is absent":                "deprecated-source-construct",
-		"source ID is duplicated":                                         "source-invalid",
-		"OVAL Test has no object_ref":                                     "source-invalid",
-		"OVAL variable Object has no var_ref":                             "source-invalid",
-		"source-invalid: OVAL Test requires Object":                       "source-invalid",
-		"no pinned capability mapping for OVAL Test":                      "schema-mapping-gap",
-		"OVAL external Variable has no XCCDF check-export/Input binding":  "source-binding-gap",
-		"OVAL object_component record_field is not represented":           "unsupported-source-construct",
+		"sqlext_test is owner-excluded":                                                                     "owner-excluded",
+		"no pinned capability mapping for OVAL Test \"accesstoken_test\"":                                   "deprecated-source-construct",
+		"no pinned capability mapping for OVAL Test \"wmi_test\"":                                           "deprecated-source-construct",
+		"no pinned capability mapping for OVAL Test \"user_test\"":                                          "deprecated-source-construct",
+		"linux.rpmverifyfile behavior \"nomd5\" is absent":                                                  "deprecated-source-construct",
+		"source ID is duplicated":                                                                           "source-invalid",
+		"OVAL Test has no object_ref":                                                                       "source-invalid",
+		"OVAL variable Object has no var_ref":                                                               "source-invalid",
+		"source-invalid: OVAL Test requires Object":                                                         "source-invalid",
+		"no pinned capability mapping for OVAL Test":                                                        "schema-mapping-gap",
+		"OVAL external Variable has no XCCDF check-export/Input binding":                                    "source-binding-gap",
+		"OVAL object_component record_field is not represented":                                             "unsupported-source-construct",
+		"Registry value field \"value\" has a string operand but its type guard is not statically resolved": "unsupported-source-construct",
 	}
 	deprecated := map[string]bool{"accesstoken_test": true, "wmi_test": true, "wmi_object": true, "user_test": true, "nomd5": true}
 	for reason, want := range cases {

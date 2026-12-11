@@ -1753,6 +1753,10 @@ func lowerStateWithResolverMode(state *source.Node, mapping profile.Mapping, var
 	if state == nil {
 		return nil, nil
 	}
+	registryType, err := registryStateTypeFact(state, mapping, variables)
+	if err != nil {
+		return nil, err
+	}
 	out := map[string]any{}
 	for _, child := range state.Children {
 		target, ok := mapping.Native.StateFieldMap[child.Name]
@@ -1767,15 +1771,31 @@ func lowerStateWithResolverMode(state *source.Node, mapping profile.Mapping, var
 		}
 		var value any
 		var err error
+		valueUsesVariable := false
 		if ref := source.AttributeValue(child, "var_ref"); ref != "" {
 			if variables == nil {
 				return nil, fmt.Errorf("OVAL State field %q uses Variable reference %q but no Variable resolver is available", child.Name, ref)
 			}
-			value, err = variables.reference(ref)
+			if narrowed, ok, narrowErr := narrowRegistryDwordValue(child, mapping, registryType, variables); narrowErr != nil {
+				return nil, narrowErr
+			} else if ok {
+				value = narrowed
+			} else {
+				value, err = variables.reference(ref)
+				valueUsesVariable = true
+			}
 		} else {
 			value, err = typedLiteral(source.NodeText(child), source.AttributeValue(child, "datatype"))
 			if err == nil {
 				value, err = mappedStateValue(mapping, child.Name, value)
+				if err == nil {
+					var narrowed any
+					var narrowedOK bool
+					narrowed, narrowedOK, err = narrowRegistryDwordValue(child, mapping, registryType, variables)
+					if err == nil && narrowedOK {
+						value = narrowed
+					}
+				}
 			}
 		}
 		if err != nil {
@@ -1792,7 +1812,7 @@ func lowerStateWithResolverMode(state *source.Node, mapping profile.Mapping, var
 			return nil, fmt.Errorf("OVAL State field %q has unsupported operation %q", child.Name, operation)
 		}
 		predicate := map[string]any{op: value}
-		if ref := source.AttributeValue(child, "var_ref"); ref != "" {
+		if valueUsesVariable {
 			predicate["value_match"] = mappedCheck(mapping, source.AttributeValue(child, "var_check"), "every")
 		}
 		if check := source.AttributeValue(child, "entity_check"); check != "" && forFilter {
@@ -1819,6 +1839,124 @@ func lowerStateWithResolverMode(state *source.Node, mapping profile.Mapping, var
 		out[target] = predicate
 	}
 	return out, nil
+}
+
+// registryTypeFact is a deliberately small, source-only type proof used when
+// an OVAL state compares a Registry value.  It is not based on observed host
+// Items and it does not cast arbitrary strings.  The canonical mapping owns
+// the source field/value vocabulary; this helper only applies the schema
+// contract for a statically provable DWORD type guard.
+type registryTypeFact struct {
+	present bool
+	known   bool
+	dword   bool
+}
+
+func registryStateTypeFact(state *source.Node, mapping profile.Mapping, variables *variableLowerer) (registryTypeFact, error) {
+	if mapping.Native.StateFieldMap["type"] != "type" || mapping.Native.StateFieldMap["value"] != "value" {
+		return registryTypeFact{}, nil
+	}
+	if !containsString(mapping.Native.FieldDatatypes["value"], "integer") {
+		return registryTypeFact{}, nil
+	}
+	fact := registryTypeFact{}
+	for _, child := range state.Children {
+		if mapping.Native.StateFieldMap[child.Name] != "type" && mapping.MigrationCrosswalk.State[child.Name] != "type" {
+			continue
+		}
+		op := source.AttributeValue(child, "operation")
+		if op == "" {
+			op = "equals"
+		}
+		if mappedOperation(mapping, op) != "equals" {
+			continue
+		}
+		fact.present = true
+		value, datatype, known, err := sourceStaticString(child, variables)
+		if err != nil {
+			return registryTypeFact{}, err
+		}
+		if !known || strings.ToLower(datatype) != "string" {
+			return fact, nil
+		}
+		mapped, err := mappedStateValue(mapping, child.Name, value)
+		if err != nil {
+			return registryTypeFact{}, err
+		}
+		mappedString, ok := mapped.(string)
+		if !ok {
+			return fact, nil
+		}
+		fact.known = true
+		fact.dword = mappedString == "dword" || mappedString == "dword_big_endian"
+		return fact, nil
+	}
+	return fact, nil
+}
+
+func narrowRegistryDwordValue(child *source.Node, mapping profile.Mapping, fact registryTypeFact, variables *variableLowerer) (any, bool, error) {
+	if mapping.Native.StateFieldMap[child.Name] != "value" && mapping.MigrationCrosswalk.State[child.Name] != "value" {
+		return nil, false, nil
+	}
+	if !fact.present {
+		return nil, false, nil
+	}
+	value, datatype, known, err := sourceStaticString(child, variables)
+	if err != nil {
+		return nil, false, err
+	}
+	if !known || strings.ToLower(datatype) != "string" {
+		return nil, false, nil
+	}
+	if !fact.known {
+		return nil, false, fmt.Errorf("Registry value field %q has a string operand but its type guard is not statically resolved", child.Name)
+	}
+	if !fact.dword {
+		return nil, false, nil
+	}
+	op := source.AttributeValue(child, "operation")
+	if op == "" {
+		op = "equals"
+	}
+	if mappedOperation(mapping, op) != "equals" {
+		return nil, false, fmt.Errorf("Registry DWORD value field %q uses non-equality operation %q; numeric lowering is not proven", child.Name, op)
+	}
+	parsed, parseErr := strconv.ParseUint(value, 10, 32)
+	if parseErr != nil || strconv.FormatUint(parsed, 10) != value {
+		return nil, false, fmt.Errorf("Registry DWORD value %q is not a canonical decimal literal in the uint32 range", value)
+	}
+	return int64(parsed), true, nil
+}
+
+func sourceStaticString(node *source.Node, variables *variableLowerer) (value, datatype string, known bool, err error) {
+	if ref := source.AttributeValue(node, "var_ref"); ref != "" {
+		if variables == nil {
+			return "", "", false, nil
+		}
+		variable := variables.index.Variables[ref]
+		if variable == nil || variable.Name != "constant_variable" {
+			return "", "", false, nil
+		}
+		values := source.Children(variable, "value")
+		if len(values) != 1 {
+			return "", "", false, fmt.Errorf("OVAL constant Variable %q has %d values; static type narrowing requires exactly one", ref, len(values))
+		}
+		return source.NodeText(values[0]), source.AttributeValue(variable, "datatype"), true, nil
+	}
+	datatype = source.AttributeValue(node, "datatype")
+	if datatype == "" {
+		return "", "", false, nil
+	}
+	return source.NodeText(node), datatype, true, nil
+}
+
+func containsString(values []string, wanted string) bool {
+	for _, value := range values {
+		if value == wanted {
+			return true
+		}
+	}
+	return false
 }
 
 func mappedSelectorValue(mapping profile.Mapping, field string, value any) (any, error) {

@@ -140,6 +140,101 @@ func TestLowerRulePreservesConstantVariableReference(t *testing.T) {
 	}
 }
 
+func registryDwordTestMapping() profile.Mapping {
+	return profile.Mapping{
+		Capability: "windows.registry",
+		Native: profile.NativeMapping{
+			StateFieldMap:       map[string]string{"type": "type", "value": "value"},
+			FieldDatatypes:      map[string][]string{"value": {"string", "integer", "binary", "version"}},
+			StateValueCrosswalk: map[string]string{"type": "registry_type"},
+		},
+		MigrationCrosswalk: profile.MigrationCrosswalk{
+			ValueMaps: map[string]map[string]string{"registry_type": {
+				"reg_dword":            "dword",
+				"reg_dword_big_endian": "dword_big_endian",
+				"reg_sz":               "string",
+				"reg_binary":           "binary",
+			}},
+		},
+	}
+}
+
+func registryDwordTestState(value *source.Node, typeValue *source.Node) (*source.Node, *variableLowerer) {
+	typeNode := typeValue
+	if typeNode == nil {
+		typeNode = &source.Node{Name: "type", Text: "reg_dword", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}}}
+	}
+	state := &source.Node{Name: "registry_state", Children: []*source.Node{typeNode, value}}
+	root := &source.Node{Name: "oval_definitions", Children: []*source.Node{
+		{Name: "constant_variable", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:var:type"}, {Name: "datatype", Value: "string"}}, Children: []*source.Node{{Name: "value", Text: "reg_dword"}}},
+	}}
+	index := source.IndexOVAL(source.Package{SourceTree: root})
+	return state, &variableLowerer{index: index, mappings: map[string]profile.Mapping{}, declarations: map[string]any{}, resolving: map[string]bool{}}
+}
+
+func TestLowerStateNarrowsCanonicalRegistryDwordStringVariable(t *testing.T) {
+	value := &source.Node{Name: "value", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}, {Name: "operation", Value: "equals"}, {Name: "var_ref", Value: "oval:example:var:value"}}}
+	state, variables := registryDwordTestState(value, &source.Node{Name: "type", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}, {Name: "operation", Value: "equals"}, {Name: "var_ref", Value: "oval:example:var:type"}}})
+	variables.index.Variables["oval:example:var:value"] = &source.Node{Name: "constant_variable", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:var:value"}, {Name: "datatype", Value: "string"}}, Children: []*source.Node{{Name: "value", Text: "0"}}}
+	got, err := lowerStateWithResolverMode(state, registryDwordTestMapping(), variables, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	predicate := got["value"].(map[string]any)
+	if predicate["equals"] != int64(0) {
+		t.Fatalf("value predicate=%#v; source string was not narrowed to a uint32 integer", predicate)
+	}
+	if _, exists := predicate["value_match"]; exists {
+		t.Fatalf("narrowed scalar retained Variable-only value_match: %#v", predicate)
+	}
+	if _, declared := variables.declarations[variables.nativeName("oval:example:var:value")]; declared {
+		t.Fatalf("narrowed value variable was unnecessarily emitted: %#v", variables.declarations)
+	}
+}
+
+func TestLowerStateHoldsNonCanonicalRegistryDwordString(t *testing.T) {
+	value := &source.Node{Name: "value", Text: "01", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}, {Name: "operation", Value: "equals"}}}
+	state, variables := registryDwordTestState(value, nil)
+	_, err := lowerStateWithResolverMode(state, registryDwordTestMapping(), variables, false)
+	if err == nil || !strings.Contains(err.Error(), "canonical decimal literal") {
+		t.Fatalf("expected fail-closed lexical hold, got %v", err)
+	}
+}
+
+func TestLowerStateAcceptsRegistryDwordUint32Maximum(t *testing.T) {
+	value := &source.Node{Name: "value", Text: "4294967295", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}, {Name: "operation", Value: "equals"}}}
+	state, variables := registryDwordTestState(value, nil)
+	got, err := lowerStateWithResolverMode(state, registryDwordTestMapping(), variables, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got["value"].(map[string]any)["equals"] != int64(4294967295) {
+		t.Fatalf("maximum DWORD was not preserved as uint32-range integer: %#v", got)
+	}
+}
+
+func TestLowerStateHoldsRegistryDwordOutOfRange(t *testing.T) {
+	value := &source.Node{Name: "value", Text: "4294967296", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}, {Name: "operation", Value: "equals"}}}
+	state, variables := registryDwordTestState(value, nil)
+	_, err := lowerStateWithResolverMode(state, registryDwordTestMapping(), variables, false)
+	if err == nil || !strings.Contains(err.Error(), "canonical decimal literal") {
+		t.Fatalf("expected fail-closed uint32 range hold, got %v", err)
+	}
+}
+
+func TestLowerStateKeepsRegistryStringValueString(t *testing.T) {
+	typeNode := &source.Node{Name: "type", Text: "reg_sz", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}}}
+	value := &source.Node{Name: "value", Text: "0", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}, {Name: "operation", Value: "equals"}}}
+	state, variables := registryDwordTestState(value, typeNode)
+	got, err := lowerStateWithResolverMode(state, registryDwordTestMapping(), variables, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got["value"].(map[string]any)["equals"] != "0" {
+		t.Fatalf("registry string value was cast unexpectedly: %#v", got)
+	}
+}
+
 func TestLowerRuleHoldsOnMissingVariableReference(t *testing.T) {
 	pkg, benchmark, rule := rpminfoFixture()
 	pkg.SourceTree.Children[3].Children[0].Attributes = []source.Attribute{{Name: "var_ref", Value: "oval:example:var:missing"}}

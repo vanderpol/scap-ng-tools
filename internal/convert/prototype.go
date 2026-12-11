@@ -467,6 +467,11 @@ func holdClass(status, reason string, deprecatedConstructs map[string]bool) stri
 		strings.Contains(reason, "source rule") {
 		return "source-invalid"
 	}
+	if strings.Contains(reason, "type guard") ||
+		strings.Contains(reason, "numeric lowering") ||
+		strings.Contains(reason, "canonical decimal literal") {
+		return "unsupported-source-construct"
+	}
 	if strings.Contains(reason, "unsupported") ||
 		strings.Contains(reason, "not represented") ||
 		strings.Contains(reason, "not representable") ||
