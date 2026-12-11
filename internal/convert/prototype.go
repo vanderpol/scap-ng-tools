@@ -67,16 +67,18 @@ type BenchmarkSummary struct {
 	ValueCount   int             `json:"value_count"`
 }
 type PackageSummary struct {
-	SourcePath     string `json:"source_path"`
-	SourceSHA256   string `json:"source_sha256"`
-	Status         string `json:"status"`
-	Reason         string `json:"reason"`
-	BenchmarkCount int    `json:"benchmark_count"`
-	RuleCount      int    `json:"rule_count"`
-	EntityCount    int    `json:"source_entity_count"`
-	LinkCount      int    `json:"link_count"`
-	DurationMS     int64  `json:"duration_ms"`
-	NativeCount    int    `json:"native_count"`
+	SourcePath      string         `json:"source_path"`
+	SourceSHA256    string         `json:"source_sha256"`
+	Status          string         `json:"status"`
+	Reason          string         `json:"reason"`
+	BenchmarkCount  int            `json:"benchmark_count"`
+	RuleCount       int            `json:"rule_count"`
+	EntityCount     int            `json:"source_entity_count"`
+	LinkCount       int            `json:"link_count"`
+	DurationMS      int64          `json:"duration_ms"`
+	NativeCount     int            `json:"native_count"`
+	HeldCount       int            `json:"held_count"`
+	HoldClassCounts map[string]int `json:"hold_class_counts,omitempty"`
 }
 type InventoryReport struct {
 	Format         string              `json:"format"`
@@ -479,7 +481,20 @@ func summarize(result Result) PackageSummary {
 	for _, sidecar := range result.Sidecars {
 		links += len(sidecar.Links)
 	}
-	return PackageSummary{SourcePath: result.SourcePath, SourceSHA256: result.SourceSHA256, Status: result.Status, Reason: result.Reason, BenchmarkCount: len(result.Benchmarks), RuleCount: rules, EntityCount: entityCount(result), LinkCount: links, NativeCount: len(result.NativeDocuments), DurationMS: result.DurationMS}
+	holdCounts := map[string]int{}
+	held := 0
+	for _, record := range result.Records {
+		if record.Status != "held" {
+			continue
+		}
+		held++
+		class := record.HoldClass
+		if class == "" {
+			class = "unclassified-hold"
+		}
+		holdCounts[class]++
+	}
+	return PackageSummary{SourcePath: result.SourcePath, SourceSHA256: result.SourceSHA256, Status: result.Status, Reason: result.Reason, BenchmarkCount: len(result.Benchmarks), RuleCount: rules, EntityCount: entityCount(result), LinkCount: links, NativeCount: len(result.NativeDocuments), HeldCount: held, HoldClassCounts: holdCounts, DurationMS: result.DurationMS}
 }
 
 func writeRun(out string, run RunReport) error {

@@ -61,3 +61,19 @@ func TestHoldClassIsConservativeAndExplicit(t *testing.T) {
 		t.Fatalf("converted status got hold class %q", got)
 	}
 }
+
+func TestSummarizeReportsExplicitHoldClasses(t *testing.T) {
+	result := Result{Records: []Record{
+		{Status: "held", HoldClass: "source-invalid"},
+		{Status: "held", HoldClass: "source-invalid"},
+		{Status: "held", HoldClass: "deprecated-source-construct"},
+		{Status: "converted_with_hold"},
+	}}
+	summary := summarize(result)
+	if summary.HeldCount != 3 {
+		t.Fatalf("held=%d", summary.HeldCount)
+	}
+	if summary.HoldClassCounts["source-invalid"] != 2 || summary.HoldClassCounts["deprecated-source-construct"] != 1 {
+		t.Fatalf("hold counts=%#v", summary.HoldClassCounts)
+	}
+}

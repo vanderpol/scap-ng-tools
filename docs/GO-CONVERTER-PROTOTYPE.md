@@ -76,9 +76,11 @@ package-001/native/assessment-<stable-id>.json
 package-001/native/rule-<stable-id>.json
 ```
 
-The inventory report is summary-only. The sidecar is the authoritative
-metadata/linkage artifact and carries the complete source Benchmark tree and
-source component identity rows, avoiding duplicate full trees in `run.json`.
+The inventory report is summary-only. Each package summary also records
+`held_count` and deterministic `hold_class_counts`; the sidecar is the
+authoritative metadata/linkage artifact and carries the complete source
+Benchmark tree and source component identity rows, avoiding duplicate full
+trees in `run.json`.
 
 The versioned sidecar carries the complete source Benchmark tree plus explicit
 structured fields for version, status/date, metadata, front matter, rear matter,
