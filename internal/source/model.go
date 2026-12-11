@@ -1,20 +1,50 @@
 package source
 
-import "time"
-
 type Attribute struct {
-	Name  string `json:"name"`
-	Value string `json:"value"`
+	Name      string `json:"name"`
+	Namespace string `json:"namespace,omitempty"`
+	Value     string `json:"value"`
 }
+
 type Text struct {
 	Value    string `json:"value"`
 	Language string `json:"language,omitempty"`
 }
+
 type CheckRef struct {
-	System string `json:"system,omitempty"`
-	Name   string `json:"name,omitempty"`
-	Href   string `json:"href,omitempty"`
-	IDRef  string `json:"idref,omitempty"`
+	System   string `json:"system,omitempty"`
+	Selector string `json:"selector,omitempty"`
+	Name     string `json:"name,omitempty"`
+	Href     string `json:"href,omitempty"`
+	IDRef    string `json:"idref,omitempty"`
+}
+
+type Node struct {
+	Name       string      `json:"name"`
+	Namespace  string      `json:"namespace,omitempty"`
+	Attributes []Attribute `json:"attributes,omitempty"`
+	Text       string      `json:"text,omitempty"`
+	Children   []*Node     `json:"children,omitempty"`
+}
+
+type Status struct {
+	Value      string      `json:"value"`
+	Date       string      `json:"date,omitempty"`
+	Attributes []Attribute `json:"attributes,omitempty"`
+}
+
+type SourceEntity struct {
+	XMLName    string `json:"xml_name"`
+	Namespace  string `json:"namespace,omitempty"`
+	ID         string `json:"id"`
+	Version    string `json:"version,omitempty"`
+	SourcePath string `json:"source_path"`
+}
+
+type DocumentInfo struct {
+	XMLName    string      `json:"xml_name"`
+	Namespace  string      `json:"namespace,omitempty"`
+	Attributes []Attribute `json:"attributes,omitempty"`
 }
 
 type Rule struct {
@@ -36,12 +66,14 @@ type Group struct {
 	Title   string   `json:"title,omitempty"`
 	RuleIDs []string `json:"rule_ids,omitempty"`
 }
+
 type Profile struct {
 	ID              string   `json:"id"`
 	Version         string   `json:"version,omitempty"`
 	Title           string   `json:"title,omitempty"`
 	SelectedRuleIDs []string `json:"selected_rule_ids,omitempty"`
 }
+
 type Value struct {
 	ID      string `json:"id"`
 	Version string `json:"version,omitempty"`
@@ -50,22 +82,46 @@ type Value struct {
 }
 
 type Benchmark struct {
-	ID       string    `json:"id"`
-	Version  string    `json:"version,omitempty"`
-	Style    string    `json:"style,omitempty"`
-	Resolved string    `json:"resolved,omitempty"`
-	Titles   []Text    `json:"titles,omitempty"`
-	Rules    []Rule    `json:"rules"`
-	Groups   []Group   `json:"groups"`
-	Profiles []Profile `json:"profiles"`
-	Values   []Value   `json:"values"`
+	ID           string    `json:"id"`
+	Version      string    `json:"version,omitempty"`
+	VersionValue string    `json:"version_value,omitempty"`
+	Style        string    `json:"style,omitempty"`
+	Resolved     string    `json:"resolved,omitempty"`
+	Titles       []Text    `json:"titles,omitempty"`
+	Statuses     []Status  `json:"statuses,omitempty"`
+	Metadata     []*Node   `json:"metadata,omitempty"`
+	FrontMatter  []*Node   `json:"front_matter,omitempty"`
+	RearMatter   []*Node   `json:"rear_matter,omitempty"`
+	Notices      []*Node   `json:"notices,omitempty"`
+	References   []*Node   `json:"references,omitempty"`
+	Platforms    []*Node   `json:"platforms,omitempty"`
+	Rules        []Rule    `json:"rules"`
+	Groups       []Group   `json:"groups"`
+	Profiles     []Profile `json:"profiles"`
+	Values       []Value   `json:"values"`
+	SourceTree   *Node     `json:"source_tree,omitempty"`
+}
+
+type EntityLink struct {
+	SourceKind      string  `json:"source_kind"`
+	SourceXMLName   string  `json:"source_xml_name,omitempty"`
+	SourceNamespace string  `json:"source_namespace,omitempty"`
+	SourceID        string  `json:"source_id"`
+	SourceVersion   string  `json:"source_version,omitempty"`
+	NativeKind      string  `json:"native_kind"`
+	NativeID        *string `json:"native_id"`
+	Status          string  `json:"status"`
+	SourcePath      string  `json:"source_path"`
+	SourceSHA256    string  `json:"source_sha256"`
+	SourceBenchmark string  `json:"source_benchmark"`
 }
 
 type Package struct {
-	SourcePath   string      `json:"source_path"`
-	SourceSHA256 string      `json:"source_sha256"`
-	XMLSHA256    string      `json:"xml_sha256"`
-	XMLMembers   []string    `json:"xml_members"`
-	Benchmarks   []Benchmark `json:"benchmarks"`
-	ParsedAt     time.Time   `json:"parsed_at"`
+	SourcePath     string         `json:"source_path"`
+	SourceSHA256   string         `json:"source_sha256"`
+	SourceDocument DocumentInfo   `json:"source_document"`
+	XMLSHA256      string         `json:"xml_sha256"`
+	XMLMembers     []string       `json:"xml_members"`
+	Benchmarks     []Benchmark    `json:"benchmarks"`
+	SourceEntities []SourceEntity `json:"source_entities"`
 }

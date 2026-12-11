@@ -308,19 +308,32 @@ compatibility/xccdf-1.2/metadata.json
 compatibility/xccdf-1.2/source-trace.json
 ```
 
-The sidecar is conversion metadata, not an execution result. It should retain,
-when present in the source:
+The sidecar is conversion metadata, not an execution result. It must retain,
+when present in the source, a semantically lossless representation of the
+complete XCCDF Benchmark metadata and an explicit versioned sidecar schema,
+including:
 
-- source Benchmark ID, title, version, publisher, scoring model, profiles,
-  Groups, Values, and applicability;
-- source Rule ID/version/title, role, severity, weight, identifiers, group path,
-  selected state, remediation references, and source hash;
-- mappings from source Rules to native Rules, Assessments, Tests, Inputs, and
-  applicability resources;
+- Benchmark ID, version and version element, every status/date, title and
+  description, publisher, metadata, notices, references, front matter, rear
+  matter, platform/applicability, scoring, and source attributes;
+- complete Profile, Group, Value, selection, refinement, and inheritance data;
+- complete Rule ID/version/title/description, role, severity, weight,
+  identifiers, group path, selected state, remediation, check references, and
+  source attributes;
+- mappings from every source Benchmark, Profile, Group, Value, Rule, check,
+  Definition, Test, Object, State, and Variable identity to the corresponding
+  native Benchmark, profile, group, input, Rule, Assessment, Test, and
+  applicability resources, with explicit `unmapped`/`held` statuses until the
+  native ID exists;
 - XCCDF check-system and check-reference metadata, including OVAL Definition,
   Test, Object, State, Variable, and source-file identities;
 - source dialect/version, archive hash, exact converter/profile/schema pins,
   and a sidecar schema/version identifier.
+
+A complete source-tree representation is retained alongside convenient
+structured fields so that fields not yet modeled explicitly cannot silently
+disappear. Source archive/XML hashes and exact source locations remain attached
+to each linkage row.
 
 The sidecar must not contain fabricated result values. The RI will later join
 native evaluation outcomes to these mappings and own XCCDF result status,

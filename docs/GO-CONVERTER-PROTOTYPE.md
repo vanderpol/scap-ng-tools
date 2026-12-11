@@ -49,7 +49,8 @@ go run ./cmd/scapng \
   --output /tmp/scapng-go-prototype-current
 ```
 
-The output contains:
+The output contains a compact run/inventory report plus one complete
+compatibility sidecar per source Benchmark:
 
 ```text
 run.json
@@ -57,8 +58,17 @@ package-001/source-inventory.json
 package-001/compatibility/xccdf-1.2/metadata-001.json
 ```
 
-The sidecar carries source Benchmark/Rule identity, titles, versions,
-severity, weights, checks, source hashes, and explicit native-mapping holds.
+The inventory report is summary-only. The sidecar is the authoritative
+metadata/linkage artifact and carries the complete source Benchmark tree and
+source component identity rows, avoiding duplicate full trees in `run.json`.
+
+The versioned sidecar carries the complete source Benchmark tree plus explicit
+structured fields for version, status/date, metadata, front matter, rear matter,
+notices, references, profiles, Groups, Values, Rules, checks, source hashes, and
+source-to-native linkage rows for Benchmark, Profile, Group, Value, Rule,
+check, Definition, Test, Object, State, Variable, and manual-questionnaire
+identities. Native linkage IDs remain null with explicit `unmapped` status until
+native lowering is implemented.
 Pipeline labels such as `direct slice`, `inventory`, or `unverified` are not
 used as normative IDs or titles.
 
@@ -66,9 +76,12 @@ used as normative IDs or titles.
 
 Using the local Q4 `Current` directory, the prototype processed 66 SCAP 1.4
 ZIP packages, 66 Benchmarks, and 9,293 source Rules with eight workers. The
-observed conversion/inventory stage was approximately 1.2 seconds on the
-current host. This is a smoke measurement, not a qualification or performance
-claim; native lowering and normalization are not yet included.
+observed conversion/inventory stage was approximately 2.9 seconds on the
+current host and produced approximately 285 MB of complete sidecar metadata.
+This is a smoke measurement, not a qualification or performance claim; native
+lowering and normalization are not yet included. The artifact size is now an
+explicit optimization concern: publication should use a reviewed compressed
+package format without dropping metadata or linkages.
 
 ## Next vertical slice
 

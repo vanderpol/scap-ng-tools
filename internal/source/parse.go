@@ -19,6 +19,7 @@ type element struct {
 	attrs  []Attribute
 	text   strings.Builder
 	parent *element
+	node   *Node
 }
 
 func local(name string) string {
@@ -39,9 +40,14 @@ func directText(e *element) string { return strings.Join(strings.Fields(e.text.S
 func attrList(attrs []xml.Attr) []Attribute {
 	out := make([]Attribute, 0, len(attrs))
 	for _, a := range attrs {
-		out = append(out, Attribute{Name: a.Name.Local, Value: a.Value})
+		out = append(out, Attribute{Name: a.Name.Local, Namespace: a.Name.Space, Value: a.Value})
 	}
-	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
+	sort.Slice(out, func(i, j int) bool {
+		if out[i].Namespace != out[j].Namespace {
+			return out[i].Namespace < out[j].Namespace
+		}
+		return out[i].Name < out[j].Name
+	})
 	return out
 }
 
@@ -96,6 +102,7 @@ func parseZip(path string, data []byte, sum [32]byte) (Package, error) {
 func parseXML(path string, data []byte, sum [32]byte, name string) (Package, error) {
 	dec := xml.NewDecoder(bytes.NewReader(data))
 	stack := []*element{}
+	nodeStack := []*Node{}
 	var out Package
 	out.SourcePath = path
 	out.SourceSHA256 = hex.EncodeToString(sum[:])
@@ -109,6 +116,9 @@ func parseXML(path string, data []byte, sum [32]byte, name string) (Package, err
 	var currentText *Text
 	var currentTextTarget string
 	var currentCheck *CheckRef
+	var currentCheckSystem string
+	var currentCheckSelector string
+	var currentProfileSelectID string
 	for {
 		tok, err := dec.Token()
 		if err == io.EOF {
@@ -123,7 +133,18 @@ func parseXML(path string, data []byte, sum [32]byte, name string) (Package, err
 			if len(stack) > 0 {
 				e.parent = stack[len(stack)-1]
 			}
+			node := &Node{Name: t.Name.Local, Namespace: t.Name.Space, Attributes: attrList(t.Attr)}
+			if len(nodeStack) > 0 {
+				nodeStack[len(nodeStack)-1].Children = append(nodeStack[len(nodeStack)-1].Children, node)
+			} else {
+				out.SourceDocument = DocumentInfo{XMLName: t.Name.Local, Namespace: t.Name.Space, Attributes: attrList(t.Attr)}
+			}
+			e.node = node
 			stack = append(stack, e)
+			nodeStack = append(nodeStack, node)
+			if id := attr(t.Attr, "id"); id != "" {
+				out.SourceEntities = append(out.SourceEntities, SourceEntity{XMLName: t.Name.Local, Namespace: t.Name.Space, ID: id, Version: attr(t.Attr, "version"), SourcePath: name})
+			}
 			switch e.name {
 			case "Benchmark":
 				currentBenchmark = &Benchmark{ID: attr(t.Attr, "id"), Version: attr(t.Attr, "version"), Style: attr(t.Attr, "style"), Resolved: attr(t.Attr, "resolved")}
@@ -150,14 +171,29 @@ func parseXML(path string, data []byte, sum [32]byte, name string) (Package, err
 				} else {
 					currentTextTarget = ""
 				}
+			case "check":
+				if currentRule != nil {
+					currentCheckSystem = attr(t.Attr, "system")
+					currentCheckSelector = attr(t.Attr, "selector")
+				}
 			case "check-content-ref":
 				if currentRule != nil {
-					currentCheck = &CheckRef{System: attr(t.Attr, "system"), Name: attr(t.Attr, "name"), Href: attr(t.Attr, "href"), IDRef: attr(t.Attr, "idref")}
+					currentCheck = &CheckRef{System: currentCheckSystem, Selector: currentCheckSelector, Name: attr(t.Attr, "name"), Href: attr(t.Attr, "href"), IDRef: attr(t.Attr, "idref")}
+				}
+			case "select":
+				if currentProfile != nil {
+					currentProfileSelectID = attr(t.Attr, "idref")
+					if attr(t.Attr, "selected") != "false" && currentProfileSelectID != "" {
+						currentProfile.SelectedRuleIDs = append(currentProfile.SelectedRuleIDs, currentProfileSelectID)
+					}
 				}
 			}
 		case xml.CharData:
 			if len(stack) > 0 {
 				stack[len(stack)-1].text.Write([]byte(t))
+				if len(nodeStack) > 0 {
+					nodeStack[len(nodeStack)-1].Text += string(t)
+				}
 				if currentText != nil {
 					currentText.Value += string(t)
 				}
@@ -198,9 +234,17 @@ func parseXML(path string, data []byte, sum [32]byte, name string) (Package, err
 					currentRule.CheckRefs = append(currentRule.CheckRefs, *currentCheck)
 				}
 				currentCheck = nil
+			case "check":
+				currentCheckSystem = ""
+				currentCheckSelector = ""
+			case "select":
+				currentProfileSelectID = ""
 			case "Rule":
 				if currentRule != nil && currentBenchmark != nil {
 					currentBenchmark.Rules = append(currentBenchmark.Rules, *currentRule)
+					if currentGroup != nil {
+						currentGroup.RuleIDs = append(currentGroup.RuleIDs, currentRule.ID)
+					}
 				}
 				currentRule = nil
 			case "Group":
@@ -220,12 +264,17 @@ func parseXML(path string, data []byte, sum [32]byte, name string) (Package, err
 				currentValue = nil
 			case "Benchmark":
 				if currentBenchmark != nil {
+					if len(nodeStack) > 0 {
+						currentBenchmark.SourceTree = nodeStack[len(nodeStack)-1]
+						extractBenchmarkMetadata(currentBenchmark, currentBenchmark.SourceTree)
+					}
 					normalizeBenchmark(currentBenchmark)
 					out.Benchmarks = append(out.Benchmarks, *currentBenchmark)
 				}
 				currentBenchmark = nil
 			}
 			stack = stack[:len(stack)-1]
+			nodeStack = nodeStack[:len(nodeStack)-1]
 		}
 	}
 	if len(out.Benchmarks) == 0 {
@@ -234,11 +283,62 @@ func parseXML(path string, data []byte, sum [32]byte, name string) (Package, err
 	return out, nil
 }
 func normalizeBenchmark(b *Benchmark) {
-	sort.Slice(b.Rules, func(i, j int) bool { return b.Rules[i].ID < b.Rules[j].ID })
-	sort.Slice(b.Groups, func(i, j int) bool { return b.Groups[i].ID < b.Groups[j].ID })
-	sort.Slice(b.Profiles, func(i, j int) bool { return b.Profiles[i].ID < b.Profiles[j].ID })
-	sort.Slice(b.Values, func(i, j int) bool { return b.Values[i].ID < b.Values[j].ID })
-	for i := range b.Rules {
-		sort.Slice(b.Rules[i].CheckRefs, func(a, c int) bool { return b.Rules[i].CheckRefs[a].IDRef < b.Rules[i].CheckRefs[c].IDRef })
+	// Preserve source ordering. XCCDF profile and group ordering is source data,
+	// not an implementation detail that may be alphabetized away.
+}
+
+func nodeText(n *Node) string {
+	if n == nil {
+		return ""
+	}
+	return strings.Join(strings.Fields(n.Text), " ")
+}
+func nodeAttr(n *Node, name string) string {
+	if n == nil {
+		return ""
+	}
+	for _, a := range n.Attributes {
+		if a.Name == name {
+			return a.Value
+		}
+	}
+	return ""
+}
+func childrenNamed(n *Node, name string) []*Node {
+	var out []*Node
+	if n == nil {
+		return out
+	}
+	for _, c := range n.Children {
+		if c.Name == name {
+			out = append(out, c)
+		}
+	}
+	return out
+}
+
+func extractBenchmarkMetadata(b *Benchmark, n *Node) {
+	if n == nil {
+		return
+	}
+	for _, c := range n.Children {
+		switch c.Name {
+		case "version":
+			b.VersionValue = nodeText(c)
+		case "status":
+			b.Statuses = append(b.Statuses, Status{Value: nodeText(c), Date: nodeAttr(c, "date"), Attributes: c.Attributes})
+		case "metadata":
+			b.Metadata = append(b.Metadata, c)
+		case "front-matter":
+			b.FrontMatter = append(b.FrontMatter, c)
+		case "rear-matter":
+			b.RearMatter = append(b.RearMatter, c)
+		case "notice":
+			b.Notices = append(b.Notices, c)
+		case "reference":
+			b.References = append(b.References, c)
+		case "platform":
+			b.Platforms = append(b.Platforms, c)
+		}
 	}
 }

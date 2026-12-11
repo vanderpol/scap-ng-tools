@@ -11,6 +11,11 @@ func TestBenchmarkTitleDoesNotCollectRuleTitles(t *testing.T) {
 <data-stream-collection xmlns="http://scap.nist.gov/schema/scap/source/1.2">
   <Benchmark xmlns="http://checklists.nist.gov/xccdf/1.2" id="xccdf.example.benchmark" version="7">
     <title>Example benchmark</title>
+    <status date="2026-12-11">accepted</status>
+    <version>7</version>
+    <metadata><publisher>Example publisher</publisher></metadata>
+    <front-matter><p>Front matter</p></front-matter>
+    <rear-matter><p>Rear matter</p></rear-matter>
     <Group id="xccdf.example.group"><title>Example group</title>
       <Rule id="xccdf.example.rule" severity="medium"><title>Example rule</title>
         <check><check-content-ref system="http://oval.mitre.org" name="oval:example:def:1"/>
@@ -40,5 +45,8 @@ func TestBenchmarkTitleDoesNotCollectRuleTitles(t *testing.T) {
 	}
 	if len(b.Rules[0].CheckRefs) != 1 || b.Rules[0].CheckRefs[0].Name != "oval:example:def:1" {
 		t.Fatalf("check refs=%#v", b.Rules[0].CheckRefs)
+	}
+	if len(p.SourceEntities) < 3 {
+		t.Fatalf("source entities=%#v", p.SourceEntities)
 	}
 }
