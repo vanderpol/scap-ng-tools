@@ -145,8 +145,9 @@ Oracle package produced identical hashes for all 760 output files (excluding
 run.json) with one and four workers. The output was approximately 776 MB uncompressed; the per-Benchmark compatibility sidecars are
 sharded (66 files, largest approximately 30 MB), not one monolithic metadata file.
 Compression and further memory/scale optimization remain release holds. The
-machine-readable full receipt is
-`docs/evidence/issue83/go-full-conversion-receipt-20261213.*`.
+latest machine-readable full receipt is
+`docs/evidence/issue83/go-full-conversion-receipt-20261211.*`; the older
+20261213 receipt remains historical evidence for the earlier sidecar run.
 
 ## Current normative source inventory
 
