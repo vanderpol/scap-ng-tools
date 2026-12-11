@@ -34,11 +34,12 @@ type Status struct {
 }
 
 type SourceEntity struct {
-	XMLName    string `json:"xml_name"`
-	Namespace  string `json:"namespace,omitempty"`
-	ID         string `json:"id"`
-	Version    string `json:"version,omitempty"`
-	SourcePath string `json:"source_path"`
+	XMLName      string `json:"xml_name"`
+	Namespace    string `json:"namespace,omitempty"`
+	ID           string `json:"id"`
+	Version      string `json:"version,omitempty"`
+	VersionValue string `json:"version_value,omitempty"`
+	SourcePath   string `json:"source_path"`
 }
 
 type DocumentInfo struct {
@@ -48,19 +49,20 @@ type DocumentInfo struct {
 }
 
 type Rule struct {
-	ID         string      `json:"id"`
-	Version    string      `json:"version,omitempty"`
-	Role       string      `json:"role,omitempty"`
-	Severity   string      `json:"severity,omitempty"`
-	Weight     string      `json:"weight,omitempty"`
-	Selected   string      `json:"selected,omitempty"`
-	Attributes []Attribute `json:"attributes,omitempty"`
-	Titles     []Text      `json:"titles,omitempty"`
-	CheckRefs  []CheckRef  `json:"check_refs,omitempty"`
-	Requires   []string    `json:"requires,omitempty"`
-	Conflicts  []string    `json:"conflicts,omitempty"`
-	SourceTree *Node       `json:"source_tree,omitempty"`
-	SourcePath string      `json:"source_path"`
+	ID           string      `json:"id"`
+	Version      string      `json:"version,omitempty"`
+	VersionValue string      `json:"version_value,omitempty"`
+	Role         string      `json:"role,omitempty"`
+	Severity     string      `json:"severity,omitempty"`
+	Weight       string      `json:"weight,omitempty"`
+	Selected     string      `json:"selected,omitempty"`
+	Attributes   []Attribute `json:"attributes,omitempty"`
+	Titles       []Text      `json:"titles,omitempty"`
+	CheckRefs    []CheckRef  `json:"check_refs,omitempty"`
+	Requires     []string    `json:"requires,omitempty"`
+	Conflicts    []string    `json:"conflicts,omitempty"`
+	SourceTree   *Node       `json:"source_tree,omitempty"`
+	SourcePath   string      `json:"source_path"`
 }
 
 type Group struct {
@@ -111,17 +113,18 @@ type Benchmark struct {
 }
 
 type EntityLink struct {
-	SourceKind      string  `json:"source_kind"`
-	SourceXMLName   string  `json:"source_xml_name,omitempty"`
-	SourceNamespace string  `json:"source_namespace,omitempty"`
-	SourceID        string  `json:"source_id"`
-	SourceVersion   string  `json:"source_version,omitempty"`
-	NativeKind      string  `json:"native_kind"`
-	NativeID        *string `json:"native_id"`
-	Status          string  `json:"status"`
-	SourcePath      string  `json:"source_path"`
-	SourceSHA256    string  `json:"source_sha256"`
-	SourceBenchmark string  `json:"source_benchmark"`
+	SourceKind         string  `json:"source_kind"`
+	SourceXMLName      string  `json:"source_xml_name,omitempty"`
+	SourceNamespace    string  `json:"source_namespace,omitempty"`
+	SourceID           string  `json:"source_id"`
+	SourceVersion      string  `json:"source_version,omitempty"`
+	SourceVersionValue string  `json:"source_version_value,omitempty"`
+	NativeKind         string  `json:"native_kind"`
+	NativeID           *string `json:"native_id"`
+	Status             string  `json:"status"`
+	SourcePath         string  `json:"source_path"`
+	SourceSHA256       string  `json:"source_sha256"`
+	SourceBenchmark    string  `json:"source_benchmark"`
 }
 
 type SourceComponent struct {

@@ -222,6 +222,16 @@ func parseXML(path string, data []byte, sum [32]byte, name string) (Package, err
 		case xml.EndElement:
 			name := local(t.Name.Local)
 			switch name {
+			case "version":
+				// XCCDF Rule version is an element, distinct from the optional
+				// Rule @version attribute. Only capture a direct Rule child; a
+				// nested element inside description/check-content is unrelated.
+				if currentRule != nil && len(nodeStack) >= 2 {
+					parent := nodeStack[len(nodeStack)-2].Name
+					if parent == "Rule" || strings.HasSuffix(parent, ":Rule") {
+						currentRule.VersionValue = nodeText(nodeStack[len(nodeStack)-1])
+					}
+				}
 			case "title":
 				if currentText != nil {
 					currentText.Value = strings.Join(strings.Fields(currentText.Value), " ")
@@ -264,6 +274,12 @@ func parseXML(path string, data []byte, sum [32]byte, name string) (Package, err
 				if currentRule != nil && currentBenchmark != nil {
 					if len(nodeStack) > 0 {
 						currentRule.SourceTree = nodeStack[len(nodeStack)-1]
+					}
+					for i := range out.SourceEntities {
+						entity := &out.SourceEntities[i]
+						if entity.XMLName == "Rule" && entity.ID == currentRule.ID {
+							entity.VersionValue = currentRule.VersionValue
+						}
 					}
 					currentBenchmark.Rules = append(currentBenchmark.Rules, *currentRule)
 					if currentGroup != nil {

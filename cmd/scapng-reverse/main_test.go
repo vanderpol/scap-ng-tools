@@ -1,6 +1,8 @@
 package main
 
 import (
+	"bytes"
+	"encoding/xml"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -56,5 +58,39 @@ func TestSourceNodeHelpersReadCompatibilityAST(t *testing.T) {
 	children := sourceNodeChildren(node)
 	if len(children) != 1 || children[0]["name"] != "description" {
 		t.Fatalf("children=%#v", children)
+	}
+}
+
+func TestEmitRulePreservesVersionAndRelationships(t *testing.T) {
+	var buf bytes.Buffer
+	enc := xml.NewEncoder(&buf)
+	rule := map[string]any{
+		"id":            "xccdf.example.rule",
+		"version":       "source-attribute",
+		"version_value": "source-element",
+		"titles":        []any{map[string]any{"value": "Example rule"}},
+		"requires":      []any{"xccdf.example.required"},
+		"conflicts":     []any{"xccdf.example.conflict"},
+	}
+	if err := emitRule(enc, rule); err != nil {
+		t.Fatal(err)
+	}
+	if err := enc.Flush(); err != nil {
+		t.Fatal(err)
+	}
+	var got struct {
+		Version  string `xml:"version"`
+		Requires []struct {
+			IDRef string `xml:"idref,attr"`
+		} `xml:"requires"`
+		Conflicts []struct {
+			IDRef string `xml:"idref,attr"`
+		} `xml:"conflicts"`
+	}
+	if err := xml.Unmarshal(buf.Bytes(), &got); err != nil {
+		t.Fatalf("xml=%s err=%v", buf.Bytes(), err)
+	}
+	if got.Version != "source-element" || len(got.Requires) != 1 || got.Requires[0].IDRef != "xccdf.example.required" || len(got.Conflicts) != 1 || got.Conflicts[0].IDRef != "xccdf.example.conflict" {
+		t.Fatalf("decoded=%#v xml=%s", got, buf.Bytes())
 	}
 }

@@ -12,7 +12,11 @@ compatibility metadata, and processes independent source packages with a
 bounded worker pool.
 
 It now includes a profile-directed native-lowering slice. XCCDF Rule
-`requires`/`conflicts` clauses are preserved in the native Rule contract;
+`<version>` element data is kept distinct from the optional `@version`
+attribute and is used for native Rule versioning; source linkage records both.
+The independent reverse probe emits that Rule version element and preserves
+Rule `requires`/`conflicts` clauses. XCCDF Rule `requires`/`conflicts` clauses
+are preserved in the native Rule contract;
 Group relationships remain explicit benchmark holds because the pinned Group
 contract has no equivalent field. OVAL Definitions with nested
 `and`/`or`/`one`/`xor` criteria, single inheritance, representable
@@ -106,7 +110,7 @@ used as normative IDs or titles.
 Using the local Q4 `Current` directory, the prototype processed 66 SCAP 1.4
 ZIP packages, 66 Benchmarks, and 9,293 source Rules with eight workers. The
 latest full smoke with the pinned OVAL schema checkout completed in approximately
-8.7 seconds and emitted 17,906 native documents for 8,887 Rules; 406 Rules
+9.3 seconds and emitted 17,906 native documents for 8,887 Rules; 406 Rules
 remain explicit holds. Without `--oval-schema-root`, conversion conservatively
 retains six additional source-default holds. The hard-hold inventory is now
 classified as 169 formally deprecated source constructs (`accesstoken_test`,
@@ -170,7 +174,10 @@ go run ./cmd/scapng-reverse \
 
 It emits a well-formed XCCDF 1.2 projection and a `reverse-report.json`. The
 validator is optional; when supplied, the probe records its exit status and
-bounded diagnostics independently of the converter. The Oracle reverse run
+bounded diagnostics independently of the converter. The projection now emits
+source Rule `<version>` elements separately from Rule `@version` attributes and
+re-emits source Rule `requires`/`conflicts`; these are tested independently and
+are not inferred from pipeline labels. The Oracle reverse run
 projected 378 of 378 Rules and produced XCCDF-schema-valid XML under OpenSCAP,
 but remained `equivalent: false` because OVAL Definitions/Tests/Objects/States
 are not synthesized from native Assessments.

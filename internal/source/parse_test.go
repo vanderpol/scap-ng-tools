@@ -17,7 +17,7 @@ func TestBenchmarkTitleDoesNotCollectRuleTitles(t *testing.T) {
     <front-matter><p>Front matter</p></front-matter>
     <rear-matter><p>Rear matter</p></rear-matter>
     <Group id="xccdf.example.group"><title>Example group</title>
-      <Rule id="xccdf.example.rule" severity="medium"><title>Example rule</title>
+      <Rule id="xccdf.example.rule" severity="medium"><description><version>nested-not-rule-version</version></description><version>rule-7</version><title>Example rule</title>
         <requires idref="xccdf.example.one xccdf.example.two"/><conflicts idref="xccdf.example.three"/>
         <check><check-content-ref system="http://oval.mitre.org" name="oval:example:def:1"/>
         </check>
@@ -44,6 +44,9 @@ func TestBenchmarkTitleDoesNotCollectRuleTitles(t *testing.T) {
 	if len(b.Rules) != 1 || len(b.Rules[0].Titles) != 1 || b.Rules[0].Titles[0].Value != "Example rule" {
 		t.Fatalf("rules=%#v", b.Rules)
 	}
+	if b.Rules[0].VersionValue != "rule-7" {
+		t.Fatalf("rule version value=%q", b.Rules[0].VersionValue)
+	}
 	if len(b.Rules[0].CheckRefs) != 1 || b.Rules[0].CheckRefs[0].Name != "oval:example:def:1" {
 		t.Fatalf("check refs=%#v", b.Rules[0].CheckRefs)
 	}
@@ -55,6 +58,15 @@ func TestBenchmarkTitleDoesNotCollectRuleTitles(t *testing.T) {
 	}
 	if len(p.SourceEntities) < 3 {
 		t.Fatalf("source entities=%#v", p.SourceEntities)
+	}
+	foundRuleVersion := false
+	for _, entity := range p.SourceEntities {
+		if entity.XMLName == "Rule" && entity.ID == "xccdf.example.rule" {
+			foundRuleVersion = entity.VersionValue == "rule-7"
+		}
+	}
+	if !foundRuleVersion {
+		t.Fatalf("rule source entity version=%#v", p.SourceEntities)
 	}
 }
 

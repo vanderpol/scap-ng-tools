@@ -277,10 +277,9 @@ func appendSourceProjectionIssues(issues *[]issue, benchmark map[string]any, con
 		for _, child := range sourceNodeChildren(tree) {
 			name, _ := child["name"].(string)
 			switch name {
-			case "title", "check":
-				if name != "check" {
-					continue
-				}
+			case "title", "version", "requires", "conflicts":
+				continue
+			case "check":
 				for _, nested := range sourceNodeChildren(child) {
 					nestedName, _ := nested["name"].(string)
 					if nestedName != "check-content-ref" {
@@ -802,6 +801,11 @@ func emitRule(enc *xml.Encoder, rule map[string]any) error {
 	if err := enc.EncodeToken(start); err != nil {
 		return err
 	}
+	if version := sourceRuleVersionValue(rule); version != "" {
+		if err := enc.EncodeElement(version, xml.StartElement{Name: xml.Name{Space: xccdfNamespace, Local: "version"}}); err != nil {
+			return err
+		}
+	}
 	for _, title := range titleValues([]any{map[string]any{"value": ruleTitle(rule)}}) {
 		if err := enc.EncodeElement(title, xml.StartElement{Name: xml.Name{Space: xccdfNamespace, Local: "title"}}); err != nil {
 			return err
@@ -856,7 +860,55 @@ func emitRule(enc *xml.Encoder, rule map[string]any) error {
 			}
 		}
 	}
+	if err := emitRuleRelationships(enc, rule); err != nil {
+		return err
+	}
 	return enc.EncodeToken(start.End())
+}
+
+func emitRuleRelationships(enc *xml.Encoder, rule map[string]any) error {
+	for _, raw := range []struct {
+		key  string
+		name string
+	}{
+		{key: "requires", name: "requires"},
+		{key: "conflicts", name: "conflicts"},
+	} {
+		values, ok := rule[raw.key].([]any)
+		if !ok {
+			continue
+		}
+		for _, value := range values {
+			idref, ok := value.(string)
+			if !ok || idref == "" {
+				continue
+			}
+			start := xml.StartElement{Name: xml.Name{Space: xccdfNamespace, Local: raw.name}, Attr: []xml.Attr{{Name: xml.Name{Local: "idref"}, Value: idref}}}
+			if err := enc.EncodeToken(start); err != nil {
+				return err
+			}
+			if err := enc.EncodeToken(start.End()); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+func sourceRuleVersionValue(rule map[string]any) string {
+	if value, ok := rule["version_value"].(string); ok && value != "" {
+		return value
+	}
+	if tree, ok := rule["source_tree"].(map[string]any); ok {
+		for _, child := range sourceNodeChildren(tree) {
+			name, _ := child["name"].(string)
+			if name == "version" {
+				value, _ := child["text"].(string)
+				return value
+			}
+		}
+	}
+	return ""
 }
 
 func ruleTitle(rule map[string]any) string {

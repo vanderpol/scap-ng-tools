@@ -94,7 +94,14 @@ func lowerManualRule(pkg source.Package, benchmark source.Benchmark, rule source
 }
 
 func makeNativeRule(rule source.Rule, ruleID, assessmentID, sourceHash string, inputBindings map[string]string) (*NativeDocument, error) {
-	version := rule.Version
+	// XCCDF carries Rule policy version as an element. The optional @version
+	// attribute remains separate source metadata; prefer the element for the
+	// native Rule version and only fall back to the attribute for sources that
+	// do not provide the element.
+	version := rule.VersionValue
+	if version == "" {
+		version = rule.Version
+	}
 	if version == "" {
 		version = "1"
 	}

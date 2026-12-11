@@ -402,6 +402,18 @@ func TestLowerObjectMaterializesPinnedOVALAttributeDefault(t *testing.T) {
 	}
 }
 
+func TestNativeRulePrefersXCCDFVersionElement(t *testing.T) {
+	rule := source.Rule{ID: "xccdf.example.rule", Version: "source-attribute", VersionValue: "source-element"}
+	doc, err := makeNativeRule(rule, "native-rule", "assessment", "source-sha", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	native := doc.Document["rule"].(map[string]any)
+	if native["version"] != "source-element" {
+		t.Fatalf("native version=%#v", native["version"])
+	}
+}
+
 func TestNativeRulePreservesXCCDFRequiresAndConflicts(t *testing.T) {
 	pkg, benchmark, rule := rpminfoFixture()
 	rule.Requires = []string{"xccdf.example.one xccdf.example.two", "xccdf.example.three"}

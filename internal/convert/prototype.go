@@ -394,19 +394,19 @@ func countHeldRecords(records []Record) int {
 func entityLinks(p source.Package, b source.Benchmark) []source.EntityLink {
 	links := make([]source.EntityLink, 0, len(p.SourceEntities)+len(b.Rules)+len(b.Groups)+len(b.Profiles)+len(b.Values))
 	seen := map[string]bool{}
-	add := func(kind, xmlName, namespace, id, version, targetKind string) {
+	add := func(kind, xmlName, namespace, id, version, versionValue, targetKind string) {
 		if id == "" {
 			return
 		}
-		key := kind + "\x00" + namespace + "\x00" + id + "\x00" + version
+		key := kind + "\x00" + namespace + "\x00" + id + "\x00" + version + "\x00" + versionValue
 		if seen[key] {
 			return
 		}
 		seen[key] = true
-		links = append(links, source.EntityLink{SourceKind: kind, SourceXMLName: xmlName, SourceNamespace: namespace, SourceID: id, SourceVersion: version, NativeKind: targetKind, NativeID: nil, Status: "unmapped", SourcePath: p.SourcePath, SourceSHA256: p.SourceSHA256, SourceBenchmark: b.ID})
+		links = append(links, source.EntityLink{SourceKind: kind, SourceXMLName: xmlName, SourceNamespace: namespace, SourceID: id, SourceVersion: version, SourceVersionValue: versionValue, NativeKind: targetKind, NativeID: nil, Status: "unmapped", SourcePath: p.SourcePath, SourceSHA256: p.SourceSHA256, SourceBenchmark: b.ID})
 	}
 	for _, e := range p.SourceEntities {
-		add(entityKind(e.XMLName), e.XMLName, e.Namespace, e.ID, e.Version, nativeKind(e.XMLName))
+		add(entityKind(e.XMLName), e.XMLName, e.Namespace, e.ID, e.Version, e.VersionValue, nativeKind(e.XMLName))
 	}
 	for _, r := range b.Rules {
 		for _, c := range r.CheckRefs {
@@ -414,12 +414,12 @@ func entityLinks(p source.Package, b source.Benchmark) []source.EntityLink {
 			if id == "" {
 				id = c.IDRef
 			}
-			add("check", "check-content-ref", c.System, id, "", "assessment")
+			add("check", "check-content-ref", c.System, id, "", "", "assessment")
 		}
 	}
 	for _, platform := range b.Platforms {
 		if idref := source.AttributeValue(platform, "idref"); idref != "" {
-			add("platform", "platform", platform.Namespace, idref, "", "applicability")
+			add("platform", "platform", platform.Namespace, idref, "", "", "applicability")
 		}
 	}
 	return links
