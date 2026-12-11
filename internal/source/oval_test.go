@@ -51,3 +51,16 @@ func TestIndexOVALMarksDuplicateIDsAmbiguous(t *testing.T) {
 		t.Fatal("duplicate source ID was resolved instead of held")
 	}
 }
+
+func TestIndexOVALIndexesOpenCapabilitySubstitutionGroups(t *testing.T) {
+	pkg := Package{SourceTree: &Node{Name: "oval_definitions", Children: []*Node{
+		{Name: "partition_test", Attributes: []Attribute{{Name: "id", Value: "oval:example:tst:1"}}},
+		{Name: "partition_object", Attributes: []Attribute{{Name: "id", Value: "oval:example:obj:1"}}},
+		{Name: "partition_state", Attributes: []Attribute{{Name: "id", Value: "oval:example:ste:1"}}},
+		{Name: "constant_variable", Attributes: []Attribute{{Name: "id", Value: "oval:example:var:1"}}},
+	}}}
+	index := IndexOVAL(pkg)
+	if index.Tests["oval:example:tst:1"] == nil || index.Objects["oval:example:obj:1"] == nil || index.States["oval:example:ste:1"] == nil || index.Variables["oval:example:var:1"] == nil {
+		t.Fatalf("index=%#v", index)
+	}
+}

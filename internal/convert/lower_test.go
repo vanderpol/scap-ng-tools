@@ -271,3 +271,59 @@ func TestLowerRuleBindsExternalVariableToNativeInput(t *testing.T) {
 		t.Fatalf("choice=%#v", choice)
 	}
 }
+
+func TestLowerRuleLowersNonOVALCheckAsManualAssessment(t *testing.T) {
+	pkg, benchmark, rule := rpminfoFixture()
+	rule.CheckRefs = []source.CheckRef{{Name: "ocil:example:questionnaire:1", Href: "questionnaire.xml"}}
+	lowered := LowerRule(pkg, benchmark, rule, source.IndexOVAL(pkg), rpminfoMapping())
+	if lowered.Document == nil || lowered.Document.Kind != "manual-assessment" || len(lowered.Documents) != 2 || lowered.Status != "converted_with_hold" {
+		t.Fatalf("lowered=%#v", lowered)
+	}
+	assessment := lowered.Document.Document["assessment"].(map[string]any)
+	if assessment["mode"] != "manual" {
+		t.Fatalf("assessment=%#v", assessment)
+	}
+}
+
+func TestLowerRuleHoldsWhenNoChecksExist(t *testing.T) {
+	pkg, benchmark, rule := rpminfoFixture()
+	rule.CheckRefs = nil
+	lowered := LowerRule(pkg, benchmark, rule, source.IndexOVAL(pkg), rpminfoMapping())
+	if lowered.Document != nil || lowered.Status != "held" || !strings.Contains(lowered.Reason, "no check-content-ref") {
+		t.Fatalf("lowered=%#v", lowered)
+	}
+}
+
+func TestLowerStateFilterUsesOVALDefaultAndConjoinsFields(t *testing.T) {
+	pkg, benchmark, _ := rpminfoFixture()
+	_ = benchmark
+	pkg.SourceTree.Children = append(pkg.SourceTree.Children, &source.Node{Name: "rpminfo_state", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:ste:filter"}}, Children: []*source.Node{
+		{Name: "name", Text: "one", Attributes: []source.Attribute{{Name: "operation", Value: "equals"}}},
+		{Name: "version", Text: "2.0", Attributes: []source.Attribute{{Name: "operation", Value: "pattern_match"}}},
+	}})
+	filter := &source.Node{Name: "filter", Text: "oval:example:ste:filter"}
+	got, err := lowerStateFilter(filter, rpminfoMapping()["linux.rpminfo"], source.IndexOVAL(pkg), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	exclude, ok := got["exclude"].(map[string]any)
+	if !ok {
+		t.Fatalf("default filter action/result=%#v", got)
+	}
+	and, ok := exclude["and"].([]any)
+	if !ok || len(and) != 2 {
+		t.Fatalf("multi-field filter=%#v", got)
+	}
+	if _, ok := and[1].(map[string]any)["version"].(map[string]any)["matches_regex"]; !ok {
+		t.Fatalf("pattern operation was not normalized: %#v", got)
+	}
+	for _, raw := range and {
+		field := raw.(map[string]any)
+		for _, rawPredicate := range field {
+			predicate := rawPredicate.(map[string]any)
+			if predicate["values_found"] != "one_or_more" || predicate["values_matching"] != "every" {
+				t.Fatalf("filter cardinality=%#v", got)
+			}
+		}
+	}
+}

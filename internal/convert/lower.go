@@ -1001,7 +1001,15 @@ func LowerRule(pkg source.Package, benchmark source.Benchmark, rule source.Rule,
 		}
 	}
 	if check.Name == "" {
-		return held(result, "Rule has no OVAL check-content-ref")
+		// OCIL and other non-OVAL checks remain executable as an explicit
+		// manual Assessment. This is a source-kind dispatch, not a legacy
+		// direct/observation fallback: the emitted document still conforms to
+		// the pinned native Assessment schema and retains every source check
+		// linkage in the compatibility sidecar.
+		if len(rule.CheckRefs) > 0 {
+			return lowerManualRule(pkg, benchmark, rule)
+		}
+		return held(result, "Rule has no check-content-ref")
 	}
 	definition, err := index.Definition(check.Name)
 	if err != nil {
@@ -1536,7 +1544,8 @@ func lowerSet(setNode *source.Node, mapping profile.Mapping, index source.OVALIn
 func lowerStateFilter(filter *source.Node, mapping profile.Mapping, index source.OVALIndex, variables *variableLowerer) (map[string]any, error) {
 	action := strings.ToLower(source.AttributeValue(filter, "action"))
 	if action == "" {
-		action = "include"
+		// OVAL FilterActionEnumeration defaults to exclude.
+		action = "exclude"
 	}
 	if action != "include" && action != "exclude" {
 		return nil, fmt.Errorf("OVAL filter action %q is unsupported", action)
@@ -1546,11 +1555,27 @@ func lowerStateFilter(filter *source.Node, mapping profile.Mapping, index source
 	if err != nil {
 		return nil, err
 	}
-	fields, err := lowerStateWithResolver(state, mapping, variables)
+	fields, err := lowerStateWithResolverMode(state, mapping, variables, true)
 	if err != nil {
 		return nil, err
 	}
-	return map[string]any{action: fields}, nil
+	return map[string]any{action: stateFilterExpression(fields)}, nil
+}
+
+func stateFilterExpression(fields map[string]any) map[string]any {
+	if len(fields) <= 1 {
+		return fields
+	}
+	names := make([]string, 0, len(fields))
+	for name := range fields {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	entries := make([]any, 0, len(names))
+	for _, name := range names {
+		entries = append(entries, map[string]any{name: fields[name]})
+	}
+	return map[string]any{"and": entries}
 }
 
 func objectTarget(target string) (string, bool) {
@@ -1580,6 +1605,10 @@ func lowerState(state *source.Node, mapping profile.Mapping) (map[string]any, er
 }
 
 func lowerStateWithResolver(state *source.Node, mapping profile.Mapping, variables *variableLowerer) (map[string]any, error) {
+	return lowerStateWithResolverMode(state, mapping, variables, false)
+}
+
+func lowerStateWithResolverMode(state *source.Node, mapping profile.Mapping, variables *variableLowerer, forFilter bool) (map[string]any, error) {
 	if state == nil {
 		return nil, nil
 	}
@@ -1621,8 +1650,26 @@ func lowerStateWithResolver(state *source.Node, mapping profile.Mapping, variabl
 		if ref := source.AttributeValue(child, "var_ref"); ref != "" {
 			predicate["value_match"] = mappedCheck(mapping, source.AttributeValue(child, "var_check"), "every")
 		}
-		if check := source.AttributeValue(child, "entity_check"); check != "" {
+		if check := source.AttributeValue(child, "entity_check"); check != "" && forFilter {
 			predicate["values_matching"] = mappedCheck(mapping, check, "every")
+		}
+		if forFilter {
+			found := source.AttributeValue(child, "check_existence")
+			if found == "" {
+				found = "at_least_one_exists"
+			}
+			found = mappedExistence(mapping, found)
+			if found == "" {
+				return nil, fmt.Errorf("OVAL State field %q has unsupported check_existence", child.Name)
+			}
+			if found == "none" {
+				predicate = map[string]any{"values_found": "none"}
+			} else {
+				predicate["values_found"] = found
+				if _, ok := predicate["values_matching"]; !ok {
+					predicate["values_matching"] = "every"
+				}
+			}
 		}
 		out[target] = predicate
 	}
@@ -1656,6 +1703,9 @@ func mappedCheck(mapping profile.Mapping, check, defaultValue string) string {
 func mappedOperation(mapping profile.Mapping, operation string) string {
 	if mapping.MigrationCrosswalk.Operation != nil {
 		if mapped := mapping.MigrationCrosswalk.Operation[operation]; mapped != "" {
+			if mapped == "pattern_match" {
+				return "matches_regex"
+			}
 			return mapped
 		}
 		return ""
@@ -1664,9 +1714,15 @@ func mappedOperation(mapping profile.Mapping, operation string) string {
 }
 
 func nativeOperation(operation string) string {
-	switch strings.ToLower(strings.ReplaceAll(strings.ReplaceAll(strings.TrimSpace(operation), "-", "_"), " ", "_")) {
-	case "equals", "not_equal", "less_than", "less_than_or_equal", "greater_than", "greater_than_or_equal", "pattern_match", "case_insensitive_equals", "case_insensitive_not_equal", "bitwise_and", "bitwise_or", "subset_of", "superset_of":
-		return strings.ToLower(strings.ReplaceAll(strings.ReplaceAll(strings.TrimSpace(operation), "-", "_"), " ", "_"))
+	normalized := strings.ToLower(strings.ReplaceAll(strings.ReplaceAll(strings.TrimSpace(operation), "-", "_"), " ", "_"))
+	if normalized == "pattern_match" {
+		// The canonical 0.4.1 predicate/selector token is matches_regex;
+		// pattern_match remains source vocabulary only.
+		return "matches_regex"
+	}
+	switch normalized {
+	case "equals", "not_equal", "less_than", "less_than_or_equal", "greater_than", "greater_than_or_equal", "case_insensitive_equals", "case_insensitive_not_equal", "bitwise_and", "bitwise_or", "subset_of", "superset_of":
+		return normalized
 	default:
 		return ""
 	}
@@ -1703,6 +1759,16 @@ func parseBool(value string) bool {
 }
 
 func mappingTestAttr(test *source.Node, name string) string { return source.AttributeValue(test, name) }
+
+func mappedExistence(mapping profile.Mapping, value string) string {
+	if mapping.MigrationCrosswalk.Existence != nil {
+		if mapped := mapping.MigrationCrosswalk.Existence[value]; mapped != "" {
+			return mapped
+		}
+		return ""
+	}
+	return existence(mapping, value)
+}
 
 func existence(mapping profile.Mapping, value string) string {
 	if mapping.MigrationCrosswalk.Existence != nil {

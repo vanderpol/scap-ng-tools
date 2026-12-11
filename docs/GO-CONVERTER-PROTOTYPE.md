@@ -15,8 +15,10 @@ It now includes a profile-directed native-lowering slice. OVAL Definitions
 with nested `and`/`or`/`one`/`xor` criteria, single inheritance, representable
 Object/State predicates, source Variables, representable set/filter forms, file traversal behavior,
 XCCDF check-export Inputs, and CPE applicability provenance emit native
-Assessment plus Rule JSON; non-OVAL source checks emit traceable manual
-Assessments; and a source-linked native Benchmark graph is emitted.
+Assessment plus Rule JSON. OCIL and other non-OVAL check references are
+dispatched to explicit schema-valid manual Assessments; this is not the old
+direct/observation converter path. A source-linked native Benchmark graph is
+also emitted.
 Every emitted native resource is validated against the pinned local schema
 graph. Unsupported source features remain explicitly `held`; this is not yet
 a complete conversion or native-content release.
@@ -98,11 +100,11 @@ sharding/compression without dropping metadata or linkages.
 
 ## Current vertical-slice receipt
 
-The latest Oracle Linux 8 source package emitted 362 native documents for
-180 of 378 Rules (180 Assessment/Rule pairs, one native Benchmark graph, and
-one CPE applicability catalog). The remaining 198 Rules are explicit holds.
-This is an improvement over the earlier Variable/set slice, not a completeness
-claim. Native Inputs retain dynamic check-export bindings; no XCCDF default is
+The latest Oracle Linux 8 source package emitted 754 native documents for
+376 of 378 Rules (376 Assessment/Rule pairs, one native Benchmark graph, and
+one CPE applicability catalog). The remaining 2 Rules are explicit holds for
+a pinned capability-mapping gap (`var_ref` on an OVAL Object field). This is
+an improvement over the earlier Variable/set slice, not a completeness claim. Native Inputs retain dynamic check-export bindings; no XCCDF default is
 substituted into an Input. The earlier full Q4 smoke
 receipt (before these increments) emitted 2,712 native documents for 9,293
 Rules; it must be rerun before using it as a current aggregate measurement.
@@ -123,7 +125,12 @@ It emits a well-formed XCCDF 1.2 projection and a `reverse-report.json` that
 projects retained status/title/description/front matter/rear matter/notices/
 references, while reporting partial Rules, Group membership, Profile/Value
 limitations, absent OVAL reconstruction, and the lack of authoritative XCCDF
-XSD/Schematron validation. The Oracle run emitted 128 of 378 source Rules;
+XSD/Schematron validation. The latest Oracle run emitted 376 of 378 source Rules;
 `equivalent` is false. It is a conformance probe, not part of conversion and
-not an equivalence claim. Reverse XML must be rerun after external component
-resolution and the remaining mapped capability families are covered.
+not an equivalence claim. The latest reverse report is well-formed XML with
+376 of 378 source Rules projected, but `equivalent` is false: two Rules remain
+held, Group membership is not reconstructed, Profile selections are partial,
+OVAL Definitions/Tests/Objects/States are not synthesized, and only
+well-formedness (not authoritative XCCDF XSD/Schematron validity) was checked.
+Reverse XML must be rerun after external component resolution and the remaining
+mapped capability families are covered.

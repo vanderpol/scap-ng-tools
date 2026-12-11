@@ -34,22 +34,19 @@ func IndexOVAL(pkg Package) OVALIndex {
 		} else {
 			seen[id] = n.Name
 		}
-		switch strings.ToLower(n.Name) {
-		case "definition":
+		lowerName := strings.ToLower(n.Name)
+		switch {
+		case lowerName == "definition":
 			index.Definitions[id] = n
-		case "test", "rpminfo_test", "dpkginfo_test", "file_test", "textfilecontent54_test":
-			if strings.HasSuffix(strings.ToLower(n.Name), "_test") {
-				index.Tests[id] = n
-			}
-		case "object", "rpminfo_object", "dpkginfo_object", "file_object", "textfilecontent54_object":
-			if strings.HasSuffix(strings.ToLower(n.Name), "_object") {
-				index.Objects[id] = n
-			}
-		case "state", "rpminfo_state", "dpkginfo_state", "file_state", "textfilecontent54_state":
-			if strings.HasSuffix(strings.ToLower(n.Name), "_state") {
-				index.States[id] = n
-			}
-		case "variable", "constant_variable", "local_variable", "external_variable":
+		case lowerName == "test" || strings.HasSuffix(lowerName, "_test"):
+			// OVAL capability families are open through substitution groups; do
+			// not maintain a handwritten list of Test names here.
+			index.Tests[id] = n
+		case lowerName == "object" || strings.HasSuffix(lowerName, "_object"):
+			index.Objects[id] = n
+		case lowerName == "state" || strings.HasSuffix(lowerName, "_state"):
+			index.States[id] = n
+		case lowerName == "variable" || strings.HasSuffix(lowerName, "_variable"):
 			index.Variables[id] = n
 		}
 	})
