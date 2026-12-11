@@ -16,6 +16,8 @@ func TestKindForPathRejectsUnknownNativeDocument(t *testing.T) {
 		"native/rule-example.json":                         "rule",
 		"native/benchmark-example.json":                    "benchmark",
 		"native/applicability-example.json":                "applicability",
+		"native/assessment-example.yaml":                   "assessment",
+		"native/rule-example.yml":                          "rule",
 	} {
 		if got, err := kindForPath(path); err != nil || got != want {
 			t.Errorf("%s: kind=%q err=%v", path, got, err)

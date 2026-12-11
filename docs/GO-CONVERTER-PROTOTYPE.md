@@ -244,8 +244,8 @@ conformance probe, not a semantic or release-equivalence gate.
 ## Separate native normalizer
 
 The converter and normalizer are separate command-line boundaries.
-`scapng-normalize` validates native JSON against the exact pinned 0.4.1
-schemas, then emits deterministic JSON bytes. It does not repair invalid
+`scapng-normalize` validates native JSON and YAML against the exact pinned
+0.4.1 schemas, then emits deterministic bytes in the same format. It does not repair invalid
 content, infer defaults, reorder arrays, resolve conversion holds, or modify
 editor documents. Check mode is read-only; publishing requires a new output
 directory and explicit `--write`.
@@ -260,12 +260,13 @@ go run ./cmd/scapng-normalize \
   --report /tmp/scapng-normalized-report.json
 ```
 
-The Oracle vertical slice validated 758/758 native documents with zero byte
-changes; a second read-only pass over the normalized output also validated
-758/758 with zero changes. This demonstrates idempotent canonical JSON
-serialization for the tested native documents, not semantic equivalence or RI
-execution. The machine-readable receipt is
-`docs/evidence/issue83/normalizer-probe-20261211.*`.
+The Oracle JSON/YAML vertical slice validated 1,516/1,516 native documents
+(758 JSON plus 758 YAML) with zero byte changes; a second read-only pass over
+the normalized output also validated 1,516/1,516 with zero changes. This
+demonstrates idempotent canonical serialization for the tested native
+documents, not semantic equivalence or RI execution. The earlier JSON-only
+probe remains historical; the current pair receipt is
+`docs/evidence/issue83/normalizer-pairs-probe-20261211.*`.
 
 ## Historical differential probe
 

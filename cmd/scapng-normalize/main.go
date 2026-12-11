@@ -1,7 +1,7 @@
 // scapng-normalize performs a deliberately narrow native-document pass.
-// It validates every native JSON document against the pinned 0.4.1 schema and
-// emits deterministic JSON bytes. It does not repair semantics, reorder arrays,
-// resolve holds, or participate in editor save operations.
+// It validates every native JSON/YAML document against the pinned 0.4.1
+// schema and emits deterministic bytes in the same format. It does not repair
+// semantics, reorder arrays, resolve holds, or participate in editor save operations.
 package main
 
 import (
@@ -21,6 +21,7 @@ import (
 
 	"github.com/vanderpol/scap-ng-tools/internal/profile"
 	nativevalidate "github.com/vanderpol/scap-ng-tools/internal/validate"
+	"gopkg.in/yaml.v3"
 )
 
 type job struct {
@@ -175,7 +176,8 @@ func discover(input string) (string, []job, error) {
 		if entry.IsDir() {
 			return nil
 		}
-		if strings.ToLower(filepath.Ext(path)) != ".json" || !hasNativeSegment(path) {
+		ext := strings.ToLower(filepath.Ext(path))
+		if (ext != ".json" && ext != ".yaml" && ext != ".yml") || !hasNativeSegment(path) {
 			return nil
 		}
 		paths = append(paths, path)
@@ -210,7 +212,7 @@ func hasNativeSegment(path string) bool {
 }
 
 func kindForPath(path string) (string, error) {
-	name := strings.ToLower(filepath.Base(path))
+	name := strings.ToLower(strings.TrimSuffix(filepath.Base(path), filepath.Ext(path)))
 	switch {
 	case strings.HasPrefix(name, "assessment-"):
 		return "assessment", nil
@@ -260,21 +262,20 @@ func normalizeOne(item job, validator *nativevalidate.NativeValidator, staging s
 	}
 	result.inputBytes = len(raw)
 	result.inputHash = hashBytes(raw)
-	var document map[string]any
-	if err := json.Unmarshal(raw, &document); err != nil {
-		result.err = fmt.Errorf("parse JSON: %w", err)
+	document, err := parseNativeDocument(raw, item.path)
+	if err != nil {
+		result.err = err
 		return result
 	}
 	if err := validator.ValidateKind(item.kind, document); err != nil {
 		result.err = fmt.Errorf("schema validation: %w", err)
 		return result
 	}
-	canonical, err := json.MarshalIndent(document, "", "  ")
+	canonical, err := marshalNativeDocument(document, item.path)
 	if err != nil {
-		result.err = fmt.Errorf("canonical JSON: %w", err)
+		result.err = err
 		return result
 	}
-	canonical = append(canonical, '\n')
 	result.outputBytes = len(canonical)
 	result.outputHash = hashBytes(canonical)
 	result.changed = string(raw) != string(canonical)
@@ -290,6 +291,102 @@ func normalizeOne(item job, validator *nativevalidate.NativeValidator, staging s
 		}
 	}
 	return result
+}
+
+func parseNativeDocument(raw []byte, path string) (map[string]any, error) {
+	var value any
+	ext := strings.ToLower(filepath.Ext(path))
+	if ext == ".json" {
+		if err := json.Unmarshal(raw, &value); err != nil {
+			return nil, fmt.Errorf("parse JSON: %w", err)
+		}
+	} else {
+		var yamlValue any
+		if err := yaml.Unmarshal(raw, &yamlValue); err != nil {
+			return nil, fmt.Errorf("parse YAML: %w", err)
+		}
+		value = normalizeYAMLValue(yamlValue)
+	}
+	jsonData, err := json.Marshal(value)
+	if err != nil {
+		return nil, fmt.Errorf("convert native document to JSON data model: %w", err)
+	}
+	var document map[string]any
+	if err := json.Unmarshal(jsonData, &document); err != nil {
+		return nil, fmt.Errorf("native document must be a mapping: %w", err)
+	}
+	return document, nil
+}
+
+func marshalNativeDocument(document map[string]any, path string) ([]byte, error) {
+	if strings.ToLower(filepath.Ext(path)) == ".json" {
+		data, err := json.MarshalIndent(document, "", "  ")
+		if err != nil {
+			return nil, fmt.Errorf("canonical JSON: %w", err)
+		}
+		return append(data, '\n'), nil
+	}
+	jsonData, err := json.Marshal(document)
+	if err != nil {
+		return nil, fmt.Errorf("canonical YAML JSON model: %w", err)
+	}
+	var jsonValue any
+	if err := json.Unmarshal(jsonData, &jsonValue); err != nil {
+		return nil, fmt.Errorf("canonical YAML data model: %w", err)
+	}
+	data, err := yaml.Marshal(jsonValue)
+	if err != nil {
+		return nil, fmt.Errorf("canonical YAML: %w", err)
+	}
+	if len(data) == 0 || data[len(data)-1] != '\n' {
+		data = append(data, '\n')
+	}
+	return data, nil
+}
+
+func normalizeYAMLValue(value any) any {
+	switch typed := value.(type) {
+	case map[string]any:
+		out := make(map[string]any, len(typed))
+		for key, item := range typed {
+			out[key] = normalizeYAMLValue(item)
+		}
+		return out
+	case map[any]any:
+		out := make(map[string]any, len(typed))
+		for key, item := range typed {
+			out[fmt.Sprint(key)] = normalizeYAMLValue(item)
+		}
+		return out
+	case []any:
+		out := make([]any, len(typed))
+		for i, item := range typed {
+			out[i] = normalizeYAMLValue(item)
+		}
+		return out
+	case int:
+		return float64(typed)
+	case int8:
+		return float64(typed)
+	case int16:
+		return float64(typed)
+	case int32:
+		return float64(typed)
+	case int64:
+		return float64(typed)
+	case uint:
+		return float64(typed)
+	case uint8:
+		return float64(typed)
+	case uint16:
+		return float64(typed)
+	case uint32:
+		return float64(typed)
+	case uint64:
+		return float64(typed)
+	default:
+		return value
+	}
 }
 
 func makeReport(root, output string, prof profile.Loaded, workers int, write bool, results []fileResult, errorsOut []string, duration time.Duration) report {
