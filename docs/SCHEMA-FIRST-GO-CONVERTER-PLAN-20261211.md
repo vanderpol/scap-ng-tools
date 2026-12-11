@@ -1,0 +1,320 @@
+# Schema-first Go converter and normalizer plan
+
+**Date:** 2026-12-11  
+**Repository:** `vanderpol/scap-ng-tools`  
+**Starting main:** `7d604c13fbc8ba8012bf4e193411144f73485909`  
+**Working branch:** `codex/schema-first-go-converter-plan-20261211`
+
+## Decision requested
+
+Build the next converter as a standalone Go implementation in
+`scap-ng-tools`. It must be a profile-driven, schema-first translator and must
+not import, invoke, or reproduce the existing direct/observation converter
+runtime.
+
+The existing Python/direct implementation and existing 0.4.1 output files may
+be retained as historical evidence or read-only comparison fixtures, but they
+are not dependencies, semantic authorities, or execution paths for the new
+converter.
+
+## Non-negotiable boundaries
+
+1. **No direct/observation logic.** The new Go module must not import or call
+   `direct04`, `_v04_runtime`, `manual04`, observation helpers, benchmark-specific
+   adapters, or an external research checkout. CI will reject references from
+   the new Go tree to those paths.
+2. **Schema-first, not example-first.** Requirements begin with the pinned
+   source XSD/Schematron/normative semantics and the canonical SCAP-NG 0.4.1
+   schema/profile. The 65--100 benchmark corpus is regression evidence, not the
+   definition of the supported language.
+3. **No implicit semantic repair.** No universal string casts, fake Items,
+   hardcoded Values, invented manual fallbacks, silent field drops, or
+   benchmark/Rule-ID special cases.
+4. **Fail closed.** Every source construct receives a disposition: converted,
+   converted-with-explicit-hold, manual-only, unsupported, source-invalid, or
+   blocked. An unsupported construct must never be labeled converted.
+5. **Separate proof boundaries.** Schema validation, source-to-native semantic
+   equivalence, RI execution, and scanner/evidence qualification remain
+   separate statuses.
+6. **Versioned profiles.** The first profile is the exact active SCAP-NG 0.4.1
+   profile. A future 0.5.0 profile is additive/versioned and must not silently
+   reinterpret 0.4.1 documents.
+
+## Proposed architecture
+
+```text
+SCAP 1.4 XML + source manifests
+              |
+              v
+  namespace-aware lossless source AST
+              |
+              v
+  resolved source graph and provenance index
+              |
+              v
+  typed, version-neutral conversion IR
+              |
+              v
+  schema/profile-directed lowering
+              |
+              v
+  native SCAP-NG document graph
+              |
+              +--> JSON Schema and semantic validation
+              +--> deterministic YAML/JSON emission
+              +--> source-to-native receipt and diagnostics
+```
+
+The profile is more than JSON Schema. It contains or references the generated
+machine-readable contracts for source QNames, capability mappings, datatypes,
+cardinalities, defaults, operators, functions, selectors, applicability,
+variable composition, and unsupported/hold dispositions. The Go engine is
+generic over those contracts; it must not contain a second handwritten
+capability registry.
+
+Suggested layout:
+
+```text
+cmd/scapng/
+pkg/converter/
+pkg/normalizer/
+internal/source/
+internal/ir/
+internal/profile/
+internal/lower/
+internal/validate/
+internal/diff/
+internal/receipt/
+profiles/0.4.1/
+conformance/source-witnesses/
+```
+
+One binary should expose `convert`, `normalize`, `diff`, `validate`, and
+`profile inspect` subcommands. The Go library must be usable without VS Code.
+Assessment Studio will consume the binary/library and structured diagnostics;
+it will not own conversion semantics.
+
+## Converter versus normalizer
+
+These are intentionally separate operations:
+
+- **Converter:** source SCAP/XCCDF/OVAL/OCIL -> native SCAP-NG.
+- **Normalizer:** native SCAP-NG -> semantically equivalent deterministic
+  native representation, with graph/reference and ordering rules supplied by
+  the profile.
+
+The normalizer must not be a general-purpose fixer. It must validate before
+rewriting, emit a complete diff/receipt, and require an explicit write mode.
+Assessment Studio's lossless editor remains responsible for comment- and
+source-preserving document edits; the normalizer must not be inserted into
+ordinary editor save operations.
+
+## Efficiency and concurrency design
+
+Performance must be measured by phase rather than guessed. Every run records
+wall time, CPU time, peak memory, input bytes, output bytes, cache hits, and
+counts for:
+
+- archive discovery and I/O;
+- XML parsing and source AST construction;
+- reference resolution and graph indexing;
+- schema/profile loading;
+- lowering;
+- native validation;
+- normalization;
+- serialization and hashing.
+
+The initial execution design is:
+
+1. Load and verify the immutable profile once.
+2. Parse each source archive once and retain a typed immutable AST.
+3. Build a dependency graph and schedule independent Benchmarks concurrently.
+4. Within a Benchmark, schedule independent Rule/Definition closures only
+   after shared indexes are complete; do not oversubscribe the machine.
+5. Use a bounded worker pool, configurable concurrency, and a serial mode for
+   debugging and reproducibility checks.
+6. Cache only content-addressed, immutable stages. Cache keys include source
+   bytes, source manifest, profile/pack hashes, tool build, and options.
+7. Sort all emitted identities and fields according to profile rules. Parallel
+   execution must never change output bytes or receipt ordering.
+8. Write each result to a temporary destination and atomically publish only a
+   complete result. Preserve sibling diagnostics when one worker fails.
+9. Make full normalization an explicit phase. Do not assume it is cheaper than
+   conversion; benchmark conversion and normalization independently on the
+   same 65--100 benchmark set.
+
+The first performance target is not a premature throughput number. It is
+linear scaling with benchmark count, bounded memory, reproducible output, and
+no worker-induced semantic differences. A benchmark report will establish
+whether normalization is the dominant cost before optimization work begins.
+
+## Differential and conformance strategy
+
+Existing 0.4.1 files are comparison baselines, not normative truth. For every
+source Rule/Test/Definition, the new tool produces a row containing:
+
+- original source ID, QName, source file hash, and source location;
+- profile and schema pack identity;
+- conversion status and native IDs;
+- source feature families exercised;
+- native output hashes;
+- diagnostics and unresolved holds.
+
+The differential harness compares, in order:
+
+1. source identity and provenance preservation;
+2. graph/reference closure;
+3. native schema validity;
+4. typed semantic IR equivalence;
+5. normalized native equivalence;
+6. byte equality only where byte stability is an explicit contract.
+
+Every difference is classified as formatting/order, expected normalization,
+semantic change, missing/extra content, datatype/cardinality change, or
+unsupported/held behavior. There must be no unexplained source-ID loss.
+
+Conformance is generated from the pinned normative source grammar, not from
+benchmark frequency. It includes positive and negative witnesses, malformed
+XML, namespace and inheritance cases, duplicate IDs, missing references,
+filters and nested Sets, ordered/multiple values, typed literals, functions,
+logical operators, applicability, profiles, Inputs, manual alternatives, and
+status/incomplete-population propagation. Mutation/metamorphic tests include
+operator changes, datatype changes, selector changes, reference removal,
+input reordering, and equivalent source ordering.
+
+## Delivery phases and gates
+
+### Phase 0: freeze contract and repository hygiene
+
+- Confirm exact canonical 0.4.1 schema/profile/pack pins.
+- Inventory source grammar and build the source-to-native crosswalk.
+- Define profile manifest, IR, receipt, diagnostic, and diff formats.
+- Quarantine old implementation paths and add a no-import/no-invocation CI
+  guard for the new Go tree.
+- Close or explicitly supersede stale PRs; retain divergent commits until
+  their disposition is recorded.
+
+**Gate:** clean main-based branch, no unresolved ownership of old PR work, and
+reviewed 0.4.1 profile contract.
+
+### Phase 1: Go foundation
+
+- Implement profile loading and exact hash verification.
+- Implement source AST, provenance, diagnostics, receipt, and deterministic
+  serialization.
+- Implement one small end-to-end capability family using only generated
+  profile contracts.
+- Implement `validate`, `diff`, and serial execution modes.
+
+**Gate:** positive/negative source witnesses, no legacy runtime imports, stable
+repeated hashes, and an independently reviewed semantic expectation.
+
+### Phase 2: generic 0.4.1 conversion
+
+- Implement source graph resolution and typed IR.
+- Add generic lowering for each dispositioned source production.
+- Add applicability, profiles, Inputs, Variables, OCIL/manual alternatives,
+  remediation, and provenance without benchmark-specific branches.
+- Emit explicit holds for canonical-language or runtime gaps.
+
+**Gate:** complete source-language accounting for the selected scope; every
+source ID accounted for; no silent semantic loss.
+
+### Phase 3: normalizer
+
+- Implement profile-directed native graph normalization separately from
+  conversion.
+- Add check-only and explicit-write modes.
+- Add semantic equivalence and idempotence tests:
+  `normalize(normalize(x)) == normalize(x)`.
+- Measure normalization independently from conversion.
+
+**Gate:** deterministic bytes, idempotence, no invalid repair, complete diff and
+receipt, bounded memory.
+
+### Phase 4: corpus scale and differential qualification
+
+- Run the pinned 65--100 benchmark set with worker pools and serial replay.
+- Repeat runs and compare output/receipt hashes.
+- Compare candidate output with existing 0.4.1 files and classify every
+  difference.
+- Publish performance and disposition reports.
+
+**Gate:** zero unexplained differences, no worker-dependent output, and
+explicit holds for all unresolved source features.
+
+### Phase 5: Studio and downstream integration
+
+- Add a thin Assessment Studio adapter and offline binary packaging.
+- Keep editor save/undo and lossless YAML handling outside the normalizer.
+- Integrate generated profiles and receipts, not private converter internals.
+- Coordinate schema, RI, content, and editor pins in separate reviewed changes.
+
+**Gate:** installed offline Studio can invoke the pinned tool and report
+conversion, schema, semantic, and runtime statuses distinctly.
+
+### Phase 6: future 0.5.0 profile
+
+Only after the normative 0.5.0 schema and semantics are pinned:
+
+- add `profiles/0.5.0`;
+- add explicit migration diagnostics and, if approved, a separate migration
+  command;
+- retain 0.4.1 conversion behavior and fixtures unchanged;
+- do not use 0.5 research normalization artifacts as 0.4.1 production logic.
+
+## Branch and PR policy
+
+The implementation branch is based directly on current `origin/main`, not the
+old detached checkout or any historical stacked branch:
+
+```text
+codex/schema-first-go-converter-plan-20261211
+```
+
+The stable implementation should use one main-targeted PR, with at most one
+explicitly named dependent PR. Each increment must have tests, receipts, and a
+clear disposition of remaining qualification holds. No direct push to `main`,
+no force-push over another worktree, and no long-lived stacked recovery PRs.
+
+## Current repository cleanup audit
+
+Live GitHub state was checked on 2026-12-11:
+
+- `origin/main` is `7d604c1` (`docs(converter): record role-fix disposition`).
+- The local detached checkout contains uncommitted historical edits and must
+  not be reset or used for this worktree.
+- There are 25 open PRs and 102 remote branch refs.
+- PRs #13, #15--21, #35, #38--43, #46, #49, #51, #53, #67, #99, #104,
+  #105, and #110 are stale or stacked historical work and are superseded by
+  this schema-first redesign. Their commits must remain available for audit,
+  but they should not be merged into the new converter.
+- PR #140 was a small clean, non-draft `.gitattributes` fix; it was closed
+  rather than merged so the redesign starts from an unambiguous main baseline.
+- PR #142 was a draft, five-commit XCCDF compatibility change with explicit
+  unqualified holds; it was closed as independent work and must not be pulled
+  into the new converter without separate qualification.
+
+Cleanup completed on 2026-12-11: all 25 pre-existing open PRs (#13, #15--21,
+#35, #38--43, #46, #49, #51, #53, #67, #99, #104, #105, #110, #140,
+and #142) were closed with this disposition. The only remaining open PR is
+#149, this plan. No remote branch refs were deleted: the repository now has
+103 remote branches, retained as historical evidence until an explicit archival
+or deletion decision is recorded. Closing a PR does not imply that its
+implementation was correct or that its commits are reachable from `main`.
+
+## Completion claims
+
+This plan is complete only when the implementation can show separate evidence
+for:
+
+1. normative source grammar coverage and dispositions;
+2. profile and schema integrity;
+3. source-to-native conversion semantics;
+4. deterministic, efficient 65--100 benchmark processing;
+5. normalizer correctness and performance;
+6. Assessment Studio integration; and
+7. RI/scanner execution, which remains a separate downstream qualification.
+
+A green Go test suite or a schema-valid corpus alone is not a converter release
+claim.
