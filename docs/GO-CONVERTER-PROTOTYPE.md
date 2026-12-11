@@ -236,6 +236,31 @@ The report identifies omitted Rule metadata, check content, Group metadata, Prof
 absent OVAL semantic reconstruction. Reverse XML remains a diagnostic and
 conformance probe, not a semantic or release-equivalence gate.
 
+## Separate native normalizer
+
+The converter and normalizer are separate command-line boundaries.
+`scapng-normalize` validates native JSON against the exact pinned 0.4.1
+schemas, then emits deterministic JSON bytes. It does not repair invalid
+content, infer defaults, reorder arrays, resolve conversion holds, or modify
+editor documents. Check mode is read-only; publishing requires a new output
+directory and explicit `--write`.
+
+```sh
+go run ./cmd/scapng-normalize \
+  --input /tmp/scapng-go-prototype \
+  --schema-root /path/to/scap-ng/schema \
+  --pin-file ./canonical-schema-pin.json \
+  --workers 4 \
+  --write --output /tmp/scapng-normalized \
+  --report /tmp/scapng-normalized-report.json
+```
+
+The Oracle vertical slice validated 758/758 native documents with zero byte
+changes; a second read-only pass over the normalized output also validated
+758/758 with zero changes. This demonstrates idempotent canonical JSON
+serialization for the tested native documents, not semantic equivalence or RI
+execution.
+
 ## Historical differential probe
 
 `scapng-diff` is a diagnostic comparator for the existing pinned 0.4.1
