@@ -34,7 +34,7 @@ func TestSyntheticResultShapeIsNotComplianceEvidence(t *testing.T) {
 	}
 }
 
-func TestValidatorLimitationIsNotReportedAsInvalidResult(t *testing.T) {
+func TestValidatorReportsMissingRequiredScoreAsInvalid(t *testing.T) {
 	if _, err := os.Stat("/usr/bin/oscap"); err != nil {
 		t.Skip("OpenSCAP is not installed")
 	}
@@ -43,7 +43,19 @@ func TestValidatorLimitationIsNotReportedAsInvalidResult(t *testing.T) {
 		t.Fatal(err)
 	}
 	result := validateXML("/usr/bin/oscap", path)
-	if result.Status != "unsupported_result_surface" {
+	if result.Status != "invalid" || !strings.Contains(result.Diagnostics, "Missing child element") {
 		t.Fatalf("status=%q diagnostics=%s", result.Status, result.Diagnostics)
+	}
+}
+
+func TestProbeStatusExposesSchemaHold(t *testing.T) {
+	if got := probeStatus([]packageReport{{XCCDFValidation: &validation{Status: "invalid"}}}); got != "synthetic_notchecked_probe_with_schema_hold" {
+		t.Fatalf("status=%q", got)
+	}
+	if got := probeStatus([]packageReport{{XCCDFValidation: &validation{Status: "valid"}}}); got != "synthetic_notchecked_probe" {
+		t.Fatalf("status=%q", got)
+	}
+	if got := probeStatus(nil); got != "incomplete" {
+		t.Fatalf("status=%q", got)
 	}
 }

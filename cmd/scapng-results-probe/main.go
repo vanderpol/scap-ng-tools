@@ -43,6 +43,7 @@ type packageReport struct {
 	XMLWellFormed             bool        `json:"xml_well_formed"`
 	StructuralValidation      string      `json:"structural_validation"`
 	XCCDFValidation           *validation `json:"xccdf_validation,omitempty"`
+	TestResultValidation      *validation `json:"test_result_validation,omitempty"`
 	ResultStatus              string      `json:"result_status"`
 	Qualification             string      `json:"qualification"`
 }
@@ -88,9 +89,7 @@ func main() {
 		}
 		result.Packages = append(result.Packages, item)
 	}
-	if len(result.Packages) > 0 {
-		result.Status = "synthetic_notchecked_probe"
-	}
+	result.Status = probeStatus(result.Packages)
 	data, err := json.MarshalIndent(result, "", "  ")
 	if err != nil {
 		fatal(err)
@@ -98,6 +97,18 @@ func main() {
 	if err := os.WriteFile(filepath.Join(*output, "results-probe-report.json"), append(data, '\n'), 0o644); err != nil {
 		fatal(err)
 	}
+}
+
+func probeStatus(packages []packageReport) string {
+	if len(packages) == 0 {
+		return "incomplete"
+	}
+	for _, item := range packages {
+		if item.XCCDFValidation != nil && item.XCCDFValidation.Status != "valid" {
+			return "synthetic_notchecked_probe_with_schema_hold"
+		}
+	}
+	return "synthetic_notchecked_probe"
 }
 
 func packageDirs(input string) ([]string, error) {
@@ -172,8 +183,18 @@ func projectPackage(packageDir, output, validator string) (packageReport, error)
 		structural = "passed_notchecked_only"
 	}
 	var external *validation
+	var testResultExternal *validation
 	if validator != "" {
+		// The Benchmark wrapper is the independent XCCDF validation surface:
+		// it validates the nested TestResult against the authoritative XCCDF
+		// content model. Validate the standalone result separately because
+		// OpenSCAP's command-line surface may apply Benchmark-only policy to it.
 		external = validateXML(validator, benchmarkResultPath)
+		testResultExternal = validateXML(validator, testResultPath)
+	}
+	qualification := "synthetic linkage probe; no RI execution or compliance result"
+	if external != nil && external.Status != "valid" {
+		qualification += "; XCCDF TestResult schema validation hold"
 	}
 	return packageReport{
 		Package:                   name,
@@ -186,8 +207,9 @@ func projectPackage(packageDir, output, validator string) (packageReport, error)
 		XMLWellFormed:             wellFormed,
 		StructuralValidation:      structural,
 		XCCDFValidation:           external,
+		TestResultValidation:      testResultExternal,
 		ResultStatus:              "notchecked",
-		Qualification:             "synthetic linkage probe; no RI execution or compliance result",
+		Qualification:             qualification,
 	}, nil
 }
 
@@ -430,13 +452,6 @@ func validateXML(tool, path string) *validation {
 	result.Status = "invalid"
 	if exitErr, ok := err.(*exec.ExitError); ok {
 		result.ExitCode = exitErr.ExitCode()
-	}
-	// OpenSCAP's xccdf validate command accepts a Benchmark checklist but
-	// does not validate a standalone XCCDF TestResult surface. Preserve that
-	// diagnostic as an explicit validator limitation, not as a fabricated
-	// invalid-result claim; structural validation above remains independent.
-	if strings.Contains(result.Diagnostics, "TestResult") && strings.Contains(result.Diagnostics, "Missing child element") {
-		result.Status = "unsupported_result_surface"
 	}
 	return result
 }
