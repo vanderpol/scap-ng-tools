@@ -12,7 +12,8 @@ compatibility metadata, and processes independent source packages with a
 bounded worker pool.
 
 It now includes deterministic native JSON/YAML pair emission for every
-written native document. YAML is serialization only; the pinned JSON Schema gate
+written native document. The YAML writer first passes through the JSON-tagged
+data model so `omitempty` and field names cannot diverge. YAML is serialization only; the pinned JSON Schema gate
 and lowering semantics remain authoritative.
 
 It now includes a profile-directed native-lowering slice. XCCDF Rule
