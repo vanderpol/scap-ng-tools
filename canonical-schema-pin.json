@@ -45,45 +45,179 @@
     "windows.ntuser": [
       {
         "field": "value",
-        "source_datatypes": ["string"],
+        "source_datatypes": [
+          "string"
+        ],
         "native_datatype": "integer",
         "guard_field": "type",
-        "guard_values": ["dword", "dword_big_endian"],
-        "operations": ["equals"],
+        "guard_values": [
+          "dword",
+          "dword_big_endian"
+        ],
+        "operations": [
+          "equals"
+        ],
         "parser": "canonical_unsigned_decimal",
-        "bits": 32
+        "bits": 32,
+        "state_operators": [
+          "and"
+        ],
+        "test_existence": [
+          "at_least_one_exists",
+          "one_or_more_exists"
+        ],
+        "guard_entity_checks": [
+          "all"
+        ],
+        "guard_existence": [
+          "at_least_one_exists",
+          "one_or_more_exists"
+        ],
+        "guard_var_checks": [
+          "all"
+        ],
+        "value_entity_checks": [
+          "all"
+        ],
+        "value_existence": [
+          "at_least_one_exists",
+          "one_or_more_exists"
+        ],
+        "literal_variable_checks": [
+          "all"
+        ]
       },
       {
         "field": "value",
-        "source_datatypes": ["string"],
+        "source_datatypes": [
+          "string"
+        ],
         "native_datatype": "integer",
         "guard_field": "type",
-        "guard_values": ["qword"],
-        "operations": ["equals"],
+        "guard_values": [
+          "qword"
+        ],
+        "operations": [
+          "equals"
+        ],
         "parser": "canonical_unsigned_decimal",
-        "bits": 64
+        "bits": 64,
+        "state_operators": [
+          "and"
+        ],
+        "test_existence": [
+          "at_least_one_exists",
+          "one_or_more_exists"
+        ],
+        "guard_entity_checks": [
+          "all"
+        ],
+        "guard_existence": [
+          "at_least_one_exists",
+          "one_or_more_exists"
+        ],
+        "guard_var_checks": [
+          "all"
+        ],
+        "value_entity_checks": [
+          "all"
+        ],
+        "value_existence": [
+          "at_least_one_exists",
+          "one_or_more_exists"
+        ],
+        "literal_variable_checks": [
+          "all"
+        ]
       }
     ],
     "windows.registry": [
       {
         "field": "value",
-        "source_datatypes": ["string"],
+        "source_datatypes": [
+          "string"
+        ],
         "native_datatype": "integer",
         "guard_field": "type",
-        "guard_values": ["dword", "dword_big_endian"],
-        "operations": ["equals"],
+        "guard_values": [
+          "dword",
+          "dword_big_endian"
+        ],
+        "operations": [
+          "equals"
+        ],
         "parser": "canonical_unsigned_decimal",
-        "bits": 32
+        "bits": 32,
+        "state_operators": [
+          "and"
+        ],
+        "test_existence": [
+          "at_least_one_exists",
+          "one_or_more_exists"
+        ],
+        "guard_entity_checks": [
+          "all"
+        ],
+        "guard_existence": [
+          "at_least_one_exists",
+          "one_or_more_exists"
+        ],
+        "guard_var_checks": [
+          "all"
+        ],
+        "value_entity_checks": [
+          "all"
+        ],
+        "value_existence": [
+          "at_least_one_exists",
+          "one_or_more_exists"
+        ],
+        "literal_variable_checks": [
+          "all"
+        ]
       },
       {
         "field": "value",
-        "source_datatypes": ["string"],
+        "source_datatypes": [
+          "string"
+        ],
         "native_datatype": "integer",
         "guard_field": "type",
-        "guard_values": ["qword"],
-        "operations": ["equals"],
+        "guard_values": [
+          "qword"
+        ],
+        "operations": [
+          "equals"
+        ],
         "parser": "canonical_unsigned_decimal",
-        "bits": 64
+        "bits": 64,
+        "state_operators": [
+          "and"
+        ],
+        "test_existence": [
+          "at_least_one_exists",
+          "one_or_more_exists"
+        ],
+        "guard_entity_checks": [
+          "all"
+        ],
+        "guard_existence": [
+          "at_least_one_exists",
+          "one_or_more_exists"
+        ],
+        "guard_var_checks": [
+          "all"
+        ],
+        "value_entity_checks": [
+          "all"
+        ],
+        "value_existence": [
+          "at_least_one_exists",
+          "one_or_more_exists"
+        ],
+        "literal_variable_checks": [
+          "all"
+        ]
       }
     ]
   },

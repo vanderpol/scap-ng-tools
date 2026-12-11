@@ -47,14 +47,15 @@ type Sidecar struct {
 	// OVAL/CPE identities remain in SourceEntities and referenced component
 	// provenance remains in SourceComponents; do not duplicate the full OVAL
 	// AST into every compatibility sidecar.
-	SourceTree       *source.Node             `json:"source_tree,omitempty"`
-	SourceComponents []source.SourceComponent `json:"source_components,omitempty"`
-	BenchmarkID      string                   `json:"benchmark_id"`
-	BenchmarkVersion string                   `json:"benchmark_version,omitempty"`
-	BenchmarkTitles  []source.Text            `json:"benchmark_titles,omitempty"`
-	Benchmark        source.Benchmark         `json:"benchmark"`
-	Links            []source.EntityLink      `json:"links"`
-	NativeMappings   []Record                 `json:"native_mappings"`
+	SourceTree                 *source.Node             `json:"source_tree,omitempty"`
+	SourceComponents           []source.SourceComponent `json:"source_components,omitempty"`
+	BenchmarkID                string                   `json:"benchmark_id"`
+	BenchmarkVersion           string                   `json:"benchmark_version,omitempty"`
+	BenchmarkTitles            []source.Text            `json:"benchmark_titles,omitempty"`
+	Benchmark                  source.Benchmark         `json:"benchmark"`
+	CompatibilityProfileSHA256 string                   `json:"compatibility_profile_sha256,omitempty"`
+	Links                      []source.EntityLink      `json:"links"`
+	NativeMappings             []Record                 `json:"native_mappings"`
 }
 type Result struct {
 	SourcePath           string             `json:"source_path"`
@@ -97,16 +98,17 @@ type PackageSummary struct {
 	HoldClassCounts      map[string]int `json:"hold_class_counts,omitempty"`
 }
 type InventoryReport struct {
-	Format         string              `json:"format"`
-	SourcePath     string              `json:"source_path"`
-	SourceSHA256   string              `json:"source_sha256"`
-	XMLSHA256      string              `json:"xml_sha256"`
-	XMLMembers     []string            `json:"xml_members"`
-	SourceDocument source.DocumentInfo `json:"source_document"`
-	Status         string              `json:"status"`
-	Reason         string              `json:"reason"`
-	Benchmarks     []BenchmarkSummary  `json:"benchmarks"`
-	Records        []Record            `json:"records"`
+	Format                     string              `json:"format"`
+	CompatibilityProfileSHA256 string              `json:"compatibility_profile_sha256,omitempty"`
+	SourcePath                 string              `json:"source_path"`
+	SourceSHA256               string              `json:"source_sha256"`
+	XMLSHA256                  string              `json:"xml_sha256"`
+	XMLMembers                 []string            `json:"xml_members"`
+	SourceDocument             source.DocumentInfo `json:"source_document"`
+	Status                     string              `json:"status"`
+	Reason                     string              `json:"reason"`
+	Benchmarks                 []BenchmarkSummary  `json:"benchmarks"`
+	Records                    []Record            `json:"records"`
 }
 type RunReport struct {
 	Format           string           `json:"format"`
@@ -129,24 +131,25 @@ type Options struct {
 	InventoryOnly  bool
 }
 
-func makeCompatibilitySidecar(p source.Package, b source.Benchmark, status string, links []source.EntityLink, mappings []Record) Sidecar {
+func makeCompatibilitySidecar(p source.Package, b source.Benchmark, status string, links []source.EntityLink, mappings []Record, compatibilityProfileSHA256 string) Sidecar {
 	return Sidecar{
-		Format:           "scap-ng-tools/xccdf-1.2-compatibility/3",
-		Status:           status,
-		SourcePath:       p.SourcePath,
-		SourceSHA256:     p.SourceSHA256,
-		XMLSHA256:        p.XMLSHA256,
-		XMLMembers:       p.XMLMembers,
-		SourceDocument:   p.SourceDocument,
-		SourceEntities:   p.SourceEntities,
-		SourceTree:       b.SourceTree,
-		SourceComponents: p.SourceComponents,
-		BenchmarkID:      b.ID,
-		BenchmarkVersion: b.Version,
-		BenchmarkTitles:  b.Titles,
-		Benchmark:        b,
-		Links:            links,
-		NativeMappings:   mappings,
+		Format:                     "scap-ng-tools/xccdf-1.2-compatibility/3",
+		Status:                     status,
+		SourcePath:                 p.SourcePath,
+		SourceSHA256:               p.SourceSHA256,
+		XMLSHA256:                  p.XMLSHA256,
+		XMLMembers:                 p.XMLMembers,
+		SourceDocument:             p.SourceDocument,
+		SourceEntities:             p.SourceEntities,
+		SourceTree:                 b.SourceTree,
+		SourceComponents:           p.SourceComponents,
+		BenchmarkID:                b.ID,
+		BenchmarkVersion:           b.Version,
+		BenchmarkTitles:            b.Titles,
+		Benchmark:                  b,
+		CompatibilityProfileSHA256: compatibilityProfileSHA256,
+		Links:                      links,
+		NativeMappings:             mappings,
 	}
 }
 
@@ -272,7 +275,7 @@ func RunWithOptions(paths []string, schema profile.Loaded, out string, workers i
 						recs = append(recs, record)
 					}
 					if options.InventoryOnly {
-						sidecars = append(sidecars, makeCompatibilitySidecar(p, b, "inventory_only", entityLinks(p, b), benchmarkRecords))
+						sidecars = append(sidecars, makeCompatibilitySidecar(p, b, "inventory_only", entityLinks(p, b), benchmarkRecords, schema.Identity.CompatibilityProfileSHA256))
 						continue
 					}
 					hasAutomatedAssessments := false
@@ -306,7 +309,7 @@ func RunWithOptions(paths []string, schema profile.Loaded, out string, workers i
 					if len(nativeDocuments) > nativeBefore {
 						status = "partial"
 					}
-					sidecars = append(sidecars, makeCompatibilitySidecar(p, b, status, links, benchmarkRecords))
+					sidecars = append(sidecars, makeCompatibilitySidecar(p, b, status, links, benchmarkRecords, schema.Identity.CompatibilityProfileSHA256))
 				}
 				status := "prototype_inventory_only"
 				reason := "source AST, identity, provenance, and compatibility sidecar only; no native authoring documents emitted"
@@ -630,13 +633,20 @@ func writeRun(out string, run RunReport) error {
 	return writeJSONFile(filepath.Join(out, "run.json"), run)
 }
 
+func firstSidecarCompatibilityDigest(sidecars []Sidecar) string {
+	if len(sidecars) == 0 {
+		return ""
+	}
+	return sidecars[0].CompatibilityProfileSHA256
+}
+
 func writePackage(out string, index int, r Result) error {
 	name := fmt.Sprintf("package-%03d", index+1)
 	dir := filepath.Join(out, name)
 	if err := os.MkdirAll(filepath.Join(dir, "compatibility", "xccdf-1.2"), 0o755); err != nil {
 		return err
 	}
-	inventory := InventoryReport{Format: "scap-ng-tools/schema-first-go-converter/inventory/1", SourcePath: r.SourcePath, SourceSHA256: r.SourceSHA256, Status: r.Status, Reason: r.Reason, Records: r.Records}
+	inventory := InventoryReport{Format: "scap-ng-tools/schema-first-go-converter/inventory/1", CompatibilityProfileSHA256: firstSidecarCompatibilityDigest(r.Sidecars), SourcePath: r.SourcePath, SourceSHA256: r.SourceSHA256, Status: r.Status, Reason: r.Reason, Records: r.Records}
 	for _, benchmark := range r.Benchmarks {
 		inventory.Benchmarks = append(inventory.Benchmarks, BenchmarkSummary{ID: benchmark.ID, Version: benchmark.Version, VersionValue: benchmark.VersionValue, Titles: benchmark.Titles, Statuses: benchmark.Statuses, RuleCount: len(benchmark.Rules), GroupCount: len(benchmark.Groups), ProfileCount: len(benchmark.Profiles), ValueCount: len(benchmark.Values)})
 	}

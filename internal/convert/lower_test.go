@@ -140,6 +140,18 @@ func TestLowerRulePreservesConstantVariableReference(t *testing.T) {
 	}
 }
 
+func compatibilityRule(guards []string, bits int) profile.DatatypeCompatibility {
+	return profile.DatatypeCompatibility{
+		Field: "value", SourceDatatypes: []string{"string"}, NativeDatatype: "integer",
+		GuardField: "type", GuardValues: guards, Operations: []string{"equals"},
+		Parser: "canonical_unsigned_decimal", Bits: bits, StateOperators: []string{"and"},
+		TestExistence:     []string{"at_least_one_exists", "one_or_more_exists"},
+		GuardEntityChecks: []string{"all"}, GuardExistence: []string{"at_least_one_exists", "one_or_more_exists"},
+		GuardVarChecks: []string{"all"}, ValueEntityChecks: []string{"all"},
+		ValueExistence: []string{"at_least_one_exists", "one_or_more_exists"}, LiteralVariableChecks: []string{"all"},
+	}
+}
+
 func registryDwordTestMapping() profile.Mapping {
 	return profile.Mapping{
 		Capability: "windows.registry",
@@ -148,7 +160,7 @@ func registryDwordTestMapping() profile.Mapping {
 			FieldDatatypes:      map[string][]string{"value": {"string", "integer", "binary", "version"}},
 			StateValueCrosswalk: map[string]string{"type": "registry_type"},
 			DatatypeCompatibility: []profile.DatatypeCompatibility{
-				{Field: "value", SourceDatatypes: []string{"string"}, NativeDatatype: "integer", GuardField: "type", GuardValues: []string{"dword", "dword_big_endian"}, Operations: []string{"equals"}, Parser: "canonical_unsigned_decimal", Bits: 32},
+				compatibilityRule([]string{"dword", "dword_big_endian"}, 32),
 			},
 		},
 		MigrationCrosswalk: profile.MigrationCrosswalk{
@@ -249,7 +261,9 @@ func TestLowerStateCompatibilityIsCapabilityGeneric(t *testing.T) {
 			DatatypeCompatibility: []profile.DatatypeCompatibility{{
 				Field: "amount", SourceDatatypes: []string{"string"}, NativeDatatype: "integer",
 				GuardField: "kind", GuardValues: []string{"numeric"}, Operations: []string{"equals"},
-				Parser: "canonical_unsigned_decimal", Bits: 16,
+				Parser: "canonical_unsigned_decimal", Bits: 16, StateOperators: []string{"and"}, TestExistence: []string{"at_least_one_exists"},
+				GuardEntityChecks: []string{"all"}, GuardExistence: []string{"at_least_one_exists"}, GuardVarChecks: []string{"all"},
+				ValueEntityChecks: []string{"all"}, ValueExistence: []string{"at_least_one_exists"}, LiteralVariableChecks: []string{"all"},
 			}},
 		},
 		MigrationCrosswalk: profile.MigrationCrosswalk{ValueMaps: map[string]map[string]string{"kind": {"source_numeric": "numeric", "source_text": "text"}}},
@@ -290,10 +304,7 @@ func TestLowerStateCompatibilityHoldsUnresolvedGuardOrOperation(t *testing.T) {
 
 func TestLowerStateCompatibilitySupportsUnsignedQwordRange(t *testing.T) {
 	mapping := registryDwordTestMapping()
-	mapping.Native.DatatypeCompatibility = append(mapping.Native.DatatypeCompatibility, profile.DatatypeCompatibility{
-		Field: "value", SourceDatatypes: []string{"string"}, NativeDatatype: "integer", GuardField: "type",
-		GuardValues: []string{"qword"}, Operations: []string{"equals"}, Parser: "canonical_unsigned_decimal", Bits: 64,
-	})
+	mapping.Native.DatatypeCompatibility = append(mapping.Native.DatatypeCompatibility, compatibilityRule([]string{"qword"}, 64))
 	typeNode := &source.Node{Name: "type", Text: "reg_qword", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}}}
 	value := &source.Node{Name: "value", Text: "18446744073709551615", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}, {Name: "operation", Value: "equals"}}}
 	state, variables := registryDwordTestState(value, typeNode)
@@ -682,5 +693,72 @@ func TestLowerObjectSetDoesNotRequireEnclosingCollectionParameters(t *testing.T)
 	}
 	if _, err := lowerObjectWithResolver(mixed, mapping, index, nil); err == nil || !strings.Contains(err.Error(), "source-invalid") {
 		t.Fatalf("mixed set object err=%v", err)
+	}
+}
+
+func TestDatatypeCompatibilityHoldsStateOperatorAndCardinalityMutations(t *testing.T) {
+	mapping := registryDwordTestMapping()
+	value := &source.Node{Name: "value", Text: "7", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}, {Name: "operation", Value: "equals"}}}
+	cases := []struct {
+		name   string
+		mutate func(*source.Node)
+		want   string
+	}{
+		{"state operator", func(state *source.Node) { _ = state }, "requires a profiled state_operator"},
+		{"guard entity cardinality", func(state *source.Node) {
+			state.Children[0].Attributes = append(state.Children[0].Attributes, source.Attribute{Name: "entity_check", Value: "at_least_one"})
+		}, "unsupported entity_check"},
+		{"guard existence", func(state *source.Node) {
+			state.Children[0].Attributes = append(state.Children[0].Attributes, source.Attribute{Name: "check_existence", Value: "none_exist"})
+		}, "unsupported check_existence"},
+	}
+	for _, tc := range cases[1:] {
+		t.Run(tc.name, func(t *testing.T) {
+			state, variables := registryDwordTestState(value, nil)
+			tc.mutate(state)
+			_, err := lowerStateWithResolverModeContext(state, mapping, variables, false, compatibilityContext{StateOperator: "and", TestExistence: "at_least_one_exists"})
+			if err == nil || !strings.Contains(err.Error(), tc.want) {
+				t.Fatalf("expected guarded hold containing %q, got %v", tc.want, err)
+			}
+		})
+	}
+	state, variables := registryDwordTestState(value, nil)
+	_, err := lowerStateWithResolverModeContext(state, mapping, variables, false, compatibilityContext{StateOperator: "or", TestExistence: "at_least_one_exists"})
+	if err == nil || !strings.Contains(err.Error(), cases[0].want) {
+		t.Fatalf("expected state-operator hold, got %v", err)
+	}
+}
+
+func TestSingletonConstantVariableInliningRequiresProfiledVarCheck(t *testing.T) {
+	for _, check := range []string{"all", "at least one", "only one", "none satisfy"} {
+		t.Run(check, func(t *testing.T) {
+			value := &source.Node{Name: "value", Text: "", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}, {Name: "operation", Value: "equals"}, {Name: "var_ref", Value: "oval:example:var:value"}, {Name: "var_check", Value: check}}}
+			state, variables := registryDwordTestState(value, nil)
+			variables.index.Variables["oval:example:var:value"] = &source.Node{Name: "constant_variable", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:var:value"}, {Name: "datatype", Value: "string"}}, Children: []*source.Node{{Name: "value", Text: "7"}}}
+			if check == "all" {
+				got, err := lowerStateWithResolverMode(state, registryDwordTestMapping(), variables, false)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if got["value"].(map[string]any)["equals"] != int64(7) {
+					t.Fatalf("singleton all did not preserve literal semantics: %#v", got)
+				}
+				return
+			}
+			_, err := lowerStateWithResolverMode(state, registryDwordTestMapping(), variables, false)
+			if err == nil || !strings.Contains(err.Error(), "cannot replace constant Variable with literal") {
+				t.Fatalf("var_check %q was not held: %v", check, err)
+			}
+		})
+	}
+}
+
+func TestLowerSourceTestRejectsMultipleStateReferences(t *testing.T) {
+	pkg, benchmark, rule := rpminfoFixture()
+	test := pkg.SourceTree.Children[2]
+	test.Children = append(test.Children, &source.Node{Name: "state", Attributes: []source.Attribute{{Name: "state_ref", Value: "oval:example:ste:1"}}})
+	lowered := LowerRule(pkg, benchmark, rule, source.IndexOVAL(pkg), rpminfoMapping())
+	if lowered.Status != "held" || !strings.Contains(lowered.Reason, "requires one state reference") {
+		t.Fatalf("multiple State references were not held: %#v", lowered)
 	}
 }

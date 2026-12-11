@@ -153,7 +153,7 @@ func TestCompatibilitySidecarUsesBenchmarkSubtreeAndCompactEntityIndex(t *testin
 		SourceEntities: []source.SourceEntity{{XMLName: "shellcommand_test", ID: "oval:example:tst:1"}},
 	}
 	b := source.Benchmark{ID: "xccdf.example.benchmark", SourceTree: benchmarkTree}
-	sidecar := makeCompatibilitySidecar(pkg, b, "partial", nil, nil)
+	sidecar := makeCompatibilitySidecar(pkg, b, "partial", nil, nil, "profile-digest")
 	if sidecar.Format != "scap-ng-tools/xccdf-1.2-compatibility/3" {
 		t.Fatalf("format=%q", sidecar.Format)
 	}

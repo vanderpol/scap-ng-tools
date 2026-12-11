@@ -31,11 +31,12 @@ type Pin struct {
 }
 
 type Identity struct {
-	SchemaVersion   string `json:"schema_version"`
-	CanonicalCommit string `json:"canonical_commit"`
-	SchemaFamilySHA string `json:"schema_family_sha256"`
-	FilesChecked    int    `json:"files_checked"`
-	SchemaRoot      string `json:"schema_root"`
+	SchemaVersion              string `json:"schema_version"`
+	CanonicalCommit            string `json:"canonical_commit"`
+	SchemaFamilySHA            string `json:"schema_family_sha256"`
+	CompatibilityProfileSHA256 string `json:"compatibility_profile_sha256"`
+	FilesChecked               int    `json:"files_checked"`
+	SchemaRoot                 string `json:"schema_root"`
 }
 
 type Loaded struct {
@@ -143,10 +144,37 @@ func Load(schemaRoot, pinPath string) (Loaded, error) {
 			return Loaded{}, fmt.Errorf("invalid datatype compatibility for %q: %w", capability, err)
 		}
 	}
+	compatibilityDigest, err := compatibilityProfileDigest(pin.DatatypeCompatibility, mappings)
+	if err != nil {
+		return Loaded{}, fmt.Errorf("hash effective datatype compatibility profile: %w", err)
+	}
 	return Loaded{Pin: pin, Root: root, Mappings: mappings, Identity: Identity{
 		SchemaVersion: pin.SchemaVersion, CanonicalCommit: pin.CanonicalSHA,
-		SchemaFamilySHA: pin.SchemaFamilySHA, FilesChecked: len(pin.Files), SchemaRoot: root,
+		SchemaFamilySHA: pin.SchemaFamilySHA, CompatibilityProfileSHA256: compatibilityDigest,
+		FilesChecked: len(pin.Files), SchemaRoot: root,
 	}}, nil
+}
+
+func compatibilityProfileDigest(pinned map[string][]DatatypeCompatibility, effective map[string]Mapping) (string, error) {
+	// Hash the effective capability-sorted contract, including mapping-local
+	// rules. This remains stable across JSON object insertion order and makes
+	// profile overlays auditable without changing the frozen canonical schema.
+	byCapability := make(map[string][]DatatypeCompatibility, len(effective))
+	for capability, mapping := range effective {
+		if len(mapping.Native.DatatypeCompatibility) == 0 {
+			continue
+		}
+		byCapability[capability] = mapping.Native.DatatypeCompatibility
+	}
+	data, err := json.Marshal(struct {
+		Pinned    map[string][]DatatypeCompatibility `json:"pinned"`
+		Effective map[string][]DatatypeCompatibility `json:"effective"`
+	}{Pinned: pinned, Effective: byCapability})
+	if err != nil {
+		return "", err
+	}
+	sum := sha256.Sum256(data)
+	return hex.EncodeToString(sum[:]), nil
 }
 
 func equalDatatypeCompatibility(a, b []DatatypeCompatibility) bool {

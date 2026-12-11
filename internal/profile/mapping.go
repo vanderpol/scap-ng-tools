@@ -58,6 +58,17 @@ type DatatypeCompatibility struct {
 	Operations      []string `json:"operations"`
 	Parser          string   `json:"parser"`
 	Bits            int      `json:"bits,omitempty"`
+	// These source-cardinality contracts are mandatory for a compatibility
+	// rule. An omitted list proves nothing; the adapter must hold rather than
+	// invent OVAL defaults when the profile does not state the boundary.
+	StateOperators        []string `json:"state_operators"`
+	TestExistence         []string `json:"test_existence"`
+	GuardEntityChecks     []string `json:"guard_entity_checks"`
+	GuardExistence        []string `json:"guard_existence"`
+	GuardVarChecks        []string `json:"guard_var_checks"`
+	ValueEntityChecks     []string `json:"value_entity_checks"`
+	ValueExistence        []string `json:"value_existence"`
+	LiteralVariableChecks []string `json:"literal_variable_checks"`
 }
 
 func (m Mapping) ValidateDatatypeCompatibility() error {
@@ -77,6 +88,16 @@ func (m Mapping) ValidateDatatypeCompatibility() error {
 		}
 		if len(rule.GuardValues) == 0 || len(rule.Operations) == 0 {
 			return fmt.Errorf("rule %d requires guard_values and operations", i)
+		}
+		for name, values := range map[string][]string{
+			"state_operators": rule.StateOperators, "test_existence": rule.TestExistence,
+			"guard_entity_checks": rule.GuardEntityChecks, "guard_existence": rule.GuardExistence,
+			"guard_var_checks": rule.GuardVarChecks, "value_entity_checks": rule.ValueEntityChecks,
+			"value_existence": rule.ValueExistence, "literal_variable_checks": rule.LiteralVariableChecks,
+		} {
+			if len(values) == 0 {
+				return fmt.Errorf("rule %d requires explicit %s contract", i, name)
+			}
 		}
 		switch rule.Parser {
 		case "canonical_unsigned_decimal":

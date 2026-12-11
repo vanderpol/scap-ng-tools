@@ -1215,7 +1215,15 @@ func lowerSourceTest(test *source.Node, index source.OVALIndex, mappings map[str
 	if !strings.EqualFold(test.Name, mapping.Source.Test) {
 		return result, fmt.Errorf("OVAL Test %q does not match mapping %q", test.Name, mapping.Source.Test)
 	}
-	objectRef := source.AttributeValue(source.Child(test, "object"), "object_ref")
+	objects := source.Children(test, "object")
+	if len(objects) != 1 {
+		return result, fmt.Errorf("OVAL Test %q has %d object references; native lowering requires exactly one", source.AttributeValue(test, "id"), len(objects))
+	}
+	states := source.Children(test, "state")
+	if len(states) > 1 {
+		return result, fmt.Errorf("OVAL Test %q has %d state references; native lowering requires one state reference", source.AttributeValue(test, "id"), len(states))
+	}
+	objectRef := source.AttributeValue(objects[0], "object_ref")
 	if objectRef == "" {
 		return result, fmt.Errorf("OVAL Test %q has no object_ref", source.AttributeValue(test, "id"))
 	}
@@ -1229,7 +1237,10 @@ func lowerSourceTest(test *source.Node, index source.OVALIndex, mappings map[str
 	if !strings.EqualFold(object.Name, mapping.Source.Object) {
 		return result, fmt.Errorf("source-invalid: OVAL Test %q requires Object %q but references %q", source.AttributeValue(test, "id"), mapping.Source.Object, object.Name)
 	}
-	stateRef := source.AttributeValue(source.Child(test, "state"), "state_ref")
+	stateRef := ""
+	if len(states) == 1 {
+		stateRef = source.AttributeValue(states[0], "state_ref")
+	}
 	var state *source.Node
 	if stateRef != "" {
 		state, err = index.State(stateRef)
@@ -1261,7 +1272,10 @@ func lowerSourceTest(test *source.Node, index source.OVALIndex, mappings map[str
 			return result, err
 		}
 	}
-	fields, err := lowerStateWithResolver(state, mapping, variables)
+	fields, err := lowerStateWithResolverContext(state, mapping, variables, compatibilityContext{
+		StateOperator: source.AttributeValue(test, "state_operator"),
+		TestExistence: source.AttributeValue(test, "check_existence"),
+	})
 	if err != nil {
 		return result, err
 	}
@@ -1746,14 +1760,29 @@ func lowerState(state *source.Node, mapping profile.Mapping) (map[string]any, er
 }
 
 func lowerStateWithResolver(state *source.Node, mapping profile.Mapping, variables *variableLowerer) (map[string]any, error) {
-	return lowerStateWithResolverMode(state, mapping, variables, false)
+	return lowerStateWithResolverContext(state, mapping, variables, compatibilityContext{})
 }
 
 func lowerStateWithResolverMode(state *source.Node, mapping profile.Mapping, variables *variableLowerer, forFilter bool) (map[string]any, error) {
+	return lowerStateWithResolverModeContext(state, mapping, variables, forFilter, compatibilityContext{})
+}
+
+// compatibilityContext carries source Test-level cardinality into the
+// state lowering proof. It is deliberately not inferred from native output.
+type compatibilityContext struct {
+	StateOperator string
+	TestExistence string
+}
+
+func lowerStateWithResolverContext(state *source.Node, mapping profile.Mapping, variables *variableLowerer, context compatibilityContext) (map[string]any, error) {
+	return lowerStateWithResolverModeContext(state, mapping, variables, false, context)
+}
+
+func lowerStateWithResolverModeContext(state *source.Node, mapping profile.Mapping, variables *variableLowerer, forFilter bool, context compatibilityContext) (map[string]any, error) {
 	if state == nil {
 		return nil, nil
 	}
-	compatibilityFacts, err := datatypeCompatibilityFacts(state, mapping, variables)
+	compatibilityFacts, err := datatypeCompatibilityFacts(state, mapping, variables, context)
 	if err != nil {
 		return nil, err
 	}
@@ -1848,14 +1877,66 @@ type datatypeCompatibilityFact struct {
 	matched bool
 }
 
+// sourceDefault normalizes only the OVAL defaults that are part of the
+// source-language contract. The allowed values themselves remain profile data;
+// this helper never decides whether an adaptation is safe.
+func sourceDefault(value, fallback string) string {
+	if strings.TrimSpace(value) == "" {
+		return fallback
+	}
+	return strings.ToLower(strings.TrimSpace(value))
+}
+
+func allowedFold(values []string, value string) bool {
+	for _, candidate := range values {
+		if strings.EqualFold(strings.TrimSpace(candidate), strings.TrimSpace(value)) {
+			return true
+		}
+	}
+	return false
+}
+
+func compatibilityCardinality(rule profile.DatatypeCompatibility, child *source.Node, guard bool) error {
+	entity := sourceDefault(source.AttributeValue(child, "entity_check"), "all")
+	existence := sourceDefault(source.AttributeValue(child, "check_existence"), "at_least_one_exists")
+	varCheck := sourceDefault(source.AttributeValue(child, "var_check"), "all")
+	if guard {
+		if !allowedFold(rule.GuardEntityChecks, entity) {
+			return fmt.Errorf("datatype compatibility guard %q has unsupported entity_check %q", rule.GuardField, entity)
+		}
+		if !allowedFold(rule.GuardExistence, existence) {
+			return fmt.Errorf("datatype compatibility guard %q has unsupported check_existence %q", rule.GuardField, existence)
+		}
+		if source.AttributeValue(child, "var_ref") != "" && !allowedFold(rule.GuardVarChecks, varCheck) {
+			return fmt.Errorf("datatype compatibility guard %q has unsupported var_check %q", rule.GuardField, varCheck)
+		}
+		return nil
+	}
+	if !allowedFold(rule.ValueEntityChecks, entity) {
+		return fmt.Errorf("datatype compatibility field %q has unsupported entity_check %q", rule.Field, entity)
+	}
+	if !allowedFold(rule.ValueExistence, existence) {
+		return fmt.Errorf("datatype compatibility field %q has unsupported check_existence %q", rule.Field, existence)
+	}
+	return nil
+}
+
 // datatypeCompatibilityFacts computes only source proofs. It never inspects
 // collected Items or host data. Every rule is supplied by the pinned
 // schema/profile contract and is evaluated against the mapped native field
-// names, so the lowering remains capability-generic.
-func datatypeCompatibilityFacts(state *source.Node, mapping profile.Mapping, variables *variableLowerer) ([]datatypeCompatibilityFact, error) {
+// names, so the lowering remains capability-generic. A proof is rejected when
+// any state/test cardinality or variable matching boundary is not explicitly
+// admitted by the effective profile.
+func datatypeCompatibilityFacts(state *source.Node, mapping profile.Mapping, variables *variableLowerer, context compatibilityContext) ([]datatypeCompatibilityFact, error) {
 	facts := make([]datatypeCompatibilityFact, 0, len(mapping.Native.DatatypeCompatibility))
 	for _, rule := range mapping.Native.DatatypeCompatibility {
 		fact := datatypeCompatibilityFact{rule: rule}
+		if !allowedFold(rule.StateOperators, sourceDefault(context.StateOperator, "and")) {
+			return nil, fmt.Errorf("datatype compatibility for field %q requires a profiled state_operator; got %q", rule.Field, sourceDefault(context.StateOperator, "and"))
+		}
+		if !allowedFold(rule.TestExistence, sourceDefault(context.TestExistence, "at_least_one_exists")) {
+			return nil, fmt.Errorf("datatype compatibility for field %q requires a profiled test check_existence; got %q", rule.Field, sourceDefault(context.TestExistence, "at_least_one_exists"))
+		}
 		for _, child := range state.Children {
 			if mappedStateField(mapping, child.Name) != rule.GuardField {
 				continue
@@ -1864,6 +1945,9 @@ func datatypeCompatibilityFacts(state *source.Node, mapping profile.Mapping, var
 				return nil, fmt.Errorf("datatype compatibility guard %q occurs more than once", rule.GuardField)
 			}
 			fact.present = true
+			if err := compatibilityCardinality(rule, child, true); err != nil {
+				return nil, err
+			}
 			op := source.AttributeValue(child, "operation")
 			if op == "" {
 				op = "equals"
@@ -1894,6 +1978,12 @@ func datatypeCompatibilityFacts(state *source.Node, mapping profile.Mapping, var
 				}
 			}
 		}
+		if !fact.present {
+			// A compatibility rule with no guard cannot prove the native type.
+			// Leave it absent; the target field will remain source-typed.
+			facts = append(facts, fact)
+			continue
+		}
 		facts = append(facts, fact)
 	}
 	return facts, nil
@@ -1904,6 +1994,9 @@ func narrowCompatibleValue(child *source.Node, mapping profile.Mapping, facts []
 	for _, fact := range facts {
 		if field != fact.rule.Field || !fact.present {
 			continue
+		}
+		if err := compatibilityCardinality(fact.rule, child, false); err != nil {
+			return nil, false, err
 		}
 		value, datatype, known, err := sourceStaticString(child, variables)
 		if err != nil {
@@ -1928,6 +2021,16 @@ func narrowCompatibleValue(child *source.Node, mapping profile.Mapping, facts []
 		mappedOp := mappedOperation(mapping, op)
 		if !containsFold(fact.rule.Operations, mappedOp) {
 			return nil, false, fmt.Errorf("datatype compatibility for field %q does not permit operation %q", child.Name, op)
+		}
+		if ref := source.AttributeValue(child, "var_ref"); ref != "" {
+			varCheck := sourceDefault(source.AttributeValue(child, "var_check"), "all")
+			if !allowedFold(fact.rule.LiteralVariableChecks, varCheck) {
+				return nil, false, fmt.Errorf("datatype compatibility for field %q cannot replace constant Variable with literal under var_check %q", child.Name, varCheck)
+			}
+			variable := variables.index.Variables[ref]
+			if variable == nil || variable.Name != "constant_variable" || len(source.Children(variable, "value")) != 1 {
+				return nil, false, fmt.Errorf("datatype compatibility for field %q requires a single-valued constant Variable for literal replacement", child.Name)
+			}
 		}
 		parsed, err := parseCompatibilityLiteral(value, fact.rule)
 		if err != nil {
