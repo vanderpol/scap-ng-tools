@@ -94,3 +94,14 @@ func TestEmitRulePreservesVersionAndRelationships(t *testing.T) {
 		t.Fatalf("decoded=%#v xml=%s", got, buf.Bytes())
 	}
 }
+
+func TestMissingSourceComponentPathsSortsUnavailableReferences(t *testing.T) {
+	got := missingSourceComponentPaths([]any{
+		map[string]any{"path": "z.xml", "present": false},
+		map[string]any{"path": "a.xml", "present": false},
+		map[string]any{"path": "ok.xml", "present": true},
+	})
+	if len(got) != 2 || got[0] != "a.xml" || got[1] != "z.xml" {
+		t.Fatalf("missing=%#v", got)
+	}
+}

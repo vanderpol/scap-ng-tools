@@ -451,4 +451,8 @@ func TestStrictGateAggregatesHoldClasses(t *testing.T) {
 	if err := strictGateError([]PackageSummary{{HeldCount: 0}}); err != nil {
 		t.Fatalf("unexpected strict error=%v", err)
 	}
+	err = strictGateError([]PackageSummary{{SourceComponentHolds: []string{"missing.xml"}}})
+	if err == nil || !strings.Contains(err.Error(), "1 source components unavailable") {
+		t.Fatalf("source component strict error=%v", err)
+	}
 }

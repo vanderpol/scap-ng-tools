@@ -86,10 +86,12 @@ package-001/native/rule-<stable-id>.json
 ```
 
 The inventory report is summary-only. Each package summary also records
-`held_count` and deterministic `hold_class_counts`; the sidecar is the
-authoritative metadata/linkage artifact and carries the complete source
-Benchmark tree and source component identity rows, avoiding duplicate full
-trees in `run.json`.
+`held_count`, missing source-component holds, and deterministic
+`hold_class_counts`; the sidecar is the authoritative metadata/linkage artifact
+and carries the complete source Benchmark tree and source component identity
+rows, avoiding duplicate full trees in `run.json`. Missing referenced XML is
+never silently treated as a successful conversion: strict mode reports it as a
+separate source-closure gate failure.
 
 The versioned sidecar carries the complete source Benchmark tree plus explicit
 structured fields for version, status/date, metadata, front matter, rear matter,
@@ -113,8 +115,10 @@ Using the local Q4 `Current` directory, the prototype processed 66 SCAP 1.4
 ZIP packages, 66 Benchmarks, and 9,293 source Rules with eight workers. The
 latest full smoke with the pinned OVAL schema checkout completed in approximately
 9.3 seconds and emitted 17,906 native documents for 8,887 Rules; 406 Rules
-remain explicit holds. Without `--oval-schema-root`, conversion conservatively
-retains six additional source-default holds. The hard-hold inventory is now
+remain explicit holds. The current signed ZIP set also has 164 unavailable
+referenced XML components, which are separate source-closure holds. Without
+`--oval-schema-root`, conversion conservatively retains six additional
+source-default holds. The hard-hold inventory is now
 classified as 169 formally deprecated source constructs (`accesstoken_test`,
 legacy `wmi_test`/`wmi_object`, and `user_test`), 113 owner-excluded
 `sqlext_test` Rules, 82 source-invalid Rules, 27 schema-mapping gaps, 9
@@ -185,10 +189,10 @@ but remained `equivalent: false` because OVAL Definitions/Tests/Objects/States
 are not synthesized from native Assessments.
 
 The full 66-package reverse probe produced 66 well-formed and XCCDF-schema-valid
-XML documents, projecting 8,887 of 9,293 source Rules. No package was
-equivalent: 27 packages are `unsupported` because held Rules/groups are
-omitted, while the remaining 39 are `expected-noninvertible`. The report now
-also identifies omitted Rule metadata, check content, Group metadata, Profile
-controls, Value content, and the intentionally absent OVAL semantic
-reconstruction. Reverse XML remains a diagnostic and conformance probe, not a
-semantic or release-equivalence gate.
+XML documents, projecting 8,887 of 9,293 source Rules. All packages are now
+marked `unsupported` when their referenced external XML components are absent;
+held Rules/groups and the other noninvertible surfaces are reported separately.
+The report identifies missing source components, omitted Rule metadata, check
+content, Group metadata, Profile controls, Value content, and the intentionally
+absent OVAL semantic reconstruction. Reverse XML remains a diagnostic and
+conformance probe, not a semantic or release-equivalence gate.

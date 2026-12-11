@@ -51,15 +51,17 @@ type Sidecar struct {
 	NativeMappings   []Record                 `json:"native_mappings"`
 }
 type Result struct {
-	SourcePath      string             `json:"source_path"`
-	SourceSHA256    string             `json:"source_sha256"`
-	Status          string             `json:"status"`
-	Reason          string             `json:"reason"`
-	Benchmarks      []source.Benchmark `json:"benchmarks"`
-	Records         []Record           `json:"records"`
-	Sidecars        []Sidecar          `json:"sidecars"`
-	NativeDocuments []NativeDocument   `json:"-"`
-	DurationMS      int64              `json:"-"`
+	SourcePath           string             `json:"source_path"`
+	SourceSHA256         string             `json:"source_sha256"`
+	Status               string             `json:"status"`
+	Reason               string             `json:"reason"`
+	Benchmarks           []source.Benchmark `json:"benchmarks"`
+	Records              []Record           `json:"records"`
+	Sidecars             []Sidecar          `json:"sidecars"`
+	NativeDocuments      []NativeDocument   `json:"-"`
+	SourceComponentHolds []string           `json:"source_component_holds,omitempty"`
+	BenchmarkHolds       []string           `json:"benchmark_holds,omitempty"`
+	DurationMS           int64              `json:"-"`
 }
 type BenchmarkSummary struct {
 	ID           string          `json:"id"`
@@ -73,18 +75,20 @@ type BenchmarkSummary struct {
 	ValueCount   int             `json:"value_count"`
 }
 type PackageSummary struct {
-	SourcePath      string         `json:"source_path"`
-	SourceSHA256    string         `json:"source_sha256"`
-	Status          string         `json:"status"`
-	Reason          string         `json:"reason"`
-	BenchmarkCount  int            `json:"benchmark_count"`
-	RuleCount       int            `json:"rule_count"`
-	EntityCount     int            `json:"source_entity_count"`
-	LinkCount       int            `json:"link_count"`
-	DurationMS      int64          `json:"duration_ms"`
-	NativeCount     int            `json:"native_count"`
-	HeldCount       int            `json:"held_count"`
-	HoldClassCounts map[string]int `json:"hold_class_counts,omitempty"`
+	SourcePath           string         `json:"source_path"`
+	SourceSHA256         string         `json:"source_sha256"`
+	Status               string         `json:"status"`
+	Reason               string         `json:"reason"`
+	BenchmarkCount       int            `json:"benchmark_count"`
+	RuleCount            int            `json:"rule_count"`
+	EntityCount          int            `json:"source_entity_count"`
+	LinkCount            int            `json:"link_count"`
+	DurationMS           int64          `json:"duration_ms"`
+	NativeCount          int            `json:"native_count"`
+	HeldCount            int            `json:"held_count"`
+	SourceComponentHolds []string       `json:"source_component_holds,omitempty"`
+	BenchmarkHolds       []string       `json:"benchmark_holds,omitempty"`
+	HoldClassCounts      map[string]int `json:"hold_class_counts,omitempty"`
 }
 type InventoryReport struct {
 	Format         string              `json:"format"`
@@ -176,7 +180,13 @@ func RunWithOptions(paths []string, schema profile.Loaded, out string, workers i
 				var recs []Record
 				var sidecars []Sidecar
 				var nativeDocuments []NativeDocument
+				var sourceComponentHolds []string
 				var benchmarkHolds []string
+				for _, component := range p.SourceComponents {
+					if !component.Present {
+						sourceComponentHolds = append(sourceComponentHolds, "source component unavailable: "+component.Path)
+					}
+				}
 				oval := source.IndexOVAL(p)
 				for _, b := range p.Benchmarks {
 					nativeBefore := len(nativeDocuments)
@@ -265,10 +275,11 @@ func RunWithOptions(paths []string, schema profile.Loaded, out string, workers i
 					status = "prototype_partial_native"
 					reason = "one schema-directed native lowering slice emitted; unresolved source constructs remain held and native/runtime equivalence is not qualified"
 				}
-				if len(benchmarkHolds) > 0 {
-					reason += "; " + strings.Join(benchmarkHolds, "; ")
+				holds := append(append([]string{}, sourceComponentHolds...), benchmarkHolds...)
+				if len(holds) > 0 {
+					reason += "; " + strings.Join(holds, "; ")
 				}
-				result := Result{SourcePath: p.SourcePath, SourceSHA256: p.SourceSHA256, Status: status, Reason: reason, Benchmarks: p.Benchmarks, Records: recs, Sidecars: sidecars, NativeDocuments: nativeDocuments, DurationMS: time.Since(t).Milliseconds()}
+				result := Result{SourcePath: p.SourcePath, SourceSHA256: p.SourceSHA256, Status: status, Reason: reason, Benchmarks: p.Benchmarks, Records: recs, Sidecars: sidecars, NativeDocuments: nativeDocuments, SourceComponentHolds: sourceComponentHolds, BenchmarkHolds: benchmarkHolds, DurationMS: time.Since(t).Milliseconds()}
 				summaries[i] = summarize(result)
 				writeErrors[i] = writePackage(out, i, result)
 			}
@@ -318,19 +329,23 @@ func countHeldRecords(records []Record) int {
 
 func strictGateError(summaries []PackageSummary) error {
 	totalHeld := 0
+	totalSourceComponents := 0
+	totalBenchmarkHolds := 0
 	packageCount := 0
 	classes := map[string]int{}
 	for _, summary := range summaries {
-		if summary.HeldCount == 0 {
+		if summary.HeldCount == 0 && len(summary.SourceComponentHolds) == 0 && len(summary.BenchmarkHolds) == 0 {
 			continue
 		}
 		packageCount++
 		totalHeld += summary.HeldCount
+		totalSourceComponents += len(summary.SourceComponentHolds)
+		totalBenchmarkHolds += len(summary.BenchmarkHolds)
 		for class, count := range summary.HoldClassCounts {
 			classes[class] += count
 		}
 	}
-	if totalHeld == 0 {
+	if totalHeld == 0 && totalSourceComponents == 0 && totalBenchmarkHolds == 0 {
 		return nil
 	}
 	classNames := make([]string, 0, len(classes))
@@ -342,7 +357,14 @@ func strictGateError(summaries []PackageSummary) error {
 	for _, class := range classNames {
 		disposition = append(disposition, fmt.Sprintf("%s=%d", class, classes[class]))
 	}
-	return fmt.Errorf("strict conversion gate: %d source Rules remain held across %d package(s) (%s)", totalHeld, packageCount, strings.Join(disposition, ", "))
+	detail := fmt.Sprintf("%d source Rules remain held", totalHeld)
+	if totalSourceComponents > 0 {
+		detail += fmt.Sprintf("; %d source components unavailable", totalSourceComponents)
+	}
+	if totalBenchmarkHolds > 0 {
+		detail += fmt.Sprintf("; %d benchmark holds", totalBenchmarkHolds)
+	}
+	return fmt.Errorf("strict conversion gate: %s across %d package(s) (%s)", detail, packageCount, strings.Join(disposition, ", "))
 }
 
 func deprecatedConstructNames(schema profile.Loaded, ovalDefaults *source.OVALSchemaDefaults) map[string]bool {
@@ -556,7 +578,7 @@ func summarize(result Result) PackageSummary {
 		}
 		holdCounts[class]++
 	}
-	return PackageSummary{SourcePath: result.SourcePath, SourceSHA256: result.SourceSHA256, Status: result.Status, Reason: result.Reason, BenchmarkCount: len(result.Benchmarks), RuleCount: rules, EntityCount: entityCount(result), LinkCount: links, NativeCount: len(result.NativeDocuments), HeldCount: held, HoldClassCounts: holdCounts, DurationMS: result.DurationMS}
+	return PackageSummary{SourcePath: result.SourcePath, SourceSHA256: result.SourceSHA256, Status: result.Status, Reason: result.Reason, BenchmarkCount: len(result.Benchmarks), RuleCount: rules, EntityCount: entityCount(result), LinkCount: links, NativeCount: len(result.NativeDocuments), HeldCount: held, SourceComponentHolds: append([]string{}, result.SourceComponentHolds...), BenchmarkHolds: append([]string{}, result.BenchmarkHolds...), HoldClassCounts: holdCounts, DurationMS: result.DurationMS}
 }
 
 func writeRun(out string, run RunReport) error {

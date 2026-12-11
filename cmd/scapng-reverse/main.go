@@ -175,6 +175,9 @@ func probePackage(packageDir, output, validator string) (packageReport, error) {
 		wellFormed = xml.Unmarshal(data, &v) == nil
 	}
 	issues := []issue{}
+	if missing := missingSourceComponentPaths(sidecar["source_components"]); len(missing) > 0 {
+		issues = append(issues, issue{Kind: "source_components_missing", Detail: fmt.Sprintf("%d referenced source components are unavailable: %s", len(missing), strings.Join(missing, ", ")), Disposition: "held"})
+	}
 	if len(converted) != len(rules) {
 		issues = append(issues, issue{Kind: "source_rules_not_emitted", Detail: fmt.Sprintf("%d of %d source Rules had no native Rule mapping", len(rules)-len(converted), len(rules)), Disposition: "held"})
 	}
@@ -246,6 +249,30 @@ func probePackage(packageDir, output, validator string) (packageReport, error) {
 	}
 	equivalence := equivalenceStatus(validation, issues)
 	return packageReport{Package: name, SourceRules: len(rules), NativeRules: len(converted), EmittedRules: len(converted), XMLPath: xmlPath, XMLWellFormed: wellFormed, XCCDFValidation: validation, Equivalent: false, Equivalence: equivalence, Issues: issues}, nil
+}
+
+func missingSourceComponentPaths(value any) []string {
+	list, ok := value.([]any)
+	if !ok {
+		return nil
+	}
+	missing := make([]string, 0)
+	for _, raw := range list {
+		component, ok := raw.(map[string]any)
+		if !ok {
+			continue
+		}
+		present, _ := component["present"].(bool)
+		if present {
+			continue
+		}
+		path, _ := component["path"].(string)
+		if path != "" {
+			missing = append(missing, path)
+		}
+	}
+	sort.Strings(missing)
+	return missing
 }
 
 func equivalenceStatus(validation *xccdfValidation, issues []issue) string {
