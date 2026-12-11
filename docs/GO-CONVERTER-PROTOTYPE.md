@@ -229,3 +229,33 @@ reconstruct the complete native-to-OVAL semantics.
 The report identifies omitted Rule metadata, check content, Group metadata, Profile controls, Value content, and the intentionally
 absent OVAL semantic reconstruction. Reverse XML remains a diagnostic and
 conformance probe, not a semantic or release-equivalence gate.
+
+## Historical differential probe
+
+`scapng-diff` is a diagnostic comparator for the existing pinned 0.4.1
+content, not a conversion dependency and not a semantic oracle. It joins only
+on the source archive SHA-256 and original XCCDF Benchmark/Rule IDs. Historical
+native IDs, output paths, execution-mode labels, and old lowering decisions are
+never copied into the candidate or treated as normative.
+
+```sh
+go run ./cmd/scapng-diff \
+  --candidate /tmp/scapng-go-prototype \
+  --historical /path/to/0.4.1-q4-20261205-current \
+  --output /tmp/scapng-differential.json
+```
+
+The report distinguishes source identity preservation, missing/added source
+Rules, conversion-status changes, candidate native mapping presence, and
+historical native-ID non-reuse. A status difference is not itself a semantic
+failure: the historical corpus is a comparison baseline and the new converter
+has an independent explicit-hold contract. The comparator fails closed when a
+candidate sidecar lacks its source archive hash or Benchmark identity and
+rejects a source-hash collision between historical packages.
+
+The comparator was exercised against the Oracle Linux 8 package using the
+read-only historical Q4 corpus. The source archive SHA-256 matched; all 378
+original Rule IDs joined; the candidate had 378 `converted_with_hold` mappings;
+and the report recorded 378 historical status differences and 378 expected
+native-ID non-reuse differences. This proves the differential join and
+provenance audit only, not source semantic equivalence.
