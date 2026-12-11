@@ -533,13 +533,14 @@ SCAP-NG 0.4.1 schema commit
 SHA-256 `31ae6bb6d37920e2fac7451ff116719f87072132c1499a4af5c4def9c6b02d96`.
 
 The Oracle run produced 758 native documents for 378/378 Rules; schema-declared
-variable Test lowering resolved the two earlier Oracle holds. The full
-66-package smoke produced 17,894 native documents for 8,881/9,293 Rules, with
-412 explicit holds. No held Rule is emitted as executable native content.
+variable Test lowering resolved the two earlier Oracle holds. The full 66-package smoke with the pinned OVAL schema checkout produced 17,906
+native documents for 8,887/9,293 Rules, with 406 explicit holds. Without the
+source-schema checkout, the converter conservatively retains six additional
+default-related holds. No held Rule is emitted as executable native content.
 
 The independent reverse probe, run with `/usr/bin/oscap` as an external
 validator, produced XCCDF-schema-valid XML for all 66 packages and projected
-8,881/9,293 Rules. It reports `equivalent: false` because OVAL
+8,887/9,293 Rules. It reports `equivalent: false` because OVAL
 Definitions/Tests/Objects/States are not synthesized from native Assessments and
 held source Rules cannot retain their Group memberships. This is conformance
 evidence, not runtime or semantic equivalence.
@@ -552,7 +553,8 @@ dispositions.
 
 ### Hold disposition checkpoint
 
-A source-schema audit of the current 412 holds distinguishes converter gaps from
+A source-schema audit of the conservative 412-hold inventory (406 holds when the
+pinned OVAL defaults contract is supplied) distinguishes converter gaps from
 source/mapping decisions:
 
 - `sqlext_test` remains owner-excluded SQL content; it is not silently lowered

@@ -507,13 +507,14 @@ type externalBinding struct {
 }
 
 type variableLowerer struct {
-	index         source.OVALIndex
-	mappings      map[string]profile.Mapping
-	external      map[string]externalBinding
-	inputs        map[string]any
-	inputBindings map[string]string
-	declarations  map[string]any
-	resolving     map[string]bool
+	index          source.OVALIndex
+	mappings       map[string]profile.Mapping
+	external       map[string]externalBinding
+	inputs         map[string]any
+	inputBindings  map[string]string
+	declarations   map[string]any
+	resolving      map[string]bool
+	sourceDefaults *source.OVALSchemaDefaults
 }
 
 func (v *variableLowerer) nativeName(sourceID string) string {
@@ -989,6 +990,10 @@ type definitionLowerer struct {
 }
 
 func LowerRule(pkg source.Package, benchmark source.Benchmark, rule source.Rule, index source.OVALIndex, mappings map[string]profile.Mapping) Lowered {
+	return LowerRuleWithDefaults(pkg, benchmark, rule, index, mappings, nil)
+}
+
+func LowerRuleWithDefaults(pkg source.Package, benchmark source.Benchmark, rule source.Rule, index source.OVALIndex, mappings map[string]profile.Mapping, sourceDefaults *source.OVALSchemaDefaults) Lowered {
 	result := Lowered{NativeIDs: map[string]string{}, AssessmentIDs: map[string]string{}}
 	if len(rule.CheckRefs) == 0 {
 		return held(result, "Rule has no check-content-ref")
@@ -1020,7 +1025,7 @@ func LowerRule(pkg source.Package, benchmark source.Benchmark, rule source.Rule,
 	if err != nil {
 		return held(result, err.Error())
 	}
-	variables := &variableLowerer{index: index, mappings: mappings, external: external, inputs: map[string]any{}, inputBindings: map[string]string{}, declarations: map[string]any{}, resolving: map[string]bool{}}
+	variables := &variableLowerer{index: index, mappings: mappings, external: external, inputs: map[string]any{}, inputBindings: map[string]string{}, declarations: map[string]any{}, resolving: map[string]bool{}, sourceDefaults: sourceDefaults}
 	lowerer := &definitionLowerer{
 		index: index, mappings: mappings, assessmentID: assessmentID, variables: variables,
 		tests: map[string]loweredTest{}, nativeIDs: map[string]string{}, definitions: map[string]bool{},
@@ -1406,11 +1411,37 @@ func lowerObjectSeen(object *source.Node, mapping profile.Mapping, index source.
 		}
 	}
 	for target, parameter := range mapping.Native.CollectionParameters {
-		if _, exists := out[target]; !exists && parameter.Required {
-			return nil, fmt.Errorf("required collection parameter %q has no source value or materialized default", target)
+		if _, exists := out[target]; exists || !parameter.Required {
+			continue
 		}
+		if value, ok, err := collectionParameterDefault(mapping, target, parameter, variables); err != nil {
+			return nil, err
+		} else if ok {
+			out[target] = value
+			continue
+		}
+		return nil, fmt.Errorf("required collection parameter %q has no source value or materialized default", target)
 	}
 	return out, nil
+}
+
+func collectionParameterDefault(mapping profile.Mapping, target string, parameter profile.Parameter, variables *variableLowerer) (any, bool, error) {
+	if variables == nil || variables.sourceDefaults == nil {
+		return nil, false, nil
+	}
+	sourceName := target
+	if mapped := mapping.Native.CollectionParameterSourceMap[target]; mapped != "" {
+		sourceName = mapped
+	}
+	raw, ok := variables.sourceDefaults.UniqueAttributeDefaults[sourceName]
+	if !ok {
+		return nil, false, nil
+	}
+	literal, err := typedLiteral(raw, parameter.Type)
+	if err != nil {
+		return nil, false, fmt.Errorf("source-schema default for collection parameter %q: %w", target, err)
+	}
+	return literal, true, nil
 }
 
 func lowerObjectBehaviors(behaviors *source.Node, mapping profile.Mapping, out map[string]any) error {

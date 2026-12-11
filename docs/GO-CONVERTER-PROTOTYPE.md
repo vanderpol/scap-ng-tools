@@ -28,6 +28,9 @@ a complete conversion or native-content release.
 - Go 1.23 or newer;
 - an exact checkout of canonical `vanderpol/scap-ng@`
   `2d983fcbd7b2367d567ca8ccc689a378d08905e4`;
+- the pinned OVAL-Community 5.12.3 checkout at
+  `2f140ee5c5dd1ed9606fcd5afc301f6baeb48706` when source-schema defaults are
+  to be materialized;
 - the pinned source ZIP/XML input on disk.
 
 The command refuses a schema directory whose pinned files or Git commit do not
@@ -42,6 +45,7 @@ go run ./cmd/scapng \
   --input /path/to/U_Oracle_Linux_8_V2R10_STIG_SCAP_1-4-Benchmark-signed.zip \
   --schema-root /path/to/scap-ng/schema \
   --pin-file ./canonical-schema-pin.json \
+  --oval-schema-root /path/to/oval-v5.12.3 \
   --workers 4 \
   --output /tmp/scapng-go-prototype
 ```
@@ -53,6 +57,7 @@ go run ./cmd/scapng \
   --input /path/to/scap-content-library-q4/Current \
   --schema-root /path/to/scap-ng/schema \
   --pin-file ./canonical-schema-pin.json \
+  --oval-schema-root /path/to/oval-v5.12.3 \
   --workers 8 \
   --output /tmp/scapng-go-prototype-current
 ```
@@ -90,8 +95,10 @@ used as normative IDs or titles.
 
 Using the local Q4 `Current` directory, the prototype processed 66 SCAP 1.4
 ZIP packages, 66 Benchmarks, and 9,293 source Rules with eight workers. The
-latest full smoke completed in approximately 20.1 seconds and emitted 17,894
-native documents for 8,881 Rules; 412 Rules remain explicit holds. The dominant
+latest full smoke with the pinned OVAL schema checkout completed in approximately
+8.7 seconds and emitted 17,906 native documents for 8,887 Rules; 406 Rules
+remain explicit holds. Without `--oval-schema-root`, conversion conservatively
+retains six additional source-default holds. The dominant
 holds are unmapped `accesstoken_test`, `sqlext_test`, `wmi_test`, and
 `user_test` families, duplicate source IDs, unsupported Object `var_ref`, and
 source constructs without pinned defaults or mappings. All emitted resources
@@ -130,7 +137,7 @@ but remained `equivalent: false` because OVAL Definitions/Tests/Objects/States
 are not synthesized from native Assessments.
 
 The full 66-package reverse probe produced 66 well-formed and XCCDF-schema-valid
-XML documents, projecting 8,881 of 9,293 source Rules. No package was
+XML documents, projecting 8,887 of 9,293 source Rules. No package was
 equivalent; 27 packages reported held Rule/group omissions, and every package
 reported that OVAL semantic reconstruction is outside this independent probe.
 Reverse XML remains a diagnostic and conformance probe, not a semantic or

@@ -90,18 +90,23 @@ type InventoryReport struct {
 	Records        []Record            `json:"records"`
 }
 type RunReport struct {
-	Format     string           `json:"format"`
-	Tool       string           `json:"tool"`
-	Profile    profile.Identity `json:"profile"`
-	Inputs     []string         `json:"inputs"`
-	Workers    int              `json:"workers"`
-	Packages   int              `json:"packages"`
-	Status     string           `json:"status"`
-	Results    []PackageSummary `json:"results"`
-	DurationMS int64            `json:"duration_ms"`
+	Format           string           `json:"format"`
+	Tool             string           `json:"tool"`
+	Profile          profile.Identity `json:"profile"`
+	OVALSchemaRoot   string           `json:"oval_schema_root,omitempty"`
+	OVALSchemaCommit string           `json:"oval_schema_commit,omitempty"`
+	Inputs           []string         `json:"inputs"`
+	Workers          int              `json:"workers"`
+	Packages         int              `json:"packages"`
+	Status           string           `json:"status"`
+	Results          []PackageSummary `json:"results"`
+	DurationMS       int64            `json:"duration_ms"`
 }
 
-type Options struct{ SourceRoot string }
+type Options struct {
+	SourceRoot     string
+	OVALSchemaRoot string
+}
 
 func Run(paths []string, schema profile.Loaded, out string, workers int) error {
 	return RunWithOptions(paths, schema, out, workers, Options{})
@@ -121,6 +126,14 @@ func RunWithOptions(paths []string, schema profile.Loaded, out string, workers i
 	validator, err := nativevalidate.LoadNative(schema.Root)
 	if err != nil {
 		return fmt.Errorf("load pinned native schemas: %w", err)
+	}
+	var ovalDefaults *source.OVALSchemaDefaults
+	if options.OVALSchemaRoot != "" {
+		loaded, err := source.LoadOVALSchemaDefaults(options.OVALSchemaRoot, schema.Pin.OVALCommit)
+		if err != nil {
+			return fmt.Errorf("load pinned OVAL schema defaults: %w", err)
+		}
+		ovalDefaults = &loaded
 	}
 	start := time.Now()
 	if err := os.MkdirAll(out, 0o755); err != nil {
@@ -156,7 +169,7 @@ func RunWithOptions(paths []string, schema profile.Loaded, out string, workers i
 					benchmarkRecords := make([]Record, 0, len(b.Rules))
 					nativeIDs := map[string]string{}
 					for _, r := range b.Rules {
-						lowered := LowerRule(p, b, r, oval, schema.Mappings)
+						lowered := LowerRuleWithDefaults(p, b, r, oval, schema.Mappings, ovalDefaults)
 						if len(lowered.Documents) > 0 {
 							for _, native := range lowered.Documents {
 								if err := validator.ValidateKind(native.Kind, native.Document); err != nil {
@@ -264,6 +277,10 @@ func RunWithOptions(paths []string, schema profile.Loaded, out string, workers i
 		}
 	}
 	run := RunReport{Format: "scap-ng-tools/schema-first-go-converter/1", Tool: "scapng-go", Profile: schema.Identity, Inputs: paths, Workers: workers, Packages: len(paths), Status: runStatus, Results: summaries, DurationMS: time.Since(start).Milliseconds()}
+	if ovalDefaults != nil {
+		run.OVALSchemaRoot = ovalDefaults.Root
+		run.OVALSchemaCommit = ovalDefaults.GitCommit
+	}
 	if err := writeRun(out, run); err != nil {
 		return err
 	}

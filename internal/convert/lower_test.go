@@ -387,3 +387,17 @@ func TestLowerVariableSourceUsesSchemaTestField(t *testing.T) {
 		t.Fatalf("variable source unexpectedly emitted object=%#v", lowered.Document)
 	}
 }
+
+func TestLowerObjectMaterializesPinnedOVALAttributeDefault(t *testing.T) {
+	pkg, _, _ := rpminfoFixture()
+	mapping := rpminfoMapping()["linux.rpminfo"]
+	mapping.Native.CollectionParameters["include_group"] = profile.Parameter{Type: "boolean", Required: true}
+	variables := &variableLowerer{index: source.IndexOVAL(pkg), mappings: map[string]profile.Mapping{"linux.rpminfo": mapping}, sourceDefaults: &source.OVALSchemaDefaults{UniqueAttributeDefaults: map[string]string{"include_group": "true"}}}
+	object, err := lowerObjectWithResolver(pkg.SourceTree.Children[3], mapping, variables.index, variables)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if object["include_group"] != true {
+		t.Fatalf("object=%#v", object)
+	}
+}

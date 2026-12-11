@@ -24,19 +24,20 @@ type SourceMapping struct {
 }
 
 type NativeMapping struct {
-	SelectorMap                map[string]string    `json:"selector_map"`
-	ObjectSelectorAlternatives [][]string           `json:"object_selector_alternatives"`
-	CollectionParameters       map[string]Parameter `json:"collection_parameters"`
-	StateFieldMap              map[string]string    `json:"state_field_map"`
-	FieldDatatypes             map[string][]string  `json:"field_datatypes"`
-	UsesFileTraversal          bool                 `json:"uses_file_traversal"`
-	TraversalDefinition        string               `json:"traversal_definition"`
-	PostAlignmentReady         bool                 `json:"post_alignment_ready"`
-	TestSource                 *TestSource          `json:"test_source"`
-	SelectorValueCrosswalk     map[string]string    `json:"selector_value_crosswalk"`
-	StateValueCrosswalk        map[string]string    `json:"state_value_crosswalk"`
-	SelectorValueEnums         map[string][]string  `json:"selector_value_enums"`
-	StateValueEnums            map[string][]string  `json:"state_value_enums"`
+	SelectorMap                  map[string]string    `json:"selector_map"`
+	ObjectSelectorAlternatives   [][]string           `json:"object_selector_alternatives"`
+	CollectionParameters         map[string]Parameter `json:"collection_parameters"`
+	CollectionParameterSourceMap map[string]string    `json:"collection_parameter_source_map"`
+	StateFieldMap                map[string]string    `json:"state_field_map"`
+	FieldDatatypes               map[string][]string  `json:"field_datatypes"`
+	UsesFileTraversal            bool                 `json:"uses_file_traversal"`
+	TraversalDefinition          string               `json:"traversal_definition"`
+	PostAlignmentReady           bool                 `json:"post_alignment_ready"`
+	TestSource                   *TestSource          `json:"test_source"`
+	SelectorValueCrosswalk       map[string]string    `json:"selector_value_crosswalk"`
+	StateValueCrosswalk          map[string]string    `json:"state_value_crosswalk"`
+	SelectorValueEnums           map[string][]string  `json:"selector_value_enums"`
+	StateValueEnums              map[string][]string  `json:"state_value_enums"`
 }
 
 type TestSource struct {

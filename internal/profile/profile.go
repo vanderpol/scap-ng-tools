@@ -22,6 +22,7 @@ type Pin struct {
 	SchemaVersion   string             `json:"schema_version"`
 	SchemaFamilySHA string             `json:"schema_family_sha256"`
 	SingleVersion   bool               `json:"single_version"`
+	OVALCommit      string             `json:"oval_commit"`
 	Files           map[string]FilePin `json:"files"`
 }
 
