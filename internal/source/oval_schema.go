@@ -12,10 +12,10 @@ import (
 	"sort"
 )
 
-// OVALSchemaDefaults contains only defaults that are unambiguous across the
-// pinned OVAL schema family. Ambiguous lexical defaults are deliberately not
-// exposed to the converter, preventing a global default from being applied to
-// the wrong source type.
+// OVALSchemaDefaults contains defaults that are unambiguous across the pinned
+// OVAL schema family plus source deprecation annotations. Ambiguous lexical
+// defaults are deliberately not exposed to the converter, preventing a global
+// default from being applied to the wrong source type.
 type OVALSchemaDefaults struct {
 	Root                    string            `json:"root"`
 	GitCommit               string            `json:"git_commit"`
