@@ -1,0 +1,31 @@
+# Schema-first Go full conversion receipt (2026-12-11)
+
+The pinned Q4 `Current` directory was converted with eight workers using the
+canonical SCAP-NG 0.4.1 and OVAL 5.12.3 pins.
+
+- 66 packages / Benchmarks
+- 9,293 source Rules
+- 17,952 native documents for 8,910 Rules
+- 383 Rules held explicitly
+- 0 source-component closure holds
+- 775,286,172 bytes of output
+- 66 per-Benchmark compatibility sidecars
+
+Hold classes remain explicit: 169 deprecated, 113 owner-excluded, 86
+source-invalid, 9 source-binding, and 6 unsupported. All emitted native
+documents passed the pinned local schema gate. The strict conversion gate
+remains intentionally failing while held Rules exist.
+
+The independent reverse probe produced 66/66 well-formed and OpenSCAP
+XCCDF-valid XML documents and projected 8,910/9,293 Rules. It reported no
+semantic equivalence: Rule/check/OVAL metadata, Group/Profile/Value content,
+and held membership are explicitly reported as loss or unsupported surfaces.
+
+The synthetic result-linkage probe emitted 9,293 `notchecked` records, but its
+independent XCCDF validation is a schema hold because the probe does not invent
+a score. See
+`synthetic-results-probe-schema-hold-20261211.*`.
+
+This receipt does not establish RI execution, runtime equivalence, signing, or
+release qualification. Legacy direct and observation conversion logic was not
+used.

@@ -1,0 +1,48 @@
+{
+  "format": "scap-ng-tools/schema-first-go-full-conversion-receipt/2",
+  "tool": "scapng-go",
+  "branch": "codex/schema-first-go-converter-plan-20261211",
+  "converter_commit": "bad9703cb25cca9d2917503e862d5af282690eff",
+  "input_root": "/home/u1239716047117002/Documents/scap-ng-vscode/.external/scap-content-library-q4/Current",
+  "output_root": "/tmp/scapng-go-full-next",
+  "workers": 8,
+  "packages": 66,
+  "benchmarks": 66,
+  "source_rules": 9293,
+  "native_documents": 17952,
+  "rules_with_native_documents": 8910,
+  "held_rules": 383,
+  "source_component_holds": 0,
+  "output_bytes": 775286172,
+  "compatibility_sidecars": 66,
+  "hold_class_counts": {
+    "deprecated-source-construct": 169,
+    "owner-excluded": 113,
+    "source-binding-gap": 9,
+    "source-invalid": 86,
+    "unsupported-source-construct": 6
+  },
+  "canonical_scap_ng_commit": "2d983fcbd7b2367d567ca8ccc689a378d08905e4",
+  "oval_schema_commit": "2f140ee5c5dd1ed9606fcd5afc301f6baeb48706",
+  "schema_validation": "all emitted native documents passed the pinned local schema gate",
+  "strict_gate": "fails closed while 383 source Rules remain held",
+  "runtime_execution": "not_run",
+  "semantic_equivalence": "not_proved",
+  "legacy_direct_or_observation_logic": "not_used",
+  "reverse_probe": {
+    "probe_commit": "bad9703cb25cca9d2917503e862d5af282690eff",
+    "packages": 66,
+    "xml_well_formed": "66/66",
+    "xccdf_schema_valid": "66/66",
+    "source_rules": 9293,
+    "projected_rules": 8910,
+    "equivalence": "none; all packages explicitly non-equivalent or unsupported",
+    "loss_classes": [
+      "Rule metadata",
+      "check content and OVAL semantic reconstruction",
+      "Group metadata and held membership",
+      "Profile controls",
+      "Value content"
+    ]
+  }
+}
