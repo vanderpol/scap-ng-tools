@@ -14,7 +14,18 @@ import (
 // YAML is a presentation/authoring serialization boundary only: it does not
 // add defaults, reorder semantic arrays, or repair schema-invalid values.
 func marshalNativeYAML(value any) ([]byte, error) {
-	data, err := yaml.Marshal(value)
+	// Marshal through JSON first so YAML observes the same json tags and
+	// omitempty behavior as the authoritative native JSON writer. Marshaling
+	// Go structs directly would retain empty fields omitted from JSON.
+	jsonData, err := json.Marshal(value)
+	if err != nil {
+		return nil, err
+	}
+	var jsonValue any
+	if err := json.Unmarshal(jsonData, &jsonValue); err != nil {
+		return nil, err
+	}
+	data, err := yaml.Marshal(jsonValue)
 	if err != nil {
 		return nil, err
 	}

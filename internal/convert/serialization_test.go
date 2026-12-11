@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"reflect"
 	"testing"
+
+	"github.com/vanderpol/scap-ng-tools/internal/source"
 )
 
 func TestNativeYAMLIsDeterministicAndDataEquivalent(t *testing.T) {
@@ -15,6 +17,9 @@ func TestNativeYAMLIsDeterministicAndDataEquivalent(t *testing.T) {
 			"version": 1,
 			"tests":   []any{map[string]any{"id": "test-example", "values": []any{"a", "b"}}},
 		},
+		// This struct has json omitempty fields. YAML must not marshal it
+		// directly or it will diverge from the authoritative JSON model.
+		"benchmark": map[string]any{"statuses": []source.Status{{Value: "draft", Attributes: []source.Attribute{{Name: "role", Value: "source"}}}}},
 	}
 	first, err := marshalNativeYAML(document)
 	if err != nil {
