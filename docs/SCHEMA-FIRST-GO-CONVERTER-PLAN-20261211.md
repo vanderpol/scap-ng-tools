@@ -566,14 +566,16 @@ source/mapping decisions:
   default does not authorize inventing a missing XML element.
 - `include_group` has an OVAL XSD default of `true`, but the current canonical
   `windows.sid`/`windows.sid_sid` mappings expose it as a required native
-  collection parameter without a machine-readable materialized default. This
-  is a schema/mapping contract gap, not a converter permission to guess.
+  collection parameter without a machine-readable materialized default. The
+  converter now materializes this only when the exact pinned OVAL schema
+  checkout is supplied; without that contract it remains an explicit hold.
 - Duplicate OVAL IDs and Tests with no `object_ref` remain source-admission
   holds.
 
-The next source-default increment should consume a pinned OVAL schema/default
-contract explicitly; it must not parse mapping prose or add benchmark-specific
-Go defaults.
+The source-default increment is implemented in PR #149: it consumes only
+unambiguous defaults from the exact pinned OVAL schema checkout and records the
+checkout commit in `run.json`. It does not parse mapping prose or add
+benchmark-specific Go defaults.
 
 ## Completion claims
 

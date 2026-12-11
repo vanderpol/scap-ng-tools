@@ -129,6 +129,9 @@ func RunWithOptions(paths []string, schema profile.Loaded, out string, workers i
 	}
 	var ovalDefaults *source.OVALSchemaDefaults
 	if options.OVALSchemaRoot != "" {
+		if schema.Pin.OVALCommit == "" {
+			return fmt.Errorf("profile pin has no OVAL commit for --oval-schema-root")
+		}
 		loaded, err := source.LoadOVALSchemaDefaults(options.OVALSchemaRoot, schema.Pin.OVALCommit)
 		if err != nil {
 			return fmt.Errorf("load pinned OVAL schema defaults: %w", err)
