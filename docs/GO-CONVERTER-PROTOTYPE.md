@@ -76,7 +76,7 @@ used as normative IDs or titles.
 
 Using the local Q4 `Current` directory, the prototype processed 66 SCAP 1.4
 ZIP packages, 66 Benchmarks, and 9,293 source Rules with eight workers. The
-observed conversion/inventory stage was approximately 2.9 seconds on the
+observed conversion/inventory stage was approximately 2.1 seconds on the
 current host and produced approximately 285 MB of complete sidecar metadata.
 This is a smoke measurement, not a qualification or performance claim; native
 lowering and normalization are not yet included. The artifact size is now an
