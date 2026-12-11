@@ -29,3 +29,5 @@ a score. See
 This receipt does not establish RI execution, runtime equivalence, signing, or
 release qualification. Legacy direct and observation conversion logic was not
 used.
+
+The current converter was rerun with eight and one worker. All **18,084/18,084** non-`run.json` files matched SHA-256, with no missing or extra files; both runs processed 9,293 Rules, emitted 17,952 native documents, and held 383 Rules.

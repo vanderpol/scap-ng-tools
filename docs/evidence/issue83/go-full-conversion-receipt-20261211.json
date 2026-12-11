@@ -44,5 +44,16 @@
       "Profile controls",
       "Value content"
     ]
+  },
+  "deterministic_worker_comparison": {
+    "workers": [
+      8,
+      1
+    ],
+    "compared_files_excluding_run_json": 18084,
+    "identical_sha256": true,
+    "missing_files": 0,
+    "extra_files": 0,
+    "source_rule_and_native_counts_match": true
   }
 }
