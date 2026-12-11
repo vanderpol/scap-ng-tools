@@ -92,3 +92,31 @@ func TestParsePathWithSourcesResolvesReferencedExternalComponent(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestParsePathWithSourcesRecognizesEmbeddedDataStreamComponent(t *testing.T) {
+	dir := t.TempDir()
+	primary := `<?xml version="1.0"?>
+<data-stream-collection xmlns="http://scap.nist.gov/schema/scap/source/1.2">
+  <data-stream id="stream">
+    <component-ref id="cref" xlink:href="#scap_comp_example-oval.xml" xmlns:xlink="http://www.w3.org/1999/xlink"/>
+  </data-stream>
+  <component id="scap_comp_example-oval.xml">
+    <oval_definitions xmlns="http://oval.mitre.org/XMLSchema/oval-definitions-5"><definitions><definition id="oval:example:def:1"><criteria/></definition></definitions></oval_definitions>
+  </component>
+  <Benchmark xmlns="http://checklists.nist.gov/xccdf/1.2" id="xccdf.example.benchmark"><title>Example</title><Rule id="xccdf.example.rule"><title>Rule</title><check system="http://oval.mitre.org"><check-content-ref href="example-oval.xml" name="oval:example:def:1"/></check></Rule></Benchmark>
+</data-stream-collection>`
+	path := filepath.Join(dir, "stream.xml")
+	if err := os.WriteFile(path, []byte(primary), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	pkg, err := ParsePath(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(pkg.SourceComponents) != 1 || !pkg.SourceComponents[0].Present || !pkg.SourceComponents[0].Embedded {
+		t.Fatalf("components=%#v", pkg.SourceComponents)
+	}
+	if _, err := IndexOVAL(pkg).Definition("oval:example:def:1"); err != nil {
+		t.Fatal(err)
+	}
+}

@@ -435,6 +435,31 @@ func parseRawNode(data []byte) (*Node, []SourceEntity, DocumentInfo, error) {
 	return root, entities, document, nil
 }
 
+// embeddedComponentID returns the ID of a component embedded in the primary
+// data stream whose source filename corresponds to href.  The source format
+// does not require component IDs to equal filenames, so matching is limited
+// to component entities and a suffix match; no arbitrary source entity is
+// treated as the requested component.
+func embeddedComponentID(p Package, href string) string {
+	href = strings.TrimSpace(href)
+	if i := strings.IndexByte(href, '#'); i >= 0 {
+		href = href[i+1:]
+	}
+	href = filepath.Base(href)
+	if href == "" || href == "." {
+		return ""
+	}
+	for _, entity := range p.SourceEntities {
+		if entity.XMLName != "component" {
+			continue
+		}
+		if entity.ID == href || strings.HasSuffix(entity.ID, href) {
+			return entity.ID
+		}
+	}
+	return ""
+}
+
 func loadReferencedComponents(p Package, sourceRoot string, zipMembers map[string][]byte) (Package, error) {
 	if p.SourceTree == nil {
 		return p, nil
@@ -465,6 +490,19 @@ func loadReferencedComponents(p Package, sourceRoot string, zipMembers map[strin
 					data, _ = os.ReadFile(path)
 				}
 				if data == nil {
+					// A SCAP data stream commonly embeds the referenced OVAL,
+					// OCIL, CPE, and XCCDF components in the same XML document.
+					// The check-content-ref href is then a filename while the
+					// embedded component is addressed by an ID with a producer
+					// specific prefix (often "..._comp_").  Do not report an
+					// embedded component as missing merely because it is not a
+					// separate filesystem member.
+					if componentID := embeddedComponentID(p, href); componentID != "" {
+						p.SourceComponents = append(p.SourceComponents, SourceComponent{
+							Path: href, Present: true, Embedded: true, XMLName: "component",
+						})
+						continue
+					}
 					p.SourceComponents = append(p.SourceComponents, SourceComponent{Path: href, Present: false})
 					continue
 				}

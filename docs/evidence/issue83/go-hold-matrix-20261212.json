@@ -1,69 +1,10 @@
 {
   "format": "scap-ng-tools/schema-first-go-converter/hold-matrix/1",
-  "input_root": "/tmp/scapng-go-prototype-full-provenance-20261211",
+  "input_root": "/tmp/scapng-go-prototype-full-20261212",
   "mapping_capabilities": 86,
   "qualification": "audit matrix only; no support, semantic equivalence, or runtime proof inferred",
-  "records": 406,
+  "records": 400,
   "records_detail": [
-    {
-      "hold_class": "schema-mapping-gap",
-      "mapping_candidates": [
-        "independent.textfilecontent"
-      ],
-      "reason": "OVAL Object field \"filepath\": OVAL Object field \"path\": windows.registry has no pinned default traversal for recurse=\"symlinks and directories\"",
-      "source_benchmark_id": "xccdf_mil.disa.stig_benchmark_MOZ_Firefox_STIG_Windows",
-      "source_check_ids": [
-        "ocil:navy.navwar.niwcatlantic.scc.firefox.windows:questionnaire:1101",
-        "oval:navy.navwar.niwcatlantic.scc.firefox.windows:def:251550"
-      ],
-      "source_definition_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.firefox.windows:def:251550"
-      ],
-      "source_object_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.firefox.windows:obj:25155001"
-      ],
-      "source_rule_id": "xccdf_mil.disa.stig_rule_SV-251550r961194_rule",
-      "source_state_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.firefox.windows:ste:25155001"
-      ],
-      "source_test_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.firefox.windows:tst:25155001"
-      ],
-      "source_test_names": [
-        "textfilecontent54_test"
-      ],
-      "source_variable_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.firefox.windows:var:25155001",
-        "oval:navy.navwar.niwcatlantic.scc.firefox.windows:var:25155002"
-      ]
-    },
-    {
-      "hold_class": "schema-mapping-gap",
-      "mapping_candidates": [
-        "windows.registry"
-      ],
-      "reason": "windows.registry has no pinned default traversal for recurse=\"symlinks and directories\"",
-      "source_benchmark_id": "xccdf_mil.disa.stig_benchmark_MS_Dot_Net_Framework",
-      "source_check_ids": [
-        "ocil:navy.navwar.niwcatlantic.scc.dotnet:questionnaire:101",
-        "oval:mil.disa.fso.dotnet:def:2"
-      ],
-      "source_definition_ids": [
-        "oval:mil.disa.fso.dotnet:def:2"
-      ],
-      "source_object_ids": [
-        "oval:mil.disa.fso.dotnet:obj:200"
-      ],
-      "source_rule_id": "xccdf_mil.disa.fso_rule_SV-225223r961038_rule",
-      "source_state_ids": [],
-      "source_test_ids": [
-        "oval:mil.disa.fso.dotnet:tst:200"
-      ],
-      "source_test_names": [
-        "registry_test"
-      ],
-      "source_variable_ids": []
-    },
     {
       "hold_class": "deprecated-source-construct",
       "mapping_candidates": [
@@ -1261,53 +1202,6 @@
       "source_variable_ids": []
     },
     {
-      "hold_class": "schema-mapping-gap",
-      "mapping_candidates": [
-        "windows.registry",
-        "windows.wmi.query"
-      ],
-      "reason": "windows.registry has no pinned default traversal for recurse=\"symlinks and directories\"",
-      "source_benchmark_id": "xccdf_mil.disa.stig_benchmark_MS_Windows_10_STIG",
-      "source_check_ids": [
-        "ocil:navy.navwar.niwcatlantic.scc.windows10:questionnaire:50701",
-        "oval:mil.disa.stig.windows10:def:256894"
-      ],
-      "source_definition_ids": [
-        "oval:mil.disa.stig.defs:def:256893",
-        "oval:mil.disa.stig.windows10:def:256894"
-      ],
-      "source_object_ids": [
-        "oval:mil.disa.stig.edge:obj:100",
-        "oval:mil.disa.stig.edge:obj:101",
-        "oval:mil.disa.stig.edge:obj:102",
-        "oval:mil.disa.stig.edge:obj:103",
-        "oval:mil.disa.stig.win:obj:20000017",
-        "oval:mil.disa.stig.win:obj:25689300",
-        "oval:mil.disa.stig.win:obj:25689301"
-      ],
-      "source_rule_id": "xccdf_mil.disa.stig_rule_SV-256894r958552_rule",
-      "source_state_ids": [
-        "oval:mil.disa.stig.edge:ste:100",
-        "oval:mil.disa.stig.win:ste:20000000",
-        "oval:mil.disa.stig.win:ste:20000001",
-        "oval:mil.disa.stig.win:ste:20000002",
-        "oval:mil.disa.stig.win:ste:20000018",
-        "oval:mil.disa.stig.win:ste:20000020"
-      ],
-      "source_test_ids": [
-        "oval:mil.disa.stig.edge:tst:100",
-        "oval:mil.disa.stig.edge:tst:101",
-        "oval:mil.disa.stig.win:tst:22070601",
-        "oval:mil.disa.stig.win:tst:25689300",
-        "oval:mil.disa.stig.win:tst:25689301"
-      ],
-      "source_test_names": [
-        "registry_test",
-        "wmi57_test"
-      ],
-      "source_variable_ids": []
-    },
-    {
       "hold_class": "deprecated-source-construct",
       "mapping_candidates": [
         "independent.shellcommand",
@@ -1769,53 +1663,6 @@
         "registry_test",
         "shellcommand_test",
         "user_test"
-      ],
-      "source_variable_ids": []
-    },
-    {
-      "hold_class": "schema-mapping-gap",
-      "mapping_candidates": [
-        "windows.registry",
-        "windows.wmi.query"
-      ],
-      "reason": "windows.registry has no pinned default traversal for recurse=\"symlinks and directories\"",
-      "source_benchmark_id": "xccdf_mil.disa.stig_benchmark_Microsoft_Windows_11_STIG",
-      "source_check_ids": [
-        "ocil:navy.navwar.niwcatlantic.scc.windows11:questionnaire:48701",
-        "oval:mil.disa.stig.windows11:def:256893"
-      ],
-      "source_definition_ids": [
-        "oval:mil.disa.stig.defs:def:256893",
-        "oval:mil.disa.stig.windows11:def:256893"
-      ],
-      "source_object_ids": [
-        "oval:mil.disa.stig.edge:obj:100",
-        "oval:mil.disa.stig.edge:obj:101",
-        "oval:mil.disa.stig.edge:obj:102",
-        "oval:mil.disa.stig.edge:obj:103",
-        "oval:mil.disa.stig.win:obj:20000017",
-        "oval:mil.disa.stig.win:obj:25689300",
-        "oval:mil.disa.stig.win:obj:25689301"
-      ],
-      "source_rule_id": "xccdf_mil.disa.stig_rule_SV-256893r958552_rule",
-      "source_state_ids": [
-        "oval:mil.disa.stig.edge:ste:100",
-        "oval:mil.disa.stig.win:ste:20000000",
-        "oval:mil.disa.stig.win:ste:20000001",
-        "oval:mil.disa.stig.win:ste:20000002",
-        "oval:mil.disa.stig.win:ste:20000018",
-        "oval:mil.disa.stig.win:ste:20000020"
-      ],
-      "source_test_ids": [
-        "oval:mil.disa.stig.edge:tst:100",
-        "oval:mil.disa.stig.edge:tst:101",
-        "oval:mil.disa.stig.win:tst:22070601",
-        "oval:mil.disa.stig.win:tst:25689300",
-        "oval:mil.disa.stig.win:tst:25689301"
-      ],
-      "source_test_names": [
-        "registry_test",
-        "wmi57_test"
       ],
       "source_variable_ids": []
     },
@@ -11265,37 +11112,6 @@
       ]
     },
     {
-      "hold_class": "schema-mapping-gap",
-      "mapping_candidates": [
-        "windows.registry"
-      ],
-      "reason": "windows.registry has no pinned default traversal for recurse=\"symlinks and directories\"",
-      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Instance_STIG",
-      "source_check_ids": [
-        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:12501",
-        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:214026"
-      ],
-      "source_definition_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:214026"
-      ],
-      "source_object_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:obj:21402601",
-        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:obj:21402602"
-      ],
-      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-214026r961863_rule",
-      "source_state_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:ste:21402601"
-      ],
-      "source_test_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:21402601",
-        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:21402602"
-      ],
-      "source_test_names": [
-        "registry_test"
-      ],
-      "source_variable_ids": []
-    },
-    {
       "hold_class": "owner-excluded",
       "mapping_candidates": [],
       "reason": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
@@ -13593,37 +13409,6 @@
       ]
     },
     {
-      "hold_class": "schema-mapping-gap",
-      "mapping_candidates": [
-        "windows.registry"
-      ],
-      "reason": "windows.registry has no pinned default traversal for recurse=\"symlinks and directories\"",
-      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Instance_STIG",
-      "source_check_ids": [
-        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:13701",
-        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271389"
-      ],
-      "source_definition_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271389"
-      ],
-      "source_object_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:obj:27138901",
-        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:obj:27138902"
-      ],
-      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271389r1109133_rule",
-      "source_state_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:ste:27138901"
-      ],
-      "source_test_ids": [
-        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27138901",
-        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27138902"
-      ],
-      "source_test_names": [
-        "registry_test"
-      ],
-      "source_variable_ids": []
-    },
-    {
       "hold_class": "owner-excluded",
       "mapping_candidates": [],
       "reason": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
@@ -13896,7 +13681,7 @@
     "by_hold_class": {
       "deprecated-source-construct": 169,
       "owner-excluded": 113,
-      "schema-mapping-gap": 27,
+      "schema-mapping-gap": 21,
       "source-binding-gap": 9,
       "source-invalid": 82,
       "unsupported-source-construct": 6
@@ -13909,7 +13694,6 @@
       "OVAL Object field \"command\": required collection parameter \"command\" has no source value or materialized default": 7,
       "OVAL Object field \"filepath\": OVAL Object field \"command\": required collection parameter \"command\" has no source value or materialized default": 2,
       "OVAL Object field \"filepath\": OVAL Object field \"path\": no pinned capability mapping for OVAL Object \"wmi_object\"": 2,
-      "OVAL Object field \"filepath\": OVAL Object field \"path\": windows.registry has no pinned default traversal for recurse=\"symlinks and directories\"": 1,
       "OVAL Object field \"filepath\": OVAL State field \"path\": no pinned capability mapping for OVAL Object \"wmi_object\"": 2,
       "OVAL Object field \"filepath\": required collection parameter \"command\" has no source value or materialized default": 3,
       "OVAL Object field \"key\": OVAL object_component record_field \"data\" is not represented by the native values expression": 2,
@@ -13968,8 +13752,7 @@
       "source ID \"oval:mil.disa.stig.solaris11:obj:101\" is duplicated": 20,
       "source ID \"oval:mil.disa.stig.solaris11:tst:101\" is duplicated": 1,
       "source ID \"oval:mil.disa.stig.win:obj:10000001\" is duplicated": 1,
-      "source ID \"oval:mil.disa.stig.windows10:def:1\" is duplicated": 1,
-      "windows.registry has no pinned default traversal for recurse=\"symlinks and directories\"": 5
+      "source ID \"oval:mil.disa.stig.windows10:def:1\" is duplicated": 1
     },
     "by_source_test": {
       "accesstoken_test": 127,
@@ -13979,19 +13762,19 @@
       "file_test": 35,
       "fileeffectiverights53_test": 1,
       "passwordpolicy_test": 4,
-      "registry_test": 28,
+      "registry_test": 23,
       "rpmverifyfile_test": 2,
       "service_test": 2,
       "shellcommand_test": 77,
       "sid_test": 2,
       "smf_test": 13,
       "sqlext_test": 122,
-      "textfilecontent54_test": 29,
+      "textfilecontent54_test": 28,
       "uname_test": 21,
       "unknown_test": 48,
       "user_test": 10,
       "variable_test": 10,
-      "wmi57_test": 30,
+      "wmi57_test": 28,
       "wmi_test": 23,
       "xmlfilecontent_test": 5
     },

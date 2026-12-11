@@ -114,9 +114,10 @@ used as normative IDs or titles.
 Using the local Q4 `Current` directory, the prototype processed 66 SCAP 1.4
 ZIP packages, 66 Benchmarks, and 9,293 source Rules with eight workers. The
 latest full smoke with the pinned OVAL schema checkout completed in approximately
-10.9 seconds and emitted 17,918 native documents for 8,893 Rules; 400 Rules
-remain explicit holds. The current signed ZIP set also has 164 unavailable
-referenced XML components, which are separate source-closure holds. Without
+20 seconds and emitted 17,918 native documents for 8,893 Rules; 400 Rules
+remain explicit holds. Embedded SCAP data-stream components are now recognized
+as present rather than incorrectly reported as unavailable external files, so
+this run has zero source-component holds. Without
 `--oval-schema-root`, conversion conservatively retains six additional
 source-default holds. The hard-hold inventory is now
 classified as 169 formally deprecated source constructs (`accesstoken_test`,
@@ -191,9 +192,10 @@ but remained `equivalent: false` because OVAL Definitions/Tests/Objects/States
 are not synthesized from native Assessments.
 
 The full 66-package reverse probe produced 66 well-formed and XCCDF-schema-valid
-XML documents, projecting 8,893 of 9,293 source Rules. All packages are now
-marked `unsupported` when their referenced external XML components are absent;
-held Rules/groups and the other noninvertible surfaces are reported separately.
+XML documents, projecting 8,893 of 9,293 source Rules. No package has a missing-component issue in this run; held Rules/groups and
+the other noninvertible surfaces are reported separately. All 66 packages are
+still `equivalent: false` because the reverse probe intentionally does not
+reconstruct the complete native-to-OVAL semantics.
 The report identifies missing source components, omitted Rule metadata, check
 content, Group metadata, Profile controls, Value content, and the intentionally
 absent OVAL semantic reconstruction. Reverse XML remains a diagnostic and

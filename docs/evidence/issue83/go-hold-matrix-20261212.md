@@ -2,7 +2,7 @@
 
 This is an audit matrix generated from converter provenance records. It does not promote mapping candidates into support.
 
-- Records: **406**
+- Records: **400**
 - Schema-owned capabilities inspected: **86**
 - Records without source Test names: **0**
 - Records without mapping candidates: **219**
@@ -13,7 +13,7 @@ This is an audit matrix generated from converter provenance records. It does not
 |---|---:|
 | `deprecated-source-construct` | 169 |
 | `owner-excluded` | 113 |
-| `schema-mapping-gap` | 27 |
+| `schema-mapping-gap` | 21 |
 | `source-binding-gap` | 9 |
 | `source-invalid` | 82 |
 | `unsupported-source-construct` | 6 |
@@ -27,9 +27,9 @@ This is an audit matrix generated from converter provenance records. It does not
 | `shellcommand_test` | 77 |
 | `unknown_test` | 48 |
 | `file_test` | 35 |
-| `wmi57_test` | 30 |
-| `textfilecontent54_test` | 29 |
-| `registry_test` | 28 |
+| `textfilecontent54_test` | 28 |
+| `wmi57_test` | 28 |
+| `registry_test` | 23 |
 | `wmi_test` | 23 |
 | `uname_test` | 21 |
 | `smf_test` | 13 |

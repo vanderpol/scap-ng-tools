@@ -128,10 +128,11 @@ type EntityLink struct {
 }
 
 type SourceComponent struct {
-	Path    string `json:"path"`
-	SHA256  string `json:"sha256"`
-	Present bool   `json:"present"`
-	XMLName string `json:"xml_name,omitempty"`
+	Path     string `json:"path"`
+	SHA256   string `json:"sha256"`
+	Present  bool   `json:"present"`
+	Embedded bool   `json:"embedded,omitempty"`
+	XMLName  string `json:"xml_name,omitempty"`
 }
 
 type Package struct {
