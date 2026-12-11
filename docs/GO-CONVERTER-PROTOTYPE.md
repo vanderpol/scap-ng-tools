@@ -131,5 +131,9 @@ not an equivalence claim. The latest reverse report is well-formed XML with
 held, Group membership is not reconstructed, Profile selections are partial,
 OVAL Definitions/Tests/Objects/States are not synthesized, and only
 well-formedness (not authoritative XCCDF XSD/Schematron validity) was checked.
-Reverse XML must be rerun after external component resolution and the remaining
-mapped capability families are covered.
+The full 66-package reverse probe produced 66 well-formed XML documents and
+projected 7,356 of 9,293 source Rules. No package was equivalent: the report
+contains 50 source-Rule omissions, 66 Group-membership/profile/OVAL
+reconstruction holds, seven Value-content omissions, and 66 explicit XCCDF
+XSD/Schematron-validation holds. Reverse XML remains a diagnostic probe, not a
+release or semantic-equivalence gate.
