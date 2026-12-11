@@ -707,3 +707,27 @@ authoritative replacement.
 
 No 0.5.0 language or canonical mapping metadata change is included in this
 checkpoint.
+
+## Studio integration surfaces — import, bundle, and signing
+
+The first standalone integration surfaces are now implemented without changing
+SCAP-NG 0.4.1 language semantics:
+
+- `cmd/scapng-import-xccdf` admits one native XCCDF 1.2 Benchmark XML and uses
+the shared schema-first lowering boundary. Manual STIG checks remain manual
+Assessments; referenced executable source is optional and explicit.
+- `cmd/scapng-bundle` creates a deterministic `.scapng` archive with sorted
+member hashes and a profile-bound `bundle-manifest.json`.
+- `cmd/scapng-sign` and `cmd/scapng-verify` operate on detached signatures.
+Software certificates and PKCS#11 smart-card keys use the Go `crypto.Signer`
+boundary; PINs are read from an environment variable and never enter the
+bundle or signature envelope. Verification explicitly separates mathematical
+signature validation from trust-root validation; CGO-free builds retain
+software signing and fail explicitly for PKCS#11 requests.
+
+These commands are packaging and integration boundaries, not runtime
+qualification. PKCS#11 middleware, certificate trust roots, Windows smart-card
+providers, and RI execution require target-environment qualification. Assessment
+Studio should invoke the commands as separate stages and preserve each receipt
+and hold independently. Bundling preserves provenance, including source paths
+when emitted by the converter; it is not a privacy-redaction operation.

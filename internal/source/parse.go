@@ -174,7 +174,7 @@ func parseXML(path string, data []byte, sum [32]byte, name string) (Package, err
 					currentValue = &Value{ID: attr(t.Attr, "id"), Version: attr(t.Attr, "version"), Type: attr(t.Attr, "type")}
 				}
 			case "title":
-				currentText = &Text{Language: attr(t.Attr, "xml:lang")}
+				currentText = &Text{Language: attr(t.Attr, "lang")}
 				if e.parent != nil {
 					currentTextTarget = e.parent.name
 				} else {
