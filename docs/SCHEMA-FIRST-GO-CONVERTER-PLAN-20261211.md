@@ -564,6 +564,10 @@ source/mapping decisions:
   have different source contracts, so they remain explicit
   `deprecated-source-construct` holds rather than being guessed into a native
   capability.
+- The `linux.rpmverifyfile` `nomd5` behavior is explicitly marked as a
+  migration error/deprecated in the pinned mapping; it remains a
+  `deprecated-source-construct` hold rather than being guessed into
+  `skip_file_digest`.
 - Missing `shell` values in `shellcommand_object` are source-invalid for the
   pinned OVAL schema: the element is `minOccurs=1`; prose describing a bash
   default does not authorize inventing a missing XML element.

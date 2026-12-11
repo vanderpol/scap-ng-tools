@@ -315,7 +315,9 @@ func holdClass(status, reason string) string {
 		strings.Contains(reason, "wmi_test") ||
 		strings.Contains(reason, "wmi_object") ||
 		strings.Contains(reason, "wmi_state") ||
-		strings.Contains(reason, "user_test") {
+		strings.Contains(reason, "user_test") ||
+		strings.Contains(reason, "nomd5") ||
+		strings.Contains(reason, "md5_differs") {
 		return "deprecated-source-construct"
 	}
 	if strings.Contains(reason, "native schema validation failed") {

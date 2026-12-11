@@ -45,6 +45,7 @@ func TestHoldClassIsConservativeAndExplicit(t *testing.T) {
 		"no pinned capability mapping for OVAL Test \"accesstoken_test\"": "deprecated-source-construct",
 		"no pinned capability mapping for OVAL Test \"wmi_test\"":         "deprecated-source-construct",
 		"no pinned capability mapping for OVAL Test \"user_test\"":        "deprecated-source-construct",
+		"linux.rpmverifyfile behavior \"nomd5\" is absent":                "deprecated-source-construct",
 		"source ID is duplicated":                                         "source-invalid",
 		"OVAL Test has no object_ref":                                     "source-invalid",
 		"OVAL variable Object has no var_ref":                             "source-invalid",

@@ -103,9 +103,9 @@ latest full smoke with the pinned OVAL schema checkout completed in approximatel
 8.7 seconds and emitted 17,906 native documents for 8,887 Rules; 406 Rules
 remain explicit holds. Without `--oval-schema-root`, conversion conservatively
 retains six additional source-default holds. The hard-hold inventory is now
-classified as 167 formally deprecated source constructs (`accesstoken_test`,
+classified as 169 formally deprecated source constructs (`accesstoken_test`,
 legacy `wmi_test`/`wmi_object`, and `user_test`), 113 owner-excluded
-`sqlext_test` Rules, 82 source-invalid Rules, 29 schema-mapping gaps, 9
+`sqlext_test` Rules, 82 source-invalid Rules, 27 schema-mapping gaps, 9
 source-binding gaps, and 6 unsupported source constructs. All emitted resources
 that reached the writer passed the local native schema gate; held Rules are
 never passed as executable native output. This is a smoke measurement, not a
