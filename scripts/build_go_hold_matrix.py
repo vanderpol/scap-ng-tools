@@ -97,6 +97,13 @@ def build(input_root: Path, schema_root: Path) -> dict[str, Any]:
     by_class = Counter(row["hold_class"] for row in rows)
     by_reason = Counter(row["reason"] for row in rows)
     by_test = Counter(name for row in rows for name in row["source_test_names"])
+    detail_keys = (
+        "source_benchmark_id", "source_rule_id", "hold_class", "reason",
+        "source_check_ids", "source_definition_ids", "source_test_ids",
+        "source_test_names", "source_object_ids", "source_state_ids",
+        "source_variable_ids", "mapping_candidates",
+    )
+    compact_rows = [{key: row.get(key) for key in detail_keys} for row in rows]
     return {
         "format": "scap-ng-tools/schema-first-go-converter/hold-matrix/1",
         "input_root": str(input_root),
@@ -111,7 +118,7 @@ def build(input_root: Path, schema_root: Path) -> dict[str, Any]:
             "records_without_mapping_candidate": sum(not row["mapping_candidates"] for row in rows),
         },
         "qualification": "audit matrix only; no support, semantic equivalence, or runtime proof inferred",
-        "records_detail": rows,
+        "records_detail": compact_rows,
     }
 
 
