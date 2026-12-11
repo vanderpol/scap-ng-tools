@@ -106,6 +106,7 @@ type RunReport struct {
 type Options struct {
 	SourceRoot     string
 	OVALSchemaRoot string
+	Strict         bool
 }
 
 func Run(paths []string, schema profile.Loaded, out string, workers int) error {
@@ -259,6 +260,11 @@ func RunWithOptions(paths []string, schema profile.Loaded, out string, workers i
 				result := Result{SourcePath: p.SourcePath, SourceSHA256: p.SourceSHA256, Status: status, Reason: reason, Benchmarks: p.Benchmarks, Records: recs, Sidecars: sidecars, NativeDocuments: nativeDocuments, DurationMS: time.Since(t).Milliseconds()}
 				summaries[i] = summarize(result)
 				writeErrors[i] = writePackage(out, i, result)
+				if options.Strict && writeErrors[i] == nil {
+					if held := countHeldRecords(result.Records); held > 0 {
+						writeErrors[i] = fmt.Errorf("strict conversion gate: %d source Rules remain held for %s", held, paths[i])
+					}
+				}
 			}
 		}()
 	}
@@ -289,6 +295,16 @@ func RunWithOptions(paths []string, schema profile.Loaded, out string, workers i
 	}
 	return nil
 }
+func countHeldRecords(records []Record) int {
+	count := 0
+	for _, record := range records {
+		if record.Status == "held" {
+			count++
+		}
+	}
+	return count
+}
+
 func entityLinks(p source.Package, b source.Benchmark) []source.EntityLink {
 	links := make([]source.EntityLink, 0, len(p.SourceEntities)+len(b.Rules)+len(b.Groups)+len(b.Profiles)+len(b.Values))
 	seen := map[string]bool{}

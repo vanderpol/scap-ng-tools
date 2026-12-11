@@ -575,7 +575,9 @@ source/mapping decisions:
 The source-default increment is implemented in PR #149: it consumes only
 unambiguous defaults from the exact pinned OVAL schema checkout and records the
 checkout commit in `run.json`. It does not parse mapping prose or add
-benchmark-specific Go defaults.
+benchmark-specific Go defaults. The CLI `--strict` gate exits nonzero whenever
+any source Rule remains held, preventing diagnostic partial output from entering
+release/package workflows.
 
 ## Completion claims
 

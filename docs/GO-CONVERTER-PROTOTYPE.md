@@ -34,7 +34,9 @@ a complete conversion or native-content release.
 - the pinned source ZIP/XML input on disk.
 
 The command refuses a schema directory whose pinned files or Git commit do not
-match `canonical-schema-pin.json`.
+match `canonical-schema-pin.json`. Add `--strict` for a fail-closed conversion
+gate: it writes diagnostic output but exits nonzero if any source Rule remains
+held, so partial output cannot be mistaken for a releasable content tree.
 
 ## Run one source package
 

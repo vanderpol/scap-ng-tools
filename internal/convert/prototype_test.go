@@ -31,3 +31,10 @@ func TestEntityKindRecognizesOVALFamilies(t *testing.T) {
 		}
 	}
 }
+
+func TestCountHeldRecordsIsAnExplicitStrictGate(t *testing.T) {
+	records := []Record{{Status: "converted_with_hold"}, {Status: "held"}, {Status: "held"}}
+	if got := countHeldRecords(records); got != 2 {
+		t.Fatalf("held=%d", got)
+	}
+}
