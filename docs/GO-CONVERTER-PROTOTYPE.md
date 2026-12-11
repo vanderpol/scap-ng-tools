@@ -259,7 +259,8 @@ The Oracle vertical slice validated 758/758 native documents with zero byte
 changes; a second read-only pass over the normalized output also validated
 758/758 with zero changes. This demonstrates idempotent canonical JSON
 serialization for the tested native documents, not semantic equivalence or RI
-execution.
+execution. The machine-readable receipt is
+`docs/evidence/issue83/normalizer-probe-20261211.*`.
 
 ## Historical differential probe
 
