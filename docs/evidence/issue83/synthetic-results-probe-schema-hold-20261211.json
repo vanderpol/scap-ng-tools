@@ -1,0 +1,21 @@
+{
+  "format": "scap-ng-tools/synthetic-xccdf-results-probe-receipt/2",
+  "probe_commit": "bab3af85dc0ac31c462c66011fe11f5a94700626",
+  "input": "/tmp/scapng-go-full-next",
+  "output": "/tmp/scapng-go-results-full-next2",
+  "validator": "/usr/bin/oscap",
+  "packages": 66,
+  "source_rules": 9293,
+  "synthetic_rule_results": 9293,
+  "rules_without_native_mapping": 383,
+  "result_status": "notchecked",
+  "structural_validation": "66/66 passed structural notchecked-only validation",
+  "nested_testresult_validation": "invalid for 66/66",
+  "standalone_testresult_validation": "invalid for 66/66",
+  "schema_diagnostic": "XCCDF TestResult requires at least one score or rule-result according to the validator; the synthetic probe emits rule-result records but deliberately does not fabricate a score for notchecked data.",
+  "probe_status": "synthetic_notchecked_probe_with_schema_hold",
+  "runtime_execution": "not_run",
+  "compliance_evidence": "not_generated",
+  "source_linkage": "sidecar-only",
+  "qualification": "synthetic backward-compatibility linkage probe; RI result generation must supply a semantically justified score or an approved result contract before XCCDF export can be qualified"
+}

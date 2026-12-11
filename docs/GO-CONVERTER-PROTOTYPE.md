@@ -198,9 +198,14 @@ go run ./cmd/scapng-results-probe \
   --xccdf-validator /usr/bin/oscap
 ```
 
-It emits only `notchecked` results and records missing native mappings. This is
-not an RI exporter or compliance result generator; its receipt is
-`docs/evidence/issue83/synthetic-results-probe-20261213.*`.
+It emits only `notchecked` results and records missing native mappings. When
+OpenSCAP validates the generated XML, the probe reports the actual XCCDF
+`TestResult` schema hold (the required score/result surface) instead of
+misclassifying it as a validator limitation or fabricating a score. This is
+not an RI exporter or compliance result generator; the latest receipt is
+`docs/evidence/issue83/synthetic-results-probe-schema-hold-20261211.*` and the
+earlier 20261213 receipt remains historical evidence for the prior probe
+behavior.
 
 The independent reverse probe is now runnable against any output tree:
 
