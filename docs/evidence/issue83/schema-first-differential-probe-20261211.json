@@ -31,5 +31,16 @@
       "Group metadata",
       "Profile controls"
     ]
+  },
+  "determinism": {
+    "worker_runs": [
+      1,
+      4
+    ],
+    "compared_files_excluding_run_json": 760,
+    "matching_sha256": 760,
+    "different_sha256": 0,
+    "missing_files": 0,
+    "extra_files": 0
   }
 }

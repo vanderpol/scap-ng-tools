@@ -21,7 +21,7 @@ import (
 
 const xccdfNamespace = "http://checklists.nist.gov/xccdf/1.2"
 
-// The fixed time makes this probe deterministic. It is not an observation
+// The fixed time makes this probe deterministic. It is not an execution
 // timestamp and must not be interpreted as an RI execution receipt.
 const syntheticEndTime = "2026-12-13T00:00:00Z"
 

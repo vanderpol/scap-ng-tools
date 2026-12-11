@@ -20,3 +20,5 @@ passed OpenSCAP XCCDF validation. It reported `equivalent: false` with
 Definitions/Tests/Objects/States and does not reconstruct all Rule metadata,
 Group metadata, Profile controls, or check content. This is useful conformance
 and loss evidence, not a runtime or semantic-equivalence claim.
+
+The Oracle package was also converted with one and four workers. All **760/760** non-`run.json` output files matched SHA-256, with no missing or extra files.
