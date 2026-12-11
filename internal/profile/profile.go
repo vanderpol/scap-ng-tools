@@ -36,6 +36,8 @@ type Identity struct {
 type Loaded struct {
 	Identity Identity
 	Pin      Pin
+	Root     string
+	Mappings map[string]Mapping
 }
 
 func Load(schemaRoot, pinPath string) (Loaded, error) {
@@ -96,7 +98,25 @@ func Load(schemaRoot, pinPath string) (Loaded, error) {
 	if commit != pin.CanonicalSHA {
 		return Loaded{}, fmt.Errorf("schema commit mismatch: got %s want %s", commit, pin.CanonicalSHA)
 	}
-	return Loaded{Pin: pin, Identity: Identity{
+	mappings := make(map[string]Mapping)
+	for name := range pin.Files {
+		if filepath.Dir(name) != "capability-mappings/supported" {
+			continue
+		}
+		data, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(name)))
+		if err != nil {
+			return Loaded{}, fmt.Errorf("read capability mapping %s: %w", name, err)
+		}
+		var mapping Mapping
+		if err := json.Unmarshal(data, &mapping); err != nil {
+			return Loaded{}, fmt.Errorf("parse capability mapping %s: %w", name, err)
+		}
+		if mapping.Capability == "" {
+			return Loaded{}, fmt.Errorf("capability mapping %s has no capability", name)
+		}
+		mappings[mapping.Capability] = mapping
+	}
+	return Loaded{Pin: pin, Root: root, Mappings: mappings, Identity: Identity{
 		SchemaVersion: pin.SchemaVersion, CanonicalCommit: pin.CanonicalSHA,
 		SchemaFamilySHA: pin.SchemaFamilySHA, FilesChecked: len(pin.Files), SchemaRoot: root,
 	}}, nil

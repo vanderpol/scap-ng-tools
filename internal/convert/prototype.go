@@ -13,6 +13,7 @@ import (
 
 	"github.com/vanderpol/scap-ng-tools/internal/profile"
 	"github.com/vanderpol/scap-ng-tools/internal/source"
+	nativevalidate "github.com/vanderpol/scap-ng-tools/internal/validate"
 )
 
 type Record struct {
@@ -20,6 +21,7 @@ type Record struct {
 	SourceBenchmarkID string  `json:"source_benchmark_id"`
 	Status            string  `json:"status"`
 	NativeID          *string `json:"native_id"`
+	NativeSHA256      string  `json:"native_sha256,omitempty"`
 	Reason            string  `json:"reason"`
 }
 type Sidecar struct {
@@ -31,6 +33,7 @@ type Sidecar struct {
 	XMLMembers       []string              `json:"xml_members"`
 	SourceDocument   source.DocumentInfo   `json:"source_document"`
 	SourceEntities   []source.SourceEntity `json:"source_entities"`
+	SourceTree       *source.Node          `json:"source_tree,omitempty"`
 	BenchmarkID      string                `json:"benchmark_id"`
 	BenchmarkVersion string                `json:"benchmark_version,omitempty"`
 	BenchmarkTitles  []source.Text         `json:"benchmark_titles,omitempty"`
@@ -39,14 +42,15 @@ type Sidecar struct {
 	NativeMappings   []Record              `json:"native_mappings"`
 }
 type Result struct {
-	SourcePath   string             `json:"source_path"`
-	SourceSHA256 string             `json:"source_sha256"`
-	Status       string             `json:"status"`
-	Reason       string             `json:"reason"`
-	Benchmarks   []source.Benchmark `json:"benchmarks"`
-	Records      []Record           `json:"records"`
-	Sidecars     []Sidecar          `json:"sidecars"`
-	DurationMS   int64              `json:"-"`
+	SourcePath      string             `json:"source_path"`
+	SourceSHA256    string             `json:"source_sha256"`
+	Status          string             `json:"status"`
+	Reason          string             `json:"reason"`
+	Benchmarks      []source.Benchmark `json:"benchmarks"`
+	Records         []Record           `json:"records"`
+	Sidecars        []Sidecar          `json:"sidecars"`
+	NativeDocuments []NativeDocument   `json:"-"`
+	DurationMS      int64              `json:"-"`
 }
 type BenchmarkSummary struct {
 	ID           string          `json:"id"`
@@ -69,6 +73,7 @@ type PackageSummary struct {
 	EntityCount    int    `json:"source_entity_count"`
 	LinkCount      int    `json:"link_count"`
 	DurationMS     int64  `json:"duration_ms"`
+	NativeCount    int    `json:"native_count"`
 }
 type InventoryReport struct {
 	Format         string              `json:"format"`
@@ -105,8 +110,16 @@ func Run(paths []string, schema profile.Loaded, out string, workers int) error {
 	if len(paths) == 0 {
 		return fmt.Errorf("no SCAP 1.4 ZIP/XML inputs found")
 	}
+	validator, err := nativevalidate.LoadNative(schema.Root)
+	if err != nil {
+		return fmt.Errorf("load pinned native schemas: %w", err)
+	}
 	start := time.Now()
-	results := make([]Result, len(paths))
+	if err := os.MkdirAll(out, 0o755); err != nil {
+		return err
+	}
+	summaries := make([]PackageSummary, len(paths))
+	writeErrors := make([]error, len(paths))
 	jobs := make(chan int)
 	var wg sync.WaitGroup
 	if workers < 1 {
@@ -120,21 +133,63 @@ func Run(paths []string, schema profile.Loaded, out string, workers int) error {
 				t := time.Now()
 				p, err := source.ParsePath(paths[i])
 				if err != nil {
-					results[i] = Result{SourcePath: paths[i], Status: "blocked", Reason: err.Error(), DurationMS: time.Since(t).Milliseconds()}
+					result := Result{SourcePath: paths[i], Status: "blocked", Reason: err.Error(), DurationMS: time.Since(t).Milliseconds()}
+					summaries[i] = summarize(result)
+					writeErrors[i] = writePackage(out, i, result)
 					continue
 				}
 				var recs []Record
 				var sidecars []Sidecar
+				var nativeDocuments []NativeDocument
+				oval := source.IndexOVAL(p)
 				for _, b := range p.Benchmarks {
+					nativeBefore := len(nativeDocuments)
 					benchmarkRecords := make([]Record, 0, len(b.Rules))
+					nativeIDs := map[string]string{}
 					for _, r := range b.Rules {
-						record := Record{SourceRuleID: r.ID, SourceBenchmarkID: b.ID, Status: "held", NativeID: nil, Reason: "schema-directed native lowering is not implemented in prototype"}
+						lowered := LowerRule(p, b, r, oval, schema.Mappings)
+						if lowered.Document != nil {
+							if err := validator.Validate(lowered.Document.Document); err != nil {
+								lowered.Document = nil
+								lowered.NativeIDs = map[string]string{}
+								lowered.Status = "held"
+								lowered.Reason = "native schema validation failed: " + err.Error()
+							} else {
+								nativeDocuments = append(nativeDocuments, *lowered.Document)
+							}
+						}
+						var nativeID *string
+						nativeHash := ""
+						if lowered.Document != nil {
+							nativeHash = lowered.Document.DocumentSHA256
+						}
+						for sourceID, id := range lowered.NativeIDs {
+							nativeIDs[sourceID] = id
+						}
+						if id := lowered.NativeIDs[r.ID]; id != "" {
+							nativeID = &id
+						}
+						record := Record{SourceRuleID: r.ID, SourceBenchmarkID: b.ID, Status: lowered.Status, NativeID: nativeID, NativeSHA256: nativeHash, Reason: lowered.Reason}
 						benchmarkRecords = append(benchmarkRecords, record)
 						recs = append(recs, record)
 					}
-					sidecars = append(sidecars, Sidecar{Format: "scap-ng-tools/xccdf-1.2-compatibility/2", Status: "incomplete", SourcePath: p.SourcePath, SourceSHA256: p.SourceSHA256, XMLSHA256: p.XMLSHA256, XMLMembers: p.XMLMembers, SourceDocument: p.SourceDocument, SourceEntities: p.SourceEntities, BenchmarkID: b.ID, BenchmarkVersion: b.Version, BenchmarkTitles: b.Titles, Benchmark: b, Links: entityLinks(p, b), NativeMappings: benchmarkRecords})
+					links := entityLinks(p, b)
+					applyNativeIDs(links, nativeIDs)
+					status := "incomplete"
+					if len(nativeDocuments) > nativeBefore {
+						status = "partial"
+					}
+					sidecars = append(sidecars, Sidecar{Format: "scap-ng-tools/xccdf-1.2-compatibility/2", Status: status, SourcePath: p.SourcePath, SourceSHA256: p.SourceSHA256, XMLSHA256: p.XMLSHA256, XMLMembers: p.XMLMembers, SourceDocument: p.SourceDocument, SourceEntities: p.SourceEntities, SourceTree: p.SourceTree, BenchmarkID: b.ID, BenchmarkVersion: b.Version, BenchmarkTitles: b.Titles, Benchmark: b, Links: links, NativeMappings: benchmarkRecords})
 				}
-				results[i] = Result{SourcePath: p.SourcePath, SourceSHA256: p.SourceSHA256, Status: "prototype_inventory_only", Reason: "source AST, identity, provenance, and compatibility sidecar only; no native authoring documents emitted", Benchmarks: p.Benchmarks, Records: recs, Sidecars: sidecars, DurationMS: time.Since(t).Milliseconds()}
+				status := "prototype_inventory_only"
+				reason := "source AST, identity, provenance, and compatibility sidecar only; no native authoring documents emitted"
+				if len(nativeDocuments) > 0 {
+					status = "prototype_partial_native"
+					reason = "one schema-directed native lowering slice emitted; unresolved source constructs remain held and native/runtime equivalence is not qualified"
+				}
+				result := Result{SourcePath: p.SourcePath, SourceSHA256: p.SourceSHA256, Status: status, Reason: reason, Benchmarks: p.Benchmarks, Records: recs, Sidecars: sidecars, NativeDocuments: nativeDocuments, DurationMS: time.Since(t).Milliseconds()}
+				summaries[i] = summarize(result)
+				writeErrors[i] = writePackage(out, i, result)
 			}
 		}()
 	}
@@ -143,20 +198,20 @@ func Run(paths []string, schema profile.Loaded, out string, workers int) error {
 	}
 	close(jobs)
 	wg.Wait()
-	summaries := make([]PackageSummary, 0, len(results))
-	for _, result := range results {
-		rules := 0
-		links := 0
-		for _, benchmark := range result.Benchmarks {
-			rules += len(benchmark.Rules)
+	for _, err := range writeErrors {
+		if err != nil {
+			return err
 		}
-		for _, sidecar := range result.Sidecars {
-			links += len(sidecar.Links)
-		}
-		summaries = append(summaries, PackageSummary{SourcePath: result.SourcePath, SourceSHA256: result.SourceSHA256, Status: result.Status, Reason: result.Reason, BenchmarkCount: len(result.Benchmarks), RuleCount: rules, EntityCount: entityCount(result), LinkCount: links, DurationMS: result.DurationMS})
 	}
-	run := RunReport{Format: "scap-ng-tools/schema-first-go-converter/1", Tool: "scapng-go", Profile: schema.Identity, Inputs: paths, Workers: workers, Packages: len(paths), Status: "prototype_inventory_only", Results: summaries, DurationMS: time.Since(start).Milliseconds()}
-	if err := writeRun(out, run, results); err != nil {
+	runStatus := "prototype_inventory_only"
+	for _, summary := range summaries {
+		if summary.NativeCount > 0 {
+			runStatus = "prototype_partial_native"
+			break
+		}
+	}
+	run := RunReport{Format: "scap-ng-tools/schema-first-go-converter/1", Tool: "scapng-go", Profile: schema.Identity, Inputs: paths, Workers: workers, Packages: len(paths), Status: runStatus, Results: summaries, DurationMS: time.Since(start).Milliseconds()}
+	if err := writeRun(out, run); err != nil {
 		return err
 	}
 	return nil
@@ -188,6 +243,15 @@ func entityLinks(p source.Package, b source.Benchmark) []source.EntityLink {
 		}
 	}
 	return links
+}
+
+func applyNativeIDs(links []source.EntityLink, nativeIDs map[string]string) {
+	for i := range links {
+		if id := nativeIDs[links[i].SourceID]; id != "" {
+			links[i].NativeID = &id
+			links[i].Status = "converted_with_hold"
+		}
+	}
 }
 
 func entityKind(xmlName string) string {
@@ -262,45 +326,77 @@ func entityCount(result Result) int {
 	return len(result.Sidecars[0].SourceEntities)
 }
 
-func writeRun(out string, run RunReport, results []Result) error {
-	if err := os.MkdirAll(out, 0o755); err != nil {
+func summarize(result Result) PackageSummary {
+	rules, links := 0, 0
+	for _, benchmark := range result.Benchmarks {
+		rules += len(benchmark.Rules)
+	}
+	for _, sidecar := range result.Sidecars {
+		links += len(sidecar.Links)
+	}
+	return PackageSummary{SourcePath: result.SourcePath, SourceSHA256: result.SourceSHA256, Status: result.Status, Reason: result.Reason, BenchmarkCount: len(result.Benchmarks), RuleCount: rules, EntityCount: entityCount(result), LinkCount: links, NativeCount: len(result.NativeDocuments), DurationMS: result.DurationMS}
+}
+
+func writeRun(out string, run RunReport) error {
+	return writeJSONFile(filepath.Join(out, "run.json"), run)
+}
+
+func writePackage(out string, index int, r Result) error {
+	name := fmt.Sprintf("package-%03d", index+1)
+	dir := filepath.Join(out, name)
+	if err := os.MkdirAll(filepath.Join(dir, "compatibility", "xccdf-1.2"), 0o755); err != nil {
 		return err
 	}
-	data, _ := json.MarshalIndent(run, "", "  ")
-	data = append(data, '\n')
-	if err := os.WriteFile(filepath.Join(out, "run.json"), data, 0o644); err != nil {
+	inventory := InventoryReport{Format: "scap-ng-tools/schema-first-go-converter/inventory/1", SourcePath: r.SourcePath, SourceSHA256: r.SourceSHA256, Status: r.Status, Reason: r.Reason, Records: r.Records}
+	for _, benchmark := range r.Benchmarks {
+		inventory.Benchmarks = append(inventory.Benchmarks, BenchmarkSummary{ID: benchmark.ID, Version: benchmark.Version, VersionValue: benchmark.VersionValue, Titles: benchmark.Titles, Statuses: benchmark.Statuses, RuleCount: len(benchmark.Rules), GroupCount: len(benchmark.Groups), ProfileCount: len(benchmark.Profiles), ValueCount: len(benchmark.Values)})
+	}
+	if len(r.Sidecars) > 0 {
+		inventory.XMLSHA256 = r.Sidecars[0].XMLSHA256
+		inventory.XMLMembers = r.Sidecars[0].XMLMembers
+		inventory.SourceDocument = r.Sidecars[0].SourceDocument
+	}
+	if err := writeJSONFile(filepath.Join(dir, "source-inventory.json"), inventory); err != nil {
 		return err
 	}
-	for i, r := range results {
-		name := fmt.Sprintf("package-%03d", i+1)
-		dir := filepath.Join(out, name)
-		if err := os.MkdirAll(filepath.Join(dir, "compatibility", "xccdf-1.2"), 0o755); err != nil {
+	if len(r.NativeDocuments) > 0 {
+		if err := os.MkdirAll(filepath.Join(dir, "native"), 0o755); err != nil {
 			return err
 		}
-		inventory := InventoryReport{Format: "scap-ng-tools/schema-first-go-converter/inventory/1", SourcePath: r.SourcePath, SourceSHA256: r.SourceSHA256, Status: r.Status, Reason: r.Reason, Records: r.Records}
-		for _, benchmark := range r.Benchmarks {
-			inventory.Benchmarks = append(inventory.Benchmarks, BenchmarkSummary{ID: benchmark.ID, Version: benchmark.Version, VersionValue: benchmark.VersionValue, Titles: benchmark.Titles, Statuses: benchmark.Statuses, RuleCount: len(benchmark.Rules), GroupCount: len(benchmark.Groups), ProfileCount: len(benchmark.Profiles), ValueCount: len(benchmark.Values)})
-		}
-		if len(r.Sidecars) > 0 {
-			inventory.XMLSHA256 = r.Sidecars[0].XMLSHA256
-			inventory.XMLMembers = r.Sidecars[0].XMLMembers
-			inventory.SourceDocument = r.Sidecars[0].SourceDocument
-		}
-		d, _ := json.MarshalIndent(inventory, "", "  ")
-		d = append(d, '\n')
-		if err := os.WriteFile(filepath.Join(dir, "source-inventory.json"), d, 0o644); err != nil {
-			return err
-		}
-		for j, s := range r.Sidecars {
-			b, _ := json.MarshalIndent(s, "", "  ")
-			b = append(b, '\n')
-			if err := os.WriteFile(filepath.Join(dir, "compatibility", "xccdf-1.2", fmt.Sprintf("metadata-%03d.json", j+1)), b, 0o644); err != nil {
-				return err
+		for _, native := range r.NativeDocuments {
+			if err := writeJSONFile(filepath.Join(dir, "native", filepath.Base(native.Path)), native.Document); err != nil {
+				return fmt.Errorf("write native %s: %w", native.Path, err)
 			}
+		}
+	}
+	for j, sidecar := range r.Sidecars {
+		path := filepath.Join(dir, "compatibility", "xccdf-1.2", fmt.Sprintf("metadata-%03d.json", j+1))
+		if err := writeJSONFile(path, sidecar); err != nil {
+			return err
 		}
 	}
 	return nil
 }
+func writeJSONFile(path string, value any) error {
+	tmp := path + ".tmp"
+	f, err := os.Create(tmp)
+	if err != nil {
+		return err
+	}
+	enc := json.NewEncoder(f)
+	enc.SetIndent("", "  ")
+	if err := enc.Encode(value); err != nil {
+		_ = f.Close()
+		_ = os.Remove(tmp)
+		return err
+	}
+	if err := f.Close(); err != nil {
+		_ = os.Remove(tmp)
+		return err
+	}
+	return os.Rename(tmp, path)
+}
+
 func DefaultWorkers() int { return runtime.GOMAXPROCS(0) }
 func FindInputs(path string) ([]string, error) {
 	st, err := os.Stat(path)

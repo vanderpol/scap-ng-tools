@@ -120,6 +120,7 @@ type Package struct {
 	SourcePath     string         `json:"source_path"`
 	SourceSHA256   string         `json:"source_sha256"`
 	SourceDocument DocumentInfo   `json:"source_document"`
+	SourceTree     *Node          `json:"source_tree,omitempty"`
 	XMLSHA256      string         `json:"xml_sha256"`
 	XMLMembers     []string       `json:"xml_members"`
 	Benchmarks     []Benchmark    `json:"benchmarks"`

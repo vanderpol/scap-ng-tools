@@ -138,6 +138,7 @@ func parseXML(path string, data []byte, sum [32]byte, name string) (Package, err
 				nodeStack[len(nodeStack)-1].Children = append(nodeStack[len(nodeStack)-1].Children, node)
 			} else {
 				out.SourceDocument = DocumentInfo{XMLName: t.Name.Local, Namespace: t.Name.Space, Attributes: attrList(t.Attr)}
+				out.SourceTree = node
 			}
 			e.node = node
 			stack = append(stack, e)
