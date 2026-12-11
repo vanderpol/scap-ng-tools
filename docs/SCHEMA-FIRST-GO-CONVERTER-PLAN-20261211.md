@@ -716,8 +716,9 @@ SCAP-NG 0.4.1 language semantics:
 - `cmd/scapng-import-xccdf` admits one native XCCDF 1.2 Benchmark XML and uses
 the shared schema-first lowering boundary. Manual STIG checks remain manual
 Assessments; referenced executable source is optional and explicit.
-- `cmd/scapng-bundle` creates a deterministic `.scapng` archive with sorted
-member hashes and a profile-bound `bundle-manifest.json`.
+- `cmd/scapng-bundle` creates a deterministic `.scapng` archive only from an
+explicitly `qualified` converter run, with sorted member hashes and a
+profile-bound `bundle-manifest.json`; prototype/partial output is refused.
 - `cmd/scapng-sign` and `cmd/scapng-verify` operate on detached signatures.
 Software certificates and PKCS#11 smart-card keys use the Go `crypto.Signer`
 boundary; PINs are read from an environment variable and never enter the

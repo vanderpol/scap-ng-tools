@@ -10,7 +10,7 @@ import (
 
 func TestCreateDeterministicBundleAndManifest(t *testing.T) {
 	input := t.TempDir()
-	if err := os.WriteFile(filepath.Join(input, "run.json"), []byte(`{"profile":{"schema_version":"0.4.1","canonical_commit":"abc","schema_family_sha256":"family","compatibility_profile_sha256":"profile"}}`), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(input, "run.json"), []byte(`{"status":"qualified","profile":{"schema_version":"0.4.1","canonical_commit":"abc","schema_family_sha256":"family","compatibility_profile_sha256":"profile"}}`), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.Mkdir(filepath.Join(input, "native"), 0o700); err != nil {
@@ -58,6 +58,16 @@ func TestCreateDeterministicBundleAndManifest(t *testing.T) {
 	}
 }
 
+func TestBuildManifestRejectsUnqualifiedRun(t *testing.T) {
+	input := t.TempDir()
+	if err := os.WriteFile(filepath.Join(input, "run.json"), []byte(`{"status":"prototype_partial_native","profile":{"schema_version":"0.4.1","canonical_commit":"abc","schema_family_sha256":"family","compatibility_profile_sha256":"profile"}}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := BuildManifest(input); err == nil {
+		t.Fatal("expected unqualified run rejection")
+	}
+}
+
 func TestBuildManifestRequiresProfileIdentity(t *testing.T) {
 	input := t.TempDir()
 	if err := os.WriteFile(filepath.Join(input, "native.json"), []byte("{}"), 0o600); err != nil {
@@ -70,7 +80,7 @@ func TestBuildManifestRequiresProfileIdentity(t *testing.T) {
 
 func TestCreateRefusesOutputInsideInputTree(t *testing.T) {
 	input := t.TempDir()
-	if err := os.WriteFile(filepath.Join(input, "run.json"), []byte(`{"profile":{"schema_version":"0.4.1","canonical_commit":"abc","schema_family_sha256":"family","compatibility_profile_sha256":"profile"}}`), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(input, "run.json"), []byte(`{"status":"qualified","profile":{"schema_version":"0.4.1","canonical_commit":"abc","schema_family_sha256":"family","compatibility_profile_sha256":"profile"}}`), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := Create(input, filepath.Join(input, "nested", "out.scapng")); err == nil {
@@ -80,7 +90,7 @@ func TestCreateRefusesOutputInsideInputTree(t *testing.T) {
 
 func TestBuildManifestRefusesReservedManifestMember(t *testing.T) {
 	input := t.TempDir()
-	if err := os.WriteFile(filepath.Join(input, "run.json"), []byte(`{"profile":{"schema_version":"0.4.1","canonical_commit":"abc","schema_family_sha256":"family","compatibility_profile_sha256":"profile"}}`), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(input, "run.json"), []byte(`{"status":"qualified","profile":{"schema_version":"0.4.1","canonical_commit":"abc","schema_family_sha256":"family","compatibility_profile_sha256":"profile"}}`), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(input, "bundle-manifest.json"), []byte(`{}`), 0o600); err != nil {

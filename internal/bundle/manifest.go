@@ -36,6 +36,7 @@ type Manifest struct {
 }
 
 type runIdentity struct {
+	Status  string `json:"status"`
 	Profile struct {
 		SchemaVersion              string `json:"schema_version"`
 		CanonicalCommit            string `json:"canonical_commit"`
@@ -61,8 +62,11 @@ func collect(root string) ([]Entry, map[string][]byte, runIdentity, error) {
 	} else if !os.IsNotExist(err) {
 		return nil, nil, identity, err
 	}
-	if identity.Profile.SchemaVersion == "" || identity.Profile.CanonicalCommit == "" || identity.Profile.SchemaFamilySHA256 == "" || identity.Profile.CompatibilityProfileSHA256 == "" {
-		return nil, nil, identity, fmt.Errorf("bundle input lacks complete qualified run.json profile identity")
+	if identity.Status != "qualified" {
+		return nil, nil, identity, fmt.Errorf("refusing unqualified conversion output: run.json status=%q (require qualified)", identity.Status)
+	}
+	if identity.Profile.SchemaVersion != "0.4.1" || identity.Profile.CanonicalCommit == "" || identity.Profile.SchemaFamilySHA256 == "" || identity.Profile.CompatibilityProfileSHA256 == "" {
+		return nil, nil, identity, fmt.Errorf("bundle input lacks complete qualified 0.4.1 run.json profile identity")
 	}
 	err = filepath.WalkDir(root, func(path string, d fs.DirEntry, walkErr error) error {
 		if walkErr != nil {

@@ -27,9 +27,11 @@ entrypoint rather than silently treated as standalone XCCDF.
 
 ## Deterministic SCAP-NG bundle creation
 
-`scapng-bundle` is packaging only. It requires the converter's qualified
-`run.json` profile identity, writes a deterministic `.scapng` ZIP, and embeds
-`bundle-manifest.json` with sorted member paths and SHA-256 hashes.
+`scapng-bundle` is packaging only. It requires a converter `run.json` whose
+status is explicitly `qualified` and whose profile identity is complete for
+SCAP-NG 0.4.1; prototype, partial, inventory-only, or held output is refused.
+It writes a deterministic `.scapng` ZIP and embeds `bundle-manifest.json` with
+sorted member paths and SHA-256 hashes.
 
 ```sh
 go run ./cmd/scapng-bundle \
