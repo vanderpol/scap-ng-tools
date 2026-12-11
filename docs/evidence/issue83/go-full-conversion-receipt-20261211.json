@@ -2,9 +2,9 @@
   "format": "scap-ng-tools/schema-first-go-full-conversion-receipt/2",
   "tool": "scapng-go",
   "branch": "codex/schema-first-go-converter-plan-20261211",
-  "converter_commit": "bad9703cb25cca9d2917503e862d5af282690eff",
+  "converter_commit": "7f195df854a79faa4a1a0715bb71b71c2340a813",
   "input_root": "/home/u1239716047117002/Documents/scap-ng-vscode/.external/scap-content-library-q4/Current",
-  "output_root": "/tmp/scapng-go-full-next",
+  "output_root": "/tmp/scapng-go-full-yaml-w8",
   "workers": 8,
   "packages": 66,
   "benchmarks": 66,
@@ -13,7 +13,7 @@
   "rules_with_native_documents": 8910,
   "held_rules": 383,
   "source_component_holds": 0,
-  "output_bytes": 775286172,
+  "output_bytes": 859408973,
   "compatibility_sidecars": 66,
   "hold_class_counts": {
     "deprecated-source-construct": 169,
@@ -50,10 +50,13 @@
       8,
       1
     ],
-    "compared_files_excluding_run_json": 18084,
+    "compared_files_excluding_run_json": 36036,
     "identical_sha256": true,
     "missing_files": 0,
     "extra_files": 0,
-    "source_rule_and_native_counts_match": true
-  }
+    "source_rule_and_native_counts_match": true,
+    "run_json_duration_bytes_excluded": true
+  },
+  "native_yaml_documents": 17952,
+  "native_output_files": 35904
 }

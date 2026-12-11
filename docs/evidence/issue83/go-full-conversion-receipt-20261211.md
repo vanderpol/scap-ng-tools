@@ -5,10 +5,11 @@ canonical SCAP-NG 0.4.1 and OVAL 5.12.3 pins.
 
 - 66 packages / Benchmarks
 - 9,293 source Rules
-- 17,952 native documents for 8,910 Rules
+- 17,952 native JSON documents for 8,910 Rules, with matching YAML documents
+- 35,904 native JSON/YAML files
 - 383 Rules held explicitly
 - 0 source-component closure holds
-- 775,286,172 bytes of output
+- 859,408,973 bytes of output including native JSON/YAML pairs
 - 66 per-Benchmark compatibility sidecars
 
 Hold classes remain explicit: 169 deprecated, 113 owner-excluded, 86
@@ -30,4 +31,4 @@ This receipt does not establish RI execution, runtime equivalence, signing, or
 release qualification. Legacy direct and observation conversion logic was not
 used.
 
-The current converter was rerun with eight and one worker. All **18,084/18,084** non-`run.json` files matched SHA-256, with no missing or extra files; both runs processed 9,293 Rules, emitted 17,952 native documents, and held 383 Rules.
+The current converter was rerun with eight and one worker after YAML pair emission. All **36,036/36,036** non-`run.json` files matched SHA-256, with no missing or extra files; both runs processed 9,293 Rules, emitted 17,952 JSON documents plus 17,952 YAML documents, and held 383 Rules.
