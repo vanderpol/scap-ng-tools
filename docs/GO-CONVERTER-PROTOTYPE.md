@@ -11,6 +11,10 @@ ZIP/XML inputs, records source identity/provenance, emits XCCDF 1.2
 compatibility metadata, and processes independent source packages with a
 bounded worker pool.
 
+It now includes deterministic native JSON/YAML pair emission for every
+written native document. YAML is serialization only; the pinned JSON Schema gate
+and lowering semantics remain authoritative.
+
 It now includes a profile-directed native-lowering slice. XCCDF Rule
 `<version>` element data is kept distinct from the optional `@version`
 attribute and is used for native Rule versioning; source linkage records both.

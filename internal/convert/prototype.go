@@ -636,7 +636,7 @@ func writePackage(out string, index int, r Result) error {
 			return err
 		}
 		for _, native := range r.NativeDocuments {
-			if err := writeJSONFile(filepath.Join(dir, "native", filepath.Base(native.Path)), native.Document); err != nil {
+			if err := writeNativeDocumentPair(filepath.Join(dir, "native"), native); err != nil {
 				return fmt.Errorf("write native %s: %w", native.Path, err)
 			}
 		}
