@@ -93,7 +93,7 @@ package format without dropping metadata or linkages.
 
 ## Current vertical-slice receipt
 
-The Oracle Linux 8 source package produced 23 `linux.rpminfo` native
+The Oracle Linux 8 source package produced 21 `linux.rpminfo` native
 Assessments from 378 Rules; the other Rules remain held for compound criteria,
 unsupported capability mappings, missing references, or non-OVAL checks. The
 23 emitted documents were independently checked offline against the pinned
