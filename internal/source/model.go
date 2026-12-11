@@ -57,6 +57,7 @@ type Rule struct {
 	Attributes []Attribute `json:"attributes,omitempty"`
 	Titles     []Text      `json:"titles,omitempty"`
 	CheckRefs  []CheckRef  `json:"check_refs,omitempty"`
+	SourceTree *Node       `json:"source_tree,omitempty"`
 	SourcePath string      `json:"source_path"`
 }
 
@@ -116,13 +117,21 @@ type EntityLink struct {
 	SourceBenchmark string  `json:"source_benchmark"`
 }
 
+type SourceComponent struct {
+	Path    string `json:"path"`
+	SHA256  string `json:"sha256"`
+	Present bool   `json:"present"`
+	XMLName string `json:"xml_name,omitempty"`
+}
+
 type Package struct {
-	SourcePath     string         `json:"source_path"`
-	SourceSHA256   string         `json:"source_sha256"`
-	SourceDocument DocumentInfo   `json:"source_document"`
-	SourceTree     *Node          `json:"source_tree,omitempty"`
-	XMLSHA256      string         `json:"xml_sha256"`
-	XMLMembers     []string       `json:"xml_members"`
-	Benchmarks     []Benchmark    `json:"benchmarks"`
-	SourceEntities []SourceEntity `json:"source_entities"`
+	SourcePath       string            `json:"source_path"`
+	SourceSHA256     string            `json:"source_sha256"`
+	SourceDocument   DocumentInfo      `json:"source_document"`
+	SourceTree       *Node             `json:"source_tree,omitempty"`
+	SourceComponents []SourceComponent `json:"source_components,omitempty"`
+	XMLSHA256        string            `json:"xml_sha256"`
+	XMLMembers       []string          `json:"xml_members"`
+	Benchmarks       []Benchmark       `json:"benchmarks"`
+	SourceEntities   []SourceEntity    `json:"source_entities"`
 }

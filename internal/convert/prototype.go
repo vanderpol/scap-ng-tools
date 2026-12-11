@@ -21,25 +21,27 @@ type Record struct {
 	SourceBenchmarkID string  `json:"source_benchmark_id"`
 	Status            string  `json:"status"`
 	NativeID          *string `json:"native_id"`
+	AssessmentID      *string `json:"assessment_id,omitempty"`
 	NativeSHA256      string  `json:"native_sha256,omitempty"`
 	Reason            string  `json:"reason"`
 }
 type Sidecar struct {
-	Format           string                `json:"format"`
-	Status           string                `json:"status"`
-	SourcePath       string                `json:"source_path"`
-	SourceSHA256     string                `json:"source_sha256"`
-	XMLSHA256        string                `json:"xml_sha256"`
-	XMLMembers       []string              `json:"xml_members"`
-	SourceDocument   source.DocumentInfo   `json:"source_document"`
-	SourceEntities   []source.SourceEntity `json:"source_entities"`
-	SourceTree       *source.Node          `json:"source_tree,omitempty"`
-	BenchmarkID      string                `json:"benchmark_id"`
-	BenchmarkVersion string                `json:"benchmark_version,omitempty"`
-	BenchmarkTitles  []source.Text         `json:"benchmark_titles,omitempty"`
-	Benchmark        source.Benchmark      `json:"benchmark"`
-	Links            []source.EntityLink   `json:"links"`
-	NativeMappings   []Record              `json:"native_mappings"`
+	Format           string                   `json:"format"`
+	Status           string                   `json:"status"`
+	SourcePath       string                   `json:"source_path"`
+	SourceSHA256     string                   `json:"source_sha256"`
+	XMLSHA256        string                   `json:"xml_sha256"`
+	XMLMembers       []string                 `json:"xml_members"`
+	SourceDocument   source.DocumentInfo      `json:"source_document"`
+	SourceEntities   []source.SourceEntity    `json:"source_entities"`
+	SourceTree       *source.Node             `json:"source_tree,omitempty"`
+	SourceComponents []source.SourceComponent `json:"source_components,omitempty"`
+	BenchmarkID      string                   `json:"benchmark_id"`
+	BenchmarkVersion string                   `json:"benchmark_version,omitempty"`
+	BenchmarkTitles  []source.Text            `json:"benchmark_titles,omitempty"`
+	Benchmark        source.Benchmark         `json:"benchmark"`
+	Links            []source.EntityLink      `json:"links"`
+	NativeMappings   []Record                 `json:"native_mappings"`
 }
 type Result struct {
 	SourcePath      string             `json:"source_path"`
@@ -99,7 +101,13 @@ type RunReport struct {
 	DurationMS int64            `json:"duration_ms"`
 }
 
+type Options struct{ SourceRoot string }
+
 func Run(paths []string, schema profile.Loaded, out string, workers int) error {
+	return RunWithOptions(paths, schema, out, workers, Options{})
+}
+
+func RunWithOptions(paths []string, schema profile.Loaded, out string, workers int, options Options) error {
 	sort.Strings(paths)
 	if workers < 1 {
 		workers = 1
@@ -131,7 +139,7 @@ func Run(paths []string, schema profile.Loaded, out string, workers int) error {
 			defer wg.Done()
 			for i := range jobs {
 				t := time.Now()
-				p, err := source.ParsePath(paths[i])
+				p, err := source.ParsePathWithSources(paths[i], options.SourceRoot)
 				if err != nil {
 					result := Result{SourcePath: paths[i], Status: "blocked", Reason: err.Error(), DurationMS: time.Since(t).Milliseconds()}
 					summaries[i] = summarize(result)
@@ -148,20 +156,36 @@ func Run(paths []string, schema profile.Loaded, out string, workers int) error {
 					nativeIDs := map[string]string{}
 					for _, r := range b.Rules {
 						lowered := LowerRule(p, b, r, oval, schema.Mappings)
-						if lowered.Document != nil {
-							if err := validator.Validate(lowered.Document.Document); err != nil {
-								lowered.Document = nil
-								lowered.NativeIDs = map[string]string{}
-								lowered.Status = "held"
-								lowered.Reason = "native schema validation failed: " + err.Error()
-							} else {
-								nativeDocuments = append(nativeDocuments, *lowered.Document)
+						if len(lowered.Documents) > 0 {
+							for _, native := range lowered.Documents {
+								if err := validator.ValidateKind(native.Kind, native.Document); err != nil {
+									lowered.Documents = nil
+									lowered.Document = nil
+									lowered.NativeIDs = map[string]string{}
+									lowered.AssessmentIDs = map[string]string{}
+									lowered.Status = "held"
+									lowered.Reason = "native schema validation failed: " + err.Error()
+									break
+								}
+								if lowered.Documents != nil {
+									nativeDocuments = append(nativeDocuments, native)
+								}
 							}
 						}
 						var nativeID *string
+						var assessmentID *string
 						nativeHash := ""
-						if lowered.Document != nil {
-							nativeHash = lowered.Document.DocumentSHA256
+						if id := lowered.NativeIDs[r.ID]; id != "" {
+							nativeID = &id
+						}
+						if id := lowered.AssessmentIDs[r.ID]; id != "" {
+							assessmentID = &id
+						}
+						for _, native := range lowered.Documents {
+							if native.Kind == "assessment" || native.Kind == "manual-assessment" {
+								nativeHash = native.DocumentSHA256
+								break
+							}
 						}
 						for sourceID, id := range lowered.NativeIDs {
 							nativeIDs[sourceID] = id
@@ -169,7 +193,7 @@ func Run(paths []string, schema profile.Loaded, out string, workers int) error {
 						if id := lowered.NativeIDs[r.ID]; id != "" {
 							nativeID = &id
 						}
-						record := Record{SourceRuleID: r.ID, SourceBenchmarkID: b.ID, Status: lowered.Status, NativeID: nativeID, NativeSHA256: nativeHash, Reason: lowered.Reason}
+						record := Record{SourceRuleID: r.ID, SourceBenchmarkID: b.ID, Status: lowered.Status, NativeID: nativeID, AssessmentID: assessmentID, NativeSHA256: nativeHash, Reason: lowered.Reason}
 						benchmarkRecords = append(benchmarkRecords, record)
 						recs = append(recs, record)
 					}
@@ -179,7 +203,7 @@ func Run(paths []string, schema profile.Loaded, out string, workers int) error {
 					if len(nativeDocuments) > nativeBefore {
 						status = "partial"
 					}
-					sidecars = append(sidecars, Sidecar{Format: "scap-ng-tools/xccdf-1.2-compatibility/2", Status: status, SourcePath: p.SourcePath, SourceSHA256: p.SourceSHA256, XMLSHA256: p.XMLSHA256, XMLMembers: p.XMLMembers, SourceDocument: p.SourceDocument, SourceEntities: p.SourceEntities, SourceTree: p.SourceTree, BenchmarkID: b.ID, BenchmarkVersion: b.Version, BenchmarkTitles: b.Titles, Benchmark: b, Links: links, NativeMappings: benchmarkRecords})
+					sidecars = append(sidecars, Sidecar{Format: "scap-ng-tools/xccdf-1.2-compatibility/2", Status: status, SourcePath: p.SourcePath, SourceSHA256: p.SourceSHA256, XMLSHA256: p.XMLSHA256, XMLMembers: p.XMLMembers, SourceDocument: p.SourceDocument, SourceEntities: p.SourceEntities, SourceTree: p.SourceTree, SourceComponents: p.SourceComponents, BenchmarkID: b.ID, BenchmarkVersion: b.Version, BenchmarkTitles: b.Titles, Benchmark: b, Links: links, NativeMappings: benchmarkRecords})
 				}
 				status := "prototype_inventory_only"
 				reason := "source AST, identity, provenance, and compatibility sidecar only; no native authoring documents emitted"

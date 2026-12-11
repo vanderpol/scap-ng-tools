@@ -16,6 +16,7 @@ import (
 // canonical scap-ng.dev $id URLs are both registered against local files.
 type NativeValidator struct {
 	assessment *jsonschema.Schema
+	rule       *jsonschema.Schema
 }
 
 func LoadNative(schemaRoot string) (*NativeValidator, error) {
@@ -69,7 +70,11 @@ func LoadNative(schemaRoot string) (*NativeValidator, error) {
 	if err != nil {
 		return nil, fmt.Errorf("compile assessment schema offline: %w", err)
 	}
-	return &NativeValidator{assessment: assessment}, nil
+	rule, err := compiler.Compile(base + "rule.schema.json")
+	if err != nil {
+		return nil, fmt.Errorf("compile rule schema offline: %w", err)
+	}
+	return &NativeValidator{assessment: assessment, rule: rule}, nil
 }
 
 func (v *NativeValidator) Validate(document map[string]any) error {
@@ -80,4 +85,14 @@ func (v *NativeValidator) Validate(document map[string]any) error {
 		return err
 	}
 	return nil
+}
+
+func (v *NativeValidator) ValidateKind(kind string, document map[string]any) error {
+	if kind == "rule" {
+		if v == nil || v.rule == nil {
+			return fmt.Errorf("native Rule schema validator is not initialized")
+		}
+		return v.rule.Validate(document)
+	}
+	return v.Validate(document)
 }

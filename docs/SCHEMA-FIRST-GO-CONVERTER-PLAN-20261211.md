@@ -5,6 +5,19 @@
 **Starting main:** `7d604c13fbc8ba8012bf4e193411144f73485909`  
 **Working branch:** `codex/schema-first-go-converter-plan-20261211`
 
+## Implementation checkpoint — 2026-12-11
+
+The working branch now has a profile-directed lowering slice: embedded OVAL
+components are indexed with inheritance and duplicate-ID holds; mapped
+Test/Object/State closures lower to native Assessment and Rule JSON; and
+non-OVAL checks produce traceable manual Assessments. Native JSON is validated
+offline against the pinned local schema `$id` graph and package artifacts are
+written atomically by bounded workers. This remains partial: source Variables,
+Sets/Filters, missing external component resolution, unsupported field
+semantics, complete Benchmark graph packaging, and semantic/RI parity remain
+held. The independent reverse-XML probe reports those omissions rather than
+claiming equivalence.
+
 ## Decision requested
 
 Build the next converter as a standalone Go implementation in

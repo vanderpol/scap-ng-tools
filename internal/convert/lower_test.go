@@ -17,6 +17,7 @@ func rpminfoMapping() map[string]profile.Mapping {
 			StateFieldMap:        map[string]string{"name": "package_name", "version": "version"},
 			CollectionParameters: map[string]profile.Parameter{"include_file_paths": {Type: "boolean", Required: true}},
 		},
+		MigrationCrosswalk: profile.MigrationCrosswalk{Behaviors: map[string]string{"filepaths": "object.include_file_paths"}, MaterializedDefaults: map[string]any{"behaviors.filepaths": false}},
 	}}
 }
 
@@ -47,7 +48,7 @@ func rpminfoFixture() (source.Package, source.Benchmark, source.Rule) {
 func TestLowerRuleUsesPinnedRpminfoMapping(t *testing.T) {
 	pkg, benchmark, rule := rpminfoFixture()
 	lowered := LowerRule(pkg, benchmark, rule, source.IndexOVAL(pkg), rpminfoMapping())
-	if lowered.Document == nil || lowered.Status != "converted_with_hold" {
+	if lowered.Document == nil || len(lowered.Documents) != 2 || lowered.Status != "converted_with_hold" {
 		t.Fatalf("lowered=%#v", lowered)
 	}
 	test := lowered.Document.Document["assessment"].(map[string]any)["tests"].(map[string]any)

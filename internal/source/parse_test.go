@@ -50,3 +50,26 @@ func TestBenchmarkTitleDoesNotCollectRuleTitles(t *testing.T) {
 		t.Fatalf("source entities=%#v", p.SourceEntities)
 	}
 }
+
+func TestParsePathWithSourcesResolvesReferencedExternalComponent(t *testing.T) {
+	dir := t.TempDir()
+	primary := `<?xml version="1.0"?><data-stream-collection xmlns="http://scap.nist.gov/schema/scap/source/1.2"><Benchmark xmlns="http://checklists.nist.gov/xccdf/1.2" id="xccdf.example.benchmark"><title>Example</title><Rule id="xccdf.example.rule"><title>Rule</title><check system="http://oval.mitre.org"><check-content-ref href="external-oval.xml" name="oval:example:def:1"/></check></Rule></Benchmark></data-stream-collection>`
+	external := `<?xml version="1.0"?><oval_definitions xmlns="http://oval.mitre.org/XMLSchema/oval-definitions-5"><definitions><definition id="oval:example:def:1"><criteria><criterion test_ref="oval:example:tst:1"/></criteria></definition></definitions><tests><rpminfo_test id="oval:example:tst:1"/></tests></oval_definitions>`
+	primaryPath := filepath.Join(dir, "benchmark.xml")
+	if err := os.WriteFile(primaryPath, []byte(primary), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "external-oval.xml"), []byte(external), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	pkg, err := ParsePathWithSources(primaryPath, dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(pkg.SourceComponents) != 1 || !pkg.SourceComponents[0].Present {
+		t.Fatalf("components=%#v", pkg.SourceComponents)
+	}
+	if _, err := IndexOVAL(pkg).Definition("oval:example:def:1"); err != nil {
+		t.Fatal(err)
+	}
+}

@@ -11,11 +11,12 @@ ZIP/XML inputs, records source identity/provenance, emits XCCDF 1.2
 compatibility metadata, and processes independent source packages with a
 bounded worker pool.
 
-It now includes the first bounded native-lowering vertical slice for the
-schema-pinned `linux.rpminfo` capability. Direct and single-inheritance OVAL
-Definitions are resolved through the source graph, and representable
-`rpminfo_test` Object/State predicates emit native Assessment JSON. All other
-constructs remain explicitly `held`; this is not a complete conversion or
+It now includes a profile-directed native-lowering slice. OVAL Definitions
+with nested `and`/`or`/`one`/`xor` criteria, single inheritance, and
+representable Object/State predicates emit native Assessment plus Rule JSON;
+non-OVAL source checks emit traceable manual Assessments. Every emitted native
+resource is validated against the pinned local schema graph. Unsupported source
+features remain explicitly `held`; this is not yet a complete conversion or
 native-content release.
 
 ## Prerequisites
@@ -61,6 +62,7 @@ run.json
 package-001/source-inventory.json
 package-001/compatibility/xccdf-1.2/metadata-001.json
 package-001/native/assessment-<stable-id>.json
+package-001/native/rule-<stable-id>.json
 ```
 
 The inventory report is summary-only. The sidecar is the authoritative
@@ -84,25 +86,37 @@ used as normative IDs or titles.
 
 Using the local Q4 `Current` directory, the prototype processed 66 SCAP 1.4
 ZIP packages, 66 Benchmarks, and 9,293 source Rules with eight workers. The
-observed conversion/inventory stage was approximately 2.1 seconds on the
-current host and produced approximately 285 MB of complete sidecar metadata.
-This is a smoke measurement, not a qualification or performance claim; native
-lowering and normalization are not yet included. The artifact size is now an
-explicit optimization concern: publication should use a reviewed compressed
-package format without dropping metadata or linkages.
+current full smoke completed in approximately 4.9 seconds, emitted 2,712 native
+documents, and produced approximately 684 MB of uncompressed sidecar/native
+output. Peak RSS was approximately 1.1 GB. This is a smoke measurement, not a
+qualification or performance claim; normalization and complete source-component
+resolution are not yet included. The artifact size and memory footprint are
+explicit optimization holds: publication should use reviewed per-Benchmark
+sharding/compression without dropping metadata or linkages.
 
 ## Current vertical-slice receipt
 
-The Oracle Linux 8 source package produced 21 `linux.rpminfo` native
-Assessments from 378 Rules; the other Rules remain held for compound criteria,
-unsupported capability mappings, missing references, or non-OVAL checks. The
-23 emitted documents were independently checked offline against the pinned
-0.4.1 `assessment.schema.json` and its local `$id` reference closure. This is
-a schema-valid authoring result only; no RI execution or source-equivalence
-claim is made.
+The Oracle Linux 8 source package emitted 240 native documents for 120 of
+378 Rules (automated Assessments plus native Rules, with manual Assessments
+where the source check was non-OVAL). The remaining 258 Rules are explicit
+holds. The full Q4 smoke emitted 2,712 native documents for 9,293 Rules.
+This is a schema-valid authoring result only; no RI execution or
+source-equivalence claim is made. The current eight-worker smoke is bounded but
+memory-heavy (about 1.1 GB RSS and 684 MB output), so scale optimization and
+metadata sharding remain release holds.
 
-The next implementation step is to make that offline schema validation a
-first-class Go gate (with local `$id` resolution), add native output hashes and
-source-identity mutation tests, then expand the same generic lowering path to a
-second capability family. Normalization, reverse-XML probing, compilation,
-and signing remain separate stages.
+The independent reverse probe is now runnable against any output tree:
+
+```sh
+go run ./cmd/scapng-reverse \
+  --input /tmp/scapng-go-prototype \
+  --output /tmp/scapng-go-reverse
+```
+
+It emits a well-formed XCCDF 1.2 projection and a `reverse-report.json` that
+reports omitted Rules, metadata not reconstructed, and the deliberate hold that
+OVAL Definitions/Tests/Objects/States are not yet synthesized from native
+Assessments. It is a conformance probe, not part of conversion and not an
+equivalence claim. The next conversion increment is source Variables,
+Set/Filter semantics, and the remaining mapped capability families; reverse
+XML will be rerun after those source constructs are covered.

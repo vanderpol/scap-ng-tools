@@ -51,23 +51,30 @@ func attrList(attrs []xml.Attr) []Attribute {
 	return out
 }
 
-func ParsePath(path string) (Package, error) {
+func ParsePath(path string) (Package, error) { return ParsePathWithSources(path, "") }
+
+func ParsePathWithSources(path, sourceRoot string) (Package, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return Package{}, err
 	}
 	sum := sha256.Sum256(data)
 	if strings.EqualFold(filepath.Ext(path), ".zip") {
-		return parseZip(path, data, sum)
+		return parseZip(path, data, sum, sourceRoot)
 	}
-	return parseXML(path, data, sum, filepath.Base(path))
+	p, err := parseXML(path, data, sum, filepath.Base(path))
+	if err != nil {
+		return Package{}, err
+	}
+	return loadReferencedComponents(p, sourceRoot, nil)
 }
-func parseZip(path string, data []byte, sum [32]byte) (Package, error) {
+func parseZip(path string, data []byte, sum [32]byte, sourceRoot string) (Package, error) {
 	zr, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))
 	if err != nil {
 		return Package{}, fmt.Errorf("open ZIP: %w", err)
 	}
 	members := []string{}
+	memberData := map[string][]byte{}
 	var xmlData []byte
 	var xmlName string
 	for _, f := range zr.File {
@@ -82,6 +89,7 @@ func parseZip(path string, data []byte, sum [32]byte) (Package, error) {
 			if e != nil {
 				return Package{}, e
 			}
+			memberData[f.Name] = b
 			if xmlData == nil {
 				xmlData = b
 				xmlName = f.Name
@@ -97,7 +105,7 @@ func parseZip(path string, data []byte, sum [32]byte) (Package, error) {
 		return Package{}, err
 	}
 	p.XMLMembers = members
-	return p, nil
+	return loadReferencedComponents(p, sourceRoot, memberData)
 }
 func parseXML(path string, data []byte, sum [32]byte, name string) (Package, error) {
 	dec := xml.NewDecoder(bytes.NewReader(data))
@@ -342,4 +350,99 @@ func extractBenchmarkMetadata(b *Benchmark, n *Node) {
 			b.Platforms = append(b.Platforms, c)
 		}
 	}
+}
+
+func parseRawNode(data []byte) (*Node, []SourceEntity, DocumentInfo, error) {
+	dec := xml.NewDecoder(bytes.NewReader(data))
+	var stack []*Node
+	var root *Node
+	var entities []SourceEntity
+	var document DocumentInfo
+	for {
+		tok, err := dec.Token()
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			return nil, nil, DocumentInfo{}, err
+		}
+		switch t := tok.(type) {
+		case xml.StartElement:
+			n := &Node{Name: t.Name.Local, Namespace: t.Name.Space, Attributes: attrList(t.Attr)}
+			if len(stack) == 0 {
+				root = n
+				document = DocumentInfo{XMLName: t.Name.Local, Namespace: t.Name.Space, Attributes: attrList(t.Attr)}
+			} else {
+				stack[len(stack)-1].Children = append(stack[len(stack)-1].Children, n)
+			}
+			if id := attr(t.Attr, "id"); id != "" {
+				entities = append(entities, SourceEntity{XMLName: t.Name.Local, Namespace: t.Name.Space, ID: id})
+			}
+			stack = append(stack, n)
+		case xml.CharData:
+			if len(stack) > 0 {
+				stack[len(stack)-1].Text += string(t)
+			}
+		case xml.EndElement:
+			if len(stack) > 0 {
+				stack = stack[:len(stack)-1]
+			}
+		}
+	}
+	if root == nil {
+		return nil, nil, DocumentInfo{}, fmt.Errorf("external XML has no root element")
+	}
+	return root, entities, document, nil
+}
+
+func loadReferencedComponents(p Package, sourceRoot string, zipMembers map[string][]byte) (Package, error) {
+	if p.SourceTree == nil {
+		return p, nil
+	}
+	seen := map[string]bool{}
+	for _, benchmark := range p.Benchmarks {
+		for _, rule := range benchmark.Rules {
+			for _, check := range rule.CheckRefs {
+				href := filepath.Base(strings.TrimSpace(check.Href))
+				if href == "." || href == "" {
+					continue
+				}
+				if seen[href] {
+					continue
+				}
+				seen[href] = true
+				var data []byte
+				var path string
+				for name, candidate := range zipMembers {
+					if filepath.Base(name) == href {
+						data = candidate
+						path = name
+						break
+					}
+				}
+				if data == nil && sourceRoot != "" {
+					path = filepath.Join(sourceRoot, href)
+					data, _ = os.ReadFile(path)
+				}
+				if data == nil {
+					p.SourceComponents = append(p.SourceComponents, SourceComponent{Path: href, Present: false})
+					continue
+				}
+				root, entities, _, err := parseRawNode(data)
+				if err != nil {
+					return Package{}, fmt.Errorf("parse source component %s: %w", href, err)
+				}
+				for i := range entities {
+					entities[i].SourcePath = path
+				}
+				p.SourceEntities = append(p.SourceEntities, entities...)
+				p.SourceTree.Children = append(p.SourceTree.Children, root)
+				sum := sha256.Sum256(data)
+				p.SourceComponents = append(p.SourceComponents, SourceComponent{Path: path, SHA256: hex.EncodeToString(sum[:]), Present: true, XMLName: root.Name})
+				p.XMLMembers = append(p.XMLMembers, path)
+			}
+		}
+	}
+	sort.Strings(p.XMLMembers)
+	return p, nil
 }

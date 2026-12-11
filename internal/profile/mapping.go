@@ -4,12 +4,13 @@ package profile
 // converter consumes this data; it does not maintain a second capability
 // registry in Go.
 type Mapping struct {
-	Format                 string         `json:"format"`
-	SpecificationVersion   string         `json:"specification_version"`
-	Capability             string         `json:"capability"`
-	Source                 SourceMapping  `json:"source"`
-	Native                 NativeMapping  `json:"native"`
-	SemanticValidatorRules []SemanticRule `json:"semantic_validator_rules,omitempty"`
+	Format                 string             `json:"format"`
+	SpecificationVersion   string             `json:"specification_version"`
+	Capability             string             `json:"capability"`
+	Source                 SourceMapping      `json:"source"`
+	Native                 NativeMapping      `json:"native"`
+	MigrationCrosswalk     MigrationCrosswalk `json:"migration_crosswalk"`
+	SemanticValidatorRules []SemanticRule     `json:"semantic_validator_rules,omitempty"`
 }
 
 type SourceMapping struct {
@@ -38,4 +39,11 @@ type Parameter struct {
 type SemanticRule struct {
 	ID   string `json:"id"`
 	Rule string `json:"rule"`
+}
+
+type MigrationCrosswalk struct {
+	Object               map[string]string `json:"object"`
+	State                map[string]string `json:"state"`
+	Behaviors            map[string]string `json:"behaviors"`
+	MaterializedDefaults map[string]any    `json:"materialized_defaults"`
 }
