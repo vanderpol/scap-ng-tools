@@ -32,10 +32,16 @@ type NativeMapping struct {
 	UsesFileTraversal          bool                 `json:"uses_file_traversal"`
 	TraversalDefinition        string               `json:"traversal_definition"`
 	PostAlignmentReady         bool                 `json:"post_alignment_ready"`
+	TestSource                 *TestSource          `json:"test_source"`
 	SelectorValueCrosswalk     map[string]string    `json:"selector_value_crosswalk"`
 	StateValueCrosswalk        map[string]string    `json:"state_value_crosswalk"`
 	SelectorValueEnums         map[string][]string  `json:"selector_value_enums"`
 	StateValueEnums            map[string][]string  `json:"state_value_enums"`
+}
+
+type TestSource struct {
+	Kind  string `json:"kind"`
+	Field string `json:"field"`
 }
 
 type Parameter struct {

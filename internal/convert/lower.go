@@ -1201,9 +1201,23 @@ func lowerSourceTest(test *source.Node, index source.OVALIndex, mappings map[str
 			return result, fmt.Errorf("OVAL State %q does not match mapping %q", state.Name, mapping.Source.State)
 		}
 	}
-	objectValue, err := lowerObjectWithResolver(object, mapping, index, variables)
-	if err != nil {
-		return result, err
+	var objectValue map[string]any
+	testVariable := ""
+	if mapping.Native.TestSource != nil && mapping.Native.TestSource.Kind == "variable" {
+		variableRef := source.NodeText(source.Child(object, "var_ref"))
+		if variableRef == "" {
+			return result, fmt.Errorf("OVAL variable Object %q has no var_ref", objectRef)
+		}
+		testVariable, err = variables.lower(variableRef)
+		if err != nil {
+			return result, err
+		}
+		result.NativeIDs[variableRef] = testVariable
+	} else {
+		objectValue, err = lowerObjectWithResolver(object, mapping, index, variables)
+		if err != nil {
+			return result, err
+		}
 	}
 	fields, err := lowerStateWithResolver(state, mapping, variables)
 	if err != nil {
@@ -1219,8 +1233,19 @@ func lowerSourceTest(test *source.Node, index source.OVALIndex, mappings map[str
 	if comment == "" {
 		comment = "Converted source Test " + source.AttributeValue(test, "id")
 	}
-	result.Document = map[string]any{"test_title": comment, "capability": mapping.Capability, "object": objectValue, "require": require, "reported_elements": "all"}
-	result.NativeIDs[objectRef] = result.ID + ":object"
+	document := map[string]any{"test_title": comment, "capability": mapping.Capability, "require": require, "reported_elements": "all"}
+	if testVariable != "" {
+		field := "variable"
+		if mapping.Native.TestSource.Field != "" {
+			field = mapping.Native.TestSource.Field
+		}
+		document[field] = testVariable
+		result.NativeIDs[objectRef] = testVariable
+	} else {
+		document["object"] = objectValue
+		result.NativeIDs[objectRef] = result.ID + ":object"
+	}
+	result.Document = document
 	if stateRef != "" {
 		result.NativeIDs[stateRef] = result.ID + ":state"
 	}

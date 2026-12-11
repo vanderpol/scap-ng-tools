@@ -354,3 +354,36 @@ func TestLowerObjectUsesSchemaValueCrosswalkAndEnumOperation(t *testing.T) {
 		t.Fatalf("enum selector retained invalid native operation=%#v", object)
 	}
 }
+
+func TestLowerVariableSourceUsesSchemaTestField(t *testing.T) {
+	mapping := profile.Mapping{
+		Capability: "variable.value",
+		Source:     profile.SourceMapping{Namespace: "", Test: "variable_test", Object: "variable_object", State: "variable_state"},
+		Native: profile.NativeMapping{
+			TestSource:    &profile.TestSource{Kind: "variable", Field: "variable"},
+			StateFieldMap: map[string]string{"value": "value"},
+		},
+	}
+	root := &source.Node{Name: "oval_definitions", Children: []*source.Node{
+		{Name: "variable_test", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:tst:variable"}, {Name: "check_existence", Value: "all_exist"}}, Children: []*source.Node{
+			{Name: "object", Attributes: []source.Attribute{{Name: "object_ref", Value: "oval:example:obj:variable"}}},
+			{Name: "state", Attributes: []source.Attribute{{Name: "state_ref", Value: "oval:example:ste:variable"}}},
+		}},
+		{Name: "variable_object", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:variable"}}, Children: []*source.Node{{Name: "var_ref", Text: "oval:example:var:variable"}}},
+		{Name: "variable_state", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:ste:variable"}}, Children: []*source.Node{{Name: "value", Text: "expected", Attributes: []source.Attribute{{Name: "operation", Value: "equals"}}}}},
+		{Name: "constant_variable", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:var:variable"}, {Name: "datatype", Value: "string"}}, Children: []*source.Node{{Name: "value", Text: "actual"}}},
+	}}
+	pkg := source.Package{SourceTree: root}
+	index := source.IndexOVAL(pkg)
+	variables := &variableLowerer{index: index, mappings: map[string]profile.Mapping{"variable.value": mapping}, declarations: map[string]any{}, resolving: map[string]bool{}}
+	lowered, err := lowerSourceTest(index.Tests["oval:example:tst:variable"], index, variables.mappings, variables)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := lowered.Document["variable"]; got != variables.nativeName("oval:example:var:variable") {
+		t.Fatalf("variable test=%#v", lowered.Document)
+	}
+	if _, ok := lowered.Document["object"]; ok {
+		t.Fatalf("variable source unexpectedly emitted object=%#v", lowered.Document)
+	}
+}

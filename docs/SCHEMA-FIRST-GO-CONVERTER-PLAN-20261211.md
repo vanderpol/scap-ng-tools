@@ -532,15 +532,14 @@ SCAP-NG 0.4.1 schema commit
 `2d983fcbd7b2367d567ca8ccc689a378d08905e4` and the Oracle Linux source ZIP
 SHA-256 `31ae6bb6d37920e2fac7451ff116719f87072132c1499a4af5c4def9c6b02d96`.
 
-The Oracle run produced 754 native documents for 376/378 Rules; the two
-remaining Rules are held because `variable_object` Object `var_ref` is absent
-from the pinned capability mapping. The full 66-package smoke produced 17,762
-native documents for 8,815/9,293 Rules, with 478 explicit holds. No held Rule
-is emitted as executable native content.
+The Oracle run produced 758 native documents for 378/378 Rules; schema-declared
+variable Test lowering resolved the two earlier Oracle holds. The full
+66-package smoke produced 17,894 native documents for 8,881/9,293 Rules, with
+412 explicit holds. No held Rule is emitted as executable native content.
 
 The independent reverse probe, run with `/usr/bin/oscap` as an external
 validator, produced XCCDF-schema-valid XML for all 66 packages and projected
-8,815/9,293 Rules. It reports `equivalent: false` because OVAL
+8,881/9,293 Rules. It reports `equivalent: false` because OVAL
 Definitions/Tests/Objects/States are not synthesized from native Assessments and
 held source Rules cannot retain their Group memberships. This is conformance
 evidence, not runtime or semantic equivalence.

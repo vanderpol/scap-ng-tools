@@ -90,28 +90,28 @@ used as normative IDs or titles.
 
 Using the local Q4 `Current` directory, the prototype processed 66 SCAP 1.4
 ZIP packages, 66 Benchmarks, and 9,293 source Rules with eight workers. The
-latest full smoke completed in approximately 14.9 seconds and emitted 17,762
-native documents for 8,815 Rules; 478 Rules remain explicit holds. The dominant
+latest full smoke completed in approximately 20.1 seconds and emitted 17,894
+native documents for 8,881 Rules; 412 Rules remain explicit holds. The dominant
 holds are unmapped `accesstoken_test`, `sqlext_test`, `wmi_test`, and
 `user_test` families, duplicate source IDs, unsupported Object `var_ref`, and
 source constructs without pinned defaults or mappings. All emitted resources
 that reached the writer passed the local native schema gate; held Rules are
 never passed as executable native output. This is a smoke measurement, not a
 qualification or performance claim. A worker-schedule determinism check on the
-Oracle package produced identical hashes for all 756 output files (excluding
+Oracle package produced identical hashes for all 760 output files (excluding
 run.json) with one and four workers. The output was approximately 987 MB
 uncompressed, so sharding/compression and memory use remain release holds.
 
 ## Current vertical-slice receipt
 
-The latest Oracle Linux 8 source package emitted 754 native documents for
-376 of 378 Rules (376 Assessment/Rule pairs, one native Benchmark graph, and
-one CPE applicability catalog). The remaining 2 Rules are explicit holds for
-a pinned capability-mapping gap (`var_ref` on an OVAL Object field). This is
-an improvement over the earlier Variable/set slice, not a completeness claim. Native Inputs retain dynamic check-export bindings; no XCCDF default is
-substituted into an Input. This is a schema-valid authoring result only; no RI execution or
-source-equivalence claim is made. The current eight-worker smoke produced approximately 987 MB of uncompressed
-output; scale optimization and metadata sharding remain release holds.
+The latest Oracle Linux 8 source package emitted 758 native documents for
+378 of 378 Rules (378 Assessment/Rule pairs, one native Benchmark graph, and
+one CPE applicability catalog). The two previous Oracle holds were resolved by
+schema-declared variable Test lowering. This is an evidence sample, not a
+completeness claim. Native Inputs retain dynamic check-export bindings; no
+XCCDF default is substituted into an Input. The current eight-worker smoke
+produced approximately 987 MB of uncompressed output; scale optimization and
+metadata sharding remain release holds.
 
 The independent reverse probe is now runnable against any output tree:
 
@@ -125,14 +125,13 @@ go run ./cmd/scapng-reverse \
 It emits a well-formed XCCDF 1.2 projection and a `reverse-report.json`. The
 validator is optional; when supplied, the probe records its exit status and
 bounded diagnostics independently of the converter. The Oracle reverse run
-projected 376 of 378 Rules, produced XCCDF-schema-valid XML under OpenSCAP,
-and remained `equivalent: false`: two Rules were held, two Group memberships
-were omitted with those Rules, and OVAL Definitions/Tests/Objects/States were
-not synthesized from native Assessments.
+projected 378 of 378 Rules and produced XCCDF-schema-valid XML under OpenSCAP,
+but remained `equivalent: false` because OVAL Definitions/Tests/Objects/States
+are not synthesized from native Assessments.
 
 The full 66-package reverse probe produced 66 well-formed and XCCDF-schema-valid
-XML documents, projecting 8,815 of 9,293 source Rules. No package was
-equivalent; 41 packages reported held Rule/group omissions, and every package
+XML documents, projecting 8,881 of 9,293 source Rules. No package was
+equivalent; 27 packages reported held Rule/group omissions, and every package
 reported that OVAL semantic reconstruction is outside this independent probe.
 Reverse XML remains a diagnostic and conformance probe, not a semantic or
 release-equivalence gate.
