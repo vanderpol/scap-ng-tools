@@ -5,8 +5,8 @@ all 66 packages from the full Q4 `Current` conversion output:
 
 ```sh
 go run ./cmd/scapng-reverse \
-  --input /tmp/scapng-go-prototype-full-20261213 \
-  --output /tmp/scapng-go-prototype-full-20261213-reverse \
+  --input /tmp/scapng-go-prototype-full-20261213b \
+  --output /tmp/scapng-go-prototype-full-20261213b-reverse \
   --xccdf-validator /usr/bin/oscap
 ```
 

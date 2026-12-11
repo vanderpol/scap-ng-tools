@@ -93,7 +93,7 @@ rows, avoiding duplicate full trees in `run.json`. Missing referenced XML is
 never silently treated as a successful conversion: strict mode reports it as a
 separate source-closure gate failure.
 
-The versioned sidecar carries the complete XCCDF Benchmark subtree (including
+Compatibility sidecar format `/3` carries the complete XCCDF Benchmark subtree (including
 Rules, Groups, Profiles, Values, metadata, and front/rear matter) plus the
 compact full source-entity index and component provenance. It deliberately does
 not duplicate the full embedded OVAL/CPE AST into each sidecar; source IDs,

@@ -1,6 +1,6 @@
 {
   "format": "scap-ng-tools/schema-first-go-converter/hold-matrix/1",
-  "input_root": "/tmp/scapng-go-prototype-full-20261213",
+  "input_root": "/tmp/scapng-go-prototype-full-20261213b",
   "mapping_capabilities": 86,
   "qualification": "audit matrix only; no support, semantic equivalence, or runtime proof inferred",
   "records": 383,
