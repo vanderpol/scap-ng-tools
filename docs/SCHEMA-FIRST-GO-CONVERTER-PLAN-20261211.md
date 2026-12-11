@@ -550,6 +550,29 @@ unsupported Object `var_ref`, source constructs without pinned defaults or
 mappings, and the separate need for complete normative source-language
 dispositions.
 
+### Hold disposition checkpoint
+
+A source-schema audit of the current 412 holds distinguishes converter gaps from
+source/mapping decisions:
+
+- `sqlext_test` remains owner-excluded SQL content; it is not silently lowered
+  as a generic capability.
+- `accesstoken_test`, legacy `wmi_test`, and `user_test` have no matching pinned
+  0.4.1 capability mapping and remain explicit representability holds.
+- Missing `shell` values in `shellcommand_object` are source-invalid for the
+  pinned OVAL schema: the element is `minOccurs=1`; prose describing a bash
+  default does not authorize inventing a missing XML element.
+- `include_group` has an OVAL XSD default of `true`, but the current canonical
+  `windows.sid`/`windows.sid_sid` mappings expose it as a required native
+  collection parameter without a machine-readable materialized default. This
+  is a schema/mapping contract gap, not a converter permission to guess.
+- Duplicate OVAL IDs and Tests with no `object_ref` remain source-admission
+  holds.
+
+The next source-default increment should consume a pinned OVAL schema/default
+contract explicitly; it must not parse mapping prose or add benchmark-specific
+Go defaults.
+
 ## Completion claims
 
 This plan is complete only when the implementation can show separate evidence
