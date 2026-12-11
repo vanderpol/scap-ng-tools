@@ -62,6 +62,7 @@ SCAP 1.4 XML + source manifests
               |
               +--> JSON Schema and semantic validation
               +--> deterministic YAML/JSON emission
+              +--> XCCDF 1.2 compatibility sidecar
               +--> source-to-native receipt and diagnostics
 ```
 
@@ -227,6 +228,56 @@ rejected. It must also verify that two runs with different worker counts,
 output directories, or conversion modes produce identical normative IDs and
 references.
 
+### XCCDF 1.2 backward-compatibility sidecar
+
+The converter must establish backward-compatible XCCDF 1.2 result support now,
+even though the compatibility metadata is not necessarily serialized into
+native SCAP-NG YAML. Retrofitting this after native IDs and graph relationships
+are established would be risky and could make faithful result reconstruction
+impossible.
+
+Each converted Benchmark package should optionally include a versioned,
+hash-pinned external compatibility bundle, for example:
+
+```text
+native/...
+compatibility/xccdf-1.2/metadata.json
+compatibility/xccdf-1.2/source-trace.json
+```
+
+The sidecar is conversion metadata, not an execution result. It should retain,
+when present in the source:
+
+- source Benchmark ID, title, version, publisher, scoring model, profiles,
+  Groups, Values, and applicability;
+- source Rule ID/version/title, role, severity, weight, identifiers, group path,
+  selected state, remediation references, and source hash;
+- mappings from source Rules to native Rules, Assessments, Tests, Inputs, and
+  applicability resources;
+- XCCDF check-system and check-reference metadata, including OVAL Definition,
+  Test, Object, State, Variable, and source-file identities;
+- source dialect/version, archive hash, exact converter/profile/schema pins,
+  and a sidecar schema/version identifier.
+
+The sidecar must not contain fabricated result values. The RI will later join
+native evaluation outcomes to these mappings and own XCCDF result status,
+score, and policy semantics. The converter owns extraction, identity mapping,
+completeness validation, deterministic sidecar emission, and provenance.
+Assessment Studio may display the metadata but must not become its authority.
+
+If the source inputs do not contain enough information for a faithful XCCDF
+1.2 result, the sidecar must say `incomplete` with actionable diagnostics and
+XCCDF export must remain held. It must not reconstruct missing source metadata
+from lossy native YAML or require a network lookup. Licensed source XML may be
+referenced by exact hash where appropriate, but source preservation must not be
+used to bypass the mapping and validation checks.
+
+The sidecar is tested independently with deterministic hashes, missing-source
+negative cases, duplicate/collision cases, native-ID mutation cases, and a
+synthetic RI-result join that validates the resulting XCCDF 1.2 XML against the
+authoritative XCCDF schema. This proves compatibility serialization and mapping,
+not scanner or runtime equivalence.
+
 Conformance is generated from the pinned normative source grammar, not from
 benchmark frequency. It includes positive and negative witnesses, malformed
 XML, namespace and inheritance cases, duplicate IDs, missing references,
@@ -242,7 +293,10 @@ input reordering, and equivalent source ordering.
 
 - Confirm exact canonical 0.4.1 schema/profile/pack pins.
 - Inventory source grammar and build the source-to-native crosswalk.
-- Define profile manifest, IR, receipt, diagnostic, and diff formats.
+- Define profile manifest, IR, receipt, diagnostic, diff, and XCCDF 1.2
+  compatibility-sidecar formats.
+- Decide the minimum source metadata required for faithful result export and
+  make its absence an explicit hold.
 - Quarantine old implementation paths and add a no-import/no-invocation CI
   guard for the new Go tree.
 - Close or explicitly supersede stale PRs; retain divergent commits until
@@ -256,14 +310,16 @@ reviewed 0.4.1 profile contract.
 - Implement profile loading and exact hash verification.
 - Implement source AST, provenance, diagnostics, receipt, and deterministic
   serialization.
+- Emit a deterministic XCCDF 1.2 compatibility sidecar for the vertical
+  slice, without adding compatibility fields to native YAML.
 - Implement one small end-to-end capability family using only generated
   profile contracts.
 - Implement `validate`, `diff`, and serial execution modes.
 - Implement source/native Benchmark identity separation and reject pipeline
   labels from normative IDs, titles, versions, and references.
 
-**Gate:** positive/negative source witnesses, identity negative tests, no legacy
-runtime imports, stable
+**Gate:** positive/negative source witnesses, identity and sidecar negative
+tests, no legacy runtime imports, stable
 repeated hashes, and an independently reviewed semantic expectation.
 
 ### Phase 2: generic 0.4.1 conversion
@@ -298,6 +354,8 @@ receipt, bounded memory.
 - Run the independent reverse-XML conformance probe on the bounded
   representable subset.
 - Run identity/provenance audits across every emitted Benchmark and reference.
+- Run synthetic RI-result joins through the XCCDF 1.2 sidecar and validate the
+  generated result XML, without claiming scanner execution equivalence.
 - Publish performance and disposition reports.
 
 **Gate:** zero unexplained differences, no worker-dependent output, no pipeline
@@ -306,6 +364,9 @@ explicit holds for all unresolved source features.
 
 ### Phase 5: Studio and downstream integration
 
+- Coordinate the RI-side XCCDF 1.2 result exporter contract: it consumes the
+  versioned sidecar and native evaluation outcomes. Result generation remains
+  owned by RI, not the converter or editor.
 - Add a thin Assessment Studio adapter and offline binary packaging.
 - Keep editor save/undo and lossless YAML handling outside the normalizer.
 - Integrate generated profiles and receipts, not private converter internals.
@@ -375,8 +436,9 @@ for:
 4. deterministic, efficient 65--100 benchmark processing;
 5. normalizer correctness and performance;
 6. independent reverse-XML conformance and identity audits;
-7. Assessment Studio integration; and
-8. RI/scanner execution, which remains a separate downstream qualification.
+7. XCCDF 1.2 compatibility-sidecar and RI result export;
+8. Assessment Studio integration; and
+9. RI/scanner execution, which remains a separate downstream qualification.
 
 A green Go test suite or a schema-valid corpus alone is not a converter release
 claim.
