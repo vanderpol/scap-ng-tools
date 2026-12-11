@@ -23,6 +23,15 @@ func TestEntityLinksPreserveSourceIdentityWithoutSyntheticIDs(t *testing.T) {
 	}
 }
 
+func TestEntityLinksPreserveRuleElementVersion(t *testing.T) {
+	benchmark := source.Benchmark{ID: "xccdf.example.benchmark"}
+	pkg := source.Package{SourcePath: "source.xml", SourceSHA256: "sha", SourceEntities: []source.SourceEntity{{XMLName: "Rule", ID: "xccdf.example.rule", VersionValue: "RULE-7"}}}
+	links := entityLinks(pkg, benchmark)
+	if len(links) != 1 || links[0].SourceVersionValue != "RULE-7" {
+		t.Fatalf("links=%#v", links)
+	}
+}
+
 func TestEntityKindRecognizesOVALFamilies(t *testing.T) {
 	tests := map[string]string{"textfilecontent54_test": "test", "textfilecontent54_object": "object", "textfilecontent54_state": "state", "external_variable": "variable"}
 	for name, want := range tests {
