@@ -1,6 +1,10 @@
 package profile
 
-import "encoding/json"
+import (
+	"encoding/json"
+	"fmt"
+	"strings"
+)
 
 // Mapping is the schema-owned source-to-native capability contract.  The
 // converter consumes this data; it does not maintain a second capability
@@ -24,20 +28,89 @@ type SourceMapping struct {
 }
 
 type NativeMapping struct {
-	SelectorMap                  map[string]string    `json:"selector_map"`
-	ObjectSelectorAlternatives   [][]string           `json:"object_selector_alternatives"`
-	CollectionParameters         map[string]Parameter `json:"collection_parameters"`
-	CollectionParameterSourceMap map[string]string    `json:"collection_parameter_source_map"`
-	StateFieldMap                map[string]string    `json:"state_field_map"`
-	FieldDatatypes               map[string][]string  `json:"field_datatypes"`
-	UsesFileTraversal            bool                 `json:"uses_file_traversal"`
-	TraversalDefinition          string               `json:"traversal_definition"`
-	PostAlignmentReady           bool                 `json:"post_alignment_ready"`
-	TestSource                   *TestSource          `json:"test_source"`
-	SelectorValueCrosswalk       map[string]string    `json:"selector_value_crosswalk"`
-	StateValueCrosswalk          map[string]string    `json:"state_value_crosswalk"`
-	SelectorValueEnums           map[string][]string  `json:"selector_value_enums"`
-	StateValueEnums              map[string][]string  `json:"state_value_enums"`
+	SelectorMap                  map[string]string       `json:"selector_map"`
+	ObjectSelectorAlternatives   [][]string              `json:"object_selector_alternatives"`
+	CollectionParameters         map[string]Parameter    `json:"collection_parameters"`
+	CollectionParameterSourceMap map[string]string       `json:"collection_parameter_source_map"`
+	StateFieldMap                map[string]string       `json:"state_field_map"`
+	FieldDatatypes               map[string][]string     `json:"field_datatypes"`
+	UsesFileTraversal            bool                    `json:"uses_file_traversal"`
+	TraversalDefinition          string                  `json:"traversal_definition"`
+	PostAlignmentReady           bool                    `json:"post_alignment_ready"`
+	TestSource                   *TestSource             `json:"test_source"`
+	SelectorValueCrosswalk       map[string]string       `json:"selector_value_crosswalk"`
+	StateValueCrosswalk          map[string]string       `json:"state_value_crosswalk"`
+	SelectorValueEnums           map[string][]string     `json:"selector_value_enums"`
+	StateValueEnums              map[string][]string     `json:"state_value_enums"`
+	DatatypeCompatibility        []DatatypeCompatibility `json:"datatype_compatibility"`
+}
+
+// DatatypeCompatibility declares one source-to-native comparison adaptation.
+// It is not a general-purpose cast: a source datatype, a statically proven
+// guard value, an allowed operation and a bounded lexical parser must all
+// match before the adapter is applied.
+type DatatypeCompatibility struct {
+	Field           string   `json:"field"`
+	SourceDatatypes []string `json:"source_datatypes"`
+	NativeDatatype  string   `json:"native_datatype"`
+	GuardField      string   `json:"guard_field"`
+	GuardValues     []string `json:"guard_values"`
+	Operations      []string `json:"operations"`
+	Parser          string   `json:"parser"`
+	Bits            int      `json:"bits,omitempty"`
+}
+
+func (m Mapping) ValidateDatatypeCompatibility() error {
+	for i, rule := range m.Native.DatatypeCompatibility {
+		if strings.TrimSpace(rule.Field) == "" || strings.TrimSpace(rule.GuardField) == "" {
+			return fmt.Errorf("rule %d requires field and guard_field", i)
+		}
+		if len(rule.SourceDatatypes) == 0 || strings.TrimSpace(rule.NativeDatatype) == "" {
+			return fmt.Errorf("rule %d requires source_datatypes and native_datatype", i)
+		}
+		allowed := m.Native.FieldDatatypes[rule.Field]
+		if !containsFold(allowed, rule.NativeDatatype) {
+			return fmt.Errorf("rule %d native datatype %q is not allowed for field %q", i, rule.NativeDatatype, rule.Field)
+		}
+		if mappedStateFieldForProfile(m, rule.GuardField) == "" {
+			return fmt.Errorf("rule %d guard field %q is not mapped by the capability", i, rule.GuardField)
+		}
+		if len(rule.GuardValues) == 0 || len(rule.Operations) == 0 {
+			return fmt.Errorf("rule %d requires guard_values and operations", i)
+		}
+		switch rule.Parser {
+		case "canonical_unsigned_decimal":
+			if rule.Bits < 1 || rule.Bits > 64 {
+				return fmt.Errorf("rule %d unsigned parser bits must be in [1,64]", i)
+			}
+		default:
+			return fmt.Errorf("rule %d uses unsupported parser %q", i, rule.Parser)
+		}
+	}
+	return nil
+}
+
+func mappedStateFieldForProfile(m Mapping, sourceName string) string {
+	if target := m.Native.StateFieldMap[sourceName]; target != "" {
+		return target
+	}
+	target := m.MigrationCrosswalk.State[sourceName]
+	if strings.HasPrefix(target, "state.") {
+		return strings.TrimPrefix(target, "state.")
+	}
+	if strings.Contains(target, ".") {
+		return ""
+	}
+	return target
+}
+
+func containsFold(values []string, wanted string) bool {
+	for _, value := range values {
+		if strings.EqualFold(value, wanted) {
+			return true
+		}
+	}
+	return false
 }
 
 type TestSource struct {

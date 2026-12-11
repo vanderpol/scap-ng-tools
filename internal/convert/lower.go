@@ -1753,7 +1753,7 @@ func lowerStateWithResolverMode(state *source.Node, mapping profile.Mapping, var
 	if state == nil {
 		return nil, nil
 	}
-	registryType, err := registryStateTypeFact(state, mapping, variables)
+	compatibilityFacts, err := datatypeCompatibilityFacts(state, mapping, variables)
 	if err != nil {
 		return nil, err
 	}
@@ -1776,7 +1776,7 @@ func lowerStateWithResolverMode(state *source.Node, mapping profile.Mapping, var
 			if variables == nil {
 				return nil, fmt.Errorf("OVAL State field %q uses Variable reference %q but no Variable resolver is available", child.Name, ref)
 			}
-			if narrowed, ok, narrowErr := narrowRegistryDwordValue(child, mapping, registryType, variables); narrowErr != nil {
+			if narrowed, ok, narrowErr := narrowCompatibleValue(child, mapping, compatibilityFacts, variables); narrowErr != nil {
 				return nil, narrowErr
 			} else if ok {
 				value = narrowed
@@ -1791,7 +1791,7 @@ func lowerStateWithResolverMode(state *source.Node, mapping profile.Mapping, var
 				if err == nil {
 					var narrowed any
 					var narrowedOK bool
-					narrowed, narrowedOK, err = narrowRegistryDwordValue(child, mapping, registryType, variables)
+					narrowed, narrowedOK, err = narrowCompatibleValue(child, mapping, compatibilityFacts, variables)
 					if err == nil && narrowedOK {
 						value = narrowed
 					}
@@ -1841,91 +1841,135 @@ func lowerStateWithResolverMode(state *source.Node, mapping profile.Mapping, var
 	return out, nil
 }
 
-// registryTypeFact is a deliberately small, source-only type proof used when
-// an OVAL state compares a Registry value.  It is not based on observed host
-// Items and it does not cast arbitrary strings.  The canonical mapping owns
-// the source field/value vocabulary; this helper only applies the schema
-// contract for a statically provable DWORD type guard.
-type registryTypeFact struct {
+type datatypeCompatibilityFact struct {
+	rule    profile.DatatypeCompatibility
 	present bool
 	known   bool
-	dword   bool
+	matched bool
 }
 
-func registryStateTypeFact(state *source.Node, mapping profile.Mapping, variables *variableLowerer) (registryTypeFact, error) {
-	if mapping.Native.StateFieldMap["type"] != "type" || mapping.Native.StateFieldMap["value"] != "value" {
-		return registryTypeFact{}, nil
+// datatypeCompatibilityFacts computes only source proofs. It never inspects
+// collected Items or host data. Every rule is supplied by the pinned
+// schema/profile contract and is evaluated against the mapped native field
+// names, so the lowering remains capability-generic.
+func datatypeCompatibilityFacts(state *source.Node, mapping profile.Mapping, variables *variableLowerer) ([]datatypeCompatibilityFact, error) {
+	facts := make([]datatypeCompatibilityFact, 0, len(mapping.Native.DatatypeCompatibility))
+	for _, rule := range mapping.Native.DatatypeCompatibility {
+		fact := datatypeCompatibilityFact{rule: rule}
+		for _, child := range state.Children {
+			if mappedStateField(mapping, child.Name) != rule.GuardField {
+				continue
+			}
+			if fact.present {
+				return nil, fmt.Errorf("datatype compatibility guard %q occurs more than once", rule.GuardField)
+			}
+			fact.present = true
+			op := source.AttributeValue(child, "operation")
+			if op == "" {
+				op = "equals"
+			}
+			if mappedOperation(mapping, op) != "equals" {
+				continue
+			}
+			value, datatype, known, err := sourceStaticString(child, variables)
+			if err != nil {
+				return nil, err
+			}
+			if !known || !strings.EqualFold(datatype, "string") {
+				continue
+			}
+			mapped, err := mappedStateValue(mapping, child.Name, value)
+			if err != nil {
+				return nil, err
+			}
+			mappedString, ok := mapped.(string)
+			if !ok {
+				continue
+			}
+			fact.known = true
+			for _, guardValue := range rule.GuardValues {
+				if mappedString == guardValue {
+					fact.matched = true
+					break
+				}
+			}
+		}
+		facts = append(facts, fact)
 	}
-	if !containsString(mapping.Native.FieldDatatypes["value"], "integer") {
-		return registryTypeFact{}, nil
-	}
-	fact := registryTypeFact{}
-	for _, child := range state.Children {
-		if mapping.Native.StateFieldMap[child.Name] != "type" && mapping.MigrationCrosswalk.State[child.Name] != "type" {
+	return facts, nil
+}
+
+func narrowCompatibleValue(child *source.Node, mapping profile.Mapping, facts []datatypeCompatibilityFact, variables *variableLowerer) (any, bool, error) {
+	field := mappedStateField(mapping, child.Name)
+	for _, fact := range facts {
+		if field != fact.rule.Field || !fact.present {
+			continue
+		}
+		value, datatype, known, err := sourceStaticString(child, variables)
+		if err != nil {
+			return nil, false, err
+		}
+		if !known || !containsFold(fact.rule.SourceDatatypes, datatype) {
+			if !known && containsFold(fact.rule.SourceDatatypes, source.AttributeValue(child, "datatype")) && fact.matched {
+				return nil, false, fmt.Errorf("datatype compatibility for field %q requires a statically resolved source operand", child.Name)
+			}
+			continue
+		}
+		if !fact.known {
+			return nil, false, fmt.Errorf("datatype compatibility for field %q has an unresolved %q guard", child.Name, fact.rule.GuardField)
+		}
+		if !fact.matched {
 			continue
 		}
 		op := source.AttributeValue(child, "operation")
 		if op == "" {
 			op = "equals"
 		}
-		if mappedOperation(mapping, op) != "equals" {
-			continue
+		mappedOp := mappedOperation(mapping, op)
+		if !containsFold(fact.rule.Operations, mappedOp) {
+			return nil, false, fmt.Errorf("datatype compatibility for field %q does not permit operation %q", child.Name, op)
 		}
-		fact.present = true
-		value, datatype, known, err := sourceStaticString(child, variables)
+		parsed, err := parseCompatibilityLiteral(value, fact.rule)
 		if err != nil {
-			return registryTypeFact{}, err
+			return nil, false, fmt.Errorf("datatype compatibility for field %q: %w", child.Name, err)
 		}
-		if !known || strings.ToLower(datatype) != "string" {
-			return fact, nil
-		}
-		mapped, err := mappedStateValue(mapping, child.Name, value)
-		if err != nil {
-			return registryTypeFact{}, err
-		}
-		mappedString, ok := mapped.(string)
-		if !ok {
-			return fact, nil
-		}
-		fact.known = true
-		fact.dword = mappedString == "dword" || mappedString == "dword_big_endian"
-		return fact, nil
+		return parsed, true, nil
 	}
-	return fact, nil
+	return nil, false, nil
 }
 
-func narrowRegistryDwordValue(child *source.Node, mapping profile.Mapping, fact registryTypeFact, variables *variableLowerer) (any, bool, error) {
-	if mapping.Native.StateFieldMap[child.Name] != "value" && mapping.MigrationCrosswalk.State[child.Name] != "value" {
-		return nil, false, nil
+func mappedStateField(mapping profile.Mapping, sourceName string) string {
+	if target := mapping.Native.StateFieldMap[sourceName]; target != "" {
+		return target
 	}
-	if !fact.present {
-		return nil, false, nil
+	return objectTargetOrEmpty(mapping.MigrationCrosswalk.State[sourceName])
+}
+
+func objectTargetOrEmpty(target string) string {
+	if strings.HasPrefix(target, "state.") {
+		return strings.TrimPrefix(target, "state.")
 	}
-	value, datatype, known, err := sourceStaticString(child, variables)
-	if err != nil {
-		return nil, false, err
+	if strings.Contains(target, ".") {
+		return ""
 	}
-	if !known || strings.ToLower(datatype) != "string" {
-		return nil, false, nil
+	return target
+}
+
+func parseCompatibilityLiteral(value string, rule profile.DatatypeCompatibility) (any, error) {
+	if rule.Parser != "canonical_unsigned_decimal" {
+		return nil, fmt.Errorf("unsupported profile parser %q", rule.Parser)
 	}
-	if !fact.known {
-		return nil, false, fmt.Errorf("Registry value field %q has a string operand but its type guard is not statically resolved", child.Name)
+	if rule.Bits < 1 || rule.Bits > 64 {
+		return nil, fmt.Errorf("unsigned decimal parser requires bits in [1,64], got %d", rule.Bits)
 	}
-	if !fact.dword {
-		return nil, false, nil
+	parsed, err := strconv.ParseUint(value, 10, rule.Bits)
+	if err != nil || strconv.FormatUint(parsed, 10) != value {
+		return nil, fmt.Errorf("%q is not a canonical unsigned decimal literal in the %d-bit range", value, rule.Bits)
 	}
-	op := source.AttributeValue(child, "operation")
-	if op == "" {
-		op = "equals"
+	if parsed <= uint64(^uint64(0)>>1) {
+		return int64(parsed), nil
 	}
-	if mappedOperation(mapping, op) != "equals" {
-		return nil, false, fmt.Errorf("Registry DWORD value field %q uses non-equality operation %q; numeric lowering is not proven", child.Name, op)
-	}
-	parsed, parseErr := strconv.ParseUint(value, 10, 32)
-	if parseErr != nil || strconv.FormatUint(parsed, 10) != value {
-		return nil, false, fmt.Errorf("Registry DWORD value %q is not a canonical decimal literal in the uint32 range", value)
-	}
-	return int64(parsed), true, nil
+	return parsed, nil
 }
 
 func sourceStaticString(node *source.Node, variables *variableLowerer) (value, datatype string, known bool, err error) {
@@ -1950,9 +1994,9 @@ func sourceStaticString(node *source.Node, variables *variableLowerer) (value, d
 	return source.NodeText(node), datatype, true, nil
 }
 
-func containsString(values []string, wanted string) bool {
+func containsFold(values []string, wanted string) bool {
 	for _, value := range values {
-		if value == wanted {
+		if strings.EqualFold(value, wanted) {
 			return true
 		}
 	}

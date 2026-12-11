@@ -147,11 +147,15 @@ func registryDwordTestMapping() profile.Mapping {
 			StateFieldMap:       map[string]string{"type": "type", "value": "value"},
 			FieldDatatypes:      map[string][]string{"value": {"string", "integer", "binary", "version"}},
 			StateValueCrosswalk: map[string]string{"type": "registry_type"},
+			DatatypeCompatibility: []profile.DatatypeCompatibility{
+				{Field: "value", SourceDatatypes: []string{"string"}, NativeDatatype: "integer", GuardField: "type", GuardValues: []string{"dword", "dword_big_endian"}, Operations: []string{"equals"}, Parser: "canonical_unsigned_decimal", Bits: 32},
+			},
 		},
 		MigrationCrosswalk: profile.MigrationCrosswalk{
 			ValueMaps: map[string]map[string]string{"registry_type": {
 				"reg_dword":            "dword",
 				"reg_dword_big_endian": "dword_big_endian",
+				"reg_qword":            "qword",
 				"reg_sz":               "string",
 				"reg_binary":           "binary",
 			}},
@@ -196,7 +200,7 @@ func TestLowerStateHoldsNonCanonicalRegistryDwordString(t *testing.T) {
 	value := &source.Node{Name: "value", Text: "01", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}, {Name: "operation", Value: "equals"}}}
 	state, variables := registryDwordTestState(value, nil)
 	_, err := lowerStateWithResolverMode(state, registryDwordTestMapping(), variables, false)
-	if err == nil || !strings.Contains(err.Error(), "canonical decimal literal") {
+	if err == nil || !strings.Contains(err.Error(), "canonical unsigned decimal literal") {
 		t.Fatalf("expected fail-closed lexical hold, got %v", err)
 	}
 }
@@ -217,7 +221,7 @@ func TestLowerStateHoldsRegistryDwordOutOfRange(t *testing.T) {
 	value := &source.Node{Name: "value", Text: "4294967296", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}, {Name: "operation", Value: "equals"}}}
 	state, variables := registryDwordTestState(value, nil)
 	_, err := lowerStateWithResolverMode(state, registryDwordTestMapping(), variables, false)
-	if err == nil || !strings.Contains(err.Error(), "canonical decimal literal") {
+	if err == nil || !strings.Contains(err.Error(), "canonical unsigned decimal literal") {
 		t.Fatalf("expected fail-closed uint32 range hold, got %v", err)
 	}
 }
@@ -232,6 +236,73 @@ func TestLowerStateKeepsRegistryStringValueString(t *testing.T) {
 	}
 	if got["value"].(map[string]any)["equals"] != "0" {
 		t.Fatalf("registry string value was cast unexpectedly: %#v", got)
+	}
+}
+
+func TestLowerStateCompatibilityIsCapabilityGeneric(t *testing.T) {
+	mapping := profile.Mapping{
+		Capability: "example.typed",
+		Native: profile.NativeMapping{
+			StateFieldMap:       map[string]string{"kind": "kind", "amount": "amount"},
+			FieldDatatypes:      map[string][]string{"amount": {"string", "integer"}},
+			StateValueCrosswalk: map[string]string{"kind": "kind"},
+			DatatypeCompatibility: []profile.DatatypeCompatibility{{
+				Field: "amount", SourceDatatypes: []string{"string"}, NativeDatatype: "integer",
+				GuardField: "kind", GuardValues: []string{"numeric"}, Operations: []string{"equals"},
+				Parser: "canonical_unsigned_decimal", Bits: 16,
+			}},
+		},
+		MigrationCrosswalk: profile.MigrationCrosswalk{ValueMaps: map[string]map[string]string{"kind": {"source_numeric": "numeric", "source_text": "text"}}},
+	}
+	state := &source.Node{Name: "typed_state", Children: []*source.Node{
+		{Name: "kind", Text: "source_numeric", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}}},
+		{Name: "amount", Text: "7", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}, {Name: "operation", Value: "equals"}}},
+	}}
+	got, err := lowerStateWithResolverMode(state, mapping, nil, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got["amount"].(map[string]any)["equals"] != int64(7) {
+		t.Fatalf("generic compatibility did not lower integer: %#v", got)
+	}
+}
+
+func TestLowerStateCompatibilityHoldsUnresolvedGuardOrOperation(t *testing.T) {
+	mapping := registryDwordTestMapping()
+	unknownType := &source.Node{Name: "type", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}, {Name: "var_ref", Value: "oval:example:var:type"}}}
+	value := &source.Node{Name: "value", Text: "7", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}, {Name: "operation", Value: "equals"}}}
+	state, variables := registryDwordTestState(value, unknownType)
+	variables.index.Variables["oval:example:var:type"] = &source.Node{Name: "external_variable", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:var:type"}, {Name: "datatype", Value: "string"}}}
+	variables.external = map[string]externalBinding{}
+	variables.inputs = map[string]any{}
+	variables.inputBindings = map[string]string{}
+	variables.external["oval:example:var:type"] = externalBinding{inputName: "type-input", parameterID: "type-input", contract: map[string]any{"datatype": "string"}}
+	if _, err := lowerStateWithResolverMode(state, mapping, variables, false); err == nil || !strings.Contains(err.Error(), "unresolved") {
+		t.Fatalf("unresolved guard was not held: %v", err)
+	}
+
+	notEqual := &source.Node{Name: "value", Text: "7", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}, {Name: "operation", Value: "less than"}}}
+	state, variables = registryDwordTestState(notEqual, nil)
+	if _, err := lowerStateWithResolverMode(state, mapping, variables, false); err == nil || !strings.Contains(err.Error(), "does not permit operation") {
+		t.Fatalf("non-permitted operation was not held: %v", err)
+	}
+}
+
+func TestLowerStateCompatibilitySupportsUnsignedQwordRange(t *testing.T) {
+	mapping := registryDwordTestMapping()
+	mapping.Native.DatatypeCompatibility = append(mapping.Native.DatatypeCompatibility, profile.DatatypeCompatibility{
+		Field: "value", SourceDatatypes: []string{"string"}, NativeDatatype: "integer", GuardField: "type",
+		GuardValues: []string{"qword"}, Operations: []string{"equals"}, Parser: "canonical_unsigned_decimal", Bits: 64,
+	})
+	typeNode := &source.Node{Name: "type", Text: "reg_qword", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}}}
+	value := &source.Node{Name: "value", Text: "18446744073709551615", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}, {Name: "operation", Value: "equals"}}}
+	state, variables := registryDwordTestState(value, typeNode)
+	got, err := lowerStateWithResolverMode(state, mapping, variables, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got["value"].(map[string]any)["equals"] != uint64(18446744073709551615) {
+		t.Fatalf("qword maximum was not preserved: %#v", got)
 	}
 }
 

@@ -41,6 +41,52 @@
   },
   "canonical_repository": "vanderpol/scap-ng",
   "canonical_sha": "2d983fcbd7b2367d567ca8ccc689a378d08905e4",
+  "datatype_compatibility": {
+    "windows.ntuser": [
+      {
+        "field": "value",
+        "source_datatypes": ["string"],
+        "native_datatype": "integer",
+        "guard_field": "type",
+        "guard_values": ["dword", "dword_big_endian"],
+        "operations": ["equals"],
+        "parser": "canonical_unsigned_decimal",
+        "bits": 32
+      },
+      {
+        "field": "value",
+        "source_datatypes": ["string"],
+        "native_datatype": "integer",
+        "guard_field": "type",
+        "guard_values": ["qword"],
+        "operations": ["equals"],
+        "parser": "canonical_unsigned_decimal",
+        "bits": 64
+      }
+    ],
+    "windows.registry": [
+      {
+        "field": "value",
+        "source_datatypes": ["string"],
+        "native_datatype": "integer",
+        "guard_field": "type",
+        "guard_values": ["dword", "dword_big_endian"],
+        "operations": ["equals"],
+        "parser": "canonical_unsigned_decimal",
+        "bits": 32
+      },
+      {
+        "field": "value",
+        "source_datatypes": ["string"],
+        "native_datatype": "integer",
+        "guard_field": "type",
+        "guard_values": ["qword"],
+        "operations": ["equals"],
+        "parser": "canonical_unsigned_decimal",
+        "bits": 64
+      }
+    ]
+  },
   "files": {
     "applicability.schema.json": {
       "bytes": 5288,

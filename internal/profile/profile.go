@@ -24,6 +24,10 @@ type Pin struct {
 	SingleVersion   bool               `json:"single_version"`
 	OVALCommit      string             `json:"oval_commit"`
 	Files           map[string]FilePin `json:"files"`
+	// DatatypeCompatibility is a pinned profile contract for compatibility
+	// rules not yet embedded in the canonical mapping JSON. It is declarative;
+	// the converter never infers a cast from a capability or source token.
+	DatatypeCompatibility map[string][]DatatypeCompatibility `json:"datatype_compatibility,omitempty"`
 }
 
 type Identity struct {
@@ -117,10 +121,38 @@ func Load(schemaRoot, pinPath string) (Loaded, error) {
 		}
 		mappings[mapping.Capability] = mapping
 	}
+	// A canonical mapping-local contract wins. A profile overlay is accepted
+	// only for mappings that do not yet carry the same machine-readable
+	// contract; this makes the migration explicit and prevents silent drift.
+	for capability, rules := range pin.DatatypeCompatibility {
+		mapping, ok := mappings[capability]
+		if !ok {
+			return Loaded{}, fmt.Errorf("datatype compatibility profile names unknown capability %q", capability)
+		}
+		if len(mapping.Native.DatatypeCompatibility) > 0 {
+			if !equalDatatypeCompatibility(mapping.Native.DatatypeCompatibility, rules) {
+				return Loaded{}, fmt.Errorf("datatype compatibility profile conflicts with canonical mapping for %q", capability)
+			}
+			continue
+		}
+		mapping.Native.DatatypeCompatibility = append([]DatatypeCompatibility(nil), rules...)
+		mappings[capability] = mapping
+	}
+	for capability, mapping := range mappings {
+		if err := mapping.ValidateDatatypeCompatibility(); err != nil {
+			return Loaded{}, fmt.Errorf("invalid datatype compatibility for %q: %w", capability, err)
+		}
+	}
 	return Loaded{Pin: pin, Root: root, Mappings: mappings, Identity: Identity{
 		SchemaVersion: pin.SchemaVersion, CanonicalCommit: pin.CanonicalSHA,
 		SchemaFamilySHA: pin.SchemaFamilySHA, FilesChecked: len(pin.Files), SchemaRoot: root,
 	}}, nil
+}
+
+func equalDatatypeCompatibility(a, b []DatatypeCompatibility) bool {
+	aa, _ := json.Marshal(a)
+	bb, _ := json.Marshal(b)
+	return string(aa) == string(bb)
 }
 
 func gitCommit(schemaRoot string) string {
