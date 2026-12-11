@@ -1,5 +1,11 @@
 package source
 
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+)
+
 type Attribute struct {
 	Name      string `json:"name"`
 	Namespace string `json:"namespace,omitempty"`
@@ -145,4 +151,20 @@ type Package struct {
 	XMLMembers       []string          `json:"xml_members"`
 	Benchmarks       []Benchmark       `json:"benchmarks"`
 	SourceEntities   []SourceEntity    `json:"source_entities"`
+}
+
+// CanonicalNodeSHA256 hashes the parsed source AST using deterministic JSON.
+// It is deliberately distinct from Package.SourceSHA256/XMLSHA256: it is an
+// identity/provenance hash for one source node, not a claim about the original
+// XML byte slice or semantic equivalence.
+func CanonicalNodeSHA256(node *Node) string {
+	if node == nil {
+		return ""
+	}
+	data, err := json.Marshal(node)
+	if err != nil {
+		return ""
+	}
+	sum := sha256.Sum256(data)
+	return hex.EncodeToString(sum[:])
 }

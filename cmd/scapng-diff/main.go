@@ -20,13 +20,15 @@ import (
 )
 
 type candidateMapping struct {
-	SourceRuleID string  `json:"source_rule_id"`
-	Status       string  `json:"status"`
-	NativeID     *string `json:"native_id"`
-	AssessmentID *string `json:"assessment_id"`
-	NativeSHA256 string  `json:"native_sha256"`
-	HoldClass    string  `json:"hold_class"`
-	Reason       string  `json:"reason"`
+	SourceRuleID        string  `json:"source_rule_id"`
+	SourceRuleASTSHA256 string  `json:"source_rule_ast_sha256"`
+	SourceRulePath      string  `json:"source_rule_path"`
+	Status              string  `json:"status"`
+	NativeID            *string `json:"native_id"`
+	AssessmentID        *string `json:"assessment_id"`
+	NativeSHA256        string  `json:"native_sha256"`
+	HoldClass           string  `json:"hold_class"`
+	Reason              string  `json:"reason"`
 }
 
 type candidateRule struct {
@@ -103,15 +105,17 @@ type baselinePackage struct {
 }
 
 type ruleDiff struct {
-	SourceRuleID       string   `json:"source_rule_id"`
-	SourceRuleSHA256   string   `json:"source_rule_sha256,omitempty"`
-	CandidateStatus    string   `json:"candidate_status,omitempty"`
-	BaselineStatus     string   `json:"historical_status,omitempty"`
-	CandidateNativeID  *string  `json:"candidate_native_id,omitempty"`
-	CandidateAssessID  *string  `json:"candidate_assessment_id,omitempty"`
-	HistoricalNativeID string   `json:"historical_native_id,omitempty"`
-	HistoricalAssessID string   `json:"historical_assessment_id,omitempty"`
-	Classifications    []string `json:"classifications"`
+	SourceRuleID        string   `json:"source_rule_id"`
+	SourceRuleSHA256    string   `json:"historical_source_rule_sha256,omitempty"`
+	CandidateRuleASTSHA string   `json:"candidate_source_rule_ast_sha256,omitempty"`
+	CandidateRulePath   string   `json:"candidate_source_rule_path,omitempty"`
+	CandidateStatus     string   `json:"candidate_status,omitempty"`
+	BaselineStatus      string   `json:"historical_status,omitempty"`
+	CandidateNativeID   *string  `json:"candidate_native_id,omitempty"`
+	CandidateAssessID   *string  `json:"candidate_assessment_id,omitempty"`
+	HistoricalNativeID  string   `json:"historical_native_id,omitempty"`
+	HistoricalAssessID  string   `json:"historical_assessment_id,omitempty"`
+	Classifications     []string `json:"classifications"`
 }
 
 type packageDiff struct {
@@ -436,6 +440,7 @@ func comparePackage(candidate candidatePackage, baseline baselinePackage, hasBas
 		}
 		mapping, candidateExists := candidate.Mappings[id]
 		if candidateExists {
+			row.CandidateRuleASTSHA, row.CandidateRulePath = mapping.SourceRuleASTSHA256, mapping.SourceRulePath
 			row.CandidateStatus, row.CandidateNativeID, row.CandidateAssessID = mapping.Status, mapping.NativeID, mapping.AssessmentID
 		}
 		if !candidateSet[id] {

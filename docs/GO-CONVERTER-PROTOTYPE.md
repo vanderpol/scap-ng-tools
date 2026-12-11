@@ -257,5 +257,8 @@ The comparator was exercised against the Oracle Linux 8 package using the
 read-only historical Q4 corpus. The source archive SHA-256 matched; all 378
 original Rule IDs joined; the candidate had 378 `converted_with_hold` mappings;
 and the report recorded 378 historical status differences and 378 expected
-native-ID non-reuse differences. This proves the differential join and
-provenance audit only, not source semantic equivalence.
+native-ID non-reuse differences. Candidate mapping rows now also carry a
+`source_rule_ast_sha256` and source XML member path. That is a deterministic
+parsed-AST provenance hash, explicitly distinct from the source archive/XML
+byte hash and not a semantic-equivalence claim. This proves the differential
+join and provenance audit only, not source semantic equivalence.

@@ -18,6 +18,8 @@ import (
 
 type Record struct {
 	SourceRuleID        string   `json:"source_rule_id"`
+	SourceRuleASTSHA256 string   `json:"source_rule_ast_sha256,omitempty"`
+	SourceRulePath      string   `json:"source_rule_path,omitempty"`
 	SourceBenchmarkID   string   `json:"source_benchmark_id"`
 	Status              string   `json:"status"`
 	NativeID            *string  `json:"native_id"`
@@ -257,7 +259,7 @@ func RunWithOptions(paths []string, schema profile.Loaded, out string, workers i
 							nativeID = &id
 						}
 						refs := sourceRuleRefs(r, oval)
-						record := Record{SourceRuleID: r.ID, SourceBenchmarkID: b.ID, Status: lowered.Status, NativeID: nativeID, AssessmentID: assessmentID, NativeSHA256: nativeHash, Reason: lowered.Reason, HoldClass: holdClass(lowered.Status, lowered.Reason, deprecatedConstructs), SourceCheckIDs: refs.CheckIDs, SourceDefinitionIDs: refs.DefinitionIDs, SourceTestIDs: refs.TestIDs, SourceObjectIDs: refs.ObjectIDs, SourceStateIDs: refs.StateIDs, SourceVariableIDs: refs.VariableIDs}
+						record := Record{SourceRuleID: r.ID, SourceRuleASTSHA256: source.CanonicalNodeSHA256(r.SourceTree), SourceRulePath: r.SourcePath, SourceBenchmarkID: b.ID, Status: lowered.Status, NativeID: nativeID, AssessmentID: assessmentID, NativeSHA256: nativeHash, Reason: lowered.Reason, HoldClass: holdClass(lowered.Status, lowered.Reason, deprecatedConstructs), SourceCheckIDs: refs.CheckIDs, SourceDefinitionIDs: refs.DefinitionIDs, SourceTestIDs: refs.TestIDs, SourceObjectIDs: refs.ObjectIDs, SourceStateIDs: refs.StateIDs, SourceVariableIDs: refs.VariableIDs}
 						benchmarkRecords = append(benchmarkRecords, record)
 						recs = append(recs, record)
 					}
