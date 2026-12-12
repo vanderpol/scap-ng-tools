@@ -1,0 +1,1340 @@
+{
+  "adapter": "docs/evidence/issue83/fixtures/definition-lane-adapter-20261211.py",
+  "conversion": {
+    "converted_definitions": 146,
+    "held_definitions": 21,
+    "run_json_sha256": "7706a04d4894e3ff727d75d83854b2aa228643719e465cd1e6015056861f3c61",
+    "source_definitions": 167,
+    "source_xml_files": 144
+  },
+  "execution": {
+    "counts": {
+      "executed_error": 8,
+      "executed_false": 6,
+      "executed_true": 38,
+      "executed_unknown": 11
+    },
+    "expected_agreement_count": 39,
+    "expected_agreement_denominator": 63,
+    "expected_vs_actual_counts": {
+      "error->error": 1,
+      "false->unknown": 1,
+      "true->error": 7,
+      "true->false": 6,
+      "true->true": 38,
+      "true->unknown": 10
+    },
+    "ledger_sha256": "3d8e9deb79f1cffc17e88fdf67883775d9241191995e9a07c0fb460c28229a81",
+    "note": "38 agnostic cases are the primary core audit. The 25 linux/unix rows are not authoritative equivalence evidence because support fixtures and host/privilege contracts were not staged."
+  },
+  "expected_policy": {
+    "authority": "OVAL_Test_Content/README.txt plus SCAP 1.4 checklist; default true unless explicitly specified in title",
+    "expected_results_not_passed_to_ri": true,
+    "readme_sha256": "434358c487225c0d4d31aea4351a7c89681155e912c45e2f2a81c1059a39773e"
+  },
+  "format": "scap-ng-tools/oval-self-assertion-definition-63-rerun/1",
+  "holds": [
+    "temporary RI patch and unsigned development override",
+    "platform fixture/host contract not staged for linux/unix rows",
+    "source lexical binary holds and RI float mismatch remain in agnostic lane"
+  ],
+  "pins": {
+    "assessment_execution_sha256": "56d6e0ace6032a505bdcf61f9140436a1f480d696f7441237c2864ada4ade7d6",
+    "complete_schema_family_sha256": "dc650646a24e727e68de242027cca3058683accc531f07bf6ace217609755b24",
+    "converter_commit": "93b3705",
+    "ri_base_commit": "83052f32c03bfb69fe0f1429e18068e402565187",
+    "ri_binary_sha256": "fc14489c95dedcf1ec028749cd34bae75adf0563a3816115c133748018a9ca15",
+    "ri_diagnostic_patch_sha256": "be13daa781273d7c4e8f9bd501b3715586714d701086257fbe31806f15891552",
+    "schema_commit": "2d983fcbd7b2367d567ca8ccc689a378d08905e4",
+    "unsigned_development_override": true
+  },
+  "records": [
+    {
+      "agreement": true,
+      "artifact": "cases/oval_org.mitre.oval.test_def_95-6966982d66e0",
+      "assessment_outcome": "true",
+      "definition_id": "oval:org.mitre.oval.test:def:95",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "agnostic_core_diagnostic",
+      "root_causes": [
+        "ri_dependency_title_decode"
+      ],
+      "source_title": "Evaluate to true if the ind-def:family_test is properly supported",
+      "source_xml": "agnostic/ind-def_family_test.xml",
+      "source_xml_sha256": "6966982d66e004f77ceb9e5ccceb5161275a79729d4178f290f99efd3b8b84a7",
+      "status": "executed_true",
+      "tests_emitted": 1
+    },
+    {
+      "agreement": true,
+      "artifact": "cases/oval_org.mitre.oval.test_def_538-878fa0adc9e2",
+      "assessment_outcome": "true",
+      "definition_id": "oval:org.mitre.oval.test:def:538",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "agnostic_core_diagnostic",
+      "root_causes": [
+        "ri_dependency_title_decode"
+      ],
+      "source_title": "Evaluate to true if the ind-def:variable_test is properly supported",
+      "source_xml": "agnostic/ind-def_variable_test.xml",
+      "source_xml_sha256": "878fa0adc9e27e518fbdac75756b04ef8ed0c9facf937caf98576dc185414b85",
+      "status": "executed_true",
+      "tests_emitted": 4
+    },
+    {
+      "agreement": false,
+      "artifact": "cases/oval_org.mitre.oval.test_def_895-573351f7b8e8",
+      "assessment_outcome": "false",
+      "definition_id": "oval:org.mitre.oval.test:def:895",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "agnostic_core_diagnostic",
+      "root_causes": [
+        "ri_dependency_title_decode",
+        "ri_float32_comparison"
+      ],
+      "source_title": "Evaluate to true if arithmetic operations are properly supported",
+      "source_xml": "agnostic/oval-def_arithmetic_function.xml",
+      "source_xml_sha256": "573351f7b8e8a685ec90596ba7d0d5f8842988c42fbd6e1a34cdc73dc38ec1f8",
+      "status": "executed_false",
+      "tests_emitted": 10
+    },
+    {
+      "agreement": true,
+      "artifact": "cases/oval_org.mitre.oval.test_def_826-f7261105aceb",
+      "assessment_outcome": "true",
+      "definition_id": "oval:org.mitre.oval.test:def:826",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "agnostic_core_diagnostic",
+      "root_causes": [
+        "ri_dependency_title_decode"
+      ],
+      "source_title": "Evaluate to true if the begin function is properly supported",
+      "source_xml": "agnostic/oval-def_begin_function.xml",
+      "source_xml_sha256": "f7261105acebb72aaf0e62793b289a21867a7a1b13eba71ad7fa1fa93e58db57",
+      "status": "executed_true",
+      "tests_emitted": 4
+    },
+    {
+      "agreement": true,
+      "artifact": "cases/oval_org.mitre.oval.test_def_65-6e5beb1c5efd",
+      "assessment_outcome": "true",
+      "definition_id": "oval:org.mitre.oval.test:def:65",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "agnostic_core_diagnostic",
+      "root_causes": [
+        "ri_dependency_title_decode"
+      ],
+      "source_title": "Evaluate to true if the concat function is properly supported",
+      "source_xml": "agnostic/oval-def_concat_function.xml",
+      "source_xml_sha256": "6e5beb1c5efd6b4646955e0fdb36c50a9845609b44fd27d2aef306f57a07d4ba",
+      "status": "executed_true",
+      "tests_emitted": 4
+    },
+    {
+      "agreement": true,
+      "artifact": "cases/oval_org.mitre.oval.test_def_92-57113e1d5991",
+      "assessment_outcome": "true",
+      "definition_id": "oval:org.mitre.oval.test:def:92",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "agnostic_core_diagnostic",
+      "root_causes": [
+        "ri_dependency_title_decode"
+      ],
+      "source_title": "Evaluate to true if the oval-def:constant_variable construct is properly supported",
+      "source_xml": "agnostic/oval-def_constant_variable.xml",
+      "source_xml_sha256": "57113e1d5991bec0c7cee30d2789ecf9bff5223d2f2ab78900098c187a716e91",
+      "status": "executed_true",
+      "tests_emitted": 2
+    },
+    {
+      "agreement": true,
+      "artifact": "cases/oval_org.mitre.oval.test_def_560-2908b910c40b",
+      "assessment_outcome": "true",
+      "definition_id": "oval:org.mitre.oval.test:def:560",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "agnostic_core_diagnostic",
+      "root_causes": [
+        "ri_dependency_title_decode",
+        "converter_criteria_negation"
+      ],
+      "source_title": "Evaluate to true if the oval-def:criteria element is properly supported",
+      "source_xml": "agnostic/oval-def_criteria.xml",
+      "source_xml_sha256": "2908b910c40b7e802eef47efe47eb557674bb286fbe1c0f03bbc442a44c76bea",
+      "status": "executed_true",
+      "tests_emitted": 2
+    },
+    {
+      "agreement": true,
+      "artifact": "cases/oval_org.mitre.oval.test_def_404-2908b910c40b",
+      "assessment_outcome": "true",
+      "definition_id": "oval:org.mitre.oval.test:def:404",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "agnostic_core_diagnostic",
+      "root_causes": [
+        "ri_dependency_title_decode",
+        "converter_criteria_negation"
+      ],
+      "source_title": "Evaluate to true if the oval-def:criteria element is properly supported with the AND operator",
+      "source_xml": "agnostic/oval-def_criteria.xml",
+      "source_xml_sha256": "2908b910c40b7e802eef47efe47eb557674bb286fbe1c0f03bbc442a44c76bea",
+      "status": "executed_true",
+      "tests_emitted": 2
+    },
+    {
+      "agreement": true,
+      "artifact": "cases/oval_org.mitre.oval.test_def_599-2908b910c40b",
+      "assessment_outcome": "true",
+      "definition_id": "oval:org.mitre.oval.test:def:599",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "agnostic_core_diagnostic",
+      "root_causes": [
+        "ri_dependency_title_decode",
+        "converter_criteria_negation"
+      ],
+      "source_title": "Evaluate to true if the oval-def:criteria element is properly supported with the ONE operator",
+      "source_xml": "agnostic/oval-def_criteria.xml",
+      "source_xml_sha256": "2908b910c40b7e802eef47efe47eb557674bb286fbe1c0f03bbc442a44c76bea",
+      "status": "executed_true",
+      "tests_emitted": 2
+    },
+    {
+      "agreement": true,
+      "artifact": "cases/oval_org.mitre.oval.test_def_503-2908b910c40b",
+      "assessment_outcome": "true",
+      "definition_id": "oval:org.mitre.oval.test:def:503",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "agnostic_core_diagnostic",
+      "root_causes": [
+        "ri_dependency_title_decode",
+        "converter_criteria_negation"
+      ],
+      "source_title": "Evaluate to true if the oval-def:criteria element is properly supported with the OR operator",
+      "source_xml": "agnostic/oval-def_criteria.xml",
+      "source_xml_sha256": "2908b910c40b7e802eef47efe47eb557674bb286fbe1c0f03bbc442a44c76bea",
+      "status": "executed_true",
+      "tests_emitted": 2
+    },
+    {
+      "agreement": true,
+      "artifact": "cases/oval_org.mitre.oval.test_def_142-2908b910c40b",
+      "assessment_outcome": "true",
+      "definition_id": "oval:org.mitre.oval.test:def:142",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "agnostic_core_diagnostic",
+      "root_causes": [
+        "ri_dependency_title_decode",
+        "converter_criteria_negation"
+      ],
+      "source_title": "Evaluate to true if the oval-def:criteria element is properly supported with the XOR operator",
+      "source_xml": "agnostic/oval-def_criteria.xml",
+      "source_xml_sha256": "2908b910c40b7e802eef47efe47eb557674bb286fbe1c0f03bbc442a44c76bea",
+      "status": "executed_true",
+      "tests_emitted": 2
+    },
+    {
+      "agreement": true,
+      "artifact": "cases/oval_org.mitre.oval.test_def_357-2908b910c40b",
+      "assessment_outcome": "true",
+      "definition_id": "oval:org.mitre.oval.test:def:357",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "agnostic_core_diagnostic",
+      "root_causes": [
+        "ri_dependency_title_decode",
+        "converter_criteria_negation"
+      ],
+      "source_title": "Evaluate to true if the oval-def:criteria element is properly supported with the negate attribute set to true",
+      "source_xml": "agnostic/oval-def_criteria.xml",
+      "source_xml_sha256": "2908b910c40b7e802eef47efe47eb557674bb286fbe1c0f03bbc442a44c76bea",
+      "status": "executed_true",
+      "tests_emitted": 1
+    },
+    {
+      "agreement": true,
+      "artifact": "cases/oval_org.mitre.oval.test_def_903-2908b910c40b",
+      "assessment_outcome": "true",
+      "definition_id": "oval:org.mitre.oval.test:def:903",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "agnostic_core_diagnostic",
+      "root_causes": [
+        "ri_dependency_title_decode"
+      ],
+      "source_title": "Evaluate to true if the oval-def:criteria element is properly supported with one level of nesting",
+      "source_xml": "agnostic/oval-def_criteria.xml",
+      "source_xml_sha256": "2908b910c40b7e802eef47efe47eb557674bb286fbe1c0f03bbc442a44c76bea",
+      "status": "executed_true",
+      "tests_emitted": 2
+    },
+    {
+      "agreement": true,
+      "artifact": "cases/oval_org.mitre.oval.test_def_388-2908b910c40b",
+      "assessment_outcome": "true",
+      "definition_id": "oval:org.mitre.oval.test:def:388",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "agnostic_core_diagnostic",
+      "root_causes": [
+        "ri_dependency_title_decode"
+      ],
+      "source_title": "Evaluate to true if the oval-def:criteria element is properly supported with two levels of nesting",
+      "source_xml": "agnostic/oval-def_criteria.xml",
+      "source_xml_sha256": "2908b910c40b7e802eef47efe47eb557674bb286fbe1c0f03bbc442a44c76bea",
+      "status": "executed_true",
+      "tests_emitted": 2
+    },
+    {
+      "agreement": true,
+      "artifact": "cases/oval_org.mitre.oval.test_def_962-2908b910c40b",
+      "assessment_outcome": "true",
+      "definition_id": "oval:org.mitre.oval.test:def:962",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "agnostic_core_diagnostic",
+      "root_causes": [
+        "ri_dependency_title_decode"
+      ],
+      "source_title": "Evaluate to true if the oval-def:criteria element is properly supported with three levels of nesting",
+      "source_xml": "agnostic/oval-def_criteria.xml",
+      "source_xml_sha256": "2908b910c40b7e802eef47efe47eb557674bb286fbe1c0f03bbc442a44c76bea",
+      "status": "executed_true",
+      "tests_emitted": 2
+    },
+    {
+      "agreement": false,
+      "artifact": "cases/oval_org.mitre.oval.test_def_67-943136ebe4c6",
+      "assessment_outcome": "unknown",
+      "definition_id": "oval:org.mitre.oval.test:def:67",
+      "diagnostics": [
+        "invalid_binary_payload"
+      ],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "agnostic_core_diagnostic",
+      "root_causes": [
+        "ri_dependency_title_decode",
+        "source_lexical_binary_hold"
+      ],
+      "source_title": "Evaluate to true if the oval-def:criterion construct is properly supported",
+      "source_xml": "agnostic/oval-def_criterion.xml",
+      "source_xml_sha256": "943136ebe4c6a9fd014a6dda43d1be126c801130dc1e7867165e56434d232f38",
+      "status": "executed_unknown",
+      "tests_emitted": 2
+    },
+    {
+      "agreement": true,
+      "artifact": "cases/oval_org.mitre.oval.test_def_427-cbbc98cd2203",
+      "assessment_outcome": "true",
+      "definition_id": "oval:org.mitre.oval.test:def:427",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "agnostic_core_diagnostic",
+      "root_causes": [
+        "ri_dependency_title_decode"
+      ],
+      "source_title": "Evaluate to true if the end function is properly supported",
+      "source_xml": "agnostic/oval-def_end_function.xml",
+      "source_xml_sha256": "cbbc98cd2203a27ca10ca75316c0f0910cf5dfb29db8ef2ef52582e31823846b",
+      "status": "executed_true",
+      "tests_emitted": 4
+    },
+    {
+      "agreement": false,
+      "artifact": "cases/oval_org.mitre.oval.test_def_620-ed488025fedd",
+      "assessment_outcome": "unknown",
+      "definition_id": "oval:org.mitre.oval.test:def:620",
+      "diagnostics": [
+        "invalid_binary_payload"
+      ],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "agnostic_core_diagnostic",
+      "root_causes": [
+        "ri_dependency_title_decode",
+        "source_lexical_binary_hold"
+      ],
+      "source_title": "Evaluate to true",
+      "source_xml": "agnostic/oval-def_extend_definition.xml",
+      "source_xml_sha256": "ed488025fedd372fbfc0bf0930139e6ab50cd0343dc04d016b0a185fba6c42be",
+      "status": "executed_unknown",
+      "tests_emitted": 1
+    },
+    {
+      "agreement": false,
+      "artifact": "cases/oval_org.mitre.oval.test_def_997-ed488025fedd",
+      "assessment_outcome": "unknown",
+      "definition_id": "oval:org.mitre.oval.test:def:997",
+      "diagnostics": [
+        "invalid_binary_payload"
+      ],
+      "expected_outcome": "false",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "agnostic_core_diagnostic",
+      "root_causes": [
+        "ri_dependency_title_decode",
+        "source_lexical_binary_hold"
+      ],
+      "source_title": "Evaluate to false",
+      "source_xml": "agnostic/oval-def_extend_definition.xml",
+      "source_xml_sha256": "ed488025fedd372fbfc0bf0930139e6ab50cd0343dc04d016b0a185fba6c42be",
+      "status": "executed_unknown",
+      "tests_emitted": 1
+    },
+    {
+      "agreement": false,
+      "artifact": "cases/oval_org.mitre.oval.test_def_117-ed488025fedd",
+      "assessment_outcome": "unknown",
+      "definition_id": "oval:org.mitre.oval.test:def:117",
+      "diagnostics": [
+        "invalid_binary_payload"
+      ],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "agnostic_core_diagnostic",
+      "root_causes": [
+        "ri_dependency_title_decode",
+        "source_lexical_binary_hold"
+      ],
+      "source_title": "Evaluate to true if the oval-def:extend_definition construct is properly supported",
+      "source_xml": "agnostic/oval-def_extend_definition.xml",
+      "source_xml_sha256": "ed488025fedd372fbfc0bf0930139e6ab50cd0343dc04d016b0a185fba6c42be",
+      "status": "executed_unknown",
+      "tests_emitted": 1
+    },
+    {
+      "agreement": false,
+      "artifact": "cases/oval_org.mitre.oval.test_def_97-ed488025fedd",
+      "assessment_outcome": "unknown",
+      "definition_id": "oval:org.mitre.oval.test:def:97",
+      "diagnostics": [
+        "invalid_binary_payload"
+      ],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "agnostic_core_diagnostic",
+      "root_causes": [
+        "ri_dependency_title_decode",
+        "source_lexical_binary_hold"
+      ],
+      "source_title": "Evaluate to true if the oval-def:extend_definition construct is properly supported",
+      "source_xml": "agnostic/oval-def_extend_definition.xml",
+      "source_xml_sha256": "ed488025fedd372fbfc0bf0930139e6ab50cd0343dc04d016b0a185fba6c42be",
+      "status": "executed_unknown",
+      "tests_emitted": 1
+    },
+    {
+      "agreement": true,
+      "artifact": "cases/oval_org.mitre.oval.test_def_367-6adbc711c9d0",
+      "assessment_outcome": "true",
+      "definition_id": "oval:org.mitre.oval.test:def:367",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "agnostic_core_diagnostic",
+      "root_causes": [
+        "ri_dependency_title_decode"
+      ],
+      "source_title": "Evaluate to true if the oval-def:literal_component construct is properly supported",
+      "source_xml": "agnostic/oval-def_literal_component.xml",
+      "source_xml_sha256": "6adbc711c9d046611c7c4987e14647155202d01299b5bf8a30ff470fcb43976a",
+      "status": "executed_true",
+      "tests_emitted": 7
+    },
+    {
+      "agreement": true,
+      "artifact": "cases/oval_org.mitre.oval.test_def_270-bfde9f6411bf",
+      "assessment_outcome": "true",
+      "definition_id": "oval:org.mitre.oval.test:def:270",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "agnostic_core_diagnostic",
+      "root_causes": [
+        "ri_dependency_title_decode",
+        "converter_local_literal_datatype"
+      ],
+      "source_title": "Evaluate to true if the oval-def:local_variable construct is properly supported",
+      "source_xml": "agnostic/oval-def_local_variable.xml",
+      "source_xml_sha256": "bfde9f6411bf7b0d6b63fc2ef81cb9ecf801cf7df36fe96556ea47169c4bd308",
+      "status": "executed_true",
+      "tests_emitted": 2
+    },
+    {
+      "agreement": true,
+      "artifact": "cases/oval_org.mitre.oval.test_def_781-97eb7a96b6d8",
+      "assessment_outcome": "true",
+      "definition_id": "oval:org.mitre.oval.test:def:781",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "agnostic_core_diagnostic",
+      "root_causes": [
+        "ri_dependency_title_decode",
+        "converter_lexical_text_preservation"
+      ],
+      "source_title": "Evaluate to true if the oval-def:regex_capture test is properly supported",
+      "source_xml": "agnostic/oval-def_regex_capture_function.xml",
+      "source_xml_sha256": "97eb7a96b6d893b80277b0f0ae973884d736f8e4689992b93fa57fe0c5fa4c55",
+      "status": "executed_true",
+      "tests_emitted": 4
+    },
+    {
+      "agreement": true,
+      "artifact": "cases/oval_org.mitre.oval.test_def_29-823114699db0",
+      "assessment_outcome": "true",
+      "definition_id": "oval:org.mitre.oval.test:def:29",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "agnostic_core_diagnostic",
+      "root_causes": [
+        "ri_dependency_title_decode"
+      ],
+      "source_title": "Evaluate to true if the split function is properly supported",
+      "source_xml": "agnostic/oval-def_split_function.xml",
+      "source_xml_sha256": "823114699db0b071d3b1b7a2393ee31a5f91d35847e3ab0ec5a032146af9a674",
+      "status": "executed_true",
+      "tests_emitted": 5
+    },
+    {
+      "agreement": true,
+      "artifact": "cases/oval_org.mitre.oval.test_def_455-892d18d9fa05",
+      "assessment_outcome": "true",
+      "definition_id": "oval:org.mitre.oval.test:def:455",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "agnostic_core_diagnostic",
+      "root_causes": [
+        "ri_dependency_title_decode"
+      ],
+      "source_title": "Evaluate to true if the substring function is properly supported",
+      "source_xml": "agnostic/oval-def_substring_function.xml",
+      "source_xml_sha256": "892d18d9fa055cb59882b470a8e97e43c4069b968d4c136984b0692fcbd73e97",
+      "status": "executed_true",
+      "tests_emitted": 5
+    },
+    {
+      "agreement": true,
+      "artifact": "cases/oval_org.mitre.oval.test_def_118-5d32d88d7773",
+      "assessment_outcome": "true",
+      "definition_id": "oval:org.mitre.oval.test:def:118",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "agnostic_core_diagnostic",
+      "root_causes": [
+        "ri_dependency_title_decode"
+      ],
+      "source_title": "Evaluate to true if the oval-def:variable_component construct is properly supported",
+      "source_xml": "agnostic/oval-def_variable_component.xml",
+      "source_xml_sha256": "5d32d88d7773bd89438f9afcb95f0afb9c3b9c6eca199899799b409b12abf2be",
+      "status": "executed_true",
+      "tests_emitted": 2
+    },
+    {
+      "agreement": true,
+      "artifact": "cases/oval_org.mitre.oval.test_def_707-eb50e4c0ad2e",
+      "assessment_outcome": "true",
+      "definition_id": "oval:org.mitre.oval.test:def:707",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "agnostic_core_diagnostic",
+      "root_causes": [
+        "ri_dependency_title_decode"
+      ],
+      "source_title": "Evaluate to true if the binary datatype is properly supported",
+      "source_xml": "agnostic/oval_binary_datatype.xml",
+      "source_xml_sha256": "eb50e4c0ad2e1d94941e0a1c31d43dd31c6ce030c072790f5dbb3793aa8e1e91",
+      "status": "executed_true",
+      "tests_emitted": 4
+    },
+    {
+      "agreement": true,
+      "artifact": "cases/oval_org.mitre.oval.test_def_709-f58c191f31a8",
+      "assessment_outcome": "true",
+      "definition_id": "oval:org.mitre.oval.test:def:709",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "agnostic_core_diagnostic",
+      "root_causes": [
+        "ri_dependency_title_decode"
+      ],
+      "source_title": "Evaluate to true if the boolean datatype is properly supported",
+      "source_xml": "agnostic/oval_boolean_datatype.xml",
+      "source_xml_sha256": "f58c191f31a8c1e32a5f4503a9252702cbc308ccc1462d36569f71dee09e2cef",
+      "status": "executed_true",
+      "tests_emitted": 8
+    },
+    {
+      "agreement": true,
+      "artifact": "cases/oval_org.mitre.oval.test_def_687-f9e0c3706ecb",
+      "assessment_outcome": "true",
+      "definition_id": "oval:org.mitre.oval.test:def:687",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "agnostic_core_diagnostic",
+      "root_causes": [
+        "ri_dependency_title_decode"
+      ],
+      "source_title": "Evaluate to true if the oval:CheckEnumeration simple type is properly supported for the relationship between the instances of an entity",
+      "source_xml": "agnostic/oval_check_enumeration_entity.xml",
+      "source_xml_sha256": "f9e0c3706ecbe282f2e0ece9a833cfa419510557356bc0dfc3edd0d2a29ca19a",
+      "status": "executed_true",
+      "tests_emitted": 10
+    },
+    {
+      "agreement": true,
+      "artifact": "cases/oval_org.mitre.oval.test_def_170-cb317fa5d807",
+      "assessment_outcome": "true",
+      "definition_id": "oval:org.mitre.oval.test:def:170",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "agnostic_core_diagnostic",
+      "root_causes": [
+        "ri_dependency_title_decode"
+      ],
+      "source_title": "Evaluate to true if the oval:CheckEnumeration simple type is properly supported for the relationship between the instances of an entity and multiple variable values",
+      "source_xml": "agnostic/oval_check_enumeration_variable_values.xml",
+      "source_xml_sha256": "cb317fa5d8073a9fe994175e4ba270857f4278c3f00bd895096147e962e6e8be",
+      "status": "executed_true",
+      "tests_emitted": 10
+    },
+    {
+      "agreement": true,
+      "artifact": "cases/oval_org.mitre.oval.test_def_392-d47f8b10868e",
+      "assessment_outcome": "true",
+      "definition_id": "oval:org.mitre.oval.test:def:392",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "agnostic_core_diagnostic",
+      "root_causes": [
+        "ri_dependency_title_decode"
+      ],
+      "source_title": "Evaluate to true if the evr_string datatype is properly supported",
+      "source_xml": "agnostic/oval_evr_string_datatype.xml",
+      "source_xml_sha256": "d47f8b10868e052481aa9cfbe67f616d683f244a93c7810ee40c20b62c21d179",
+      "status": "executed_true",
+      "tests_emitted": 16
+    },
+    {
+      "agreement": true,
+      "artifact": "cases/oval_org.mitre.oval.test_def_275-006e8d8d2938",
+      "assessment_outcome": "true",
+      "definition_id": "oval:org.mitre.oval.test:def:275",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "agnostic_core_diagnostic",
+      "root_causes": [
+        "ri_dependency_title_decode"
+      ],
+      "source_title": "Evaluate to true if the float datatype is properly supported",
+      "source_xml": "agnostic/oval_float_datatype.xml",
+      "source_xml_sha256": "006e8d8d293849e3478c1fa727eb3b7bda14ca490395608b40ea49dc686ec07e",
+      "status": "executed_true",
+      "tests_emitted": 16
+    },
+    {
+      "agreement": true,
+      "artifact": "cases/oval_org.mitre.oval.test_def_356-bf3ae1b0f7db",
+      "assessment_outcome": "true",
+      "definition_id": "oval:org.mitre.oval.test:def:356",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "agnostic_core_diagnostic",
+      "root_causes": [
+        "ri_dependency_title_decode"
+      ],
+      "source_title": "Evaluate to true if the int datatype is properly supported",
+      "source_xml": "agnostic/oval_int_datatype.xml",
+      "source_xml_sha256": "bf3ae1b0f7dbbe4dde8bae9e30b16202ffd6101bfc42f053110eefaa97fa5965",
+      "status": "executed_true",
+      "tests_emitted": 20
+    },
+    {
+      "agreement": true,
+      "artifact": "cases/oval_org.mitre.oval.test_def_884-cb45247269fc",
+      "assessment_outcome": "true",
+      "definition_id": "oval:org.mitre.oval.test:def:884",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "agnostic_core_diagnostic",
+      "root_causes": [
+        "converter_typed_ip_operator"
+      ],
+      "source_title": "ipv4_address test",
+      "source_xml": "agnostic/oval_ipv4address_datatype.xml",
+      "source_xml_sha256": "cb45247269fcb983047c4f06d1aa3dfcf7fb9f5ed690f3c0358f87f308115d2b",
+      "status": "executed_true",
+      "tests_emitted": 13
+    },
+    {
+      "agreement": true,
+      "artifact": "cases/oval_org.mitre.oval.test_def_231-7eb8fd0c02a0",
+      "assessment_outcome": "true",
+      "definition_id": "oval:org.mitre.oval.test:def:231",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "agnostic_core_diagnostic",
+      "root_causes": [
+        "converter_typed_ip_operator"
+      ],
+      "source_title": "ipv6_address test",
+      "source_xml": "agnostic/oval_ipv6address_datatype.xml",
+      "source_xml_sha256": "7eb8fd0c02a044435981684cf02650e49b3c87247b3da45050a38dbe51c376b7",
+      "status": "executed_true",
+      "tests_emitted": 13
+    },
+    {
+      "agreement": true,
+      "artifact": "cases/oval_org.mitre.oval.test_def_252-58ca3747e110",
+      "assessment_outcome": "true",
+      "definition_id": "oval:org.mitre.oval.test:def:252",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "agnostic_core_diagnostic",
+      "root_causes": [
+        "ri_dependency_title_decode"
+      ],
+      "source_title": "Evaluate to true if the string datatype is properly supported",
+      "source_xml": "agnostic/oval_string_datatype.xml",
+      "source_xml_sha256": "58ca3747e110831969600ecdd72f591c37adf099658e4cc3babf03779a2a9a2e",
+      "status": "executed_true",
+      "tests_emitted": 10
+    },
+    {
+      "agreement": true,
+      "artifact": "cases/oval_org.mitre.oval.test_def_291-c20249735d19",
+      "assessment_outcome": "true",
+      "definition_id": "oval:org.mitre.oval.test:def:291",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "agnostic_core_diagnostic",
+      "root_causes": [
+        "ri_dependency_title_decode"
+      ],
+      "source_title": "Evaluate to true if the version datatype is properly supported",
+      "source_xml": "agnostic/oval_version_datatype.xml",
+      "source_xml_sha256": "c20249735d1900285a293b958f03a94b359eb00b1023b87e22d8c2a9776737df",
+      "status": "executed_true",
+      "tests_emitted": 48
+    },
+    {
+      "agreement": false,
+      "artifact": "cases/oval_com.jovalcm.test_def_967-1e9b6d6bab5a",
+      "assessment_outcome": "error",
+      "definition_id": "oval:com.jovalcm.test:def:967",
+      "diagnostics": [
+        "permission_denied"
+      ],
+      "expected_outcome": "true",
+      "family": "linux",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "not_authoritatively_reconciled_without_required_platform_fixture_and_host_contract",
+      "root_causes": [
+        "platform_fixture_or_host_collection_hold"
+      ],
+      "source_title": "Evaluate to true if the linux-def:apparmorstatus_test is properly supported",
+      "source_xml": "linux/linux-def_apparmorstatus_test.xml",
+      "source_xml_sha256": "1e9b6d6bab5a40226db960cebf08c8124282b86e8b0c52316027d48b2c97a5d6",
+      "status": "executed_error",
+      "tests_emitted": 1
+    },
+    {
+      "agreement": false,
+      "artifact": "cases/oval_navy.navwar.niwcatlantic.scc.test_def_683-4e35f1adb034",
+      "assessment_outcome": "unknown",
+      "definition_id": "oval:navy.navwar.niwcatlantic.scc.test:def:683",
+      "diagnostics": [
+        "consumer_datatype_unresolved"
+      ],
+      "expected_outcome": "true",
+      "family": "linux",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "not_authoritatively_reconciled_without_required_platform_fixture_and_host_contract",
+      "root_causes": [
+        "platform_fixture_or_host_collection_hold"
+      ],
+      "source_title": "Evaluate to true if the linux-def:dpkginfo_test is properly supported",
+      "source_xml": "linux/linux-def_dpkginfo_test.xml",
+      "source_xml_sha256": "4e35f1adb03485170451f80932e8bba2950ad86a176a7584f96d98ed5ed5d762",
+      "status": "executed_unknown",
+      "tests_emitted": 3
+    },
+    {
+      "agreement": true,
+      "artifact": "cases/oval_navy.navwar.niwcatlantic.scc.test_def_789-e84eebb297f6",
+      "assessment_outcome": "true",
+      "definition_id": "oval:navy.navwar.niwcatlantic.scc.test:def:789",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "linux",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "not_authoritatively_reconciled_without_required_platform_fixture_and_host_contract",
+      "root_causes": [
+        "platform_fixture_or_host_collection_hold"
+      ],
+      "source_title": "Evaluate to true if the linux-def:inetlisteningservers_test is properly supported",
+      "source_xml": "linux/linux-def_inetlisteningservers_test.xml",
+      "source_xml_sha256": "e84eebb297f602d5b89a4025a1cd43bb74e4d61aa04634a5b2ff2fbb8a0f99b6",
+      "status": "executed_true",
+      "tests_emitted": 3
+    },
+    {
+      "agreement": false,
+      "artifact": "cases/oval_org.cisecurity.test_def_1-b64529cebac9",
+      "assessment_outcome": "false",
+      "definition_id": "oval:org.cisecurity.test:def:1",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "linux",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "not_authoritatively_reconciled_without_required_platform_fixture_and_host_contract",
+      "root_causes": [
+        "platform_fixture_or_host_collection_hold"
+      ],
+      "source_title": "Evaluate to true if the linux-def:kernelmodule_test is properly supported",
+      "source_xml": "linux/linux-def_kernelmodule_test.xml",
+      "source_xml_sha256": "b64529cebac9dab4760b2114f4b30edfcc891b4af0c94d8464795aebf0a8bbf5",
+      "status": "executed_false",
+      "tests_emitted": 3
+    },
+    {
+      "agreement": true,
+      "artifact": "cases/oval_org.mitre.oval.test_def_445-a5d1f8744330",
+      "assessment_outcome": "true",
+      "definition_id": "oval:org.mitre.oval.test:def:445",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "linux",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "not_authoritatively_reconciled_without_required_platform_fixture_and_host_contract",
+      "root_causes": [
+        "platform_fixture_or_host_collection_hold"
+      ],
+      "source_title": "Evaluate to true if the linux-def:partition_test is properly supported",
+      "source_xml": "linux/linux-def_partition_test.xml",
+      "source_xml_sha256": "a5d1f874433020c994969f484d57ec0ff6027f1277d370c67de83bf57f876b8d",
+      "status": "executed_true",
+      "tests_emitted": 3
+    },
+    {
+      "agreement": false,
+      "artifact": "cases/oval_navy.navwar.niwcatlantic.scc.test_def_121-08b522c1d2d9",
+      "assessment_outcome": "false",
+      "definition_id": "oval:navy.navwar.niwcatlantic.scc.test:def:121",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "linux",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "not_authoritatively_reconciled_without_required_platform_fixture_and_host_contract",
+      "root_causes": [
+        "platform_fixture_or_host_collection_hold"
+      ],
+      "source_title": "Evaluate to true if the linux-def:rpminfo_test is properly supported",
+      "source_xml": "linux/linux-def_rpminfo_test.xml",
+      "source_xml_sha256": "08b522c1d2d921cfcb53f1c1d80241d3bfc8d47929fef463672dcb0c32ab27aa",
+      "status": "executed_false",
+      "tests_emitted": 3
+    },
+    {
+      "agreement": false,
+      "artifact": "cases/oval_navy.navwar.niwcatlantic.scc.test_def_121-b621e869fabd",
+      "assessment_outcome": "false",
+      "definition_id": "oval:navy.navwar.niwcatlantic.scc.test:def:121",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "linux",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "not_authoritatively_reconciled_without_required_platform_fixture_and_host_contract",
+      "root_causes": [
+        "platform_fixture_or_host_collection_hold"
+      ],
+      "source_title": "Evaluate to true if the linux-def:rpmverifypackage_test is properly supported",
+      "source_xml": "linux/linux-def_rpmverifypackage_test.xml",
+      "source_xml_sha256": "b621e869fabd11225adaee015ffd3e6aa189caeb4e18f40f214e954429d26a39",
+      "status": "executed_false",
+      "tests_emitted": 4
+    },
+    {
+      "agreement": false,
+      "artifact": "cases/oval_navy.navwar.niwcatlantic.scc.test_def_967-9847326f4cdd",
+      "assessment_outcome": "unknown",
+      "definition_id": "oval:navy.navwar.niwcatlantic.scc.test:def:967",
+      "diagnostics": [
+        "variable_dependency_collection_incomplete",
+        "collection_failed",
+        "collection_failed",
+        "collection_unsupported"
+      ],
+      "expected_outcome": "true",
+      "family": "linux",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "not_authoritatively_reconciled_without_required_platform_fixture_and_host_contract",
+      "root_causes": [
+        "platform_fixture_or_host_collection_hold"
+      ],
+      "source_title": "Evaluate to true if the linux-def:selinuxboolean_test is properly supported",
+      "source_xml": "linux/linux-def_selinuxboolean_test.xml",
+      "source_xml_sha256": "9847326f4cdd47a003e28a2efb820c395179645f447d5f12d6a3c329e10a9efc",
+      "status": "executed_unknown",
+      "tests_emitted": 3
+    },
+    {
+      "agreement": false,
+      "artifact": "cases/oval_org.cisecurity.test_def_1-3a81ce587424",
+      "assessment_outcome": "unknown",
+      "definition_id": "oval:org.cisecurity.test:def:1",
+      "diagnostics": [
+        "collection_unsupported"
+      ],
+      "expected_outcome": "true",
+      "family": "linux",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "not_authoritatively_reconciled_without_required_platform_fixture_and_host_contract",
+      "root_causes": [
+        "platform_fixture_or_host_collection_hold"
+      ],
+      "source_title": "Evaluate to true if the linux-def:sestatus_test is properly supported",
+      "source_xml": "linux/linux-def_sestatus_test.xml",
+      "source_xml_sha256": "3a81ce58742438c97a738cbcfa8eef6d686168b0a22086c270f50d9c1e131104",
+      "status": "executed_unknown",
+      "tests_emitted": 3
+    },
+    {
+      "agreement": false,
+      "artifact": "cases/oval_navy.navwar.niwcatlantic.scc.test_def_1-77a1e2125cb2",
+      "assessment_outcome": "false",
+      "definition_id": "oval:navy.navwar.niwcatlantic.scc.test:def:1",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "linux",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "not_authoritatively_reconciled_without_required_platform_fixture_and_host_contract",
+      "root_causes": [
+        "platform_fixture_or_host_collection_hold"
+      ],
+      "source_title": "Evaluate to true if the linux-def_systemunitproperty_test is properly supported.",
+      "source_xml": "linux/linux-def_systemdunitproperty_test.xml",
+      "source_xml_sha256": "77a1e2125cb24bf6c29ca2c0e94f515fcea80802354a40620c4994659f2984be",
+      "status": "executed_false",
+      "tests_emitted": 10
+    },
+    {
+      "agreement": false,
+      "artifact": "cases/oval_navy.navwar.niwcatlantic.scc.test_def_1-7e10470fb59f",
+      "assessment_outcome": "false",
+      "definition_id": "oval:navy.navwar.niwcatlantic.scc.test:def:1",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "linux",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "not_authoritatively_reconciled_without_required_platform_fixture_and_host_contract",
+      "root_causes": [
+        "platform_fixture_or_host_collection_hold"
+      ],
+      "source_title": "Evaluate to true if the linux-def_systemdunitdependancy_test is properly supported.",
+      "source_xml": "linux/linux-def_sytemunitdependancy_test.xml",
+      "source_xml_sha256": "7e10470fb59f85177a22746992efe77d2c4d0164157a13dfdd733b830781f435",
+      "status": "executed_false",
+      "tests_emitted": 3
+    },
+    {
+      "agreement": false,
+      "artifact": "cases/oval_navy.navwar.niwcatlantic.scc.test_def_90-f27ce16dc8f7",
+      "assessment_outcome": "error",
+      "definition_id": "oval:navy.navwar.niwcatlantic.scc.test:def:90",
+      "diagnostics": [
+        "collection_failed",
+        "collection_failed"
+      ],
+      "expected_outcome": "true",
+      "family": "linux",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "not_authoritatively_reconciled_without_required_platform_fixture_and_host_contract",
+      "root_causes": [
+        "platform_fixture_or_host_collection_hold"
+      ],
+      "source_title": "Evaluate to true if unix-def:interface_test is properly supported",
+      "source_xml": "linux/unix-def_interface_test.xml",
+      "source_xml_sha256": "f27ce16dc8f7b066fbb7c2275d22a62e315ec02a62bb56453923f5091afb1882",
+      "status": "executed_error",
+      "tests_emitted": 5
+    },
+    {
+      "agreement": false,
+      "artifact": "cases/oval_navy.navwar.niwcatlantic.scc.unix.test_def_1-1c868b153c91",
+      "assessment_outcome": "unknown",
+      "definition_id": "oval:navy.navwar.niwcatlantic.scc.unix.test:def:1",
+      "diagnostics": [
+        "collection_incomplete",
+        "collection_incomplete"
+      ],
+      "expected_outcome": "true",
+      "family": "linux",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "not_authoritatively_reconciled_without_required_platform_fixture_and_host_contract",
+      "root_causes": [
+        "platform_fixture_or_host_collection_hold"
+      ],
+      "source_title": "Evaluate to true if the unix-def:sysctl_test is properly supported",
+      "source_xml": "linux/unix-def_sysctl_test.xml",
+      "source_xml_sha256": "1c868b153c91a7667d1f51a4783bee5d8ef4204549f69fd3eaaf255aadc6588d",
+      "status": "executed_unknown",
+      "tests_emitted": 5
+    },
+    {
+      "agreement": false,
+      "artifact": "cases/oval_org.mitre.oval.test_def_566-fee16d027569",
+      "assessment_outcome": "error",
+      "definition_id": "oval:org.mitre.oval.test:def:566",
+      "diagnostics": [
+        "native_acquisition_failure",
+        "collection_failed",
+        "native_acquisition_failure",
+        "collection_failed",
+        "native_acquisition_failure",
+        "collection_failed"
+      ],
+      "expected_outcome": "true",
+      "family": "unix",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "not_authoritatively_reconciled_without_required_platform_fixture_and_host_contract",
+      "root_causes": [
+        "platform_fixture_or_host_collection_hold"
+      ],
+      "source_title": "Evaluate to true if the ind-def:filehash58_test is properly supported.",
+      "source_xml": "unix/ind-def_filehash58_test_unix.xml",
+      "source_xml_sha256": "fee16d02756928ee1606921370d244fdb4d8c700db2c706443583e86cb7d38cf",
+      "status": "executed_error",
+      "tests_emitted": 3
+    },
+    {
+      "agreement": false,
+      "artifact": "cases/oval_navy.navwar.niwcatlantic.scc.rhel7_def_1-004756aa7d05",
+      "assessment_outcome": "unknown",
+      "definition_id": "oval:navy.navwar.niwcatlantic.scc.rhel7:def:1",
+      "diagnostics": [
+        "collection_failed",
+        "collection_failed"
+      ],
+      "expected_outcome": "true",
+      "family": "unix",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "not_authoritatively_reconciled_without_required_platform_fixture_and_host_contract",
+      "root_causes": [
+        "platform_fixture_or_host_collection_hold"
+      ],
+      "source_title": "Evaluate to true if the independent shellcommand test is properly supported",
+      "source_xml": "unix/ind-def_shellcommand_unix_test.xml",
+      "source_xml_sha256": "004756aa7d05bd145702d1a3d4fd7d74437d0c2827b628db007d0dabc1915069",
+      "status": "executed_unknown",
+      "tests_emitted": 5
+    },
+    {
+      "agreement": true,
+      "artifact": "cases/oval_navy.navwar.niwcatlantic.scc_def_1-0f3ffab0e704",
+      "assessment_outcome": "true",
+      "definition_id": "oval:navy.navwar.niwcatlantic.scc:def:1",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "unix",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "not_authoritatively_reconciled_without_required_platform_fixture_and_host_contract",
+      "root_causes": [
+        "platform_fixture_or_host_collection_hold"
+      ],
+      "source_title": "Evaluate to true if the ind-def:xmlfilecontent_test is properly supported.",
+      "source_xml": "unix/ind-def_xmlfilecontent_test_unix.xml",
+      "source_xml_sha256": "0f3ffab0e7047f73fddf0526777ee7c0f2e0ac4e81cbf7051d076dd36d525a78",
+      "status": "executed_true",
+      "tests_emitted": 7
+    },
+    {
+      "agreement": false,
+      "artifact": "cases/oval_org.mitre.oval.test_def_276-ca472ba6709e",
+      "assessment_outcome": "unknown",
+      "definition_id": "oval:org.mitre.oval.test:def:276",
+      "diagnostics": [
+        "collection_failed",
+        "collection_failed",
+        "collection_failed",
+        "collection_failed",
+        "collection_failed",
+        "collection_failed",
+        "collection_failed",
+        "collection_failed",
+        "collection_failed"
+      ],
+      "expected_outcome": "true",
+      "family": "unix",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "not_authoritatively_reconciled_without_required_platform_fixture_and_host_contract",
+      "root_causes": [
+        "platform_fixture_or_host_collection_hold"
+      ],
+      "source_title": "Evaluate to true if the oval-def:set construct is properly supported",
+      "source_xml": "unix/oval-def_set-unix.xml",
+      "source_xml_sha256": "ca472ba6709eb0290284287897bd7a976c8634f9107de7e29fd1eae21001e808",
+      "status": "executed_unknown",
+      "tests_emitted": 7
+    },
+    {
+      "agreement": false,
+      "artifact": "cases/oval_navy.navwar.niwcatlantic.scc.test_def_1-8d0b0a33aa53",
+      "assessment_outcome": "error",
+      "definition_id": "oval:navy.navwar.niwcatlantic.scc.test:def:1",
+      "diagnostics": [
+        "collection_failed",
+        "collection_failed"
+      ],
+      "expected_outcome": "true",
+      "family": "unix",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "not_authoritatively_reconciled_without_required_platform_fixture_and_host_contract",
+      "root_causes": [
+        "platform_fixture_or_host_collection_hold"
+      ],
+      "source_title": "Evaluate to true if the unix-def:file_test is properly supported",
+      "source_xml": "unix/unix-def_file_test.xml",
+      "source_xml_sha256": "8d0b0a33aa53815498f0adb501fb7177ec7e887dff243f07afc7866659dced7f",
+      "status": "executed_error",
+      "tests_emitted": 11
+    },
+    {
+      "agreement": false,
+      "artifact": "cases/oval_navy.navwar.niwcatlantic.scc.test_def_904-b09a04f5b562",
+      "assessment_outcome": "error",
+      "definition_id": "oval:navy.navwar.niwcatlantic.scc.test:def:904",
+      "diagnostics": [
+        "collection_failed",
+        "collection_failed"
+      ],
+      "expected_outcome": "true",
+      "family": "unix",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "not_authoritatively_reconciled_without_required_platform_fixture_and_host_contract",
+      "root_causes": [
+        "platform_fixture_or_host_collection_hold"
+      ],
+      "source_title": "Evaluate to true if the unix-def:password_test is properly supported",
+      "source_xml": "unix/unix-def_password_test.xml",
+      "source_xml_sha256": "b09a04f5b562cee3d84ac41b2b99dbd6326f48aa50b8a037dcd7163449827472",
+      "status": "executed_error",
+      "tests_emitted": 6
+    },
+    {
+      "agreement": true,
+      "artifact": "cases/oval_navy.navwar.niwcatlantic.scc.test_def_307-a75037bfabd7",
+      "assessment_outcome": "true",
+      "definition_id": "oval:navy.navwar.niwcatlantic.scc.test:def:307",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "unix",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "not_authoritatively_reconciled_without_required_platform_fixture_and_host_contract",
+      "root_causes": [
+        "platform_fixture_or_host_collection_hold"
+      ],
+      "source_title": "Evaluate to true if the unix-def:process58_test is properly supported",
+      "source_xml": "unix/unix-def_process58_test.xml",
+      "source_xml_sha256": "a75037bfabd721b0f6a8a64a4eb4079a8b3feeb63c09776390e8fa9eb4d2f720",
+      "status": "executed_true",
+      "tests_emitted": 8
+    },
+    {
+      "agreement": false,
+      "artifact": "cases/oval_navy.navwar.niwcatlantic.scc.test_def_334-6c0416594df1",
+      "assessment_outcome": "error",
+      "definition_id": "oval:navy.navwar.niwcatlantic.scc.test:def:334",
+      "diagnostics": [
+        "permission_denied",
+        "permission_denied",
+        "permission_denied"
+      ],
+      "expected_outcome": "true",
+      "family": "unix",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "not_authoritatively_reconciled_without_required_platform_fixture_and_host_contract",
+      "root_causes": [
+        "platform_fixture_or_host_collection_hold"
+      ],
+      "source_title": "Evaluate to true if unix-def:shadow_test is properly supported",
+      "source_xml": "unix/unix-def_shadow_test.xml",
+      "source_xml_sha256": "6c0416594df195f08eaddaa987e8ad95b2a98cca9ce8b8875fa03e19d8f69e4b",
+      "status": "executed_error",
+      "tests_emitted": 3
+    },
+    {
+      "agreement": false,
+      "artifact": "cases/oval_org.mitre.oval.test_def_963-a39e832aec71",
+      "assessment_outcome": "error",
+      "definition_id": "oval:org.mitre.oval.test:def:963",
+      "diagnostics": [
+        "collection_failed",
+        "permission_denied",
+        "collection_failed"
+      ],
+      "expected_outcome": "true",
+      "family": "unix",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "not_authoritatively_reconciled_without_required_platform_fixture_and_host_contract",
+      "root_causes": [
+        "platform_fixture_or_host_collection_hold"
+      ],
+      "source_title": "Evaluate to true if the unix-def:sshd_test is properly supported",
+      "source_xml": "unix/unix-def_sshd_test.xml",
+      "source_xml_sha256": "a39e832aec71f537ff18eeaac3b181c7f63d6dbe5c311a8d7221ce86258ec8f0",
+      "status": "executed_error",
+      "tests_emitted": 3
+    },
+    {
+      "agreement": true,
+      "artifact": "cases/oval_navy.navwar.niwcatlantic.scc.unix.test_def_1-48a100f193c0",
+      "assessment_outcome": "true",
+      "definition_id": "oval:navy.navwar.niwcatlantic.scc.unix.test:def:1",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "unix",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "not_authoritatively_reconciled_without_required_platform_fixture_and_host_contract",
+      "root_causes": [
+        "platform_fixture_or_host_collection_hold"
+      ],
+      "source_title": "Evaluate to true if the unix-def:symlink_test is properly supported",
+      "source_xml": "unix/unix-def_symlink_test.xml",
+      "source_xml_sha256": "48a100f193c0052757b63f50f438183e967a7c9450554911ef23b5b000be3415",
+      "status": "executed_true",
+      "tests_emitted": 4
+    },
+    {
+      "agreement": true,
+      "artifact": "cases/oval_navy.navwar.niwcatlantic.scc.unix.test_def_2-48a100f193c0",
+      "assessment_outcome": "error",
+      "definition_id": "oval:navy.navwar.niwcatlantic.scc.unix.test:def:2",
+      "diagnostics": [
+        "native_acquisition_failure",
+        "collection_failed",
+        "native_acquisition_failure",
+        "collection_failed"
+      ],
+      "expected_outcome": "error",
+      "family": "unix",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "not_authoritatively_reconciled_without_required_platform_fixture_and_host_contract",
+      "root_causes": [
+        "platform_fixture_or_host_collection_hold"
+      ],
+      "source_title": "Evaluate to error if the unix-def:symlink_test is properly supported",
+      "source_xml": "unix/unix-def_symlink_test.xml",
+      "source_xml_sha256": "48a100f193c0052757b63f50f438183e967a7c9450554911ef23b5b000be3415",
+      "status": "executed_error",
+      "tests_emitted": 2
+    },
+    {
+      "agreement": true,
+      "artifact": "cases/oval_navy.navwar.niwcatlantic.scc.test_def_932-3c175c94a1a4",
+      "assessment_outcome": "true",
+      "definition_id": "oval:navy.navwar.niwcatlantic.scc.test:def:932",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "unix",
+      "independent_oval_outcome": null,
+      "qualification_disposition": "not_authoritatively_reconciled_without_required_platform_fixture_and_host_contract",
+      "root_causes": [
+        "platform_fixture_or_host_collection_hold"
+      ],
+      "source_title": "Evaluate to true if the unix-def:uname_test is properly supported",
+      "source_xml": "unix/unix-def_uname_test.xml",
+      "source_xml_sha256": "3c175c94a1a43a17049d39002f95d8e3ed9143eb943c76c47047f1f535c7c070",
+      "status": "executed_true",
+      "tests_emitted": 1
+    }
+  ],
+  "scope": {
+    "definitions": 63,
+    "families": [
+      "agnostic",
+      "linux",
+      "unix"
+    ],
+    "source_commit": "d91e6ba33841e3202dc27d3e0d469a7abd939b16"
+  },
+  "status": "diagnostic_not_qualification"
+}
