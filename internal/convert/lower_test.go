@@ -892,6 +892,89 @@ func TestLowerRuleHoldsMultipleCheckReferencesWithoutSelectingOne(t *testing.T) 
 	}
 }
 
+func TestLowerRuleClassifiesMixedRefsByComponentName(t *testing.T) {
+	pkg, benchmark, rule := rpminfoFixture()
+	// Some SCAP 1.4 sources place OCIL refs under an OVAL parent <check>.
+	// The parent system must not turn those OCIL alternatives into OVAL
+	// Definitions or trigger a false compound-check hold.
+	rule.CheckRefs = []source.CheckRef{
+		{System: "http://oval.mitre.org/XMLSchema/oval-definitions-5", Selector: "", Name: "oval:example:def:1"},
+		{System: "http://oval.mitre.org/XMLSchema/oval-definitions-5", Selector: "hybrid", Name: "ocil:example:questionnaire:1"},
+		{System: "http://scap.nist.gov/schema/ocil/2", Selector: "manual", Name: "ocil:example:questionnaire:2"},
+		// A duplicate source ref must not create a duplicate native choice.
+		{System: "http://scap.nist.gov/schema/ocil/2", Selector: "manual", Name: "ocil:example:questionnaire:2"},
+	}
+	lowered := LowerRule(pkg, benchmark, rule, source.IndexOVAL(pkg), rpminfoMapping())
+	if lowered.Document == nil || lowered.Status != "converted_with_hold" || len(lowered.Documents) != 4 {
+		t.Fatalf("lowered=%#v", lowered)
+	}
+	if strings.Contains(lowered.Reason, "compound XCCDF") {
+		t.Fatalf("false compound hold: %q", lowered.Reason)
+	}
+	ruleDoc := lowered.Documents[len(lowered.Documents)-1].Document["rule"].(map[string]any)
+	choices := ruleDoc["assessment_choices"].(map[string]any)
+	if _, ok := choices["manual"]; !ok || ruleDoc["default_assessment_choice"] != "source" {
+		t.Fatalf("choices=%#v", choices)
+	}
+	if len(choices) != 3 {
+		t.Fatalf("duplicate/non-OVAL choices=%#v", choices)
+	}
+	for _, name := range []string{"manual", "manual-2"} {
+		id := choices[name].(map[string]any)["assessment"].(string)
+		found := false
+		for _, doc := range lowered.Documents {
+			if doc.Kind != "manual-assessment" || doc.Document["assessment"].(map[string]any)["id"] != id {
+				continue
+			}
+			refs := doc.Document["assessment"].(map[string]any)["references"].([]any)
+			if len(refs) != 1 {
+				t.Fatalf("choice %s refs=%#v", name, refs)
+			}
+			found = true
+		}
+		if !found {
+			t.Fatalf("choice %s assessment %s missing", name, id)
+		}
+	}
+}
+
+func TestManualAlternativesBindProcedureToExactCheckReference(t *testing.T) {
+	pkg, benchmark, rule := rpminfoFixture()
+	rule.CheckRefs = []source.CheckRef{
+		{System: "http://scap.nist.gov/schema/ocil/2", Selector: "manual", Name: "ocil:example:questionnaire:one", Href: "one.xml"},
+		{System: "http://scap.nist.gov/schema/ocil/2", Selector: "manual", Name: "ocil:example:questionnaire:two", Href: "two.xml"},
+	}
+	rule.SourceTree = &source.Node{Name: "Rule", Children: []*source.Node{
+		{Name: "check", Attributes: []source.Attribute{{Name: "system", Value: "http://scap.nist.gov/schema/ocil/2"}, {Name: "selector", Value: "manual"}}, Children: []*source.Node{
+			{Name: "check-content-ref", Attributes: []source.Attribute{{Name: "name", Value: "ocil:example:questionnaire:one"}, {Name: "href", Value: "one.xml"}}},
+			{Name: "check-content", Text: "Procedure one"},
+		}},
+		{Name: "check", Attributes: []source.Attribute{{Name: "system", Value: "http://scap.nist.gov/schema/ocil/2"}, {Name: "selector", Value: "manual"}}, Children: []*source.Node{
+			{Name: "check-content-ref", Attributes: []source.Attribute{{Name: "name", Value: "ocil:example:questionnaire:two"}, {Name: "href", Value: "two.xml"}}},
+			{Name: "check-content", Text: "Procedure two"},
+		}},
+	}}
+	lowered := LowerRule(pkg, benchmark, rule, source.IndexOVAL(pkg), rpminfoMapping())
+	if len(lowered.Documents) != 3 {
+		t.Fatalf("documents=%d lowered=%#v", len(lowered.Documents), lowered)
+	}
+	for _, want := range []string{"Procedure one", "Procedure two"} {
+		found := false
+		for _, doc := range lowered.Documents {
+			if doc.Kind != "manual-assessment" {
+				continue
+			}
+			assessment := doc.Document["assessment"].(map[string]any)
+			if assessment["procedure"] == want {
+				found = true
+			}
+		}
+		if !found {
+			t.Fatalf("procedure %q not bound to its exact reference", want)
+		}
+	}
+}
+
 func TestLowerRuleRetainsOCILAlternativeWhenOVALIsDefault(t *testing.T) {
 	pkg, benchmark, rule := rpminfoFixture()
 	rule.CheckRefs = append(rule.CheckRefs, source.CheckRef{System: "http://scap.nist.gov/schema/ocil/2", Name: "ocil:example:questionnaire:1"})

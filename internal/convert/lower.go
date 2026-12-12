@@ -42,34 +42,71 @@ type loweredTest struct {
 
 func lowerManualRule(pkg source.Package, benchmark source.Benchmark, rule source.Rule) Lowered {
 	result := Lowered{NativeIDs: map[string]string{}, AssessmentIDs: map[string]string{}}
-	assessmentID := stableNativeID("assessment", benchmark.ID+"\x00"+rule.ID, "-manual-assessment")
-	assessment, err := makeManualAssessmentDocument(pkg, benchmark, rule, assessmentID)
-	if err != nil {
-		return held(result, err.Error())
+	manualRefs := nonOVALCheckRefs(rule.CheckRefs)
+	if len(manualRefs) == 0 {
+		return held(result, "Rule has no non-OVAL check reference")
 	}
-	result.Document = &assessment
+	assessmentID := ""
+	assessments := make([]NativeDocument, 0, len(manualRefs))
+	for i, ref := range manualRefs {
+		suffix := "-manual-assessment"
+		if i > 0 {
+			suffix = fmt.Sprintf("-manual-assessment-%d", i+1)
+		}
+		idSource := benchmark.ID + "\x00" + rule.ID
+		if i > 0 {
+			idSource += "\x00" + ref.Name + "\x00" + ref.Selector
+		}
+		id := stableNativeID("assessment", idSource, suffix)
+		if i == 0 {
+			assessmentID = id
+		}
+		assessment, err := makeManualAssessmentDocumentForRefs(pkg, benchmark, rule, id, []source.CheckRef{ref})
+		if err != nil {
+			return held(result, err.Error())
+		}
+		assessments = append(assessments, assessment)
+	}
 	ruleID := stableNativeID("rule", rule.ID, "")
 	ruleDocument, err := makeNativeRule(rule, ruleID, assessmentID, pkg.SourceSHA256, nil)
 	if err != nil {
 		return held(result, err.Error())
 	}
-	result.Documents = append(result.Documents, assessment, *ruleDocument)
-	for _, check := range rule.CheckRefs {
-		result.NativeIDs[check.Name] = assessmentID
+	result.Document = &assessments[0]
+	result.Documents = append(result.Documents, assessments...)
+	result.Documents = append(result.Documents, *ruleDocument)
+	for i, check := range manualRefs {
+		result.NativeIDs[check.Name] = assessments[i].Document["assessment"].(map[string]any)["id"].(string)
 	}
 	result.NativeIDs[rule.ID] = ruleID
 	result.AssessmentIDs[rule.ID] = assessmentID
 	result.Status = "converted_with_hold"
-	result.Reason = "schema-directed manual Assessment preserved from non-OVAL source check; source equivalence and RI qualification remain unqualified"
+	result.Reason = fmt.Sprintf("schema-directed manual Assessments preserved %d non-OVAL source check alternatives; source equivalence and RI qualification remain unqualified", len(manualRefs))
 	return result
 }
 
 func makeManualAssessmentDocument(pkg source.Package, benchmark source.Benchmark, rule source.Rule, assessmentID string) (NativeDocument, error) {
+	return makeManualAssessmentDocumentForRefs(pkg, benchmark, rule, assessmentID, rule.CheckRefs)
+}
+
+func makeManualAssessmentDocumentForRefs(pkg source.Package, benchmark source.Benchmark, rule source.Rule, assessmentID string, refs []source.CheckRef) (NativeDocument, error) {
 	procedure := ""
 	for _, check := range source.Children(rule.SourceTree, "check") {
-		if text := source.NodeText(source.Child(check, "check-content")); text != "" {
-			procedure = text
-			break
+		matches := false
+		for _, ref := range source.Children(check, "check-content-ref") {
+			candidate := source.CheckRef{System: source.AttributeValue(check, "system"), Selector: source.AttributeValue(check, "selector"), Name: source.AttributeValue(ref, "name"), Href: source.AttributeValue(ref, "href"), IDRef: source.AttributeValue(ref, "idref")}
+			for _, wanted := range refs {
+				if sourceCheckRefEqual(candidate, wanted) {
+					matches = true
+					break
+				}
+			}
+		}
+		if matches {
+			if text := source.NodeText(source.Child(check, "check-content")); text != "" {
+				procedure = text
+				break
+			}
 		}
 	}
 	if procedure == "" {
@@ -84,9 +121,9 @@ func makeManualAssessmentDocument(pkg source.Package, benchmark source.Benchmark
 		map[string]any{"value": "not_applicable", "label": "Not applicable", "outcome": "not_applicable"},
 		map[string]any{"value": "unknown", "label": "Unable to determine", "outcome": "unknown"},
 	}
-	references := make([]any, 0, len(rule.CheckRefs))
-	for _, check := range rule.CheckRefs {
-		references = append(references, map[string]any{"source_check_ref": check.Name, "system": check.System, "href": check.Href})
+	references := make([]any, 0, len(refs))
+	for _, check := range refs {
+		references = append(references, map[string]any{"source_check_ref": check.Name, "system": check.System, "selector": check.Selector, "href": check.Href})
 	}
 	document := map[string]any{"assessment": map[string]any{
 		"id": assessmentID, "version": 1, "assessment_title": firstTitle(rule.Titles), "mode": "manual", "class": "compliance",
@@ -99,6 +136,27 @@ func makeManualAssessmentDocument(pkg source.Package, benchmark source.Benchmark
 	}
 	sum := sha256.Sum256(canonical)
 	return NativeDocument{Kind: "manual-assessment", Path: "assessments/" + assessmentID + ".json", SourceRule: rule.ID, SourceHash: pkg.SourceSHA256, DocumentSHA256: hex.EncodeToString(sum[:]), Document: document}, nil
+}
+
+func sourceCheckRefEqual(a, b source.CheckRef) bool {
+	return a.System == b.System && a.Selector == b.Selector && a.Name == b.Name && a.Href == b.Href && a.IDRef == b.IDRef
+}
+
+func nonOVALCheckRefs(refs []source.CheckRef) []source.CheckRef {
+	out := make([]source.CheckRef, 0, len(refs))
+	seen := map[string]bool{}
+	for _, ref := range refs {
+		if isOVALCheckRef(ref) {
+			continue
+		}
+		key := ref.System + "\x00" + ref.Selector + "\x00" + ref.Name + "\x00" + ref.Href + "\x00" + ref.IDRef
+		if seen[key] {
+			continue
+		}
+		seen[key] = true
+		out = append(out, ref)
+	}
+	return out
 }
 
 func heldError(reason string) error { return fmt.Errorf("%s", reason) }
@@ -1032,6 +1090,24 @@ type definitionLowerer struct {
 	variables    *variableLowerer
 }
 
+// isOVALCheckRef classifies the referenced component, not only the parent
+// XCCDF <check> system. SCAP 1.4 benchmarks frequently put an OCIL
+// check-content-ref inside an OVAL check element (for example, the hybrid
+// selector). Treating the inherited parent system as authoritative falsely
+// turns the OCIL alternative into a second OVAL Definition and holds the
+// Rule as compound. A named source component has the stronger QName identity;
+// the system is the fallback for nameless/legacy references.
+func isOVALCheckRef(candidate source.CheckRef) bool {
+	name := strings.ToLower(strings.TrimSpace(candidate.Name))
+	if strings.HasPrefix(name, "ocil:") {
+		return false
+	}
+	if strings.HasPrefix(name, "oval:") {
+		return true
+	}
+	return strings.Contains(strings.ToLower(candidate.System), "oval")
+}
+
 func LowerRule(pkg source.Package, benchmark source.Benchmark, rule source.Rule, index source.OVALIndex, mappings map[string]profile.Mapping) Lowered {
 	return LowerRuleWithDefaults(pkg, benchmark, rule, index, mappings, nil)
 }
@@ -1044,20 +1120,21 @@ func LowerRuleWithDefaults(pkg source.Package, benchmark source.Benchmark, rule 
 	ovalChecks := make([]source.CheckRef, 0, len(rule.CheckRefs))
 	seenOVALDefinitions := map[string]bool{}
 	for _, candidate := range rule.CheckRefs {
-		if strings.Contains(strings.ToLower(candidate.System), "oval") || strings.HasPrefix(candidate.Name, "oval:") {
-			// XCCDF commonly publishes the same OVAL Definition once for the
-			// default/empty selector and once for selector="automated". Those
-			// references are one source computation, not a compound boolean.
-			// Deduplicate only identical Definition IDs; distinct Definitions
-			// remain held until their XCCDF check composition is represented.
-			if candidate.Name != "" && seenOVALDefinitions[candidate.Name] {
-				continue
-			}
-			if candidate.Name != "" {
-				seenOVALDefinitions[candidate.Name] = true
-			}
-			ovalChecks = append(ovalChecks, candidate)
+		if !isOVALCheckRef(candidate) {
+			continue
 		}
+		// XCCDF commonly publishes the same OVAL Definition once for the
+		// default/empty selector and once for selector="automated". Those
+		// references are one source computation, not a compound boolean.
+		// Deduplicate only identical Definition IDs; distinct Definitions
+		// remain held until their XCCDF check composition is represented.
+		if candidate.Name != "" && seenOVALDefinitions[candidate.Name] {
+			continue
+		}
+		if candidate.Name != "" {
+			seenOVALDefinitions[candidate.Name] = true
+		}
+		ovalChecks = append(ovalChecks, candidate)
 	}
 	if len(ovalChecks) > 1 {
 		return held(result, fmt.Sprintf("Rule has %d OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering", len(ovalChecks)))
@@ -1132,19 +1209,28 @@ func LowerRuleWithDefaults(pkg source.Package, benchmark source.Benchmark, rule 
 	}
 	result.Documents = append(result.Documents, *result.Document)
 	hasManualAlternative := false
-	if len(rule.CheckRefs) > 1 {
-		manualID := stableNativeID("assessment", benchmark.ID+"\x00"+rule.ID, "-manual-assessment")
-		manualAssessment, err := makeManualAssessmentDocument(pkg, benchmark, rule, manualID)
-		if err != nil {
-			return held(result, "preserve non-OVAL check alternative: "+err.Error())
-		}
+	manualRefs := nonOVALCheckRefs(rule.CheckRefs)
+	if len(manualRefs) > 0 {
 		choices := ruleDocument.Document["rule"].(map[string]any)["assessment_choices"].(map[string]any)
-		choices["manual"] = map[string]any{"assessment": manualID}
-		result.Documents = append(result.Documents, manualAssessment)
-		for _, candidate := range rule.CheckRefs {
-			if candidate.Name != check.Name {
-				result.NativeIDs[candidate.Name] = manualID
+		for i, candidate := range manualRefs {
+			suffix := "-manual-assessment"
+			choiceName := "manual"
+			if i > 0 {
+				suffix = fmt.Sprintf("-manual-assessment-%d", i+1)
+				choiceName = fmt.Sprintf("manual-%d", i+1)
 			}
+			idSource := benchmark.ID + "\x00" + rule.ID
+			if i > 0 {
+				idSource += "\x00" + candidate.Name + "\x00" + candidate.Selector
+			}
+			manualID := stableNativeID("assessment", idSource, suffix)
+			manualAssessment, err := makeManualAssessmentDocumentForRefs(pkg, benchmark, rule, manualID, []source.CheckRef{candidate})
+			if err != nil {
+				return held(result, "preserve non-OVAL check alternative: "+err.Error())
+			}
+			choices[choiceName] = map[string]any{"assessment": manualID}
+			result.Documents = append(result.Documents, manualAssessment)
+			result.NativeIDs[candidate.Name] = manualID
 		}
 		canonical, err := json.Marshal(ruleDocument.Document)
 		if err != nil {
@@ -1167,7 +1253,7 @@ func LowerRuleWithDefaults(pkg source.Package, benchmark source.Benchmark, rule 
 	}
 	result.Status = "converted_with_hold"
 	if hasManualAlternative {
-		result.Reason = "schema-directed OVAL lowering selected as default; non-OVAL XCCDF check references preserved as a nondefault manual Assessment alternative; full semantic equivalence remains unqualified"
+		result.Reason = "schema-directed OVAL lowering selected as default; non-OVAL XCCDF check references preserved as distinct nondefault manual Assessment alternatives; full semantic equivalence remains unqualified"
 	} else {
 		result.Reason = "schema-directed native lowering; source linkage and full semantic equivalence remain unqualified"
 	}
