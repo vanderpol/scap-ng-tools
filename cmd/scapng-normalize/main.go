@@ -136,6 +136,9 @@ func main() {
 	if !*authoringRepository && (*sharedLayout != "flat" || *fingerprintCache != "" || *advisory != "all" || *topNear != 250 || *maxRuleCandidates != 0) {
 		fatal(fmt.Errorf("authoring-only options require --authoring-repository"))
 	}
+	// Report the end-to-end invocation time, including profile loading and
+	// input discovery, because editor callers need that cost as well.
+	started := time.Now()
 	pinAbs, err := filepath.Abs(*pin)
 	if err != nil {
 		fatal(err)
@@ -155,7 +158,6 @@ func main() {
 	if len(jobs) == 0 {
 		fatal(fmt.Errorf("no native JSON documents found under %s", *input))
 	}
-	started := time.Now()
 	staging := ""
 	if *write {
 		if _, err := os.Stat(*output); err == nil {

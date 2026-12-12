@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -79,4 +80,42 @@ func cloneManifest(in map[string]any) map[string]any {
 	}
 	out["objects"] = objects
 	return out
+}
+
+func TestValidatePackageReferencesRejectsDanglingNestedAssessment(t *testing.T) {
+	objects := map[string]object{
+		"rule-1": {ID: "rule-1", Kind: "rule", Doc: map[string]any{
+			"rule": map[string]any{"assessment_choices": map[string]any{
+				"source": map[string]any{"assessment": "missing"},
+			}},
+		}},
+	}
+	if err := validatePackageReferences(objects); err == nil || !bytes.Contains([]byte(err.Error()), []byte("missing Assessment missing")) {
+		t.Fatalf("nested dangling Assessment was accepted: %v", err)
+	}
+}
+
+func TestValidatePackageReferencesAcceptsNestedAssessmentClosure(t *testing.T) {
+	objects := map[string]object{
+		"rule-1": {ID: "rule-1", Kind: "rule", Doc: map[string]any{
+			"rule": map[string]any{"assessment_choices": map[string]any{
+				"source": map[string]any{"assessment": "assessment-1"},
+			}},
+		}},
+		"assessment-1": {ID: "assessment-1", Kind: "assessment", Doc: map[string]any{
+			"assessment": map[string]any{"id": "assessment-1"},
+		}},
+	}
+	if err := validatePackageReferences(objects); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestSafeMemberProducesBoundedPortableNames(t *testing.T) {
+	for _, input := range []string{"../outside", `/absolute`, `windows\\path`, ""} {
+		got := safeMember(input)
+		if got == "" || strings.Contains(got, "/") || strings.Contains(got, "\\") || len(got) > 100 {
+			t.Fatalf("unsafe member %q -> %q", input, got)
+		}
+	}
 }
