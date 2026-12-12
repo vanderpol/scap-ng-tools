@@ -124,3 +124,37 @@ func TestAuthoringRejectsAmbiguousRemoteAssessmentIdentity(t *testing.T) {
 		t.Fatalf("ambiguous identity was not rejected: %v", err)
 	}
 }
+
+func TestSharedIdentityMatchesHistoricalNamingContract(t *testing.T) {
+	assessment := map[string]any{
+		"assessment_title": "Windows Server 2022 account lockout duration",
+		"mode":             "manual",
+	}
+	labels := map[string]bool{"ms_windows_11": true, "ms_windows_server_2025": true}
+	id, path := authoringSharedIdentity(assessment, "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef", labels, "os-subject", map[string]bool{})
+	if id != "ng-shared-windows-account-lockout-duration-01234567" {
+		t.Fatalf("id=%q", id)
+	}
+	if path != "shared/assessments/windows/manual/windows-account-lockout-duration-01234567.manual.assessment.yaml" {
+		t.Fatalf("path=%q", path)
+	}
+}
+
+func TestSemanticDifferencesRetainsScalarTypeDifferences(t *testing.T) {
+	diffs := semanticDifferences(map[string]any{"value": int64(1)}, map[string]any{"value": "1"}, 20)
+	if len(diffs) != 1 || diffs[0]["kind"] != "type_or_value" {
+		t.Fatalf("diffs=%v", diffs)
+	}
+}
+
+func TestSharedTitleIsPlatformNeutralOnlyAcrossVerifiedFamily(t *testing.T) {
+	labels := map[string]bool{"ms_windows_11": true, "ms_windows_server_2025": true}
+	got := neutralizeSharedTitle("Windows Server 2022 account lockout duration", labels)
+	if got != "Windows account lockout duration" {
+		t.Fatalf("title=%q", got)
+	}
+	mixed := neutralizeSharedTitle("Windows Server 2022 account lockout duration", map[string]bool{"ms_windows_11": true, "rhel_9": true})
+	if mixed != "Windows Server 2022 account lockout duration" {
+		t.Fatalf("mixed-family title was rewritten: %q", mixed)
+	}
+}

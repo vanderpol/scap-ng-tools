@@ -11,6 +11,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"reflect"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -218,9 +220,11 @@ func applyAuthoringNormalizations(jobs []job, validator interface {
 		sort.Slice(candidates, func(i, j int) bool { return candidates[i].job.rel < candidates[j].job.rel })
 		representative := candidates[0]
 		assessment := docs[representative.job.rel]["assessment"].(map[string]any)
-		sharedID, sharedPath := authoringSharedIdentity(assessment, fingerprint, packages, options.sharedLayout, out.sharedIDs)
+		groupConsumers := consumersForCandidates(candidates, consumers)
+		benchmarkLabels := authoringBenchmarkLabels(packages, packageBenchmarks, groupConsumers)
+		sharedID, sharedPath := authoringSharedIdentity(assessment, fingerprint, benchmarkLabels, options.sharedLayout, out.sharedIDs)
 		out.sharedIDs[sharedID] = true
-		shared = append(shared, authoringShared{ID: sharedID, Path: sharedPath, Fingerprint: fingerprint, Sources: candidates, Consumers: consumersForCandidates(candidates, consumers)})
+		shared = append(shared, authoringShared{ID: sharedID, Path: sharedPath, Fingerprint: fingerprint, Sources: candidates, Consumers: groupConsumers})
 		for _, candidate := range candidates {
 			out.authoringAliases = append(out.authoringAliases, authoringAlias{Package: packageKey(candidate.job.rel), From: candidate.id, To: sharedID})
 			out.removed[candidate.job.rel] = true
@@ -299,6 +303,22 @@ func applyAuthoringNormalizations(jobs []job, validator interface {
 		clone := cloneMap(assessment)
 		clone["id"] = group.ID
 		clone["version"] = json.Number("1")
+		labels := map[string]bool{}
+		for _, source := range group.Sources {
+			if label := packageBenchmarks[packageKey(source.job.rel)]; label != "" {
+				labels[label] = true
+			}
+		}
+		for _, consumer := range group.Consumers {
+			if consumer.Package != "" {
+				labels[consumer.Package] = true
+			}
+		}
+		if title, ok := clone["assessment_title"].(string); ok && len(labels) > 1 {
+			if neutral := neutralizeSharedTitle(title, labels); neutral != "" {
+				clone["assessment_title"] = neutral
+			}
+		}
 		rewriteAssessmentReferences(clone, aliasesByPackage[packageKey(group.Sources[0].job.rel)])
 		if err := validator.ValidateKind("assessment", map[string]any{"assessment": clone}); err != nil {
 			return out, fmt.Errorf("shared Assessment %s schema validation: %w", group.ID, err)
@@ -537,23 +557,27 @@ func consumersForCandidates(candidates []authoringCandidate, consumers map[strin
 	return out
 }
 
-func authoringSharedIdentity(assessment map[string]any, fingerprint string, packages map[string]bool, layout string, used map[string]bool) (string, string) {
-	slug := "shared-assessment"
-	if title, ok := assessment["assessment_title"].(string); ok {
-		slug = authoringSlug(title)
-	}
-	if slug == "shared-assessment" {
-		if tests, ok := assessment["tests"].(map[string]any); ok {
-			for _, row := range tests {
-				if node, ok := row.(map[string]any); ok {
-					if title, ok := node["test_title"].(string); ok && title != "" {
-						slug = authoringSlug(title)
-						break
-					}
-				}
-			}
+func authoringBenchmarkLabels(packages map[string]bool, packageBenchmarks map[string]string, consumers []authoringConsumer) map[string]bool {
+	labels := map[string]bool{}
+	for pkg := range packages {
+		if label := packageBenchmarks[pkg]; label != "" {
+			labels[label] = true
 		}
 	}
+	for _, consumer := range consumers {
+		if consumer.Package != "" {
+			labels[consumer.Package] = true
+		}
+	}
+	return labels
+}
+
+// authoringSharedIdentity mirrors the historical repository normalizer's
+// naming contract, but keeps the 0.4.1 schema's 64-byte identifier limit and
+// uses the content fingerprint as the collision-proof identity suffix. Names
+// and folders are navigation metadata only; they never determine equivalence.
+func authoringSharedIdentity(assessment map[string]any, fingerprint string, benchmarkLabels map[string]bool, layout string, used map[string]bool) (string, string) {
+	slug := sharedAssessmentBaseName(assessment, benchmarkLabels)
 	prefix := "ng-shared-"
 	maxSlug := 64 - len(prefix) - 1 - 8
 	if maxSlug < 1 {
@@ -571,57 +595,234 @@ func authoringSharedIdentity(assessment map[string]any, fingerprint string, pack
 	}
 	folder := "shared/assessments"
 	if layout == "os-subject" {
-		folder += "/" + authoringFamily(assessment, packages) + "/" + authoringSubject(assessment)
+		family, subject := sharedAssessmentCategory(assessment, benchmarkLabels)
+		folder += "/" + family + "/" + subject
 	}
-	return id, folder + "/" + slug + "-" + fingerprint[:8] + ".yaml"
+	suffix := ".assessment.yaml"
+	if mode, _ := assessment["mode"].(string); mode == "manual" {
+		suffix = ".manual.assessment.yaml"
+	}
+	return id, folder + "/" + slug + "-" + fingerprint[:8] + suffix
 }
+
 func authoringSlug(value string) string {
-	parts := strings.FieldsFunc(strings.ToLower(value), func(r rune) bool { return !(r >= 'a' && r <= 'z' || r >= '0' && r <= '9') })
+	parts := strings.FieldsFunc(strings.ToLower(value), func(r rune) bool {
+		return !((r >= 'a' && r <= 'z') || (r >= '0' && r <= '9'))
+	})
 	if len(parts) == 0 {
 		return "shared-assessment"
 	}
-	s := strings.Join(parts, "-")
-	if len(s) > 72 {
-		s = s[:72]
-		s = strings.TrimRight(s, "-")
+	slug := strings.Join(parts, "-")
+	if len(slug) > 72 {
+		slug = strings.TrimRight(slug[:72], "-")
 	}
-	return s
+	return slug
 }
-func authoringFamily(a map[string]any, _ map[string]bool) string {
-	families := map[string]bool{}
-	walkNativeCapabilities(a, func(cap string) {
-		prefix, _, _ := strings.Cut(strings.ToLower(cap), ".")
-		if prefix != "" {
-			families[prefix] = true
-		}
-	})
-	if len(families) == 1 {
-		for family := range families {
-			return family
-		}
-	}
-	return "common"
-}
-func authoringSubject(a map[string]any) string {
-	if a["mode"] == "manual" {
-		return "manual"
-	}
-	return "other"
-}
+
 func walkNativeCapabilities(value any, visit func(string)) {
 	switch typed := value.(type) {
 	case map[string]any:
 		if cap, ok := typed["capability"].(string); ok {
 			visit(cap)
 		}
-		for _, v := range typed {
-			walkNativeCapabilities(v, visit)
+		for _, child := range typed {
+			walkNativeCapabilities(child, visit)
 		}
 	case []any:
-		for _, v := range typed {
-			walkNativeCapabilities(v, visit)
+		for _, child := range typed {
+			walkNativeCapabilities(child, visit)
 		}
 	}
+}
+
+func sharedAssessmentBaseName(assessment map[string]any, benchmarkLabels map[string]bool) string {
+	tests, _ := assessment["tests"].(map[string]any)
+	titles := []string{}
+	for _, raw := range tests {
+		if row, ok := raw.(map[string]any); ok {
+			if title, ok := row["test_title"].(string); ok && strings.TrimSpace(title) != "" {
+				titles = append(titles, strings.TrimSpace(title))
+			}
+		}
+	}
+	sort.Strings(titles)
+	if len(titles) == 1 {
+		return authoringSlug(neutralizeSharedTitle(titles[0], benchmarkLabels))
+	}
+	if title, ok := assessment["assessment_title"].(string); ok && strings.TrimSpace(title) != "" {
+		return authoringSlug(neutralizeSharedTitle(title, benchmarkLabels))
+	}
+	if len(titles) > 0 {
+		return authoringSlug(neutralizeSharedTitle(titles[0], benchmarkLabels))
+	}
+	capabilities := map[string]bool{}
+	for _, registry := range []string{"tests", "objects", "states"} {
+		if rows, ok := assessment[registry].(map[string]any); ok {
+			for _, raw := range rows {
+				if row, ok := raw.(map[string]any); ok {
+					if cap, ok := row["capability"].(string); ok && strings.TrimSpace(cap) != "" {
+						capabilities[strings.TrimSpace(cap)] = true
+					}
+				}
+			}
+		}
+	}
+	caps := make([]string, 0, len(capabilities))
+	for cap := range capabilities {
+		caps = append(caps, cap)
+	}
+	sort.Strings(caps)
+	if len(caps) > 0 {
+		return authoringSlug(strings.Join(caps, "-"))
+	}
+	return "shared-assessment"
+}
+
+func neutralizeSharedTitle(value string, benchmarkLabels map[string]bool) string {
+	text := strings.TrimSpace(value)
+	if len(benchmarkLabels) < 2 {
+		return text
+	}
+	windows, linux := true, true
+	for label := range benchmarkLabels {
+		lower := strings.ToLower(label)
+		if !strings.Contains(lower, "windows") {
+			windows = false
+		}
+		if !(strings.Contains(lower, "linux") || strings.HasPrefix(lower, "rhel")) {
+			linux = false
+		}
+	}
+	if windows {
+		text = regexp.MustCompile(`(?i)^\s*WN\d+-(?:[A-Z]{2}|\d{2})-\d+\s*[-:]?\s*`).ReplaceAllString(text, "")
+		text = regexp.MustCompile(`(?i)\bWindows\s+Server\s+20\d{2}\b`).ReplaceAllString(text, "Windows")
+		text = regexp.MustCompile(`(?i)\bWindows\s+(?:10|11)\b`).ReplaceAllString(text, "Windows")
+	}
+	if linux {
+		text = regexp.MustCompile(`(?i)^\s*(?:OL\d{2}|RHEL-?\d{2})-\d{2}-\d+\s*[-:]?\s*`).ReplaceAllString(text, "")
+		text = regexp.MustCompile(`(?i)\bRed\s+Hat\s+Enterprise\s+Linux\s+\d+\b`).ReplaceAllString(text, "Linux")
+		text = regexp.MustCompile(`(?i)\bRHEL\s*\d+\b`).ReplaceAllString(text, "Linux")
+		text = regexp.MustCompile(`(?i)\bOracle\s+Linux\s+\d+\b`).ReplaceAllString(text, "Linux")
+		text = regexp.MustCompile(`(?i)\bOL\s*\d+\b`).ReplaceAllString(text, "Linux")
+	}
+	return strings.Join(strings.Fields(text), " ")
+}
+
+var sharedLayoutStopwords = map[string]bool{"a": true, "all": true, "an": true, "and": true, "are": true, "be": true, "configured": true, "for": true, "has": true, "have": true, "is": true, "local": true, "must": true, "of": true, "or": true, "should": true, "that": true, "the": true, "to": true, "with": true}
+var sharedLayoutShortWords = map[string]string{"directories": "dirs", "directory": "dir", "permissions": "perms"}
+
+func conciseSharedFilename(assessment map[string]any, benchmarkLabels map[string]bool) string {
+	base := sharedAssessmentBaseName(assessment, benchmarkLabels)
+	words := []string{}
+	for _, word := range strings.Split(base, "-") {
+		if replacement, ok := sharedLayoutShortWords[word]; ok {
+			word = replacement
+		}
+		if !sharedLayoutStopwords[word] {
+			words = append(words, word)
+		}
+	}
+	if len(words) == 0 {
+		words = strings.Split(base, "-")
+	}
+	if len(words) > 6 {
+		words = append(append([]string{}, words[:3]...), words[len(words)-3:]...)
+	}
+	for len(strings.Join(words, "-")) > 48 && len(words) > 2 {
+		words = append(words[:len(words)/2], words[len(words)/2+1:]...)
+	}
+	name := strings.Join(words, "-")
+	if len(name) > 48 {
+		name = strings.TrimRight(name[:48], "-")
+	}
+	if name == "" {
+		return "shared-assessment"
+	}
+	return name
+}
+
+func publishedBenchmarkFamily(label string) string {
+	families := map[string]string{"rhel_9": "linux", "oracle_linux_9": "linux", "ms_windows_11": "windows", "ms_windows_server_2025": "windows", "ms_windows_server_dns": "windows", "apache_server_2-4_unix_server": "unix"}
+	return families[label]
+}
+
+func sharedAssessmentCategory(assessment map[string]any, benchmarkLabels map[string]bool) (string, string) {
+	capabilities := map[string]bool{}
+	walkNativeCapabilities(assessment, func(cap string) { capabilities[strings.ToLower(cap)] = true })
+	families, subjects := map[string]bool{}, map[string]bool{}
+	for cap := range capabilities {
+		parts := strings.SplitN(cap, ".", 2)
+		prefix, item := parts[0], ""
+		if len(parts) == 2 {
+			item = parts[1]
+		}
+		switch prefix {
+		case "linux", "windows", "macos", "unix", "solaris":
+			families[prefix] = true
+		}
+		switch {
+		case strings.Contains(item, "registry"):
+			subjects["registry"] = true
+		case strings.Contains(item, "file") || strings.Contains(item, "directory") || strings.Contains(item, "symlink") || strings.Contains(item, "fstab") || strings.Contains(item, "inode"):
+			subjects["files"] = true
+		case strings.Contains(item, "password") || strings.Contains(item, "shadow") || strings.Contains(item, "user") || strings.Contains(item, "account") || strings.Contains(item, "group") || strings.Contains(item, "pam") || strings.Contains(item, "login"):
+			subjects["accounts"] = true
+		case strings.Contains(item, "service") || strings.Contains(item, "systemd") || strings.Contains(item, "process") || strings.Contains(item, "runlevel"):
+			subjects["services"] = true
+		case strings.Contains(item, "audit"):
+			subjects["audit"] = true
+		case strings.Contains(item, "shellcommand"):
+			subjects["commands"] = true
+		case strings.Contains(item, "network") || strings.Contains(item, "interface") || strings.Contains(item, "dns") || strings.Contains(item, "route") || strings.Contains(item, "socket") || strings.Contains(item, "firewall"):
+			subjects["network"] = true
+		case strings.Contains(item, "sysctl") || strings.Contains(item, "kernel") || strings.Contains(item, "selinux"):
+			subjects["security"] = true
+		default:
+			subjects["other"] = true
+		}
+	}
+	family := "common"
+	if len(families) == 1 {
+		for f := range families {
+			family = f
+		}
+	}
+	if families["linux"] && families["unix"] && len(families) == 2 {
+		family = "linux"
+	}
+	if families["macos"] && families["unix"] && len(families) == 2 {
+		family = "macos"
+	}
+	if families["solaris"] && families["unix"] && len(families) == 2 {
+		family = "solaris"
+	}
+	consumerFamilies := map[string]bool{}
+	for label := range benchmarkLabels {
+		if f := publishedBenchmarkFamily(label); f != "" {
+			consumerFamilies[f] = true
+		}
+	}
+	if family == "common" && len(consumerFamilies) == 1 {
+		for f := range consumerFamilies {
+			family = f
+		}
+	}
+	if family == "unix" && len(consumerFamilies) == 1 && consumerFamilies["linux"] {
+		family = "linux"
+	}
+	if len(families) > 0 && len(consumerFamilies) > 0 && (len(consumerFamilies) != 1 || !consumerFamilies[family]) {
+		family = "common"
+	}
+	subject := "other"
+	if len(subjects) == 1 {
+		for s := range subjects {
+			subject = s
+		}
+	}
+	if mode, _ := assessment["mode"].(string); mode == "manual" {
+		subject = "manual"
+	}
+	return family, subject
 }
 
 type authoringNearDuplicate struct {
@@ -706,6 +907,14 @@ func semanticDifferences(left, right any, limit int) []map[string]any {
 		if len(out) >= limit {
 			return
 		}
+		// Python's differential report distinguishes scalar type changes (for
+		// example integer versus string) instead of comparing fmt output. This
+		// is advisory evidence, but collapsing types can hide a real semantic
+		// difference during review.
+		if reflect.TypeOf(a) != reflect.TypeOf(b) {
+			out = append(out, map[string]any{"path": path, "left": a, "right": b, "kind": "type_or_value"})
+			return
+		}
 		switch x := a.(type) {
 		case map[string]any:
 			y, ok := b.(map[string]any)
@@ -750,8 +959,8 @@ func semanticDifferences(left, right any, limit int) []map[string]any {
 				}
 			}
 		default:
-			if fmt.Sprintf("%v", a) != fmt.Sprintf("%v", b) {
-				out = append(out, map[string]any{"path": path, "left": a, "right": b})
+			if !reflect.DeepEqual(a, b) {
+				out = append(out, map[string]any{"path": path, "left": a, "right": b, "kind": "value"})
 			}
 		}
 	}

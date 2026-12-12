@@ -1,0 +1,21 @@
+{
+  "bundles_root": "/tmp/scapng-compiled-go-v14",
+  "counts": {
+    "assessment_semantics_preserved": 15548,
+    "compiled_rule_preserved": 8581,
+    "rule_projection_preserved": 8581,
+    "source_rule_held_without_native": 712
+  },
+  "failure_count": 0,
+  "failures": [],
+  "format": "scap-ng-tools/normalizer-rule-semantics/1",
+  "holds": [
+    "source Rules without native_id are accounted as held, not treated as preserved",
+    "RI execution comparison remains required"
+  ],
+  "normalized_root": "/tmp/scapng-authoring-normalized-go-v14",
+  "qualification": "independent source-identity structural and Assessment-fingerprint evidence; RI runtime equivalence not proved",
+  "source_records": 9293,
+  "source_root": "/tmp/scapng-go-full-fixed-final-20261213",
+  "unique_mapped_rules": 8581
+}

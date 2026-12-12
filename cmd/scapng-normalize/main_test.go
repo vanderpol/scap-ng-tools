@@ -144,3 +144,26 @@ func TestValidatePackageReferencesAcceptsApplicabilityAssessmentClosure(t *testi
 		t.Fatal(err)
 	}
 }
+
+func TestMarshalYAMLPreservesIntegerLexemes(t *testing.T) {
+	document := map[string]any{"assessment": map[string]any{
+		"id":    "assessment-a",
+		"value": json.Number("10737418240"),
+		"large": json.Number("18446744073709551615"),
+	}}
+	data, err := marshalNativeDocument(document, "assessment-a.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	parsed, err := parseNativeDocument(data, "assessment-a.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	assessment := parsed["assessment"].(map[string]any)
+	for key, want := range map[string]string{"value": "10737418240", "large": "18446744073709551615"} {
+		got, ok := assessment[key].(json.Number)
+		if !ok || got.String() != want {
+			t.Fatalf("%s=%#v, want integer lexical %q", key, assessment[key], want)
+		}
+	}
+}

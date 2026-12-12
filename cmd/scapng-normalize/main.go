@@ -18,6 +18,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -418,10 +419,12 @@ func marshalNativeDocument(document map[string]any, path string) ([]byte, error)
 		return nil, fmt.Errorf("canonical YAML JSON model: %w", err)
 	}
 	var jsonValue any
-	if err := json.Unmarshal(jsonData, &jsonValue); err != nil {
+	// Keep JSON numbers as json.Number while moving through the YAML model.
+	// json.Unmarshal defaults to float64 and can round values above 2^53.
+	if err := decodeJSONNumbers(jsonData, &jsonValue); err != nil {
 		return nil, fmt.Errorf("canonical YAML data model: %w", err)
 	}
-	data, err := yaml.Marshal(jsonValue)
+	data, err := yaml.Marshal(yamlModelValue(jsonValue))
 	if err != nil {
 		return nil, fmt.Errorf("canonical YAML: %w", err)
 	}
@@ -429,6 +432,43 @@ func marshalNativeDocument(document map[string]any, path string) ([]byte, error)
 		data = append(data, '\n')
 	}
 	return data, nil
+}
+
+// yamlModelValue converts lossless JSON numbers to YAML's native integer
+// types before emission. yaml.v3 otherwise treats json.Number as a string,
+// while float64 would round values above 2^53. Integer lexical values remain
+// integer nodes in the YAML output and retain uint64 boundaries.
+func yamlModelValue(value any) any {
+	switch typed := value.(type) {
+	case json.Number:
+		raw := typed.String()
+		if !strings.ContainsAny(raw, ".eE") {
+			if signed, err := strconv.ParseInt(raw, 10, 64); err == nil {
+				return signed
+			}
+			if unsigned, err := strconv.ParseUint(raw, 10, 64); err == nil {
+				return unsigned
+			}
+		}
+		if decimal, err := strconv.ParseFloat(raw, 64); err == nil {
+			return decimal
+		}
+		return raw
+	case map[string]any:
+		out := make(map[string]any, len(typed))
+		for key, child := range typed {
+			out[key] = yamlModelValue(child)
+		}
+		return out
+	case []any:
+		out := make([]any, len(typed))
+		for i, child := range typed {
+			out[i] = yamlModelValue(child)
+		}
+		return out
+	default:
+		return value
+	}
 }
 
 // decodeJSONNumbers uses json.Number so integers above 2^53 are not first

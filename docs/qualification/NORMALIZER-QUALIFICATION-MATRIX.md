@@ -7,7 +7,7 @@ save, compilation, signing, and RI execution.
 | Level | Current status | Evidence / hold |
 |---|---|---|
 | Level 1 serialization | Implemented | Deterministic JSON/YAML emission, schema validation, atomic output publication, bounded workers, reports, and idempotence tests |
-| Numeric fidelity | Implemented for parser boundary | JSON uses `json.Number`; YAML integers are never coerced through `float64`; 2^53 and uint64 boundary tests; schema validation remains authoritative for range |
+| Numeric fidelity | Implemented through canonical serialization | JSON uses `json.Number`; YAML integers are never coerced through `float64`; 2^53 and uint64 boundary tests cover both parse and YAML emission; schema validation remains authoritative for range |
 | YAML structure safety | Implemented | Duplicate YAML keys remain parser errors; non-string mapping keys are rejected; invalid content is never repaired |
 | Package reference closure | Implemented for native catalog/condition/Assessment edges | Graph audit runs before publish; dangling-reference mutation tests | Full semantic result closure is not claimed |
 | Level 2 structural normalization | Partially qualified | One-child applicability `all_of`/`any_of` identity is enabled and independently tested across five outcomes; requirement simplification remains held |
@@ -32,7 +32,7 @@ save, compilation, signing, and RI execution.
 
 ## Latest Levels 2–4 evidence
 
-See [NORMALIZER-PYTHON-GO-PARITY-20261213.md](NORMALIZER-PYTHON-GO-PARITY-20261213.md) and its durable [machine-readable receipt](../evidence/normalizer/python-go-parity-20261213.json): matched Python/Go exact normalization, authoring-repository reuse, and 66-bundle compilation evidence.
+See [NORMALIZER-PYTHON-GO-PARITY-20261213.md](NORMALIZER-PYTHON-GO-PARITY-20261213.md), the [function matrix](NORMALIZER-FUNCTION-PARITY-20261213.md), the [performance receipt](../evidence/normalizer/python-go-performance-20261213.json), and the [independent Rule/Assessment audit](../evidence/normalizer/rule-semantics-audit-20261213.json): matched Python/Go exact normalization, authoring-repository reuse, post-correction semantic retention, and 66-bundle compilation evidence.
 
 ## Required next qualification increments
 

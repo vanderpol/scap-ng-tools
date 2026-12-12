@@ -49,7 +49,11 @@ schema and authoring closure. The independent parity receipt is durable at
 
 The separate authoring compiler emits 66 self-contained bundles and is tested
 for package manifest schema validity, object hash closure, deterministic repeat
-builds, and duplicate Benchmark-ID filename safety.
+builds, and duplicate Benchmark-ID filename safety. The independent
+source-identity audit retained all 8,581 mapped Rule projections and 15,548
+Assessment semantic fingerprints, with 0 differences after normalization and
+compilation; 712 source Rules remain explicitly held without native IDs. See
+`rule-semantics-audit-20261213.json`.
 
 ## Explicit holds and dispositions
 
