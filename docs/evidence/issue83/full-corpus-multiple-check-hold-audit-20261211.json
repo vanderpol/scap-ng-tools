@@ -1,13 +1,19 @@
 {
-  "classification": "All rows are genuine compound XCCDF check-content-ref cases, not duplicate identical OVAL Definition references. The current 0.4.1 adapter cannot claim source-faithful compound selection/roll-up semantics, so each remains held.",
+  "classification": "Re-audit finding: all 56 records have exactly one OVAL Definition reference and two OCIL questionnaire references. The prior description as two OVAL check-content-ref entries was incorrect. These are multiple checking-system alternatives whose parent <check>/<check-content-ref> hierarchy, selectors and hrefs still require source-level inspection; they are not established compound OVAL semantics.",
   "count": 56,
-  "format": "scap-ng-tools/full-corpus-multiple-check-hold-audit/1",
-  "native_language_decision": "No schema change or 0.5.0 promotion is made by this audit. First prove whether existing Rule/Assessment choices and RI-compatible conditions can represent the authored XCCDF check semantics; otherwise raise a bounded canonical-language proposal.",
+  "format": "scap-ng-tools/full-corpus-multiple-check-hold-audit/2",
+  "native_language_decision": "Keep held pending complete XCCDF check hierarchy inspection and proof that Rule assessment choices preserve authored checking-system selection/alternative semantics. Do not label these as compound OVAL holds or lower by first-selecting a Definition. No schema change or 0.5.0 promotion.",
+  "re_audit": {
+    "corrected_at": "2026-12-11",
+    "correction": "the source_check_ids prove 1 OVAL + 2 OCIL for all records; the previous 2 OVAL claim was not supported"
+  },
   "records": [
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "20b7641ca593c23ba491532409d6e1731aa395d8100f27beebbdf1e6da5f5af1",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Database_STIG",
@@ -16,6 +22,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:101",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213900"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213900"
       ],
@@ -23,9 +35,11 @@
       "source_rule_identity_hash": "9084e0cf67f0b405882508d4422f50c74070c818f9bc38d38a9e6b63fdc132c0"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "20b7641ca593c23ba491532409d6e1731aa395d8100f27beebbdf1e6da5f5af1",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Database_STIG",
@@ -34,6 +48,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:701",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213903"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213903"
       ],
@@ -41,9 +61,11 @@
       "source_rule_identity_hash": "39997ec5d878de526fdeb8a3c0fe91fdbb251f50568d13226827e767f8fcab40"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "20b7641ca593c23ba491532409d6e1731aa395d8100f27beebbdf1e6da5f5af1",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Database_STIG",
@@ -52,6 +74,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:901",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213904"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213904"
       ],
@@ -59,9 +87,11 @@
       "source_rule_identity_hash": "bb4ec353abf4e1f2dd6ea7a675ad64b7afed3c2c6edd5dfa015147c2cde4e64c"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "20b7641ca593c23ba491532409d6e1731aa395d8100f27beebbdf1e6da5f5af1",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Database_STIG",
@@ -70,6 +100,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1101",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213905"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213905"
       ],
@@ -77,9 +113,11 @@
       "source_rule_identity_hash": "89449070bedc960a3f82685615d33656f36a73ea999e9ae460505c6979e96e88"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "20b7641ca593c23ba491532409d6e1731aa395d8100f27beebbdf1e6da5f5af1",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Database_STIG",
@@ -88,6 +126,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1301",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213907"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213907"
       ],
@@ -95,9 +139,11 @@
       "source_rule_identity_hash": "bdfb3a5df4a9f2a410bd2130b71ab075928c9e765ed84f4f4f2922b0d32f07ec"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "20b7641ca593c23ba491532409d6e1731aa395d8100f27beebbdf1e6da5f5af1",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Database_STIG",
@@ -106,6 +152,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1501",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213908"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213908"
       ],
@@ -113,9 +165,11 @@
       "source_rule_identity_hash": "6f7bf00d4fcd83c489663c42ebd0e02b083eb87979706f51bace662efd96f0f2"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "20b7641ca593c23ba491532409d6e1731aa395d8100f27beebbdf1e6da5f5af1",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Database_STIG",
@@ -124,6 +178,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1701",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213909"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213909"
       ],
@@ -131,9 +191,11 @@
       "source_rule_identity_hash": "6c17ab86409d74d5d1f8b5c67c646b0c3251f0c51d4119550cc5d0b7e75b8bec"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "20b7641ca593c23ba491532409d6e1731aa395d8100f27beebbdf1e6da5f5af1",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Database_STIG",
@@ -142,6 +204,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1901",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213910"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213910"
       ],
@@ -149,9 +217,11 @@
       "source_rule_identity_hash": "514249ac5887075778f89015fcf3e82e69eef33da6a341daf0c3c89ad63b7d44"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "20b7641ca593c23ba491532409d6e1731aa395d8100f27beebbdf1e6da5f5af1",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Database_STIG",
@@ -160,6 +230,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:2301",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213912"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213912"
       ],
@@ -167,9 +243,11 @@
       "source_rule_identity_hash": "2210d98721a14c684a7228f2d274b0cd6b3cf08aa6d1067c8fd7b588c72bffb7"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "20b7641ca593c23ba491532409d6e1731aa395d8100f27beebbdf1e6da5f5af1",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Database_STIG",
@@ -178,6 +256,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:3701",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213921"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213921"
       ],
@@ -185,9 +269,11 @@
       "source_rule_identity_hash": "a448ef0365310d839216cbb2046eb8698532132c5a941b8d0b87d9e29d1f2348"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "20b7641ca593c23ba491532409d6e1731aa395d8100f27beebbdf1e6da5f5af1",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Database_STIG",
@@ -196,6 +282,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:3901",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213922"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213922"
       ],
@@ -203,9 +295,11 @@
       "source_rule_identity_hash": "f87728d291843e6679ff1457970506ed8e7dc516956d62dd584bd40d56780531"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "20b7641ca593c23ba491532409d6e1731aa395d8100f27beebbdf1e6da5f5af1",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Database_STIG",
@@ -214,6 +308,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:4101",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213924"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213924"
       ],
@@ -221,9 +321,11 @@
       "source_rule_identity_hash": "e2fdc92c9046fdf715416e38b46347b5b2d1bcd232c45d93628bbcc2d15adb37"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "20b7641ca593c23ba491532409d6e1731aa395d8100f27beebbdf1e6da5f5af1",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Database_STIG",
@@ -232,6 +334,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:4301",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213926"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213926"
       ],
@@ -239,9 +347,11 @@
       "source_rule_identity_hash": "79e4402470059f84c0ca40e9c8e5e6a88dc357936b9f95658b61a9299ce28e7d"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "2544d8f5c56e1df65f5897cae6a0cd6448005c9bb612148d3547b97ba7de4352",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Instance_STIG",
@@ -250,6 +360,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:301",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213930"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213930"
       ],
@@ -257,9 +373,11 @@
       "source_rule_identity_hash": "fb4f5e5660227c6c4486782a848ec4b3d67ba16dffd22b651b4bd571982e4ebc"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "2544d8f5c56e1df65f5897cae6a0cd6448005c9bb612148d3547b97ba7de4352",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Instance_STIG",
@@ -268,6 +386,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:901",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213933"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213933"
       ],
@@ -275,9 +399,11 @@
       "source_rule_identity_hash": "9d2035a52ae90c7bfd440a7ce361443524742f82b709d28c243f6731e642126c"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "2544d8f5c56e1df65f5897cae6a0cd6448005c9bb612148d3547b97ba7de4352",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Instance_STIG",
@@ -286,6 +412,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1501",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213936"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213936"
       ],
@@ -293,9 +425,11 @@
       "source_rule_identity_hash": "a942d5105dc39cef7465551aa758e6595f9ca63cfa2c44b3423f4edf36330537"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "2544d8f5c56e1df65f5897cae6a0cd6448005c9bb612148d3547b97ba7de4352",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Instance_STIG",
@@ -304,6 +438,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:3101",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213948"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213948"
       ],
@@ -311,9 +451,11 @@
       "source_rule_identity_hash": "89b0a3a79cfb8a8f79ae97b4b2e40ebdd41f1dfbc959cb609fbbc2b698e54175"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "2544d8f5c56e1df65f5897cae6a0cd6448005c9bb612148d3547b97ba7de4352",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Instance_STIG",
@@ -322,6 +464,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:3701",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213952"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213952"
       ],
@@ -329,9 +477,11 @@
       "source_rule_identity_hash": "21a5961bc93dfcb571194af6149f5e01ae4b9ac71ed42c84b1059934506c19c4"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "2544d8f5c56e1df65f5897cae6a0cd6448005c9bb612148d3547b97ba7de4352",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Instance_STIG",
@@ -340,6 +490,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:4301",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213955"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213955"
       ],
@@ -347,9 +503,11 @@
       "source_rule_identity_hash": "9ef223cad1231f2e013b8727f08a9b87c30d03e29a7f057dada80cb5b79ea5dd"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "2544d8f5c56e1df65f5897cae6a0cd6448005c9bb612148d3547b97ba7de4352",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Instance_STIG",
@@ -358,6 +516,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:4501",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213955"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213955"
       ],
@@ -365,9 +529,11 @@
       "source_rule_identity_hash": "376a92a13806ced64f0fe1c6daef57bfce9fa3626098350acdfb293e338a0005"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "2544d8f5c56e1df65f5897cae6a0cd6448005c9bb612148d3547b97ba7de4352",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Instance_STIG",
@@ -376,6 +542,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:5301",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213960"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213960"
       ],
@@ -383,9 +555,11 @@
       "source_rule_identity_hash": "6a53e0c1544ba68d9620c715e62b1efe4c0611397e4b999053376b4fba43f0e5"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "2544d8f5c56e1df65f5897cae6a0cd6448005c9bb612148d3547b97ba7de4352",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Instance_STIG",
@@ -394,6 +568,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:6901",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213933"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213933"
       ],
@@ -401,9 +581,11 @@
       "source_rule_identity_hash": "fa2d6c2b04fb6a9d7fa53214081ec005d60347e505bfb47d9fdc57abe258f8d7"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "2544d8f5c56e1df65f5897cae6a0cd6448005c9bb612148d3547b97ba7de4352",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Instance_STIG",
@@ -412,6 +594,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:7101",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213972"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213972"
       ],
@@ -419,9 +607,11 @@
       "source_rule_identity_hash": "f88285debc0834a1168a728958c31bea871f1889183c5189fc05dbd917a31d20"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "2544d8f5c56e1df65f5897cae6a0cd6448005c9bb612148d3547b97ba7de4352",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Instance_STIG",
@@ -430,6 +620,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:8701",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213980"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213980"
       ],
@@ -437,9 +633,11 @@
       "source_rule_identity_hash": "5d33c27b2a4db82e6b7d99ed58ee07eea543131eb9e54f3202325edebca67224"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "2544d8f5c56e1df65f5897cae6a0cd6448005c9bb612148d3547b97ba7de4352",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Instance_STIG",
@@ -448,6 +646,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:9701",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213987"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213987"
       ],
@@ -455,9 +659,11 @@
       "source_rule_identity_hash": "68205708680b01f13d6a57dbcb6c95063df2817b9689ebe20600643d8a780a7e"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "2544d8f5c56e1df65f5897cae6a0cd6448005c9bb612148d3547b97ba7de4352",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Instance_STIG",
@@ -466,6 +672,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:9901",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213988"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213988"
       ],
@@ -473,9 +685,11 @@
       "source_rule_identity_hash": "5c51f810794c0529fdccb387ac2bcfe3b3aad0f9988fe4699581bb78f1bdf370"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "2544d8f5c56e1df65f5897cae6a0cd6448005c9bb612148d3547b97ba7de4352",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Instance_STIG",
@@ -484,6 +698,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:10701",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213955"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213955"
       ],
@@ -491,9 +711,11 @@
       "source_rule_identity_hash": "2d65a83d88fe803c6c623e71a8ace708580968fd9cbd108f1239f82989f20037"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "2544d8f5c56e1df65f5897cae6a0cd6448005c9bb612148d3547b97ba7de4352",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Instance_STIG",
@@ -502,6 +724,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:13301",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:214030"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:214030"
       ],
@@ -509,9 +737,11 @@
       "source_rule_identity_hash": "f6c633e0a0d45a328b55cce5dc8318046b135ca37b7a116a1450ac3632e3e070"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "20b7641ca593c23ba491532409d6e1731aa395d8100f27beebbdf1e6da5f5af1",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Database_STIG",
@@ -520,6 +750,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:4501",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:251040"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:251040"
       ],
@@ -527,9 +763,11 @@
       "source_rule_identity_hash": "082fdc59837e7d34da635286062fcbf130439fb66d1b3b494587549e00704677"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Database_STIG",
@@ -538,6 +776,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:101",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271118"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271118"
       ],
@@ -545,9 +789,11 @@
       "source_rule_identity_hash": "9494e8a2564cc24c498b6a9d55af8c6786092af577288c4bedaa5b8c06df15d7"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Database_STIG",
@@ -556,6 +802,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:501",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271121"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271121"
       ],
@@ -563,9 +815,11 @@
       "source_rule_identity_hash": "8cb441524bb4e9aa5f38c0ba8e6eded50ecd5a995086bdd973ec4ce794d3c36c"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Database_STIG",
@@ -574,6 +828,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:701",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271122"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271122"
       ],
@@ -581,9 +841,11 @@
       "source_rule_identity_hash": "cde51595244fac95e18968e7865f4bb080ef0fe97e409bdcab71fe4a32fcdee2"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Database_STIG",
@@ -592,6 +854,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:901",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271124"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271124"
       ],
@@ -599,9 +867,11 @@
       "source_rule_identity_hash": "e9fd88b18017cd2e1bd2f0561aec98cf89f94e171900c9ef47f98ba6738a59b9"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Database_STIG",
@@ -610,6 +880,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1101",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271143"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271143"
       ],
@@ -617,9 +893,11 @@
       "source_rule_identity_hash": "62c799c7a6ccbf8d3e5c04974cd30023e0161f37812ffff97a0a5b08e9c29ff4"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Database_STIG",
@@ -628,6 +906,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1301",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271146"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271146"
       ],
@@ -635,9 +919,11 @@
       "source_rule_identity_hash": "e4e804a7a0bd911882f8f407031c49cba9d2ae5aa948ad30f5c91bdaa690f613"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Database_STIG",
@@ -646,6 +932,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1501",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271147"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271147"
       ],
@@ -653,9 +945,11 @@
       "source_rule_identity_hash": "92f91e60743427422389b72038edfb460d60a417aeee2c9ef520d6063188f47e"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Database_STIG",
@@ -664,6 +958,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1701",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271168"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271168"
       ],
@@ -671,9 +971,11 @@
       "source_rule_identity_hash": "85e68cb6bc0aa84177377b3d16c64ea5735d67322cb55834852fef6085d3c764"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Database_STIG",
@@ -682,6 +984,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:2101",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271170"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271170"
       ],
@@ -689,9 +997,11 @@
       "source_rule_identity_hash": "554a57d066bcdfc3401f85229f803b9450a96b828f97b6a5da8c6c3b156bed23"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Database_STIG",
@@ -700,6 +1010,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:3501",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271186"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271186"
       ],
@@ -707,9 +1023,11 @@
       "source_rule_identity_hash": "2c00f09ff585fec7019bb8a4191a812b9b2bbfc04abf1ef07fdb5a035fa4180d"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Database_STIG",
@@ -718,6 +1036,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:3701",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271188"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271188"
       ],
@@ -725,9 +1049,11 @@
       "source_rule_identity_hash": "d6abc3fce7cf160ebaed2faf9fd79113279fc92007757d7bcf3805b93a5295bf"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Database_STIG",
@@ -736,6 +1062,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:3901",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271195"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271195"
       ],
@@ -743,9 +1075,11 @@
       "source_rule_identity_hash": "f61061904d8feaac50fddb150e50575a6179eeb9006d1f3c6c4ec805c708a5b0"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Database_STIG",
@@ -754,6 +1088,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:4101",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271199"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271199"
       ],
@@ -761,9 +1101,11 @@
       "source_rule_identity_hash": "b1a840f024515e2d9321e34caed25d5acddd956ba1a0695d2d9e1e30b5dc91ac"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Database_STIG",
@@ -772,6 +1114,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:4301",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271201"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271201"
       ],
@@ -779,9 +1127,11 @@
       "source_rule_identity_hash": "14ae660f1bc5ac6faf3109386467125e4d52ab9bfb9191c76a82b1a807cf096b"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "f806d9bc6b64e19c8587605918a1be413249259d1f99cfee5b512f0031e6bd64",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Instance_STIG",
@@ -790,6 +1140,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:501",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271265"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271265"
       ],
@@ -797,9 +1153,11 @@
       "source_rule_identity_hash": "27038df97beefb84ff1a15b13fcb7ad9cf456675c3dbf438dc6c29e020121c13"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "f806d9bc6b64e19c8587605918a1be413249259d1f99cfee5b512f0031e6bd64",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Instance_STIG",
@@ -808,6 +1166,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1301",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271269"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271269"
       ],
@@ -815,9 +1179,11 @@
       "source_rule_identity_hash": "24dd64b11ec4e70632496ce676a52bdad16fb30197424214a5f3dbf656bb6a9d"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "f806d9bc6b64e19c8587605918a1be413249259d1f99cfee5b512f0031e6bd64",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Instance_STIG",
@@ -826,6 +1192,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1501",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271270"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271270"
       ],
@@ -833,9 +1205,11 @@
       "source_rule_identity_hash": "cd47b8e9cdca8982235fc3001d2034b02c620eada500fb1ab3c72d287aa6edfb"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "f806d9bc6b64e19c8587605918a1be413249259d1f99cfee5b512f0031e6bd64",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Instance_STIG",
@@ -844,6 +1218,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:2701",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271283"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271283"
       ],
@@ -851,9 +1231,11 @@
       "source_rule_identity_hash": "ad17ed9be8a1c2f24e2e5fe4fb84f6dfa5a1d0947c1488b03ac155113939d8c0"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "f806d9bc6b64e19c8587605918a1be413249259d1f99cfee5b512f0031e6bd64",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Instance_STIG",
@@ -862,6 +1244,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:3301",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271286"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271286"
       ],
@@ -869,9 +1257,11 @@
       "source_rule_identity_hash": "fe546858597d3d984934e1ce8e893ca08e72d0a279b4bdd8c96c5fef6ecf37f0"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "f806d9bc6b64e19c8587605918a1be413249259d1f99cfee5b512f0031e6bd64",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Instance_STIG",
@@ -880,6 +1270,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:3901",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271291"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271291"
       ],
@@ -887,9 +1283,11 @@
       "source_rule_identity_hash": "50f88a3a2345e6dcee21c41eec074d002d70b3c8de062ddffa12b128ae59ab03"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "f806d9bc6b64e19c8587605918a1be413249259d1f99cfee5b512f0031e6bd64",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Instance_STIG",
@@ -898,6 +1296,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:5301",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271299"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271299"
       ],
@@ -905,9 +1309,11 @@
       "source_rule_identity_hash": "e70984cfd98a2b9230c2206bb50297e7c1e7c23b7874540fc8453ec6e54942bb"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "f806d9bc6b64e19c8587605918a1be413249259d1f99cfee5b512f0031e6bd64",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Instance_STIG",
@@ -916,6 +1322,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:6501",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271269"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271269"
       ],
@@ -923,9 +1335,11 @@
       "source_rule_identity_hash": "a75bb65ccbec41a06300bc454c25580f93f1348892f538080700886d0c364f10"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "f806d9bc6b64e19c8587605918a1be413249259d1f99cfee5b512f0031e6bd64",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Instance_STIG",
@@ -934,6 +1348,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:8301",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271324"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271324"
       ],
@@ -941,9 +1361,11 @@
       "source_rule_identity_hash": "4f0c0488956223548d67c16779e28ec3f3d870de788d8049aa87c2437ee19370"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "f806d9bc6b64e19c8587605918a1be413249259d1f99cfee5b512f0031e6bd64",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Instance_STIG",
@@ -952,6 +1374,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:9901",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271342"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271342"
       ],
@@ -959,9 +1387,11 @@
       "source_rule_identity_hash": "a50fa240bfadfe3983892f7ee9341073de513b7ba87fd05c242d4ea4286aba54"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "f806d9bc6b64e19c8587605918a1be413249259d1f99cfee5b512f0031e6bd64",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Instance_STIG",
@@ -970,6 +1400,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:10901",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271349"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271349"
       ],
@@ -977,9 +1413,11 @@
       "source_rule_identity_hash": "26aab29fed6c3d87a22f3922625d6d6e62307b3bc93e7eb3f754cda8f3ffad7d"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "f806d9bc6b64e19c8587605918a1be413249259d1f99cfee5b512f0031e6bd64",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Instance_STIG",
@@ -988,6 +1426,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:11101",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271350"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271350"
       ],
@@ -995,9 +1439,11 @@
       "source_rule_identity_hash": "e1cbcd210757585fe8fe48f95d731b22dde93e01c7f603d7e1e4dee199535556"
     },
     {
-      "classification": "compound_xccdf_check_semantics",
+      "classification": "multiple_check_system_alternatives",
       "disposition": "retain explicit hold; do not first-select or flatten checks; preserve all source refs and defer owner/schema/RI semantic decision",
-      "reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "prior_classification": "compound_xccdf_check_semantics",
+      "prior_reason": "Rule has 2 OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering",
+      "reason": "exactly one OVAL Definition reference plus two OCIL questionnaire references; inspect complete XCCDF check hierarchy, selectors, hrefs and parent semantics before lowering",
       "representability": "not_proven_by_current_0.4.1_adapter",
       "source_archive_sha256": "f806d9bc6b64e19c8587605918a1be413249259d1f99cfee5b512f0031e6bd64",
       "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Instance_STIG",
@@ -1006,6 +1452,12 @@
         "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:14501",
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:274446"
       ],
+      "source_check_shape": {
+        "distinct_definition_ids": 1,
+        "ocil_refs": 2,
+        "other_refs": 0,
+        "oval_refs": 1
+      },
       "source_definition_ids": [
         "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:274446"
       ],
@@ -1013,6 +1465,15 @@
       "source_rule_identity_hash": "b6490822dd7aafbeba6c589e11914f61272c7e07e119823c65a8b727d57e9902"
     }
   ],
+  "source_check_shape": {
+    "distinct_source_definition_ids_per_record": 1,
+    "interpretation": "one OVAL plus two OCIL alternatives",
+    "ocil_refs_per_record": 2,
+    "other_refs_per_record": 0,
+    "oval_refs_per_record": 1,
+    "records": 56,
+    "records_with_exact_shape": 56
+  },
   "source_ledger": "docs/evidence/issue83/ledger/python-go-ledger-v7.json.gz",
   "source_ledger_sha256": "84b79fb2a42385c09cf4a1d3a383c91710302950fc50010e27bde1259c8bda79"
 }
