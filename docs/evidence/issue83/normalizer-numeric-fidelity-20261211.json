@@ -1,12 +1,13 @@
 {
   "changed_documents": 0,
   "format": "scap-ng-tools/normalizer-qualification/1",
+  "graph_validated": true,
   "input_bytes": 9336095,
   "input_documents": 2304,
   "input_files": 2304,
   "input_root": "/tmp/bench-go-oracle-20261211c",
-  "normalizer_commit": "8b4c4e71c991b6ade980b56fafb2bae3bcc1e7e7",
-  "normalizer_report_sha256": "9f04f9aa8275808c30261f2592a21eb82374cc7df2e07732e42d53462f84bea6",
+  "normalizer_commit": "11a790e2796e0d2331ec972cab49c14329e9f5c3",
+  "normalizer_report_sha256": "e9b38d3ea6e4245f2fff7dc2cbb0076c07ffed5b5314294a7e656edba86015a1",
   "numeric_fidelity_tests": {
     "json_duplicate_keys": "rejected",
     "json_integer_lexemes": [

@@ -1,6 +1,6 @@
 # Go normalizer numeric-fidelity qualification
 
-- Normalizer commit: `8b4c4e71c991b6ade980b56fafb2bae3bcc1e7e7`
+- Normalizer commit: `11a790e2796e0d2331ec972cab49c14329e9f5c3`
 - Input converter commit: `5cc69268d97db8110a87608233544e024fd00dd6`
 - Canonical schema commit: `2d983fcbd7b2367d567ca8ccc689a378d08905e4`
 - Native files validated: **2304**
