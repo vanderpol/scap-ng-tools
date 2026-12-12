@@ -39,13 +39,18 @@ filenames instead of allowing overwrite.
 
 ## Advisory parity
 
-The bounded Rule overlap analysis produced 59,466 Go candidates versus 59,455
-historical Python candidates. The residual 11 candidates are retained in the
-machine-readable report for differential review. Advisory candidates cannot
-cause a rewrite or merge. Assessment near-duplicate analysis found no groups
-in this corpus under the historical shape definition. Parameterizable content
-is therefore review-only and no literal abstraction is used for executable
-identity.
+The bounded Rule overlap analysis produced 47,150 Go candidates. The historical
+Python run reported 59,455, but its current corpus records use canonical
+`namespace`/`text` identifier fields while the historical analyzer only reads
+`scheme`/`value`; two absent pairs were therefore treated as a shared
+identifier. Go rejects absent identifier pairs and recognizes the canonical
+`namespace`/`text` form. This is an intentional schema-aware correction, not a
+policy merge or executable rewrite. The full report is reproducible with the
+pinned command and its SHA-256 is recorded in the machine-readable receipt.
+
+Assessment near-duplicate analysis found no groups in this corpus under the
+historical shape definition. Parameterizable content is review-only and no
+literal abstraction is used for executable identity.
 
 This checkpoint does not claim source-to-native equivalence, RI execution
 qualification, production package release, or signing qualification. The

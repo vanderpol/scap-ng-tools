@@ -802,7 +802,16 @@ func authoringRuleCandidates(jobs []job, docs map[string]map[string]any, package
 				if m, ok := v.(map[string]any); ok {
 					scheme, _ := m["scheme"].(string)
 					value, _ := m["value"].(string)
-					ids = append(ids, map[string]string{"scheme": scheme, "value": value})
+					// Current 0.4.1 identifier records use namespace/text;
+					// legacy/profile overlays may use scheme/value. Normalize
+					// those two explicit forms, but never compare absent fields.
+					if scheme == "" || value == "" {
+						scheme, _ = m["namespace"].(string)
+						value, _ = m["text"].(string)
+					}
+					if scheme != "" && value != "" {
+						ids = append(ids, map[string]string{"scheme": scheme, "value": value})
+					}
 				}
 			}
 		}
