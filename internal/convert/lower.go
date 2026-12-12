@@ -600,7 +600,7 @@ func (v *variableLowerer) constantExpression(node *source.Node) (map[string]any,
 	items := make([]any, 0, len(values))
 	datatype := source.AttributeValue(node, "datatype")
 	for _, value := range values {
-		literal, err := typedLiteral(source.NodeText(value), datatype)
+		literal, err := typedLiteral(source.LexicalNodeText(value), datatype)
 		if err != nil {
 			return nil, err
 		}
@@ -620,7 +620,18 @@ func (v *variableLowerer) localExpression(node *source.Node) (map[string]any, er
 	if len(node.Children) != 1 {
 		return nil, fmt.Errorf("local Variable %q has %d expression roots", source.AttributeValue(node, "id"), len(node.Children))
 	}
-	return v.expression(node.Children[0])
+	root := node.Children[0]
+	// OVAL LiteralComponentType makes the child datatype optional; when it is
+	// omitted, the enclosing local_variable datatype is the source type.
+	// Preserve that type explicitly in native 0.4.1 rather than allowing the
+	// evaluator to infer string from a numeric lexical token.
+	if root.Name == "literal_component" && source.AttributeValue(root, "datatype") == "" {
+		clone := *root
+		clone.Attributes = append([]source.Attribute(nil), root.Attributes...)
+		clone.Attributes = append(clone.Attributes, source.Attribute{Name: "datatype", Value: source.AttributeValue(node, "datatype")})
+		root = &clone
+	}
+	return v.expression(root)
 }
 
 func (v *variableLowerer) expression(node *source.Node) (map[string]any, error) {
@@ -629,9 +640,13 @@ func (v *variableLowerer) expression(node *source.Node) (map[string]any, error) 
 	}
 	switch node.Name {
 	case "literal_component":
-		value, err := typedLiteral(source.NodeText(node), source.AttributeValue(node, "datatype"))
+		datatype := source.AttributeValue(node, "datatype")
+		value, err := typedLiteral(source.LexicalNodeText(node), datatype)
 		if err != nil {
 			return nil, err
+		}
+		if datatype != "" {
+			value = map[string]any{"datatype": nativeVariableDatatype(datatype), "value": value}
 		}
 		return map[string]any{"literal": value}, nil
 	case "variable_component":
@@ -950,7 +965,7 @@ func makeExternalBinding(sourceID string, variable *source.Node, value source.Va
 			return externalBinding{}, fmt.Errorf("XCCDF Value %q complex-value is not yet represented as a native Input constraint", value.ID)
 		}
 		for _, child := range source.Children(value.SourceTree, "value") {
-			literal, err := typedLiteral(source.NodeText(child), sourceDatatype)
+			literal, err := typedLiteral(source.LexicalNodeText(child), sourceDatatype)
 			if err != nil {
 				return externalBinding{}, fmt.Errorf("XCCDF Value %q: %w", value.ID, err)
 			}
@@ -962,7 +977,7 @@ func makeExternalBinding(sourceID string, variable *source.Node, value source.Va
 		return externalBinding{}, fmt.Errorf("external OVAL Variable %q possible_restriction is not yet represented", sourceID)
 	}
 	for _, child := range source.Children(variable, "possible_value") {
-		literal, err := typedLiteral(source.NodeText(child), sourceDatatype)
+		literal, err := typedLiteral(source.LexicalNodeText(child), sourceDatatype)
 		if err != nil {
 			return externalBinding{}, fmt.Errorf("external OVAL Variable %q: %w", sourceID, err)
 		}
@@ -1224,10 +1239,19 @@ func (l *definitionLowerer) lowerCriteria(criteria *source.Node) (map[string]any
 	if len(expressions) == 0 {
 		return nil, fmt.Errorf("OVAL criteria has no conditions")
 	}
+	var expression map[string]any
 	if len(expressions) == 1 {
-		return expressions[0].(map[string]any), nil
+		expression = expressions[0].(map[string]any)
+	} else {
+		expression = map[string]any{operator: expressions}
 	}
-	return map[string]any{operator: expressions}, nil
+	// OVAL permits negate on a nested criteria node. Apply it after the
+	// node's own operator has been assembled; dropping it changes Definition
+	// truth tables (notably AND/ONE/XOR self-assertion cases).
+	if strings.EqualFold(source.AttributeValue(criteria, "negate"), "true") {
+		return map[string]any{"not": expression}, nil
+	}
+	return expression, nil
 }
 
 func (l *definitionLowerer) lowerTestRef(id string) (map[string]any, error) {
@@ -1493,7 +1517,7 @@ func lowerObjectSeen(object *source.Node, mapping profile.Mapping, index source.
 			}
 			value, err = variables.reference(ref)
 		} else {
-			value, err = typedLiteral(source.NodeText(child), source.AttributeValue(child, "datatype"))
+			value, err = typedLiteral(source.LexicalNodeText(child), source.AttributeValue(child, "datatype"))
 			if err == nil {
 				value, err = mappedSelectorValue(mapping, name, value)
 			}
@@ -1906,7 +1930,7 @@ func lowerStateWithResolverModeContext(state *source.Node, mapping profile.Mappi
 				valueUsesVariable = true
 			}
 		} else {
-			value, err = typedLiteral(source.NodeText(child), source.AttributeValue(child, "datatype"))
+			value, err = typedLiteral(source.LexicalNodeText(child), source.AttributeValue(child, "datatype"))
 			if err == nil {
 				value, err = mappedStateValue(mapping, child.Name, value)
 				if err == nil {
@@ -1928,7 +1952,7 @@ func lowerStateWithResolverModeContext(state *source.Node, mapping profile.Mappi
 			operation = "equals"
 		}
 		op := mappedOperation(mapping, operation)
-		op = normalizeStateOperation(mapping, child.Name, op)
+		op = normalizeStateOperation(mapping, child.Name, op, source.AttributeValue(child, "datatype"))
 		if op == "" {
 			return nil, fmt.Errorf("OVAL State field %q has unsupported operation %q", child.Name, operation)
 		}
@@ -2191,13 +2215,13 @@ func sourceStaticString(node *source.Node, variables *variableLowerer) (value, d
 		if len(values) != 1 {
 			return "", "", false, fmt.Errorf("OVAL constant Variable %q has %d values; static type narrowing requires exactly one", ref, len(values))
 		}
-		return source.NodeText(values[0]), source.AttributeValue(variable, "datatype"), true, nil
+		return source.LexicalNodeText(values[0]), source.AttributeValue(variable, "datatype"), true, nil
 	}
 	datatype = source.AttributeValue(node, "datatype")
 	if datatype == "" {
 		return "", "", false, nil
 	}
-	return source.NodeText(node), datatype, true, nil
+	return source.LexicalNodeText(node), datatype, true, nil
 }
 
 func containsFold(values []string, wanted string) bool {
@@ -2249,9 +2273,29 @@ func normalizeSelectorOperation(mapping profile.Mapping, field, operation string
 	return operation
 }
 
-func normalizeStateOperation(mapping profile.Mapping, field, operation string) string {
+func normalizeStateOperation(mapping profile.Mapping, field, operation, sourceDatatype string) string {
 	if operation == "case_insensitive_equals" && len(mapping.Native.StateValueEnums[field]) > 0 {
 		return "equals"
+	}
+	// The canonical predicate schema has typed IP set operators. Preserve the
+	// source operation while selecting the schema-owned native spelling from
+	// the source entity datatype; emitting generic subset_of/superset_of
+	// leaves a schema-valid but RI-unexecutable predicate.
+	switch nativeVariableDatatype(sourceDatatype) {
+	case "ipv4":
+		switch operation {
+		case "subset_of":
+			return "ipv4_subset_of"
+		case "superset_of":
+			return "ipv4_superset_of"
+		}
+	case "ipv6":
+		switch operation {
+		case "subset_of":
+			return "ipv6_subset_of"
+		case "superset_of":
+			return "ipv6_superset_of"
+		}
 	}
 	return operation
 }

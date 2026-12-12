@@ -995,3 +995,58 @@ func TestNativeProfilesRejectUnresolvedRefineRuleSelector(t *testing.T) {
 		t.Fatalf("expected refine-rule selector hold, got %v", err)
 	}
 }
+
+func TestNormalizeStateOperationUsesTypedIPSetOperators(t *testing.T) {
+	mapping := profile.Mapping{Native: profile.NativeMapping{StateValueEnums: map[string][]string{}}}
+	cases := []struct {
+		datatype string
+		op       string
+		want     string
+	}{
+		{"ipv4_address", "subset_of", "ipv4_subset_of"},
+		{"ipv4_address", "superset_of", "ipv4_superset_of"},
+		{"ipv6_address", "subset_of", "ipv6_subset_of"},
+		{"ipv6_address", "superset_of", "ipv6_superset_of"},
+		{"string", "subset_of", "subset_of"},
+	}
+	for _, tc := range cases {
+		if got := normalizeStateOperation(mapping, "value", tc.op, tc.datatype); got != tc.want {
+			t.Errorf("normalizeStateOperation(%q, %q)=%q, want %q", tc.datatype, tc.op, got, tc.want)
+		}
+	}
+}
+
+func TestLowerLocalLiteralUsesEnclosingDatatype(t *testing.T) {
+	variable := &source.Node{
+		Name:       "local_variable",
+		Attributes: []source.Attribute{{Name: "id", Value: "oval:example:var:1"}, {Name: "datatype", Value: "int"}},
+		Children:   []*source.Node{{Name: "literal_component", Text: "9"}},
+	}
+	got, err := (&variableLowerer{}).localExpression(variable)
+	if err != nil {
+		t.Fatal(err)
+	}
+	literal := got["literal"].(map[string]any)
+	if literal["datatype"] != "integer" || literal["value"] != int64(9) {
+		t.Fatalf("literal=%#v", literal)
+	}
+}
+
+func TestLowerCriteriaPreservesNestedNegation(t *testing.T) {
+	lowerer := &definitionLowerer{
+		tests: map[string]loweredTest{"oval:example:tst:1": {ID: "native-test"}},
+	}
+	criteria := &source.Node{
+		Name:       "criteria",
+		Attributes: []source.Attribute{{Name: "operator", Value: "AND"}, {Name: "negate", Value: "true"}},
+		Children:   []*source.Node{{Name: "criterion", Attributes: []source.Attribute{{Name: "test_ref", Value: "oval:example:tst:1"}}}},
+	}
+	got, err := lowerer.lowerCriteria(criteria)
+	if err != nil {
+		t.Fatal(err)
+	}
+	not, ok := got["not"].(map[string]any)
+	if !ok || not["test"] != "native-test" {
+		t.Fatalf("nested negation=%#v", got)
+	}
+}

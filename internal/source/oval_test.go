@@ -64,3 +64,13 @@ func TestIndexOVALIndexesOpenCapabilitySubstitutionGroups(t *testing.T) {
 		t.Fatalf("index=%#v", index)
 	}
 }
+
+func TestLexicalNodeTextPreservesInternalWhitespace(t *testing.T) {
+	n := &Node{Text: "  hello\nxyz  "}
+	if got := LexicalNodeText(n); got != "hello\nxyz" {
+		t.Fatalf("LexicalNodeText=%q", got)
+	}
+	if got := NodeText(n); got != "hello xyz" {
+		t.Fatalf("NodeText=%q", got)
+	}
+}
