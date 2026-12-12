@@ -85,5 +85,6 @@
     "assessment_execution_family_sha256": "56d6e0ace6032a505bdcf61f9140436a1f480d696f7441237c2864ada4ade7d6",
     "compatibility_profile_sha256": "4f690cfbae868e3f4cdb36331a0c0254f904a34235369d5361d87c94f7932dc7"
   },
-  "implementation_commit": "950e8bb"
+  "implementation_commit": "151b4a8",
+  "implementation_base_commit": "950e8bb"
 }
