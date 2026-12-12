@@ -40,6 +40,16 @@
     "five source lexical binary/type inconsistencies remain held; do not cast binary true/false to boolean",
     "runtime run used unsigned development override and temporary RI patch; no production/runtime qualification claim"
   ],
+  "independent_native_arithmetic_reproduction": {
+    "assessment": "docs/evidence/issue83/fixtures/ri-independent-arithmetic/assessment.json",
+    "expected": "2.1",
+    "observed": "2.0999999046325684",
+    "outcome": "false",
+    "package_manifest": "docs/evidence/issue83/fixtures/ri-independent-arithmetic/manifest.json",
+    "purpose": "proves remaining float mismatch with independently authored native content, not converter output",
+    "result": "docs/evidence/issue83/fixtures/ri-independent-arithmetic/results/ri-float-patch-assessment-result.json",
+    "result_sha256": "e13599232e3b9c925a7bdfa7782f454e30bdbcb7f95b3b5ff58e1bdb72267fdf"
+  },
   "independent_native_reproduction": {
     "assessment": "docs/evidence/issue83/fixtures/ri-independent-constant/assessment.json",
     "assessment_sha256": "73c14c2cf8d1c938a9c187a94840dff1d1c990f584bb361773d192224d9c052a",
