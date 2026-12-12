@@ -806,3 +806,9 @@ requires `dc650646...`; all three tests were rejected before collection with
 `docs/evidence/issue83/oval-self-assertion-ri-reconciliation-20261213.json`.
 This is now a genuine cross-repository RI rebuild/pin boundary, not a converter
 implementation hold. Expected results were not sent to the evaluator.
+
+The earlier 785/3,664 hold disposition is retained as a historical pre-repair
+snapshot. The final v7 ledger updates the corresponding groups to 356 explicit
+profile/cardinality holds and 3,706 qualification-only status differences;
+`docs/evidence/issue83/python-go-difference-disposition-20261213-v2.*` is the
+current disposition artifact.
