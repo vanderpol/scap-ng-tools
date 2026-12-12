@@ -260,11 +260,15 @@ conformance probe, not a semantic or release-equivalence gate.
 ## Separate native normalizer
 
 The converter and normalizer are separate command-line boundaries.
-`scapng-normalize` validates native JSON and YAML against the exact pinned
-0.4.1 schemas, then emits deterministic bytes in the same format. It does not repair invalid
-content, infer defaults, reorder arrays, resolve conversion holds, or modify
-editor documents. Check mode is read-only; publishing requires a new output
-directory and explicit `--write`.
+`scapng-normalize` currently implements Level 1 serialization normalization. It
+validates native JSON and YAML against the exact pinned 0.4.1 schemas, emits
+deterministic bytes in the same format, and preserves large integer lexemes
+without a float64 intermediate. It does not repair invalid content, infer
+defaults, reorder arrays, resolve conversion holds, or modify editor documents.
+Level 2-4 transformations remain explicit holds until a normative 0.4.1
+equivalence matrix and independent result comparator exist. Check mode is
+read-only; publishing requires a new output directory and explicit `--write`.
+See `docs/qualification/NORMALIZER-QUALIFICATION-MATRIX.md`.
 
 ```sh
 go run ./cmd/scapng-normalize \

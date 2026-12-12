@@ -5,11 +5,14 @@
 package main
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
+	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -218,6 +221,10 @@ func kindForPath(path string) (string, error) {
 		return "assessment", nil
 	case strings.HasPrefix(name, "manual-assessment-"):
 		return "assessment", nil
+	case strings.HasPrefix(name, "applicability-assessment-"):
+		// Applicability Assessment documents are assessments whose stable
+		// filename shares the applicability prefix with catalog documents.
+		return "assessment", nil
 	case strings.HasPrefix(name, "rule-"):
 		return "rule", nil
 	case strings.HasPrefix(name, "benchmark-"):
@@ -297,7 +304,7 @@ func parseNativeDocument(raw []byte, path string) (map[string]any, error) {
 	var value any
 	ext := strings.ToLower(filepath.Ext(path))
 	if ext == ".json" {
-		if err := json.Unmarshal(raw, &value); err != nil {
+		if err := decodeJSONNumbers(raw, &value); err != nil {
 			return nil, fmt.Errorf("parse JSON: %w", err)
 		}
 	} else {
@@ -305,15 +312,24 @@ func parseNativeDocument(raw []byte, path string) (map[string]any, error) {
 		if err := yaml.Unmarshal(raw, &yamlValue); err != nil {
 			return nil, fmt.Errorf("parse YAML: %w", err)
 		}
-		value = normalizeYAMLValue(yamlValue)
+		var err error
+		value, err = normalizeYAMLValue(yamlValue)
+		if err != nil {
+			return nil, fmt.Errorf("normalize YAML data model: %w", err)
+		}
 	}
 	jsonData, err := json.Marshal(value)
 	if err != nil {
 		return nil, fmt.Errorf("convert native document to JSON data model: %w", err)
 	}
 	var document map[string]any
-	if err := json.Unmarshal(jsonData, &document); err != nil {
-		return nil, fmt.Errorf("native document must be a mapping: %w", err)
+	var decoded any
+	if err := decodeJSONNumbers(jsonData, &decoded); err != nil {
+		return nil, fmt.Errorf("native document data model: %w", err)
+	}
+	var ok bool
+	if document, ok = decoded.(map[string]any); !ok {
+		return nil, fmt.Errorf("native document must be a mapping")
 	}
 	return document, nil
 }
@@ -344,48 +360,131 @@ func marshalNativeDocument(document map[string]any, path string) ([]byte, error)
 	return data, nil
 }
 
-func normalizeYAMLValue(value any) any {
+// decodeJSONNumbers uses json.Number so integers above 2^53 are not first
+// represented as float64. It also rejects duplicate object keys instead of
+// silently accepting the last value, which would make normalization a repair.
+func decodeJSONNumbers(raw []byte, target *any) error {
+	decoder := json.NewDecoder(bytes.NewReader(raw))
+	decoder.UseNumber()
+	value, err := decodeJSONValue(decoder)
+	if err != nil {
+		return err
+	}
+	var trailing any
+	if err := decoder.Decode(&trailing); !errors.Is(err, io.EOF) {
+		if err == nil {
+			return fmt.Errorf("multiple JSON values")
+		}
+		return err
+	}
+	*target = value
+	return nil
+}
+
+func decodeJSONValue(decoder *json.Decoder) (any, error) {
+	token, err := decoder.Token()
+	if err != nil {
+		return nil, err
+	}
+	switch delimiter := token.(type) {
+	case json.Delim:
+		switch delimiter {
+		case '{':
+			object := map[string]any{}
+			seen := map[string]struct{}{}
+			for decoder.More() {
+				keyToken, err := decoder.Token()
+				if err != nil {
+					return nil, err
+				}
+				key, ok := keyToken.(string)
+				if !ok {
+					return nil, fmt.Errorf("JSON object key has type %T", keyToken)
+				}
+				if _, exists := seen[key]; exists {
+					return nil, fmt.Errorf("duplicate JSON object key %q", key)
+				}
+				seen[key] = struct{}{}
+				value, err := decodeJSONValue(decoder)
+				if err != nil {
+					return nil, err
+				}
+				object[key] = value
+			}
+			closing, err := decoder.Token()
+			if err != nil || closing != json.Delim('}') {
+				if err != nil {
+					return nil, err
+				}
+				return nil, fmt.Errorf("JSON object did not close")
+			}
+			return object, nil
+		case '[':
+			array := []any{}
+			for decoder.More() {
+				value, err := decodeJSONValue(decoder)
+				if err != nil {
+					return nil, err
+				}
+				array = append(array, value)
+			}
+			closing, err := decoder.Token()
+			if err != nil || closing != json.Delim(']') {
+				if err != nil {
+					return nil, err
+				}
+				return nil, fmt.Errorf("JSON array did not close")
+			}
+			return array, nil
+		default:
+			return nil, fmt.Errorf("unexpected JSON delimiter %q", delimiter)
+		}
+	default:
+		return token, nil
+	}
+}
+
+func normalizeYAMLValue(value any) (any, error) {
 	switch typed := value.(type) {
 	case map[string]any:
 		out := make(map[string]any, len(typed))
 		for key, item := range typed {
-			out[key] = normalizeYAMLValue(item)
+			normalized, err := normalizeYAMLValue(item)
+			if err != nil {
+				return nil, err
+			}
+			out[key] = normalized
 		}
-		return out
+		return out, nil
 	case map[any]any:
 		out := make(map[string]any, len(typed))
 		for key, item := range typed {
-			out[fmt.Sprint(key)] = normalizeYAMLValue(item)
+			stringKey, ok := key.(string)
+			if !ok {
+				return nil, fmt.Errorf("mapping key %v has non-string type %T", key, key)
+			}
+			normalized, err := normalizeYAMLValue(item)
+			if err != nil {
+				return nil, err
+			}
+			out[stringKey] = normalized
 		}
-		return out
+		return out, nil
 	case []any:
 		out := make([]any, len(typed))
 		for i, item := range typed {
-			out[i] = normalizeYAMLValue(item)
+			normalized, err := normalizeYAMLValue(item)
+			if err != nil {
+				return nil, err
+			}
+			out[i] = normalized
 		}
-		return out
-	case int:
-		return float64(typed)
-	case int8:
-		return float64(typed)
-	case int16:
-		return float64(typed)
-	case int32:
-		return float64(typed)
-	case int64:
-		return float64(typed)
-	case uint:
-		return float64(typed)
-	case uint8:
-		return float64(typed)
-	case uint16:
-		return float64(typed)
-	case uint32:
-		return float64(typed)
-	case uint64:
-		return float64(typed)
+		return out, nil
 	default:
-		return value
+		// Do not coerce YAML integers to float64. yaml.v3 already preserves
+		// signed/unsigned integer values in native integer types; retaining
+		// them avoids the same precision loss as JSON UseNumber.
+		return value, nil
 	}
 }
 
