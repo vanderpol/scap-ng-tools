@@ -184,6 +184,15 @@ func (r *xccdfProfileResolver) resolve(id string, visiting map[string]bool) (pro
 		}
 		if parentResult.Parameters != nil {
 			parameters["parent"] = parentResult.Parameters
+			for _, key := range []string{"effective_refine_rule_check_selectors", "effective_value_overrides"} {
+				if inherited, ok := parentResult.Parameters[key].(map[string]any); ok {
+					copy := map[string]any{}
+					for name, value := range inherited {
+						copy[name] = value
+					}
+					parameters[key] = copy
+				}
+			}
 		}
 		chain = append(chain, map[string]any{"id": parentResult.ID, "source_node": parentResult.Parameters})
 	}
@@ -266,6 +275,11 @@ func (r *xccdfProfileResolver) applyProfileSelectors(p *source.Node, selected, g
 		}
 	}
 	refineSelectors := map[string]any{}
+	if prior, ok := parameters["effective_refine_rule_check_selectors"].(map[string]any); ok {
+		for key, value := range prior {
+			refineSelectors[key] = value
+		}
+	}
 	for _, node := range source.Children(p, "refine-rule") {
 		id := source.AttributeValue(node, "idref")
 		if id == "" || !r.rules[id] {
