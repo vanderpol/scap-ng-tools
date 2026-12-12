@@ -1,0 +1,19 @@
+{
+  "rule": {
+    "assessment_choices": {
+      "automated": {
+        "assessment": "independent-arithmetic-assessment"
+      }
+    },
+    "conflicts": [],
+    "default_assessment_choice": "automated",
+    "id": "independent-arithmetic-rule",
+    "parameters": {},
+    "requires": [],
+    "role": "full",
+    "severity": "informational",
+    "title": "Independent arithmetic float reproduction",
+    "version": "1",
+    "weight": 1
+  }
+}

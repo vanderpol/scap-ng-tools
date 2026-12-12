@@ -1,0 +1,32 @@
+{
+  "dispositions": {
+    "go_qualification_hold_only": {
+      "count": 3664,
+      "difference_fields": {
+        "status_class": 3664
+      },
+      "rule": "Python and Go both emitted Rule/Assessment native presence; only Go receipt status remains converted_with_hold. This is not a semantic mismatch and is not credited as equivalence until independent source/native audit and RI execution pass.",
+      "status": "qualification-only"
+    },
+    "legitimate_go_profile_or_cardinality_hold": {
+      "cause_counts": {
+        "multiple-state-cardinality": 486,
+        "object-cardinality": 34,
+        "other-explicit-hold": 2,
+        "typed-compatibility-guard-unproven": 263
+      },
+      "count": 785,
+      "rule": "Go correctly refuses conversion when the effective source guard/cardinality is not profiled; no universal cast or first-state selection is authorized.",
+      "status": "resolved-as-explicit-hold"
+    }
+  },
+  "format": "scap-ng-tools/python-go-difference-disposition/1",
+  "frozen_source": "SCAP 1.4 Q4 source corpus; 0.4.1 baseline",
+  "ledger_path": "docs/evidence/issue83/ledger/python-go-ledger-v5.json.gz",
+  "ledger_sha256": "6e230f23779c5c28d9b7ef2ef5ea2c0ad2ff2f280e82888680ba586767348aba",
+  "remaining_gates": [
+    "Reconcile all 785 source-specific guards/cardinalities against canonical profile/mapping owners before removing holds.",
+    "Audit 3,664 rows with the independent semantic auditor and RI execution; do not relabel them by changing run.json."
+  ],
+  "row_count": 9293
+}

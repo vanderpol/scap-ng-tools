@@ -1,0 +1,130 @@
+{
+  "assessment_result": {
+    "assessment": {
+      "digest": "73c14c2cf8d1c938a9c187a94840dff1d1c990f584bb361773d192224d9c052a",
+      "id": "independent-constant-assessment",
+      "version": 1
+    },
+    "class": "compliance",
+    "dependent_assessments": [],
+    "diagnostics": [
+      {
+        "assessment_id": "",
+        "benchmark_id": "independent-constant-benchmark",
+        "capability": "",
+        "category": "collector",
+        "code": "variable_dependency_collection_incomplete",
+        "id": "diag-84c2ad12dc8cc4156076b386",
+        "impact": "assessment_outcome",
+        "message": "Variable dependency \"independent-constant-variable\" has unsupported declaration",
+        "occurrences": 1,
+        "operation": "execute",
+        "resource": "variable-dependency",
+        "rule_ids": [
+          "independent-constant-rule"
+        ],
+        "severity": "warning",
+        "test_id": ""
+      }
+    ],
+    "evidence_complete": false,
+    "evidence_retention": {
+      "maximum_items": 256,
+      "scope": "per_test",
+      "source": "scanner_configuration"
+    },
+    "execution_id": "assessment-7226c396547799d04c4cfb06a33fbb4d",
+    "expression_execution": {
+      "assessment": "independent-constant-assessment",
+      "diagnostics": [],
+      "executed_tests": [
+        "independent-constant-test"
+      ],
+      "invocation_ref": "assessment-7226c396547799d04c4cfb06a33fbb4d",
+      "outcome": "unknown",
+      "trace": [
+        {
+          "assessment": "independent-constant-assessment",
+          "kind": "test",
+          "outcome": "unknown",
+          "owner_invocation_ref": "assessment-7226c396547799d04c4cfb06a33fbb4d",
+          "path": "/tests/independent-constant-test",
+          "reused": false,
+          "test": "independent-constant-test"
+        }
+      ]
+    },
+    "field_uses": [],
+    "logical_complete": false,
+    "mode": "automated",
+    "objects": [
+      {
+        "capability": "variable.value",
+        "diagnostics": [
+          {
+            "assessment_id": "",
+            "benchmark_id": "independent-constant-benchmark",
+            "capability": "",
+            "category": "collector",
+            "code": "variable_dependency_collection_incomplete",
+            "id": "diag-84c2ad12dc8cc4156076b386",
+            "impact": "assessment_outcome",
+            "message": "Variable dependency \"independent-constant-variable\" has unsupported declaration",
+            "occurrences": 1,
+            "operation": "execute",
+            "resource": "variable-dependency",
+            "rule_ids": [
+              "independent-constant-rule"
+            ],
+            "severity": "warning",
+            "test_id": ""
+          }
+        ],
+        "id": "assessment-7226c396547799d04c4cfb06a33fbb4d/object/independent-constant-test",
+        "item_refs": [],
+        "logical_complete": false,
+        "object_title": null,
+        "population_complete": false,
+        "source_execution_ref": "assessment-7226c396547799d04c4cfb06a33fbb4d",
+        "status": "not_collected",
+        "stop_reason": "variable_dependency_collection_incomplete"
+      }
+    ],
+    "outcome": "unknown",
+    "population_complete": false,
+    "purpose": "assessment",
+    "result_schema_version": "0.4.1",
+    "summary": "The check could not be completed because the required data source is not supported on this target at variable-dependency.",
+    "target_ref": "local-linux",
+    "tests": [
+      {
+        "evidence_refs": [],
+        "existence_outcome": "unknown",
+        "id": "independent-constant-test",
+        "invocation_ref": "assessment-7226c396547799d04c4cfb06a33fbb4d",
+        "item_refs": [],
+        "item_summary": {
+          "actual_mismatches": "unknown",
+          "evaluated_items": 0,
+          "observed_mismatches": 0,
+          "returned_items": 0,
+          "truncated_evidence": false
+        },
+        "items_found": "none",
+        "items_observed": 0,
+        "items_satisfying": "every",
+        "object_refs": [
+          "/tests/independent-constant-test/object"
+        ],
+        "outcome": "unknown",
+        "per_item_results": [],
+        "reason": "collection incomplete; status=unsupported; scope=variable-dependency; trust=scoped:variable-dependency",
+        "require_refs": [
+          "/tests/independent-constant-test/require"
+        ],
+        "test_title": "Independent constant integer must evaluate true"
+      }
+    ],
+    "variables": []
+  }
+}

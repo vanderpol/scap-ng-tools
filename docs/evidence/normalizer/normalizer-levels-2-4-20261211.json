@@ -1,0 +1,74 @@
+{
+  "format": "scap-ng-tools/normalizer-qualification-receipt/1",
+  "status": "development-evidence",
+  "date": "2026-12-11",
+  "tool": "scapng-normalize",
+  "tool_commit": "4a49fce",
+  "source": {
+    "description": "66-package Go conversion corpus native documents",
+    "native_documents": 48882,
+    "native_bytes": 219239730,
+    "native_tree_manifest_sha256": "75a12a9e69b09268ed5b222bef788e0a68efba7451d477b640040012ffd03019",
+    "package_count": 66
+  },
+  "profile": {
+    "schema_version": "0.4.1",
+    "canonical_commit": "2d983fcbd7b2367d567ca8ccc689a378d08905e4",
+    "schema_family_sha256": "dc650646a24e727e68de242027cca3058683accc531f07bf6ace217609755b24",
+    "assessment_execution_family_sha256": "56d6e0ace6032a505bdcf61f9140436a1f480d696f7441237c2864ada4ade7d6",
+    "compatibility_profile_sha256": "4f690cfbae868e3f4cdb36331a0c0254f904a34235369d5361d87c94f7932dc7"
+  },
+  "run": {
+    "workers": 8,
+    "validated_documents": 48882,
+    "emitted_documents": 48876,
+    "changed_documents": 12,
+    "input_bytes": 219239730,
+    "output_bytes": 219229580,
+    "output_native_tree_manifest_sha256": "5c5943f98f4adb9c6510381b48bf6771709212106a32e0ef7fa180aca2690eb3",
+    "assessments_deduplicated": 3,
+    "references_rewritten": 6,
+    "graph_validated": true,
+    "idempotence": {
+      "validated_documents": 48876,
+      "changed_documents": 0,
+      "assessments_deduplicated": 0,
+      "references_rewritten": 0,
+      "graph_validated": true
+    }
+  },
+  "removed_files": [
+    "package-006/native/assessment-ea521f62-assessment.json",
+    "package-006/native/assessment-ea521f62-assessment.yaml",
+    "package-045/native/applicability-assessment-8c0cbb38-assessment.json",
+    "package-045/native/applicability-assessment-8c0cbb38-assessment.yaml",
+    "package-058/native/assessment-fa6e5d62-assessment.json",
+    "package-058/native/assessment-fa6e5d62-assessment.yaml"
+  ],
+  "rewritten_files": [
+    "package-006/native/rule-xccdf-mil-disa-stig-rule-sv-274104r1120300-rule-2e795011.json",
+    "package-006/native/rule-xccdf-mil-disa-stig-rule-sv-274104r1120300-rule-2e795011.yaml",
+    "package-045/native/applicability-8e73cc21-catalog.json",
+    "package-045/native/applicability-8e73cc21-catalog.yaml",
+    "package-058/native/rule-xccdf-mil-disa-stig-rule-sv-281321r1167113-rule-2c414bef.json",
+    "package-058/native/rule-xccdf-mil-disa-stig-rule-sv-281321r1167113-rule-2c414bef.yaml"
+  ],
+  "qualification_boundary": {
+    "schema_validity": "passed",
+    "package_reference_closure": "passed",
+    "structural_idempotence": "passed",
+    "ri_runtime_equivalence": "not_run",
+    "production_release": "not_qualified"
+  },
+  "cross_package_reuse_audit": {
+    "distinct_id_exact_candidate_groups": 374,
+    "additional_distinct_assessments": 378,
+    "enabled": false,
+    "reason": "Each benchmark package is self-contained and package closure validates local Assessment targets; 0.4.1 has no shared Assessment namespace in this package layout."
+  },
+  "assessment_aliases": {
+    "assessment-ea521f62-assessment": "assessment-2a01f773-assessment",
+    "applicability-assessment-8c0cbb38-assessment": "applicability-assessment-55222d39-assessment",
+    "assessment-fa6e5d62-assessment": "assessment-f639b9a7-assessment"
+  }
+}

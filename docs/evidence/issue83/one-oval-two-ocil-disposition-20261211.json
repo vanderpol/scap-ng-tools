@@ -1,0 +1,3218 @@
+{
+  "choice_lowering_result": {
+    "current_corpus": "none of these 56 Rules emitted a Rule because each has an atomic OVAL hold; emitting only manual choices would be incomplete and is intentionally rejected",
+    "generic_path": "implemented in internal/convert/lower.go: OVAL remains default source choice; each distinct non-OVAL ref receives a manual, manual-2, ... Assessment choice with selector/href/procedure/source reference preserved",
+    "regression_test": "TestLowerRuleClassifiesMixedRefsByComponentName plus TestManualAlternativesBindProcedureToExactCheckReference"
+  },
+  "classification_counts": {
+    "owner-excluded": 47,
+    "schema-mapping-gap": 2,
+    "source-binding-gap": 7
+  },
+  "classification_policy": {
+    "owner-excluded": "source uses sqlext_test, excluded by reviewed owner decision; source retained and no executable Rule emitted",
+    "schema-mapping-gap": "OVAL user_test has no pinned 0.4.1 capability mapping; source retained and no fake native Test emitted",
+    "source-binding-gap": "OVAL external Variable lacks XCCDF check-export/Input binding; fail closed rather than inventing binding"
+  },
+  "conversion_run": "/tmp/scapng-full-20261211-final (path is ephemeral; run hash binds evidence)",
+  "conversion_run_sha256": "59725be0d68fcabf906f8bdf358645de2d7754da917c1dfa48ff719bfc3f4ab1",
+  "format": "scap-ng-tools/issue83/one-oval-two-ocil-disposition/1",
+  "qualification": "conversion disposition evidence only; no source equivalence or RI runtime qualification claimed",
+  "records": [
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213900",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:213900",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213900",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:213900",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:101",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "owner-excluded",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f121a2e7aa5a68102773c775725f5f9631ca02981b69d9ae186be096cea55553",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Database_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:213900",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:101",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213900"
+      ],
+      "source_member": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213900r1043176_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213903",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:213903",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213903",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:213903",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:701",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "owner-excluded",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f121a2e7aa5a68102773c775725f5f9631ca02981b69d9ae186be096cea55553",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Database_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:213903",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:701",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213903"
+      ],
+      "source_member": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213903r960864_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213904",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:213904",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213904",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:213904",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:901",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "owner-excluded",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f121a2e7aa5a68102773c775725f5f9631ca02981b69d9ae186be096cea55553",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Database_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:213904",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:901",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213904"
+      ],
+      "source_member": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213904r960864_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213905",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:213905",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213905",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:213905",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1101",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "owner-excluded",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f121a2e7aa5a68102773c775725f5f9631ca02981b69d9ae186be096cea55553",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Database_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:213905",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1101",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213905"
+      ],
+      "source_member": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213905r960882_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213907",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:213907",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213907",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:213907",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1301",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "owner-excluded",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f121a2e7aa5a68102773c775725f5f9631ca02981b69d9ae186be096cea55553",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Database_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:213907",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1301",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213907"
+      ],
+      "source_member": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213907r1167464_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213908",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:213908",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213908",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:213908",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1501",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "owner-excluded",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f121a2e7aa5a68102773c775725f5f9631ca02981b69d9ae186be096cea55553",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Database_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:213908",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1501",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213908"
+      ],
+      "source_member": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213908r960960_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213909",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:213909",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213909",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:213909",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1701",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "owner-excluded",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f121a2e7aa5a68102773c775725f5f9631ca02981b69d9ae186be096cea55553",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Database_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:213909",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1701",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213909"
+      ],
+      "source_member": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213909r1167467_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213910",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.16.db.hybrid:questionnaire:213910",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213910",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.16.db.hybrid:questionnaire:213910",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1901",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "owner-excluded",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f121a2e7aa5a68102773c775725f5f9631ca02981b69d9ae186be096cea55553",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Database_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.16.db.hybrid:questionnaire:213910",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1901",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213910"
+      ],
+      "source_member": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213910r961125_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213912",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:213912",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213912",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:213912",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:2301",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "owner-excluded",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f121a2e7aa5a68102773c775725f5f9631ca02981b69d9ae186be096cea55553",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Database_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:213912",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:2301",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213912"
+      ],
+      "source_member": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213912r961128_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213921",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:213921",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213921",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:213921",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:3701",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "owner-excluded",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f121a2e7aa5a68102773c775725f5f9631ca02981b69d9ae186be096cea55553",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Database_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:213921",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:3701",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213921"
+      ],
+      "source_member": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213921r961317_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213922",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:213922",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213922",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:213922",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:3901",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "owner-excluded",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f121a2e7aa5a68102773c775725f5f9631ca02981b69d9ae186be096cea55553",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Database_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:213922",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:3901",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213922"
+      ],
+      "source_member": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213922r1167471_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213924",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:213924",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213924",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:213924",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:4101",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "owner-excluded",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f121a2e7aa5a68102773c775725f5f9631ca02981b69d9ae186be096cea55553",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Database_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:213924",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:4101",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213924"
+      ],
+      "source_member": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213924r961461_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213926",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:213926",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213926",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:213926",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:4301",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "owner-excluded",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f121a2e7aa5a68102773c775725f5f9631ca02981b69d9ae186be096cea55553",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Database_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:213926",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:4301",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:213926"
+      ],
+      "source_member": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213926r1196261_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:251040",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:251040",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:251040",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:251040",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:4501",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "OVAL State field \"value\": OVAL external Variable \"oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:var:25104002\" has no XCCDF check-export/Input binding",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "source-binding-gap",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f121a2e7aa5a68102773c775725f5f9631ca02981b69d9ae186be096cea55553",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Database_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:251040",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:4501",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:251040"
+      ],
+      "source_member": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-251040r1117186_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213930",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:213930",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213930",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:213930",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:301",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "owner-excluded",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f121a2e7aa5a68102773c775725f5f9631ca02981b69d9ae186be096cea55553",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Instance_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:213930",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:301",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213930"
+      ],
+      "source_member": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213930r1043176_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213933",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:213933",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213933",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:213933",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:901",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "owner-excluded",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f121a2e7aa5a68102773c775725f5f9631ca02981b69d9ae186be096cea55553",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Instance_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:213933",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:901",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213933"
+      ],
+      "source_member": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213933r1167475_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213936",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:213936",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213936",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:213936",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1501",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "owner-excluded",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f121a2e7aa5a68102773c775725f5f9631ca02981b69d9ae186be096cea55553",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Instance_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:213936",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1501",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213936"
+      ],
+      "source_member": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213936r960879_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213948",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:213948",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213948",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:213948",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:3101",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "owner-excluded",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f121a2e7aa5a68102773c775725f5f9631ca02981b69d9ae186be096cea55553",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Instance_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:213948",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:3101",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213948"
+      ],
+      "source_member": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213948r960942_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213952",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:213952",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213952",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:213952",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:3701",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "OVAL State field \"subexpression\": OVAL external Variable \"oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:var:21395202\" has no XCCDF check-export/Input binding",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "source-binding-gap",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f121a2e7aa5a68102773c775725f5f9631ca02981b69d9ae186be096cea55553",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Instance_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:213952",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:3701",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213952"
+      ],
+      "source_member": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213952r960960_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213955",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:213955",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213955",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:213955",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:4301",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "OVAL State field \"text\": OVAL external Variable \"oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:var:21395502\" has no XCCDF check-export/Input binding",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "source-binding-gap",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f121a2e7aa5a68102773c775725f5f9631ca02981b69d9ae186be096cea55553",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Instance_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:213955",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:4301",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213955"
+      ],
+      "source_member": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213955r960963_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213955",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:213955",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213955",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:213955",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:4501",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "OVAL State field \"text\": OVAL external Variable \"oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:var:21395502\" has no XCCDF check-export/Input binding",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "source-binding-gap",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f121a2e7aa5a68102773c775725f5f9631ca02981b69d9ae186be096cea55553",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Instance_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:213955",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:4501",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213955"
+      ],
+      "source_member": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213956r960963_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213960",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:213960",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213960",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:213960",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:5301",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "owner-excluded",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f121a2e7aa5a68102773c775725f5f9631ca02981b69d9ae186be096cea55553",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Instance_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:213960",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:5301",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213960"
+      ],
+      "source_member": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213960r1018585_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213933",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:213933",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213933",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:213933",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:6901",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "owner-excluded",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f121a2e7aa5a68102773c775725f5f9631ca02981b69d9ae186be096cea55553",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Instance_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:213933",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:6901",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213933"
+      ],
+      "source_member": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213970r961053_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213972",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:213972",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213972",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:213972",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:7101",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "owner-excluded",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f121a2e7aa5a68102773c775725f5f9631ca02981b69d9ae186be096cea55553",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Instance_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:213972",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:7101",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213972"
+      ],
+      "source_member": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213972r961128_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213980",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:213980",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213980",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:213980",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:8701",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "owner-excluded",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f121a2e7aa5a68102773c775725f5f9631ca02981b69d9ae186be096cea55553",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Instance_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:213980",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:8701",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213980"
+      ],
+      "source_member": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213980r961359_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213987",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:213987",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213987",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:213987",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:9701",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "owner-excluded",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f121a2e7aa5a68102773c775725f5f9631ca02981b69d9ae186be096cea55553",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Instance_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:213987",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:9701",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213987"
+      ],
+      "source_member": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213987r961461_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213988",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:213988",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213988",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:213988",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:9901",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "no pinned capability mapping for OVAL Test \"user_test\"",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "schema-mapping-gap",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f121a2e7aa5a68102773c775725f5f9631ca02981b69d9ae186be096cea55553",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Instance_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:213988",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:9901",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213988"
+      ],
+      "source_member": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213988r961461_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213955",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:213955",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213955",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:213955",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:10701",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "OVAL State field \"text\": OVAL external Variable \"oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:var:21395502\" has no XCCDF check-export/Input binding",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "source-binding-gap",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f121a2e7aa5a68102773c775725f5f9631ca02981b69d9ae186be096cea55553",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Instance_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:213955",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:10701",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:213955"
+      ],
+      "source_member": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213993r961677_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:214030",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:214030",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:214030",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:214030",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:13301",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "owner-excluded",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f121a2e7aa5a68102773c775725f5f9631ca02981b69d9ae186be096cea55553",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2016_Instance_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:214030",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:13301",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:214030"
+      ],
+      "source_member": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-214030r961359_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271118",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271118",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271118",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271118",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:101",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "owner-excluded",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f121a2e7aa5a68102773c775725f5f9631ca02981b69d9ae186be096cea55553",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Database_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271118",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:101",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271118"
+      ],
+      "source_member": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271118r1107970_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271121",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271121",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271121",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271121",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:501",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "owner-excluded",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f121a2e7aa5a68102773c775725f5f9631ca02981b69d9ae186be096cea55553",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Database_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271121",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:501",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271121"
+      ],
+      "source_member": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271121r1109177_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271122",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271122",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271122",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271122",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:701",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "owner-excluded",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f121a2e7aa5a68102773c775725f5f9631ca02981b69d9ae186be096cea55553",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Database_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271122",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:701",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271122"
+      ],
+      "source_member": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271122r1109180_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271124",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271124",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271124",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271124",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:901",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "owner-excluded",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f121a2e7aa5a68102773c775725f5f9631ca02981b69d9ae186be096cea55553",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Database_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271124",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:901",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271124"
+      ],
+      "source_member": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271124r1109215_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271143",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271143",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271143",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271143",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1101",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "owner-excluded",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f121a2e7aa5a68102773c775725f5f9631ca02981b69d9ae186be096cea55553",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Database_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271143",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1101",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271143"
+      ],
+      "source_member": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271143r1167490_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271146",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271146",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271146",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271146",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1301",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "owner-excluded",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f121a2e7aa5a68102773c775725f5f9631ca02981b69d9ae186be096cea55553",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Database_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271146",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1301",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271146"
+      ],
+      "source_member": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271146r1109183_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271147",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271147",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271147",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271147",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1501",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "owner-excluded",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f121a2e7aa5a68102773c775725f5f9631ca02981b69d9ae186be096cea55553",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Database_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271147",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1501",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271147"
+      ],
+      "source_member": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271147r1111078_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271168",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.16.db.hybrid:questionnaire:271168",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271168",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.16.db.hybrid:questionnaire:271168",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1701",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "owner-excluded",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f121a2e7aa5a68102773c775725f5f9631ca02981b69d9ae186be096cea55553",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Database_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.16.db.hybrid:questionnaire:271168",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1701",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271168"
+      ],
+      "source_member": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271168r1109218_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271170",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271170",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271170",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271170",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:2101",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "owner-excluded",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f121a2e7aa5a68102773c775725f5f9631ca02981b69d9ae186be096cea55553",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Database_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271170",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:2101",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271170"
+      ],
+      "source_member": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271170r1109190_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271186",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271186",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271186",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271186",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:3501",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "owner-excluded",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f121a2e7aa5a68102773c775725f5f9631ca02981b69d9ae186be096cea55553",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Database_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271186",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:3501",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271186"
+      ],
+      "source_member": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271186r1109206_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271188",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271188",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271188",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271188",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:3701",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "owner-excluded",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f121a2e7aa5a68102773c775725f5f9631ca02981b69d9ae186be096cea55553",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Database_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271188",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:3701",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271188"
+      ],
+      "source_member": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271188r1167492_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271195",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271195",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271195",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271195",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:3901",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "owner-excluded",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f121a2e7aa5a68102773c775725f5f9631ca02981b69d9ae186be096cea55553",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Database_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271195",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:3901",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271195"
+      ],
+      "source_member": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271195r1109208_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271199",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271199",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271199",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271199",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:4101",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "OVAL State field \"value\": OVAL external Variable \"oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:var:27119902\" has no XCCDF check-export/Input binding",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "source-binding-gap",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f121a2e7aa5a68102773c775725f5f9631ca02981b69d9ae186be096cea55553",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Database_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271199",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:4101",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271199"
+      ],
+      "source_member": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271199r1117186_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271201",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271201",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271201",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271201",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:4301",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "owner-excluded",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f121a2e7aa5a68102773c775725f5f9631ca02981b69d9ae186be096cea55553",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Database_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271201",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:4301",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271201"
+      ],
+      "source_member": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271201r1192914_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271265",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:271265",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271265",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:271265",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:501",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "owner-excluded",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f806d9bc6b64e19c8587605918a1be413249259d1f99cfee5b512f0031e6bd64",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Instance_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:271265",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:501",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271265"
+      ],
+      "source_member": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271265r1108933_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271269",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:271269",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271269",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:271269",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1301",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "owner-excluded",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f806d9bc6b64e19c8587605918a1be413249259d1f99cfee5b512f0031e6bd64",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Instance_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:271269",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1301",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271269"
+      ],
+      "source_member": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271269r1108423_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271270",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:271270",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271270",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:271270",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1501",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "owner-excluded",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f806d9bc6b64e19c8587605918a1be413249259d1f99cfee5b512f0031e6bd64",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Instance_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:271270",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1501",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271270"
+      ],
+      "source_member": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271270r1108426_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271283",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:271283",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271283",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:271283",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:2701",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "owner-excluded",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f806d9bc6b64e19c8587605918a1be413249259d1f99cfee5b512f0031e6bd64",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Instance_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:271283",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:2701",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271283"
+      ],
+      "source_member": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271283r1108465_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271286",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:271286",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271286",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:271286",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:3301",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "OVAL State field \"subexpression\": OVAL external Variable \"oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:var:27128602\" has no XCCDF check-export/Input binding",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "source-binding-gap",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f806d9bc6b64e19c8587605918a1be413249259d1f99cfee5b512f0031e6bd64",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Instance_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:271286",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:3301",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271286"
+      ],
+      "source_member": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271286r1108474_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271291",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:271291",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271291",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:271291",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:3901",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "owner-excluded",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f806d9bc6b64e19c8587605918a1be413249259d1f99cfee5b512f0031e6bd64",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Instance_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:271291",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:3901",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271291"
+      ],
+      "source_member": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271291r1108899_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271299",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:271299",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271299",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:271299",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:5301",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "owner-excluded",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f806d9bc6b64e19c8587605918a1be413249259d1f99cfee5b512f0031e6bd64",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Instance_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:271299",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:5301",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271299"
+      ],
+      "source_member": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271299r1108513_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271269",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:271269",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271269",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:271269",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:6501",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "owner-excluded",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f806d9bc6b64e19c8587605918a1be413249259d1f99cfee5b512f0031e6bd64",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Instance_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:271269",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:6501",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271269"
+      ],
+      "source_member": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271305r1109239_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271324",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:271324",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271324",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:271324",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:8301",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "owner-excluded",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f806d9bc6b64e19c8587605918a1be413249259d1f99cfee5b512f0031e6bd64",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Instance_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:271324",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:8301",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271324"
+      ],
+      "source_member": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271324r1192911_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271342",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:271342",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271342",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:271342",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:9901",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "owner-excluded",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f806d9bc6b64e19c8587605918a1be413249259d1f99cfee5b512f0031e6bd64",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Instance_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:271342",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:9901",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271342"
+      ],
+      "source_member": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271342r1108642_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271349",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:271349",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271349",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:271349",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:10901",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "no pinned capability mapping for OVAL Test \"user_test\"",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "schema-mapping-gap",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f806d9bc6b64e19c8587605918a1be413249259d1f99cfee5b512f0031e6bd64",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Instance_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:271349",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:10901",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271349"
+      ],
+      "source_member": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271349r1108938_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271350",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:271350",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271350",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:271350",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:11101",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "owner-excluded",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f806d9bc6b64e19c8587605918a1be413249259d1f99cfee5b512f0031e6bd64",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Instance_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:271350",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:11101",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271350"
+      ],
+      "source_member": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271350r1111084_rule"
+    },
+    {
+      "all_check_refs": [
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:274446",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:274446",
+          "selector": "",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-oval2.xml",
+          "idref": "",
+          "name": "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:274446",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:274446",
+          "selector": "hybrid",
+          "system": "http://oval.mitre.org/XMLSchema/oval-definitions-5"
+        },
+        {
+          "href": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-ocil.xml",
+          "idref": "",
+          "name": "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:14501",
+          "selector": "manual",
+          "system": "http://scap.nist.gov/schema/ocil/2"
+        }
+      ],
+      "choice_lowering": "not-emitted: atomic Rule hold prevents dangling/incomplete output",
+      "converter_reason": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
+      "converter_status": "held",
+      "distinct_definition_ids": 1,
+      "distinct_ocil_ids": 2,
+      "hold_class": "owner-excluded",
+      "native_rule_emitted": false,
+      "ocil_refs": 3,
+      "oval_refs": 2,
+      "source_archive_sha256": "f806d9bc6b64e19c8587605918a1be413249259d1f99cfee5b512f0031e6bd64",
+      "source_benchmark_id": "xccdf_navy.navwar.niwcatlantic.scc_benchmark_MS_SQL_Server_2022_Instance_STIG",
+      "source_check_ids": [
+        "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:274446",
+        "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:14501",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:274446"
+      ],
+      "source_member": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.xml",
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-274446r1111106_rule"
+    }
+  ],
+  "rule_count": 56,
+  "source_audit": "docs/evidence/issue83/stig-source-regression-audit-20261211.json",
+  "source_audit_sha256": "feca807a948c1b3e16aa28d3c2150a6cfc73597ca95ee2ca0fe7965e8f42617c"
+}

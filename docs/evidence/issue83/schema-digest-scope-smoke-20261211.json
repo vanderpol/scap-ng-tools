@@ -1,0 +1,62 @@
+{
+  "format": "scap-ng-tools/schema-digest-scope-qualification/1",
+  "status": "development_smoke_pass_with_qualification_holds",
+  "scope_contract": {
+    "canonical_commit": "2d983fcbd7b2367d567ca8ccc689a378d08905e4",
+    "complete_canonical_family_sha256": "dc650646a24e727e68de242027cca3058683accc531f07bf6ace217609755b24",
+    "complete_canonical_scope": "all pinned 0.4.1 schema and mapping resources used by conversion",
+    "assessment_execution_family_sha256": "56d6e0ace6032a505bdcf61f9140436a1f480d696f7441237c2864ada4ade7d6",
+    "assessment_execution_closure_sha256": "56d6e0ace6032a505bdcf61f9140436a1f480d696f7441237c2864ada4ade7d6",
+    "assessment_execution_scope": "eight-resource Assessment $ref closure supplied to the RI package boundary",
+    "digests_are_distinct": true
+  },
+  "prior_failure": {
+    "receipt": "oval-self-assertion-ri-reconciliation-20261213.json",
+    "diagnostic": "schema_pin_mismatch",
+    "required_digest_supplied_to_boundary": "dc650646a24e727e68de242027cca3058683accc531f07bf6ace217609755b24",
+    "ri_observed_execution_digest": "56d6e0ace6032a505bdcf61f9140436a1f480d696f7441237c2864ada4ade7d6",
+    "interpretation": "scope mismatch in qualification/package assembly; not evidence of a schema-version mismatch"
+  },
+  "corrected_smoke": {
+    "source_commit": "d91e6ba33841e3202dc27d3e0d469a7abd939b16",
+    "source_root": "OVAL-Community/SCAP-Self-Assertion/SCAP_1.4/OVAL_Test_Content",
+    "converter_commit": "f04277e3f8f7d4524011a80df6b66cf8ecb49420",
+    "converter_source_sha256": "78cb6e8655aafa95fe8203f7c80ef9e067405d8d8a03ec147c42cf0d297b4550",
+    "ri_checkout_commit": "a9c66ab6352415fb548e4818b89ff91ba91a3422",
+    "ri_binary_sha256": "fefba5c743c6cb03322f18b42d425045527107cf1cb3205959af78fae1ed0b8d",
+    "ri_launcher_sha256": "7bb9fab9d7be1ac822b52d989daeeba3d1a12fb971a1eca8679130d42d6147d2",
+    "schema_commit": "2d983fcbd7b2367d567ca8ccc689a378d08905e4",
+    "boundary_digest_supplied": "56d6e0ace6032a505bdcf61f9140436a1f480d696f7441237c2864ada4ade7d6",
+    "unsigned_development_override": true,
+    "cases": [
+      {
+        "source_xml": "agnostic/oval-def_arithmetic_function.xml",
+        "source_test_id": "oval:org.mitre.oval.test:tst:644",
+        "native_outcome": "true",
+        "status": "executed_true",
+        "assessment_result_sha256": "2fa43b3c4e89bfcb3aabdb1130b7e7b73578ad0fc4c89ec5d43d98b63996ff27"
+      },
+      {
+        "source_xml": "agnostic/oval-def_begin_function.xml",
+        "source_test_id": "oval:org.mitre.oval.test:tst:35",
+        "native_outcome": "true",
+        "status": "executed_true",
+        "assessment_result_sha256": "76ba7bfd1b56aebd1e4541baad161c7a742eb4110bcd94dd0b2b61d339540d39"
+      },
+      {
+        "source_xml": "agnostic/oval-def_constant_variable.xml",
+        "source_test_id": "oval:org.mitre.oval.test:tst:695",
+        "native_outcome": "true",
+        "status": "executed_true",
+        "assessment_result_sha256": "1fd86f9bf49dae9796458d60085d64632c42dca03caa1f7517af2b99bc989613"
+      }
+    ],
+    "counts": {
+      "tests": 3,
+      "executed_true": 3,
+      "schema_pin_mismatch": 0,
+      "ledger_sha256": "9704b50449ce76694dcc4979f0690adba0e2b1aaab55180c5c111d604f5dc504"
+    }
+  },
+  "qualification_boundary": "The smoke proves the corrected digest reaches the RI and these converted Assessments execute. It is not full Self-Assertion runtime equivalence: the RI checkout is not the canonical pin recorded in canonical-schema-pin.json, unsigned development content was explicitly allowed, and independent expected-result reconciliation remains pending."
+}

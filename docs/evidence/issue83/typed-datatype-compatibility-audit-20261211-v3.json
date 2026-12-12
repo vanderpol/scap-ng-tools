@@ -1,0 +1,113 @@
+{
+  "conversion": {
+    "held_records": 1172,
+    "native_documents": 16374,
+    "records": 9293,
+    "run_receipt_sha256": "e496bbd1eebc86f1c86c9ac3230b4c5cf387a96ae25eca1c1c17cf021ceff4ee",
+    "workers": 8
+  },
+  "format": "scap-ng-tools/issue83-typed-datatype-compatibility-audit/3",
+  "issue": "#149/#83",
+  "profile": {
+    "canonical_sha": "2d983fcbd7b2367d567ca8ccc689a378d08905e4",
+    "compatibility_profile_sha256": "4f690cfbae868e3f4cdb36331a0c0254f904a34235369d5361d87c94f7932dc7",
+    "contract": "canonical-schema-pin.json:datatype_compatibility",
+    "schema_family_sha256": "dc650646a24e727e68de242027cca3058683accc531f07bf6ace217609755b24",
+    "schema_version": "0.4.1"
+  },
+  "python_go_ledger": {
+    "dispositions": {
+      "equal": 3641,
+      "missing_python_record": 748,
+      "source_object_ids": 137,
+      "source_object_ids+source_state_ids": 25,
+      "source_object_ids+source_state_ids+source_variable_ids": 4,
+      "source_object_ids+source_variable_ids": 70,
+      "source_state_ids": 3,
+      "status_class": 3664,
+      "status_class+native_presence": 807,
+      "status_class+native_presence+source_object_ids": 20,
+      "status_class+native_presence+source_object_ids+source_state_ids": 5,
+      "status_class+native_presence+source_object_ids+source_state_ids+source_variable_ids": 16,
+      "status_class+native_presence+source_object_ids+source_variable_ids": 5,
+      "status_class+native_presence+source_state_ids": 2,
+      "status_class+source_object_ids": 103,
+      "status_class+source_object_ids+source_state_ids": 14,
+      "status_class+source_object_ids+source_state_ids+source_variable_ids": 10,
+      "status_class+source_object_ids+source_variable_ids": 2,
+      "status_class+source_variable_ids": 17
+    },
+    "error_count": 1,
+    "errors": [
+      "/tmp/scapng-python-q4-same-1797030162/package-001.run.json: historical runner failed: bounded input requires one complete SCAP XML member"
+    ],
+    "external_ledger": "/tmp/scapng-python-q4-same-1797030162/python-go-ledger-v5.json",
+    "identity_hash_policy": "source_rule_identity_hash values remain visible but are not used as semantic equality because Python and Go receipt hash algorithms differ",
+    "ledger_sha256": "23fcab056731c6b7419d66815ff90ee335a8e62fc224b6c3132f2c814a73d15e",
+    "python_failed_package": "Consolidated_Bundle_Q4_2026.zip",
+    "python_packages_converted": 65,
+    "python_packages_failed": 1,
+    "python_receipts": "/tmp/scapng-python-q4-same-1797030162",
+    "row_count": 9293,
+    "same_source_corpus": true,
+    "triage_dispositions": {
+      "consolidated_duplicate_not_admitted": 36,
+      "equal_semantic_projection": 3641,
+      "go_qualification_hold_only": 3664,
+      "legitimate_go_profile_or_cardinality_hold": 785,
+      "python_automated_subset_omission": 712,
+      "source_closure_or_check_provenance_difference": 433,
+      "source_or_owner_disposition_hold": 22
+    }
+  },
+  "qualification_holds": [
+    "Historical Python direct-converter execution was isolated and read-only; it is comparison evidence only and is not used by Go conversion.",
+    "The Python run used the same 66 Q4 ZIP inputs and archive hashes as Go. The consolidated 65-benchmark ZIP is intentionally not admitted by the historical Python CLI, while its 36 Rules are explicitly classified as consolidated_duplicate_not_admitted.",
+    "The Python converter covers an automated subset. 712 non-consolidated Rules are explicitly classified python_automated_subset_omission; missing rows are not parity.",
+    "Source identity hashes, native IDs, native artifact hashes and status labels are retained as raw receipt differences but are not treated as semantic equality fields across different implementations.",
+    "The audit found 709 semantic mismatches attached to converted_with_hold diagnostic output and 230 source-invalid lexical mismatches; no fully converted Rule is credited with a mismatch-free semantic result.",
+    "No RI execution, reverse-XML semantic equivalence, signing, or content-release qualification is claimed."
+  ],
+  "source": {
+    "packages": 66,
+    "root": "/home/u1239716047117002/Documents/scap-ng-vscode/.external/scap-content-library-q4/Current",
+    "source_comparisons": 10952,
+    "source_manifest_sha256": "d7512d9e3767028b02e9dff995383a28a212e9f4f1b63a059d250c7c40869850"
+  },
+  "status": "same-source-ledger-complete; development-integration-reviewable; authoritative-replacement-and-runtime-equivalence-held",
+  "typed_audit": {
+    "classifications": {
+      "consolidated_source_duplicate_not_admitted": 4783,
+      "missing_provenance": 1407,
+      "nested_or_consolidated_source_not_admitted": 930,
+      "other": 660,
+      "semantic_mismatch": 939,
+      "source_numeric_emitted_numeric": 892,
+      "source_numeric_type_mismatch": 370,
+      "string_comparison_held_or_missing": 7,
+      "string_non_numeric_field": 562,
+      "string_preserved": 391,
+      "string_to_numeric_emitted_profiled": 11
+    },
+    "external_report": "/tmp/scapng-go-typed-20261211e/typed-audit-v6.json",
+    "linked_comparisons": 5239,
+    "linked_numeric_capable_string_comparisons": 641,
+    "mismatch_dispositions": {
+      "legitimate_conversion_hold": 709,
+      "source_invalid_lexical": 230
+    },
+    "numeric_capable_string_comparisons": 1306,
+    "report_sha256": "0f8c6c088f4fa05bf204d8d9778d556546301eee066c1ad285ef5c39b7173f5b",
+    "source_comparisons": 10952,
+    "unlinked_cause_counts": {
+      "consolidated_source_duplicate_not_admitted": 4783,
+      "converter_defect": 0,
+      "intentional_exclusion": 0,
+      "missing_provenance": 0,
+      "nested_or_consolidated_source_not_admitted": 930,
+      "source_invalid": 0,
+      "unsupported_source_construct": 0
+    },
+    "unlinked_source_comparison_count": 5713
+  }
+}

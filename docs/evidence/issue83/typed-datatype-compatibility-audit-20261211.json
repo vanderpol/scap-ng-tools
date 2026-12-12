@@ -1,0 +1,74 @@
+{
+  "audit": {
+    "classifications": {
+      "other": 1964,
+      "source_comparison_unlinked": 5713,
+      "source_numeric_emitted_numeric": 1456,
+      "source_numeric_variable_reference": 389,
+      "string_comparison_held_or_missing": 122,
+      "string_non_numeric_field": 789,
+      "string_preserved": 485,
+      "string_to_numeric_emitted_profiled": 34
+    },
+    "linked_comparisons": 5239,
+    "linked_numeric_capable_string_comparisons": 641,
+    "numeric_capable_string_comparisons": 1306,
+    "parser_errors": 0,
+    "report_sha256": "5eecf5075ae03e51786d4ffc8b073e9d2ffaf87eaa6b930eb3613cf7b95a45b8",
+    "source_comparisons": 10952,
+    "unprofiled_string_to_numeric_emissions": 0
+  },
+  "conversion": {
+    "native_documents": 17864,
+    "oval_commit": "2f140ee5c5dd1ed9606fcd5afc301f6baeb48706",
+    "records": 9293,
+    "run_receipt_sha256": "079878d6170e596451de2970637aebca848a5e1dea4a2036ceaf5e5c8f02621c",
+    "status_counts": {
+      "converted_with_hold": 8866,
+      "held": 427
+    },
+    "workers": 8
+  },
+  "format": "scap-ng-tools/issue83-typed-datatype-compatibility-audit/1",
+  "issue": "#83",
+  "profile": {
+    "canonical_sha": "2d983fcbd7b2367d567ca8ccc689a378d08905e4",
+    "contract": "canonical-schema-pin.json:datatype_compatibility",
+    "rules": {
+      "windows.ntuser": [
+        "string -> integer under dword/dword_big_endian, canonical unsigned decimal, 32-bit",
+        "string -> integer under qword, canonical unsigned decimal, 64-bit"
+      ],
+      "windows.registry": [
+        "string -> integer under dword/dword_big_endian, canonical unsigned decimal, 32-bit",
+        "string -> integer under qword, canonical unsigned decimal, 64-bit"
+      ]
+    },
+    "schema_family_sha256": "dc650646a24e727e68de242027cca3058683accc531f07bf6ace217609755b24",
+    "schema_version": "0.4.1"
+  },
+  "qualification_holds": [
+    "The full audit report and generated corpus are retained outside Git under /tmp/scapng-go-typed-20261211e.",
+    "5713 source comparisons have no emitted source-record linkage and remain audit holds; they are not treated as converted.",
+    "No RI execution, source semantic equivalence, reverse-XCCDF equivalence, signing, or release qualification is claimed.",
+    "The compatibility rules are a pinned profile overlay pending promotion into canonical schema mapping metadata; the loader rejects conflicts with a future mapping-local contract."
+  ],
+  "reverse_probe": {
+    "equivalence_dispositions": {
+      "expected-noninvertible": 37,
+      "unsupported": 29
+    },
+    "equivalent": 0,
+    "packages": 66,
+    "report_sha256": "6c800202569bbfc9cee8c0308486db30899162dfb9eca9b9c93a5b4ed07ebec6",
+    "validator": "/usr/bin/oscap",
+    "xccdf_validated": 66,
+    "xml_well_formed": 66
+  },
+  "source": {
+    "archive_list_sha256": "d7512d9e3767028b02e9dff995383a28a212e9f4f1b63a059d250c7c40869850",
+    "packages": 66,
+    "root": "/home/u1239716047117002/Documents/scap-ng-vscode/.external/scap-content-library-q4/Current"
+  },
+  "status": "complete_for_audit_scope; semantic_and_runtime_qualification_held"
+}

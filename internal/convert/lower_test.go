@@ -1,0 +1,1135 @@
+package convert
+
+import (
+	"reflect"
+	"strings"
+	"testing"
+
+	"github.com/vanderpol/scap-ng-tools/internal/profile"
+	"github.com/vanderpol/scap-ng-tools/internal/source"
+)
+
+func rpminfoMapping() map[string]profile.Mapping {
+	return map[string]profile.Mapping{"linux.rpminfo": {
+		Capability: "linux.rpminfo",
+		Source:     profile.SourceMapping{Test: "rpminfo_test", Object: "rpminfo_object", State: "rpminfo_state"},
+		Native: profile.NativeMapping{
+			SelectorMap:          map[string]string{"name": "package_name"},
+			StateFieldMap:        map[string]string{"name": "package_name", "version": "version"},
+			CollectionParameters: map[string]profile.Parameter{"include_file_paths": {Type: "boolean", Required: true}},
+		},
+		MigrationCrosswalk: profile.MigrationCrosswalk{Behaviors: map[string]string{"filepaths": "object.include_file_paths"}, MaterializedDefaults: map[string]any{"behaviors.filepaths": false}},
+	}}
+}
+
+func rpminfoFixture() (source.Package, source.Benchmark, source.Rule) {
+	root := &source.Node{Name: "data-stream-collection", Children: []*source.Node{
+		{Name: "Benchmark", Attributes: []source.Attribute{{Name: "id", Value: "xccdf.example.benchmark"}}},
+		{Name: "definition", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:def:1"}}, Children: []*source.Node{
+			{Name: "criteria", Children: []*source.Node{{Name: "criterion", Attributes: []source.Attribute{{Name: "test_ref", Value: "oval:example:tst:1"}}}}},
+		}},
+		{Name: "rpminfo_test", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:tst:1"}, {Name: "check_existence", Value: "all_exist"}}, Children: []*source.Node{
+			{Name: "object", Attributes: []source.Attribute{{Name: "object_ref", Value: "oval:example:obj:1"}}},
+			{Name: "state", Attributes: []source.Attribute{{Name: "state_ref", Value: "oval:example:ste:1"}}},
+		}},
+		{Name: "rpminfo_object", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:1"}}, Children: []*source.Node{
+			{Name: "name", Text: "example-package"},
+			{Name: "behaviors", Attributes: []source.Attribute{{Name: "filepaths", Value: "false"}}},
+		}},
+		{Name: "rpminfo_state", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:ste:1"}}, Children: []*source.Node{
+			{Name: "version", Text: "1.2", Attributes: []source.Attribute{{Name: "operation", Value: "less_than_or_equal"}}},
+		}},
+	}}
+	pkg := source.Package{SourcePath: "fixture.xml", SourceSHA256: "fixture-sha", SourceTree: root}
+	benchmark := source.Benchmark{ID: "xccdf.example.benchmark"}
+	rule := source.Rule{ID: "SV-123", Titles: []source.Text{{Value: "Package must be current"}}, CheckRefs: []source.CheckRef{{System: "http://oval.mitre.org", Name: "oval:example:def:1"}}}
+	return pkg, benchmark, rule
+}
+
+func TestNativeVariableDatatypeUsesCanonicalProfileTokens(t *testing.T) {
+	tests := map[string]string{
+		"int": "integer", "long": "integer", "unsigned_int": "integer", "unsigned_long": "integer",
+		"evr_string": "rpm_evr", "debian_evr_string": "debian_evr",
+		"ipv4_address": "ipv4", "ipv6_address": "ipv6",
+		"string": "string", "version": "version",
+	}
+	for source, want := range tests {
+		if got := nativeVariableDatatype(source); got != want {
+			t.Fatalf("nativeVariableDatatype(%q)=%q, want %q", source, got, want)
+		}
+	}
+}
+
+func TestCollectionParameterDefaultUsesBehaviorCrosswalk(t *testing.T) {
+	mapping := profile.Mapping{
+		Capability: "linux.rpmverifyfile",
+		Native: profile.NativeMapping{
+			CollectionParameters: map[string]profile.Parameter{"skip_capabilities": {Type: "boolean", Required: true}},
+		},
+		MigrationCrosswalk: profile.MigrationCrosswalk{
+			Behaviors: map[string]string{"nocaps": "object.skip_capabilities"},
+		},
+	}
+	variables := &variableLowerer{sourceDefaults: &source.OVALSchemaDefaults{UniqueAttributeDefaults: map[string]string{"nocaps": "false"}}}
+	got, ok, err := collectionParameterDefault(mapping, "skip_capabilities", mapping.Native.CollectionParameters["skip_capabilities"], variables)
+	if err != nil || !ok || got != false {
+		t.Fatalf("default=%#v ok=%v err=%v", got, ok, err)
+	}
+}
+
+func TestLowerRuleUsesPinnedRpminfoMapping(t *testing.T) {
+	pkg, benchmark, rule := rpminfoFixture()
+	lowered := LowerRule(pkg, benchmark, rule, source.IndexOVAL(pkg), rpminfoMapping())
+	if lowered.Document == nil || len(lowered.Documents) != 2 || lowered.Status != "converted_with_hold" {
+		t.Fatalf("lowered=%#v", lowered)
+	}
+	test := lowered.Document.Document["assessment"].(map[string]any)["tests"].(map[string]any)
+	for _, raw := range test {
+		testDoc := raw.(map[string]any)
+		object := testDoc["object"].(map[string]any)
+		if object["package_name"].(map[string]any)["equals"] != "example-package" {
+			t.Fatalf("object=%#v", object)
+		}
+		fields := testDoc["require"].(map[string]any)["fields"].(map[string]any)
+		if fields["version"].(map[string]any)["less_than_or_equal"] != "1.2" {
+			t.Fatalf("fields=%#v", fields)
+		}
+	}
+}
+
+func TestLowerRuleHoldsOnUnmappedStateField(t *testing.T) {
+	pkg, benchmark, rule := rpminfoFixture()
+	pkg.SourceTree.Children[4].Children = append(pkg.SourceTree.Children[4].Children, &source.Node{Name: "unknown_field", Text: "x", Attributes: []source.Attribute{{Name: "operation", Value: "equals"}}})
+	lowered := LowerRule(pkg, benchmark, rule, source.IndexOVAL(pkg), rpminfoMapping())
+	if lowered.Document != nil || lowered.Status != "held" || !strings.Contains(lowered.Reason, "absent from the pinned capability mapping") {
+		t.Fatalf("lowered=%#v", lowered)
+	}
+}
+
+func TestNativeIDsNeverContainPipelineLabels(t *testing.T) {
+	pkg, benchmark, rule := rpminfoFixture()
+	lowered := LowerRule(pkg, benchmark, rule, source.IndexOVAL(pkg), rpminfoMapping())
+	id := lowered.NativeIDs[rule.ID]
+	for _, label := range []string{"direct", "slice", "inventory", "unverified", "manual"} {
+		if strings.Contains(id, label) {
+			t.Fatalf("native ID %q contains pipeline label %q", id, label)
+		}
+	}
+}
+
+func TestLowerRuleHoldsOnInvalidTypedLiteral(t *testing.T) {
+	pkg, benchmark, rule := rpminfoFixture()
+	pkg.SourceTree.Children[4].Children[0].Attributes = append(pkg.SourceTree.Children[4].Children[0].Attributes, source.Attribute{Name: "datatype", Value: "integer"})
+	pkg.SourceTree.Children[4].Children[0].Text = "not-an-integer"
+	lowered := LowerRule(pkg, benchmark, rule, source.IndexOVAL(pkg), rpminfoMapping())
+	if lowered.Document != nil || lowered.Status != "held" || !strings.Contains(lowered.Reason, "invalid integer literal") {
+		t.Fatalf("lowered=%#v", lowered)
+	}
+}
+
+func TestLowerRuleLowersObjectSetWithoutFlattening(t *testing.T) {
+	pkg, benchmark, rule := rpminfoFixture()
+	object := pkg.SourceTree.Children[3]
+	object.Children = []*source.Node{{Name: "set", Attributes: []source.Attribute{{Name: "set_operator", Value: "UNION"}}, Children: []*source.Node{
+		{Name: "object_reference", Text: "oval:example:obj:2"},
+		{Name: "object_reference", Text: "oval:example:obj:3"},
+	}}}
+	pkg.SourceTree.Children = append(pkg.SourceTree.Children,
+		&source.Node{Name: "rpminfo_object", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:2"}}, Children: []*source.Node{{Name: "name", Text: "one"}}},
+		&source.Node{Name: "rpminfo_object", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:3"}}, Children: []*source.Node{{Name: "name", Text: "two"}}},
+	)
+	lowered := LowerRule(pkg, benchmark, rule, source.IndexOVAL(pkg), rpminfoMapping())
+	if lowered.Document == nil {
+		t.Fatalf("lowered=%#v", lowered)
+	}
+	for _, raw := range lowered.Document.Document["assessment"].(map[string]any)["tests"].(map[string]any) {
+		object := raw.(map[string]any)["object"].(map[string]any)
+		set := object["set"].(map[string]any)
+		if set["operator"] != "union" || len(set["operands"].([]any)) != 2 {
+			t.Fatalf("set=%#v", set)
+		}
+	}
+}
+
+func TestLowerRulePreservesConstantVariableReference(t *testing.T) {
+	pkg, benchmark, rule := rpminfoFixture()
+	pkg.SourceTree.Children[3].Children[0].Attributes = []source.Attribute{{Name: "var_ref", Value: "oval:example:var:1"}}
+	pkg.SourceTree.Children = append(pkg.SourceTree.Children, &source.Node{Name: "constant_variable", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:var:1"}, {Name: "datatype", Value: "string"}}, Children: []*source.Node{{Name: "value", Text: "example-package"}}})
+	lowered := LowerRule(pkg, benchmark, rule, source.IndexOVAL(pkg), rpminfoMapping())
+	if lowered.Document == nil {
+		t.Fatalf("lowered=%#v", lowered)
+	}
+	assessment := lowered.Document.Document["assessment"].(map[string]any)
+	variables := assessment["variables"].(map[string]any)
+	if len(variables) != 1 {
+		t.Fatalf("variables=%#v", variables)
+	}
+	for _, raw := range assessment["tests"].(map[string]any) {
+		object := raw.(map[string]any)["object"].(map[string]any)
+		if _, ok := object["package_name"].(map[string]any)["equals"].(map[string]any)["variable"]; !ok {
+			t.Fatalf("object=%#v", object)
+		}
+	}
+}
+
+func compatibilityRule(guards []string, bits int) profile.DatatypeCompatibility {
+	return profile.DatatypeCompatibility{
+		Field: "value", SourceDatatypes: []string{"string"}, NativeDatatype: "integer",
+		GuardField: "type", GuardValues: guards, Operations: []string{"equals"},
+		Parser: "canonical_unsigned_decimal", Bits: bits, StateOperators: []string{"and"},
+		TestExistence:     []string{"at_least_one_exists", "one_or_more_exists"},
+		GuardEntityChecks: []string{"all"}, GuardExistence: []string{"at_least_one_exists", "one_or_more_exists"},
+		GuardVarChecks: []string{"all"}, ValueEntityChecks: []string{"all"},
+		ValueExistence: []string{"at_least_one_exists", "one_or_more_exists"}, LiteralVariableChecks: []string{"all"},
+	}
+}
+
+func registryDwordTestMapping() profile.Mapping {
+	return profile.Mapping{
+		Capability: "windows.registry",
+		Native: profile.NativeMapping{
+			StateFieldMap:       map[string]string{"type": "type", "value": "value"},
+			FieldDatatypes:      map[string][]string{"value": {"string", "integer", "binary", "version"}},
+			StateValueCrosswalk: map[string]string{"type": "registry_type"},
+			DatatypeCompatibility: []profile.DatatypeCompatibility{
+				compatibilityRule([]string{"dword", "dword_big_endian"}, 32),
+			},
+		},
+		MigrationCrosswalk: profile.MigrationCrosswalk{
+			ValueMaps: map[string]map[string]string{"registry_type": {
+				"reg_dword":            "dword",
+				"reg_dword_big_endian": "dword_big_endian",
+				"reg_qword":            "qword",
+				"reg_sz":               "string",
+				"reg_binary":           "binary",
+			}},
+		},
+	}
+}
+
+func registryDwordTestState(value *source.Node, typeValue *source.Node) (*source.Node, *variableLowerer) {
+	typeNode := typeValue
+	if typeNode == nil {
+		typeNode = &source.Node{Name: "type", Text: "reg_dword", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}}}
+	}
+	state := &source.Node{Name: "registry_state", Children: []*source.Node{typeNode, value}}
+	root := &source.Node{Name: "oval_definitions", Children: []*source.Node{
+		{Name: "constant_variable", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:var:type"}, {Name: "datatype", Value: "string"}}, Children: []*source.Node{{Name: "value", Text: "reg_dword"}}},
+	}}
+	index := source.IndexOVAL(source.Package{SourceTree: root})
+	return state, &variableLowerer{index: index, mappings: map[string]profile.Mapping{}, declarations: map[string]any{}, resolving: map[string]bool{}}
+}
+
+func TestLowerStateNarrowsCanonicalRegistryDwordStringVariable(t *testing.T) {
+	value := &source.Node{Name: "value", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}, {Name: "operation", Value: "equals"}, {Name: "var_ref", Value: "oval:example:var:value"}}}
+	state, variables := registryDwordTestState(value, &source.Node{Name: "type", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}, {Name: "operation", Value: "equals"}, {Name: "var_ref", Value: "oval:example:var:type"}}})
+	variables.index.Variables["oval:example:var:value"] = &source.Node{Name: "constant_variable", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:var:value"}, {Name: "datatype", Value: "string"}}, Children: []*source.Node{{Name: "value", Text: "0"}}}
+	got, err := lowerStateWithResolverMode(state, registryDwordTestMapping(), variables, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	predicate := got["value"].(map[string]any)
+	if predicate["equals"] != int64(0) {
+		t.Fatalf("value predicate=%#v; source string was not narrowed to a uint32 integer", predicate)
+	}
+	if _, exists := predicate["value_match"]; exists {
+		t.Fatalf("narrowed scalar retained Variable-only value_match: %#v", predicate)
+	}
+	if _, declared := variables.declarations[variables.nativeName("oval:example:var:value")]; declared {
+		t.Fatalf("narrowed value variable was unnecessarily emitted: %#v", variables.declarations)
+	}
+}
+
+func TestLowerStateHoldsNonCanonicalRegistryDwordString(t *testing.T) {
+	value := &source.Node{Name: "value", Text: "01", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}, {Name: "operation", Value: "equals"}}}
+	state, variables := registryDwordTestState(value, nil)
+	_, err := lowerStateWithResolverMode(state, registryDwordTestMapping(), variables, false)
+	if err == nil || !strings.Contains(err.Error(), "canonical unsigned decimal literal") {
+		t.Fatalf("expected fail-closed lexical hold, got %v", err)
+	}
+}
+
+func TestLowerStateAcceptsRegistryDwordUint32Maximum(t *testing.T) {
+	value := &source.Node{Name: "value", Text: "4294967295", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}, {Name: "operation", Value: "equals"}}}
+	state, variables := registryDwordTestState(value, nil)
+	got, err := lowerStateWithResolverMode(state, registryDwordTestMapping(), variables, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got["value"].(map[string]any)["equals"] != int64(4294967295) {
+		t.Fatalf("maximum DWORD was not preserved as uint32-range integer: %#v", got)
+	}
+}
+
+func TestLowerStateHoldsRegistryDwordOutOfRange(t *testing.T) {
+	value := &source.Node{Name: "value", Text: "4294967296", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}, {Name: "operation", Value: "equals"}}}
+	state, variables := registryDwordTestState(value, nil)
+	_, err := lowerStateWithResolverMode(state, registryDwordTestMapping(), variables, false)
+	if err == nil || !strings.Contains(err.Error(), "canonical unsigned decimal literal") {
+		t.Fatalf("expected fail-closed uint32 range hold, got %v", err)
+	}
+}
+
+func TestLowerStateKeepsRegistryStringValueString(t *testing.T) {
+	typeNode := &source.Node{Name: "type", Text: "reg_sz", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}}}
+	value := &source.Node{Name: "value", Text: "0", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}, {Name: "operation", Value: "equals"}}}
+	state, variables := registryDwordTestState(value, typeNode)
+	got, err := lowerStateWithResolverMode(state, registryDwordTestMapping(), variables, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got["value"].(map[string]any)["equals"] != "0" {
+		t.Fatalf("registry string value was cast unexpectedly: %#v", got)
+	}
+}
+
+func TestLowerStateCompatibilityIsCapabilityGeneric(t *testing.T) {
+	mapping := profile.Mapping{
+		Capability: "example.typed",
+		Native: profile.NativeMapping{
+			StateFieldMap:       map[string]string{"kind": "kind", "amount": "amount"},
+			FieldDatatypes:      map[string][]string{"amount": {"string", "integer"}},
+			StateValueCrosswalk: map[string]string{"kind": "kind"},
+			DatatypeCompatibility: []profile.DatatypeCompatibility{{
+				Field: "amount", SourceDatatypes: []string{"string"}, NativeDatatype: "integer",
+				GuardField: "kind", GuardValues: []string{"numeric"}, Operations: []string{"equals"},
+				Parser: "canonical_unsigned_decimal", Bits: 16, StateOperators: []string{"and"}, TestExistence: []string{"at_least_one_exists"},
+				GuardEntityChecks: []string{"all"}, GuardExistence: []string{"at_least_one_exists"}, GuardVarChecks: []string{"all"},
+				ValueEntityChecks: []string{"all"}, ValueExistence: []string{"at_least_one_exists"}, LiteralVariableChecks: []string{"all"},
+			}},
+		},
+		MigrationCrosswalk: profile.MigrationCrosswalk{ValueMaps: map[string]map[string]string{"kind": {"source_numeric": "numeric", "source_text": "text"}}},
+	}
+	state := &source.Node{Name: "typed_state", Children: []*source.Node{
+		{Name: "kind", Text: "source_numeric", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}}},
+		{Name: "amount", Text: "7", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}, {Name: "operation", Value: "equals"}}},
+	}}
+	got, err := lowerStateWithResolverMode(state, mapping, nil, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got["amount"].(map[string]any)["equals"] != int64(7) {
+		t.Fatalf("generic compatibility did not lower integer: %#v", got)
+	}
+}
+
+func TestLowerStateCompatibilityHoldsUnresolvedGuardOrOperation(t *testing.T) {
+	mapping := registryDwordTestMapping()
+	unknownType := &source.Node{Name: "type", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}, {Name: "var_ref", Value: "oval:example:var:type"}}}
+	value := &source.Node{Name: "value", Text: "7", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}, {Name: "operation", Value: "equals"}}}
+	state, variables := registryDwordTestState(value, unknownType)
+	variables.index.Variables["oval:example:var:type"] = &source.Node{Name: "external_variable", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:var:type"}, {Name: "datatype", Value: "string"}}}
+	variables.external = map[string]externalBinding{}
+	variables.inputs = map[string]any{}
+	variables.inputBindings = map[string]string{}
+	variables.external["oval:example:var:type"] = externalBinding{inputName: "type-input", parameterID: "type-input", contract: map[string]any{"datatype": "string"}}
+	if _, err := lowerStateWithResolverMode(state, mapping, variables, false); err == nil || !strings.Contains(err.Error(), "unresolved") {
+		t.Fatalf("unresolved guard was not held: %v", err)
+	}
+
+	notEqual := &source.Node{Name: "value", Text: "7", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}, {Name: "operation", Value: "less than"}}}
+	state, variables = registryDwordTestState(notEqual, nil)
+	if _, err := lowerStateWithResolverMode(state, mapping, variables, false); err == nil || !strings.Contains(err.Error(), "does not permit operation") {
+		t.Fatalf("non-permitted operation was not held: %v", err)
+	}
+}
+
+func TestLowerStateCompatibilitySupportsUnsignedQwordRange(t *testing.T) {
+	mapping := registryDwordTestMapping()
+	mapping.Native.DatatypeCompatibility = append(mapping.Native.DatatypeCompatibility, compatibilityRule([]string{"qword"}, 64))
+	typeNode := &source.Node{Name: "type", Text: "reg_qword", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}}}
+	value := &source.Node{Name: "value", Text: "18446744073709551615", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}, {Name: "operation", Value: "equals"}}}
+	state, variables := registryDwordTestState(value, typeNode)
+	got, err := lowerStateWithResolverMode(state, mapping, variables, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got["value"].(map[string]any)["equals"] != uint64(18446744073709551615) {
+		t.Fatalf("qword maximum was not preserved: %#v", got)
+	}
+}
+
+func TestLowerRuleHoldsOnMissingVariableReference(t *testing.T) {
+	pkg, benchmark, rule := rpminfoFixture()
+	pkg.SourceTree.Children[3].Children[0].Attributes = []source.Attribute{{Name: "var_ref", Value: "oval:example:var:missing"}}
+	lowered := LowerRule(pkg, benchmark, rule, source.IndexOVAL(pkg), rpminfoMapping())
+	if lowered.Document != nil || lowered.Status != "held" || !strings.Contains(lowered.Reason, `OVAL Variable "oval:example:var:missing" not found`) {
+		t.Fatalf("lowered=%#v", lowered)
+	}
+}
+
+func TestLowerRuleHoldsOnVariableCycle(t *testing.T) {
+	pkg, benchmark, rule := rpminfoFixture()
+	pkg.SourceTree.Children[3].Children[0].Attributes = []source.Attribute{{Name: "var_ref", Value: "oval:example:var:a"}}
+	pkg.SourceTree.Children = append(pkg.SourceTree.Children,
+		&source.Node{Name: "local_variable", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:var:a"}}, Children: []*source.Node{{Name: "variable_component", Attributes: []source.Attribute{{Name: "var_ref", Value: "oval:example:var:b"}}}}},
+		&source.Node{Name: "local_variable", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:var:b"}}, Children: []*source.Node{{Name: "variable_component", Attributes: []source.Attribute{{Name: "var_ref", Value: "oval:example:var:a"}}}}},
+	)
+	lowered := LowerRule(pkg, benchmark, rule, source.IndexOVAL(pkg), rpminfoMapping())
+	if lowered.Document != nil || lowered.Status != "held" || !strings.Contains(lowered.Reason, "Variable cycle") {
+		t.Fatalf("lowered=%#v", lowered)
+	}
+}
+
+func TestLowerRuleHoldsOnUnsupportedVariableObjectComponent(t *testing.T) {
+	pkg, benchmark, rule := rpminfoFixture()
+	pkg.SourceTree.Children[3].Children[0].Attributes = []source.Attribute{{Name: "var_ref", Value: "oval:example:var:1"}}
+	pkg.SourceTree.Children = append(pkg.SourceTree.Children,
+		&source.Node{Name: "local_variable", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:var:1"}}, Children: []*source.Node{{Name: "object_component", Attributes: []source.Attribute{{Name: "object_ref", Value: "oval:example:obj:1"}, {Name: "item_field", Value: "name"}, {Name: "record_field", Value: "field"}}}}},
+	)
+	lowered := LowerRule(pkg, benchmark, rule, source.IndexOVAL(pkg), rpminfoMapping())
+	if lowered.Document != nil || lowered.Status != "held" || !strings.Contains(lowered.Reason, `record_field "field" is not represented`) {
+		t.Fatalf("lowered=%#v", lowered)
+	}
+}
+
+func unixFileTraversalMapping() profile.Mapping {
+	return profile.Mapping{
+		Capability: "unix.file",
+		Source:     profile.SourceMapping{Object: "file_object"},
+		Native: profile.NativeMapping{
+			SelectorMap:         map[string]string{"path": "path", "filename": "filename"},
+			TraversalDefinition: "file_traversal",
+		},
+		MigrationCrosswalk: profile.MigrationCrosswalk{Traversal: map[string]string{
+			"recurse.symlinks and directories": "symlinks_and_directories",
+			"recurse.directories":              "directories",
+			"recurse_direction.down":           "implicit_downward_traversal",
+			"recurse_direction.none":           "no_traversal",
+			"recurse_file_system.all":          "all",
+			"recurse_file_system.local":        "local",
+			"recurse_file_system.defined":      "same",
+		}},
+	}
+}
+
+func TestLowerObjectPreservesSourceTraversalDefaults(t *testing.T) {
+	mapping := unixFileTraversalMapping()
+	object := &source.Node{Name: "file_object", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:1"}}, Children: []*source.Node{
+		{Name: "path", Text: "/etc"},
+		{Name: "behaviors", Attributes: []source.Attribute{{Name: "recurse_direction", Value: "down"}}},
+	}}
+	lowered, err := lowerObjectWithResolver(object, mapping, source.OVALIndex{}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	traversal, ok := lowered["traversal"].(map[string]any)
+	if !ok || traversal["recurse"] != "symlinks_and_directories" || traversal["max_depth"] != "unlimited" {
+		t.Fatalf("lowered=%#v", lowered)
+	}
+}
+
+func TestLowerObjectBehaviorsUsesHierarchyDepthWithoutRecurseVocabulary(t *testing.T) {
+	mapping := profile.Mapping{Capability: "windows.registry", Native: profile.NativeMapping{TraversalDefinition: "hierarchy_traversal"}}
+	out := map[string]any{}
+	err := lowerObjectBehaviors(&source.Node{Name: "behaviors", Attributes: []source.Attribute{{Name: "recurse_direction", Value: "down"}}}, mapping, out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	traversal, ok := out["traversal"].(map[string]any)
+	if !ok || traversal["max_depth"] != "unlimited" {
+		t.Fatalf("traversal=%#v", out["traversal"])
+	}
+	if _, exists := traversal["recurse"]; exists {
+		t.Fatalf("invented recurse token=%#v", traversal)
+	}
+}
+
+func TestLowerObjectBehaviorsHoldsMissingMappedRecurseDefault(t *testing.T) {
+	mapping := profile.Mapping{Capability: "independent.file", Native: profile.NativeMapping{TraversalDefinition: "file_traversal"}, MigrationCrosswalk: profile.MigrationCrosswalk{Traversal: map[string]string{"recurse.directories": "directories"}}}
+	out := map[string]any{}
+	if err := lowerObjectBehaviors(&source.Node{Name: "behaviors", Attributes: []source.Attribute{{Name: "recurse_direction", Value: "down"}}}, mapping, out); err == nil || !strings.Contains(err.Error(), "no pinned default traversal") {
+		t.Fatalf("err=%v", err)
+	}
+}
+
+func TestLowerObjectRejectsDeprecatedUpwardTraversal(t *testing.T) {
+	mapping := unixFileTraversalMapping()
+	object := &source.Node{Name: "file_object", Children: []*source.Node{{Name: "path", Text: "/etc"}, {Name: "behaviors", Attributes: []source.Attribute{{Name: "recurse_direction", Value: "up"}}}}}
+	if _, err := lowerObjectWithResolver(object, mapping, source.OVALIndex{}, nil); err == nil || !strings.Contains(err.Error(), "deprecated") {
+		t.Fatalf("err=%v", err)
+	}
+}
+
+func TestNativeApplicabilityRetainsCPEIdentityAndSourceDigest(t *testing.T) {
+	benchmark := source.Benchmark{ID: "xccdf.example.benchmark", Titles: []source.Text{{Value: "Example"}}, Platforms: []*source.Node{{Name: "platform", Attributes: []source.Attribute{{Name: "idref", Value: "cpe:/o:example:linux:1"}}}}, SourceTree: &source.Node{Name: "Benchmark", Children: []*source.Node{{Name: "platform-specification"}}}}
+	native, err := makeNativeApplicability(benchmark, "source-sha")
+	if err != nil || native == nil {
+		t.Fatalf("native=%#v err=%v", native, err)
+	}
+	catalog := native.Document["applicability"].(map[string]any)
+	conditions := catalog["conditions"].(map[string]any)
+	if len(conditions) != 1 {
+		t.Fatalf("catalog=%#v", catalog)
+	}
+	for _, raw := range conditions {
+		condition := raw.(map[string]any)
+		sourceValue := condition["source"].(map[string]any)
+		if sourceValue["kind"] != "cpe_platform" || sourceValue["sha256"] == "" {
+			t.Fatalf("condition=%#v", condition)
+		}
+	}
+}
+
+func TestLowerRuleBindsExternalVariableToNativeInput(t *testing.T) {
+	pkg, benchmark, rule := rpminfoFixture()
+	variableID := "oval:example:var:external"
+	valueID := "xccdf.example.value"
+	pkg.SourceTree.Children[3].Children[0].Attributes = []source.Attribute{{Name: "var_ref", Value: variableID}}
+	pkg.SourceTree.Children = append(pkg.SourceTree.Children, &source.Node{Name: "external_variable", Attributes: []source.Attribute{{Name: "id", Value: variableID}, {Name: "datatype", Value: "string"}, {Name: "comment", Value: "external package name"}}})
+	benchmark.Values = []source.Value{{ID: valueID, Type: "string", Title: "Package name", SourceTree: &source.Node{Name: "Value", Attributes: []source.Attribute{{Name: "id", Value: valueID}, {Name: "type", Value: "string"}}, Children: []*source.Node{{Name: "value", Text: "example-package"}}}}}
+	rule.SourceTree = &source.Node{Name: "Rule", Children: []*source.Node{{Name: "check", Children: []*source.Node{{Name: "check-export", Attributes: []source.Attribute{{Name: "export-name", Value: variableID}, {Name: "value-id", Value: valueID}}}}}}}
+	lowered := LowerRule(pkg, benchmark, rule, source.IndexOVAL(pkg), rpminfoMapping())
+	if lowered.Document == nil {
+		t.Fatalf("lowered=%#v", lowered)
+	}
+	assessment := lowered.Document.Document["assessment"].(map[string]any)
+	inputs := assessment["inputs"].(map[string]any)
+	if len(inputs) != 1 {
+		t.Fatalf("inputs=%#v", inputs)
+	}
+	variables := assessment["variables"].(map[string]any)
+	if len(variables) != 1 {
+		t.Fatalf("variables=%#v", variables)
+	}
+	for _, declaration := range variables {
+		expression := declaration.(map[string]any)["expression"].(map[string]any)
+		if _, ok := expression["input"]; !ok {
+			t.Fatalf("declaration=%#v", declaration)
+		}
+	}
+	ruleDoc := lowered.Documents[1].Document["rule"].(map[string]any)
+	choice := ruleDoc["assessment_choices"].(map[string]any)["source"].(map[string]any)
+	if _, ok := choice["inputs"]; !ok {
+		t.Fatalf("choice=%#v", choice)
+	}
+}
+
+func TestLowerRuleLowersNonOVALCheckAsManualAssessment(t *testing.T) {
+	pkg, benchmark, rule := rpminfoFixture()
+	rule.CheckRefs = []source.CheckRef{{Name: "ocil:example:questionnaire:1", Href: "questionnaire.xml"}}
+	lowered := LowerRule(pkg, benchmark, rule, source.IndexOVAL(pkg), rpminfoMapping())
+	if lowered.Document == nil || lowered.Document.Kind != "manual-assessment" || len(lowered.Documents) != 2 || lowered.Status != "converted_with_hold" {
+		t.Fatalf("lowered=%#v", lowered)
+	}
+	assessment := lowered.Document.Document["assessment"].(map[string]any)
+	if assessment["mode"] != "manual" {
+		t.Fatalf("assessment=%#v", assessment)
+	}
+}
+
+func TestLowerRuleHoldsWhenNoChecksExist(t *testing.T) {
+	pkg, benchmark, rule := rpminfoFixture()
+	rule.CheckRefs = nil
+	lowered := LowerRule(pkg, benchmark, rule, source.IndexOVAL(pkg), rpminfoMapping())
+	if lowered.Document != nil || lowered.Status != "held" || !strings.Contains(lowered.Reason, "no check-content-ref") {
+		t.Fatalf("lowered=%#v", lowered)
+	}
+}
+
+func TestLowerStateFilterUsesOVALDefaultAndConjoinsFields(t *testing.T) {
+	pkg, benchmark, _ := rpminfoFixture()
+	_ = benchmark
+	pkg.SourceTree.Children = append(pkg.SourceTree.Children, &source.Node{Name: "rpminfo_state", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:ste:filter"}}, Children: []*source.Node{
+		{Name: "name", Text: "one", Attributes: []source.Attribute{{Name: "operation", Value: "equals"}}},
+		{Name: "version", Text: "2.0", Attributes: []source.Attribute{{Name: "operation", Value: "pattern_match"}}},
+	}})
+	filter := &source.Node{Name: "filter", Text: "oval:example:ste:filter"}
+	got, err := lowerStateFilter(filter, rpminfoMapping()["linux.rpminfo"], source.IndexOVAL(pkg), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	exclude, ok := got["exclude"].(map[string]any)
+	if !ok {
+		t.Fatalf("default filter action/result=%#v", got)
+	}
+	and, ok := exclude["and"].([]any)
+	if !ok || len(and) != 2 {
+		t.Fatalf("multi-field filter=%#v", got)
+	}
+	if _, ok := and[1].(map[string]any)["version"].(map[string]any)["matches_regex"]; !ok {
+		t.Fatalf("pattern operation was not normalized: %#v", got)
+	}
+	for _, raw := range and {
+		field := raw.(map[string]any)
+		for _, rawPredicate := range field {
+			predicate := rawPredicate.(map[string]any)
+			if predicate["values_found"] != "one_or_more" || predicate["values_matching"] != "every" {
+				t.Fatalf("filter cardinality=%#v", got)
+			}
+		}
+	}
+}
+
+func TestLowerObjectUsesSchemaValueCrosswalkAndEnumOperation(t *testing.T) {
+	mapping := profile.Mapping{
+		Native: profile.NativeMapping{
+			SelectorMap:            map[string]string{"hive": "hive"},
+			SelectorValueCrosswalk: map[string]string{"hive": "hive"},
+			SelectorValueEnums:     map[string][]string{"hive": {"local_machine"}},
+		},
+		MigrationCrosswalk: profile.MigrationCrosswalk{
+			ValueMaps: map[string]map[string]string{"hive": {"HKEY_LOCAL_MACHINE": "local_machine"}},
+			Operation: map[string]string{"case insensitive equals": "case_insensitive_equals"},
+		},
+	}
+	object, err := lowerObject(&source.Node{Name: "registry_object", Children: []*source.Node{{
+		Name: "hive", Text: "HKEY_LOCAL_MACHINE", Attributes: []source.Attribute{{Name: "operation", Value: "case insensitive equals"}},
+	}}}, mapping)
+	if err != nil {
+		t.Fatal(err)
+	}
+	predicate := object["hive"].(map[string]any)
+	if predicate["equals"] != "local_machine" {
+		t.Fatalf("crosswalked registry selector=%#v", object)
+	}
+	if _, invalid := predicate["case_insensitive_equals"]; invalid {
+		t.Fatalf("enum selector retained invalid native operation=%#v", object)
+	}
+}
+
+func TestLowerVariableSourceUsesSchemaTestField(t *testing.T) {
+	mapping := profile.Mapping{
+		Capability: "variable.value",
+		Source:     profile.SourceMapping{Namespace: "", Test: "variable_test", Object: "variable_object", State: "variable_state"},
+		Native: profile.NativeMapping{
+			TestSource:    &profile.TestSource{Kind: "variable", Field: "variable"},
+			StateFieldMap: map[string]string{"value": "value"},
+		},
+	}
+	root := &source.Node{Name: "oval_definitions", Children: []*source.Node{
+		{Name: "variable_test", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:tst:variable"}, {Name: "check_existence", Value: "all_exist"}}, Children: []*source.Node{
+			{Name: "object", Attributes: []source.Attribute{{Name: "object_ref", Value: "oval:example:obj:variable"}}},
+			{Name: "state", Attributes: []source.Attribute{{Name: "state_ref", Value: "oval:example:ste:variable"}}},
+		}},
+		{Name: "variable_object", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:variable"}}, Children: []*source.Node{{Name: "var_ref", Text: "oval:example:var:variable"}}},
+		{Name: "variable_state", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:ste:variable"}}, Children: []*source.Node{{Name: "value", Text: "expected", Attributes: []source.Attribute{{Name: "operation", Value: "equals"}}}}},
+		{Name: "constant_variable", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:var:variable"}, {Name: "datatype", Value: "string"}}, Children: []*source.Node{{Name: "value", Text: "actual"}}},
+	}}
+	pkg := source.Package{SourceTree: root}
+	index := source.IndexOVAL(pkg)
+	variables := &variableLowerer{index: index, mappings: map[string]profile.Mapping{"variable.value": mapping}, declarations: map[string]any{}, resolving: map[string]bool{}}
+	lowered, err := lowerSourceTest(index.Tests["oval:example:tst:variable"], index, variables.mappings, variables)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := lowered.Document["variable"]; got != variables.nativeName("oval:example:var:variable") {
+		t.Fatalf("variable test=%#v", lowered.Document)
+	}
+	if _, ok := lowered.Document["object"]; ok {
+		t.Fatalf("variable source unexpectedly emitted object=%#v", lowered.Document)
+	}
+}
+
+func TestLowerObjectMaterializesPinnedOVALAttributeDefault(t *testing.T) {
+	pkg, _, _ := rpminfoFixture()
+	mapping := rpminfoMapping()["linux.rpminfo"]
+	mapping.Native.CollectionParameters["include_group"] = profile.Parameter{Type: "boolean", Required: true}
+	variables := &variableLowerer{index: source.IndexOVAL(pkg), mappings: map[string]profile.Mapping{"linux.rpminfo": mapping}, sourceDefaults: &source.OVALSchemaDefaults{UniqueAttributeDefaults: map[string]string{"include_group": "true"}}}
+	object, err := lowerObjectWithResolver(pkg.SourceTree.Children[3], mapping, variables.index, variables)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if object["include_group"] != true {
+		t.Fatalf("object=%#v", object)
+	}
+}
+
+func TestNativeRulePrefersXCCDFVersionElement(t *testing.T) {
+	rule := source.Rule{ID: "xccdf.example.rule", Version: "source-attribute", VersionValue: "source-element"}
+	doc, err := makeNativeRule(rule, "native-rule", "assessment", "source-sha", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	native := doc.Document["rule"].(map[string]any)
+	if native["version"] != "source-element" {
+		t.Fatalf("native version=%#v", native["version"])
+	}
+}
+
+func TestNativeRulePreservesXCCDFRequiresAndConflicts(t *testing.T) {
+	pkg, benchmark, rule := rpminfoFixture()
+	rule.Requires = []string{"xccdf.example.one xccdf.example.two", "xccdf.example.three"}
+	rule.Conflicts = []string{"xccdf.example.four"}
+	lowered := LowerRule(pkg, benchmark, rule, source.IndexOVAL(pkg), rpminfoMapping())
+	if len(lowered.Documents) != 2 {
+		t.Fatalf("documents=%#v", lowered.Documents)
+	}
+	nativeRule := lowered.Documents[1].Document["rule"].(map[string]any)
+	requires := nativeRule["requires"].([]any)
+	if len(requires) != 2 || requires[0].(map[string]any)["any_of"].([]any)[0] != "xccdf.example.one" || requires[1] != "xccdf.example.three" {
+		t.Fatalf("requires=%#v", requires)
+	}
+	conflicts := nativeRule["conflicts"].([]any)
+	if len(conflicts) != 1 || conflicts[0] != "xccdf.example.four" {
+		t.Fatalf("conflicts=%#v", conflicts)
+	}
+}
+
+func TestNativeBenchmarkHoldsUnrepresentedGroupRelationships(t *testing.T) {
+	benchmark := source.Benchmark{ID: "xccdf.example.benchmark", Groups: []source.Group{{ID: "xccdf.example.group", Requires: []string{"xccdf.example.other"}}}}
+	if _, err := makeNativeBenchmark(benchmark, "source-sha", map[string]string{}, false); err == nil || !strings.Contains(err.Error(), "Group") {
+		t.Fatalf("err=%v", err)
+	}
+}
+
+func TestStrictGateAggregatesHoldClasses(t *testing.T) {
+	err := strictGateError([]PackageSummary{
+		{HeldCount: 2, HoldClassCounts: map[string]int{"source-invalid": 1, "schema-mapping-gap": 1}},
+		{HeldCount: 1, HoldClassCounts: map[string]int{"source-invalid": 1}},
+	})
+	if err == nil || !strings.Contains(err.Error(), "3 source Rules remain held across 2 package(s)") || !strings.Contains(err.Error(), "schema-mapping-gap=1") || !strings.Contains(err.Error(), "source-invalid=2") {
+		t.Fatalf("strict error=%v", err)
+	}
+	if err := strictGateError([]PackageSummary{{HeldCount: 0}}); err != nil {
+		t.Fatalf("unexpected strict error=%v", err)
+	}
+	err = strictGateError([]PackageSummary{{SourceComponentHolds: []string{"missing.xml"}}})
+	if err == nil || !strings.Contains(err.Error(), "1 source components unavailable") {
+		t.Fatalf("source component strict error=%v", err)
+	}
+}
+
+func TestLowerObjectSetDoesNotRequireEnclosingCollectionParameters(t *testing.T) {
+	mapping := profile.Mapping{
+		Capability: "independent.shellcommand",
+		Native: profile.NativeMapping{
+			SelectorMap:          map[string]string{"command": "command"},
+			CollectionParameters: map[string]profile.Parameter{"command": {Type: "string", Required: true}},
+		},
+		MigrationCrosswalk: profile.MigrationCrosswalk{},
+	}
+	object := &source.Node{
+		Name:     "shellcommand_object",
+		Children: []*source.Node{{Name: "set", Attributes: []source.Attribute{{Name: "set_operator", Value: "UNION"}}, Children: []*source.Node{{Name: "object_reference", Text: "oval:example:obj:operand"}}}},
+	}
+	operand := &source.Node{Name: "shellcommand_object", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:operand"}}, Children: []*source.Node{{Name: "command", Text: "printf test"}}}
+	root := &source.Node{Name: "data-stream-collection", Children: []*source.Node{operand}}
+	index := source.IndexOVAL(source.Package{SourceTree: root})
+	got, err := lowerObjectWithResolver(object, mapping, index, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := got["set"]; !ok {
+		t.Fatalf("set=%#v", got)
+	}
+	if _, ok := got["command"]; ok {
+		t.Fatalf("enclosing set unexpectedly received command=%#v", got)
+	}
+	mixed := &source.Node{
+		Name: "shellcommand_object",
+		Children: []*source.Node{
+			{Name: "set", Attributes: []source.Attribute{{Name: "set_operator", Value: "UNION"}}, Children: []*source.Node{{Name: "object_reference", Text: "oval:example:obj:operand"}}},
+			{Name: "command", Text: "not valid with a set"},
+		},
+	}
+	if _, err := lowerObjectWithResolver(mixed, mapping, index, nil); err == nil || !strings.Contains(err.Error(), "source-invalid") {
+		t.Fatalf("mixed set object err=%v", err)
+	}
+}
+
+func TestDatatypeCompatibilityHoldsStateOperatorAndCardinalityMutations(t *testing.T) {
+	mapping := registryDwordTestMapping()
+	value := &source.Node{Name: "value", Text: "7", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}, {Name: "operation", Value: "equals"}}}
+	cases := []struct {
+		name   string
+		mutate func(*source.Node)
+		want   string
+	}{
+		{"state operator", func(state *source.Node) { _ = state }, "requires a profiled state_operator"},
+		{"guard entity cardinality", func(state *source.Node) {
+			state.Children[0].Attributes = append(state.Children[0].Attributes, source.Attribute{Name: "entity_check", Value: "at_least_one"})
+		}, "unsupported entity_check"},
+		{"guard existence", func(state *source.Node) {
+			state.Children[0].Attributes = append(state.Children[0].Attributes, source.Attribute{Name: "check_existence", Value: "none_exist"})
+		}, "unsupported check_existence"},
+	}
+	for _, tc := range cases[1:] {
+		t.Run(tc.name, func(t *testing.T) {
+			state, variables := registryDwordTestState(value, nil)
+			tc.mutate(state)
+			_, err := lowerStateWithResolverModeContext(state, mapping, variables, false, compatibilityContext{StateOperator: "and", TestExistence: "at_least_one_exists"})
+			if err == nil || !strings.Contains(err.Error(), tc.want) {
+				t.Fatalf("expected guarded hold containing %q, got %v", tc.want, err)
+			}
+		})
+	}
+	state, variables := registryDwordTestState(value, nil)
+	_, err := lowerStateWithResolverModeContext(state, mapping, variables, false, compatibilityContext{StateOperator: "or", TestExistence: "at_least_one_exists"})
+	if err == nil || !strings.Contains(err.Error(), cases[0].want) {
+		t.Fatalf("expected state-operator hold, got %v", err)
+	}
+}
+
+func TestSingletonConstantVariableInliningRequiresProfiledVarCheck(t *testing.T) {
+	for _, check := range []string{"all", "at least one", "only one", "none satisfy", "none exist"} {
+		t.Run(check, func(t *testing.T) {
+			value := &source.Node{Name: "value", Text: "", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}, {Name: "operation", Value: "equals"}, {Name: "var_ref", Value: "oval:example:var:value"}, {Name: "var_check", Value: check}}}
+			state, variables := registryDwordTestState(value, nil)
+			variables.index.Variables["oval:example:var:value"] = &source.Node{Name: "constant_variable", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:var:value"}, {Name: "datatype", Value: "string"}}, Children: []*source.Node{{Name: "value", Text: "7"}}}
+			if check == "all" {
+				got, err := lowerStateWithResolverMode(state, registryDwordTestMapping(), variables, false)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if got["value"].(map[string]any)["equals"] != int64(7) {
+					t.Fatalf("singleton all did not preserve literal semantics: %#v", got)
+				}
+				return
+			}
+			_, err := lowerStateWithResolverMode(state, registryDwordTestMapping(), variables, false)
+			if err == nil || !strings.Contains(err.Error(), "cannot replace constant Variable with literal") {
+				t.Fatalf("var_check %q was not held: %v", check, err)
+			}
+		})
+	}
+}
+
+func TestLowerSourceTestPreservesMultipleStateReferencesAsNativeGroup(t *testing.T) {
+	pkg, benchmark, rule := rpminfoFixture()
+	test := pkg.SourceTree.Children[2]
+	test.Children = append(test.Children, &source.Node{Name: "state", Attributes: []source.Attribute{{Name: "state_ref", Value: "oval:example:ste:1"}}})
+	lowered := LowerRule(pkg, benchmark, rule, source.IndexOVAL(pkg), rpminfoMapping())
+	if lowered.Status == "held" || lowered.Document == nil {
+		t.Fatalf("multiple State references were held: %#v", lowered)
+	}
+	assessment := lowered.Document.Document["assessment"].(map[string]any)
+	tests := assessment["tests"].(map[string]any)
+	for _, raw := range tests {
+		require := raw.(map[string]any)["require"].(map[string]any)
+		branches := require["and"].([]any)
+		if len(branches) != 2 {
+			t.Fatalf("state branches=%#v", require)
+		}
+		for _, branch := range branches {
+			if _, ok := branch.(map[string]any)["fields"]; !ok {
+				t.Fatalf("branch lost complete State condition: %#v", branch)
+			}
+		}
+	}
+}
+
+func TestBuildApplicabilityPreservesInheritedCompoundHierarchy(t *testing.T) {
+	xccdfPlatform := func(id string) *source.Node {
+		return &source.Node{Name: "platform", Namespace: "http://checklists.nist.gov/xccdf/1.2", Attributes: []source.Attribute{{Name: "idref", Value: id}}}
+	}
+	rule := &source.Node{Name: "Rule", Attributes: []source.Attribute{{Name: "id", Value: "rule-nested"}}, Children: []*source.Node{xccdfPlatform("cpe:/rule")}}
+	nested := &source.Node{Name: "Group", Attributes: []source.Attribute{{Name: "id", Value: "group-nested"}}, Children: []*source.Node{xccdfPlatform("cpe:/nested"), rule}}
+	group := &source.Node{Name: "Group", Attributes: []source.Attribute{{Name: "id", Value: "group-parent"}}, Children: []*source.Node{xccdfPlatform("cpe:/group"), nested}}
+	root := &source.Node{Name: "Benchmark", Children: []*source.Node{xccdfPlatform("cpe:/benchmark"), group}}
+	benchmark := source.Benchmark{ID: "benchmark", SourceTree: root, Rules: []source.Rule{{ID: "rule-nested", SourceTree: rule}}}
+	app, err := buildApplicability(source.Package{SourceSHA256: "source"}, benchmark, source.OVALIndex{}, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(app.GroupExpressions) != 2 || len(app.RuleExpressions) != 1 {
+		t.Fatalf("groups=%#v rules=%#v", app.GroupExpressions, app.RuleExpressions)
+	}
+	groupExpr := app.GroupExpressions["group-nested"]
+	if groupExpr["all_of"] == nil {
+		t.Fatalf("nested group lost inherited applicability: %#v", groupExpr)
+	}
+	ruleExpr := app.RuleExpressions["rule-nested"]
+	if ruleExpr["all_of"] == nil {
+		t.Fatalf("rule lost inherited applicability: %#v", ruleExpr)
+	}
+	catalog := app.Catalog.Document["applicability"].(map[string]any)
+	if got := len(catalog["conditions"].(map[string]any)); got != 4 {
+		t.Fatalf("condition count=%d want 4", got)
+	}
+	if len(app.Holds) != 4 {
+		t.Fatalf("holds=%v", app.Holds)
+	}
+}
+
+func TestBuildApplicabilityPreservesCPELogicalOperatorAndNegation(t *testing.T) {
+	logical := &source.Node{
+		Name:       "logical-test",
+		Attributes: []source.Attribute{{Name: "operator", Value: "OR"}, {Name: "negate", Value: "true"}},
+		Children: []*source.Node{
+			{Name: "check-fact-ref", Attributes: []source.Attribute{{Name: "id-ref", Value: "oval:def:one"}, {Name: "href", Value: "oval.xml"}}},
+			{Name: "check-fact-ref", Attributes: []source.Attribute{{Name: "id-ref", Value: "oval:def:two"}}},
+		},
+	}
+	cpePlatform := &source.Node{
+		Name: "platform", Namespace: cpeLanguageNamespace,
+		Attributes: []source.Attribute{{Name: "id", Value: "platform:compound"}},
+		Children:   []*source.Node{{Name: "title", Text: "compound"}, logical},
+	}
+
+	root := &source.Node{Name: "Benchmark", Children: []*source.Node{
+		{Name: "platform-specification", Children: []*source.Node{cpePlatform}},
+		{Name: "platform", Attributes: []source.Attribute{{Name: "idref", Value: "platform:compound"}}},
+	}}
+	benchmark := source.Benchmark{ID: "benchmark", SourceTree: root}
+	app, err := buildApplicability(source.Package{SourceSHA256: "source"}, benchmark, source.OVALIndex{}, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	expression := app.BenchmarkExpression
+	not, ok := expression["not"].(map[string]any)
+	if !ok {
+		t.Fatalf("negation lost: %#v", expression)
+	}
+	anyOf, ok := not["any_of"].([]any)
+	if !ok || len(anyOf) != 2 {
+		t.Fatalf("OR operator lost: %#v", expression)
+	}
+	if len(app.Catalog.Document["applicability"].(map[string]any)["conditions"].(map[string]any)) != 2 {
+		t.Fatalf("conditions=%#v", app.Catalog)
+	}
+}
+
+func TestLowerRuleHoldsMultipleCheckReferencesWithoutSelectingOne(t *testing.T) {
+	pkg, benchmark, rule := rpminfoFixture()
+	rule.CheckRefs = []source.CheckRef{
+		{System: "http://oval.mitre.org", Name: "oval:example:def:one"},
+		{System: "http://oval.mitre.org", Name: "oval:example:def:two"},
+	}
+	lowered := LowerRule(pkg, benchmark, rule, source.IndexOVAL(pkg), rpminfoMapping())
+	if lowered.Document != nil || lowered.Status != "held" || !strings.Contains(lowered.Reason, "compound XCCDF check semantics") {
+		t.Fatalf("lowered=%#v", lowered)
+	}
+}
+
+func TestLowerRuleClassifiesMixedRefsByComponentName(t *testing.T) {
+	pkg, benchmark, rule := rpminfoFixture()
+	// Some SCAP 1.4 sources place OCIL refs under an OVAL parent <check>.
+	// The parent system must not turn those OCIL alternatives into OVAL
+	// Definitions or trigger a false compound-check hold.
+	rule.CheckRefs = []source.CheckRef{
+		{System: "http://oval.mitre.org/XMLSchema/oval-definitions-5", Selector: "", Name: "oval:example:def:1"},
+		{System: "http://oval.mitre.org/XMLSchema/oval-definitions-5", Selector: "hybrid", Name: "ocil:example:questionnaire:1"},
+		{System: "http://scap.nist.gov/schema/ocil/2", Selector: "manual", Name: "ocil:example:questionnaire:2"},
+		// A duplicate source ref must not create a duplicate native choice.
+		{System: "http://scap.nist.gov/schema/ocil/2", Selector: "manual", Name: "ocil:example:questionnaire:2"},
+	}
+	lowered := LowerRule(pkg, benchmark, rule, source.IndexOVAL(pkg), rpminfoMapping())
+	if lowered.Document == nil || lowered.Status != "converted_with_hold" || len(lowered.Documents) != 4 {
+		t.Fatalf("lowered=%#v", lowered)
+	}
+	if strings.Contains(lowered.Reason, "compound XCCDF") {
+		t.Fatalf("false compound hold: %q", lowered.Reason)
+	}
+	ruleDoc := lowered.Documents[len(lowered.Documents)-1].Document["rule"].(map[string]any)
+	choices := ruleDoc["assessment_choices"].(map[string]any)
+	if _, ok := choices["manual"]; !ok || ruleDoc["default_assessment_choice"] != "source" {
+		t.Fatalf("choices=%#v", choices)
+	}
+	if len(choices) != 3 {
+		t.Fatalf("duplicate/non-OVAL choices=%#v", choices)
+	}
+	for _, name := range []string{"manual", "manual-2"} {
+		id := choices[name].(map[string]any)["assessment"].(string)
+		found := false
+		for _, doc := range lowered.Documents {
+			if doc.Kind != "manual-assessment" || doc.Document["assessment"].(map[string]any)["id"] != id {
+				continue
+			}
+			refs := doc.Document["assessment"].(map[string]any)["references"].([]any)
+			if len(refs) != 1 {
+				t.Fatalf("choice %s refs=%#v", name, refs)
+			}
+			found = true
+		}
+		if !found {
+			t.Fatalf("choice %s assessment %s missing", name, id)
+		}
+	}
+}
+
+func TestManualAlternativesBindProcedureToExactCheckReference(t *testing.T) {
+	pkg, benchmark, rule := rpminfoFixture()
+	rule.CheckRefs = []source.CheckRef{
+		{System: "http://scap.nist.gov/schema/ocil/2", Selector: "manual", Name: "ocil:example:questionnaire:one", Href: "one.xml"},
+		{System: "http://scap.nist.gov/schema/ocil/2", Selector: "manual", Name: "ocil:example:questionnaire:two", Href: "two.xml"},
+	}
+	rule.SourceTree = &source.Node{Name: "Rule", Children: []*source.Node{
+		{Name: "check", Attributes: []source.Attribute{{Name: "system", Value: "http://scap.nist.gov/schema/ocil/2"}, {Name: "selector", Value: "manual"}}, Children: []*source.Node{
+			{Name: "check-content-ref", Attributes: []source.Attribute{{Name: "name", Value: "ocil:example:questionnaire:one"}, {Name: "href", Value: "one.xml"}}},
+			{Name: "check-content", Text: "Procedure one"},
+		}},
+		{Name: "check", Attributes: []source.Attribute{{Name: "system", Value: "http://scap.nist.gov/schema/ocil/2"}, {Name: "selector", Value: "manual"}}, Children: []*source.Node{
+			{Name: "check-content-ref", Attributes: []source.Attribute{{Name: "name", Value: "ocil:example:questionnaire:two"}, {Name: "href", Value: "two.xml"}}},
+			{Name: "check-content", Text: "Procedure two"},
+		}},
+	}}
+	lowered := LowerRule(pkg, benchmark, rule, source.IndexOVAL(pkg), rpminfoMapping())
+	if len(lowered.Documents) != 3 {
+		t.Fatalf("documents=%d lowered=%#v", len(lowered.Documents), lowered)
+	}
+	for _, want := range []string{"Procedure one", "Procedure two"} {
+		found := false
+		for _, doc := range lowered.Documents {
+			if doc.Kind != "manual-assessment" {
+				continue
+			}
+			assessment := doc.Document["assessment"].(map[string]any)
+			if assessment["procedure"] == want {
+				found = true
+			}
+		}
+		if !found {
+			t.Fatalf("procedure %q not bound to its exact reference", want)
+		}
+	}
+}
+
+func TestLowerRuleRetainsOCILAlternativeWhenOVALIsDefault(t *testing.T) {
+	pkg, benchmark, rule := rpminfoFixture()
+	rule.CheckRefs = append(rule.CheckRefs, source.CheckRef{System: "http://scap.nist.gov/schema/ocil/2", Name: "ocil:example:questionnaire:1"})
+	lowered := LowerRule(pkg, benchmark, rule, source.IndexOVAL(pkg), rpminfoMapping())
+	if lowered.Document == nil || len(lowered.Documents) != 3 {
+		t.Fatalf("lowered=%#v", lowered)
+	}
+	ruleDoc := lowered.Documents[len(lowered.Documents)-1].Document["rule"].(map[string]any)
+	choices := ruleDoc["assessment_choices"].(map[string]any)
+	if _, ok := choices["manual"]; !ok || ruleDoc["default_assessment_choice"] != "source" {
+		t.Fatalf("choices=%#v", choices)
+	}
+	if !strings.Contains(lowered.Reason, "non-OVAL") {
+		t.Fatalf("reason=%q", lowered.Reason)
+	}
+}
+
+func TestNativeProfilesFlattenInheritanceAndPreserveRefinements(t *testing.T) {
+	benchmark := source.Benchmark{ID: "bench", Values: []source.Value{{ID: "value-mode"}}, Rules: []source.Rule{{ID: "rule-a", CheckRefs: []source.CheckRef{{Selector: "automated"}}}, {ID: "rule-b"}, {ID: "rule-c"}}, SourceTree: &source.Node{Name: "Benchmark", Children: []*source.Node{
+		{Name: "Group", Attributes: []source.Attribute{{Name: "id", Value: "group-a"}}, Children: []*source.Node{
+			{Name: "Rule", Attributes: []source.Attribute{{Name: "id", Value: "rule-a"}}},
+			{Name: "Rule", Attributes: []source.Attribute{{Name: "id", Value: "rule-b"}}},
+		}},
+		{Name: "Group", Attributes: []source.Attribute{{Name: "id", Value: "group-b"}}, Children: []*source.Node{
+			{Name: "Rule", Attributes: []source.Attribute{{Name: "id", Value: "rule-c"}}},
+		}},
+		{Name: "Profile", Attributes: []source.Attribute{{Name: "id", Value: "baseline"}}, Children: []*source.Node{
+			{Name: "select", Attributes: []source.Attribute{{Name: "idref", Value: "group-a"}, {Name: "selected", Value: "false"}}},
+			{Name: "select", Attributes: []source.Attribute{{Name: "idref", Value: "rule-c"}, {Name: "selected", Value: "false"}}},
+		}},
+		{Name: "Profile", Attributes: []source.Attribute{{Name: "id", Value: "specialized"}, {Name: "extends", Value: "baseline"}}, Children: []*source.Node{
+			{Name: "select", Attributes: []source.Attribute{{Name: "idref", Value: "group-a"}, {Name: "selected", Value: "true"}}},
+			{Name: "select", Attributes: []source.Attribute{{Name: "idref", Value: "rule-b"}, {Name: "selected", Value: "false"}}},
+			{Name: "refine-rule", Attributes: []source.Attribute{{Name: "idref", Value: "rule-a"}, {Name: "selector", Value: "automated"}, {Name: "severity", Value: "high"}}},
+			{Name: "set-value", Attributes: []source.Attribute{{Name: "idref", Value: "value-mode"}, {Name: "selector", Value: "active"}}},
+		}},
+	}}}
+	nativeIDs := map[string]string{"rule-a": "native-a", "rule-b": "native-b", "rule-c": "native-c"}
+	profiles, err := resolveNativeProfiles(benchmark, nativeIDs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(profiles) != 2 {
+		t.Fatalf("profiles=%#v", profiles)
+	}
+	baseline := profiles[0].(map[string]any)
+	if got := baseline["disabled_rules"]; !reflect.DeepEqual(got, []any{"native-a", "native-b", "native-c"}) {
+		t.Fatalf("baseline disabled=%#v", got)
+	}
+	specialized := profiles[1].(map[string]any)
+	if got := specialized["disabled_rules"]; !reflect.DeepEqual(got, []any{"native-b", "native-c"}) {
+		t.Fatalf("specialized disabled=%#v", got)
+	}
+	params := specialized["parameters"].(map[string]any)
+	if len(params["source_refine_rules"].([]any)) != 1 || len(params["source_set_values"].([]any)) != 1 {
+		t.Fatalf("refinement provenance=%#v", params)
+	}
+	if params["effective_refine_rule_check_selectors"].(map[string]any)["rule-a"] != "automated" {
+		t.Fatalf("refine-rule selector was not resolved: %#v", params)
+	}
+	override := params["effective_value_overrides"].(map[string]any)["value-mode"].(map[string]any)
+	if override["source_value"] != "" {
+		t.Fatalf("unexpected source value=%#v", override)
+	}
+}
+
+func TestNativeProfilesRejectInheritanceAndSelectorHolds(t *testing.T) {
+	benchmark := source.Benchmark{ID: "bench", Rules: []source.Rule{{ID: "rule-a"}}, SourceTree: &source.Node{Name: "Benchmark", Children: []*source.Node{
+		{Name: "Rule", Attributes: []source.Attribute{{Name: "id", Value: "rule-a"}}},
+		{Name: "Profile", Attributes: []source.Attribute{{Name: "id", Value: "p"}, {Name: "extends", Value: "missing"}}},
+	}}}
+	if _, err := resolveNativeProfiles(benchmark, map[string]string{"rule-a": "native-a"}); err == nil || !strings.Contains(err.Error(), "extends missing Profile") {
+		t.Fatalf("expected missing parent hold, got %v", err)
+	}
+	benchmark.SourceTree.Children[1].Attributes = []source.Attribute{{Name: "id", Value: "p"}, {Name: "extends", Value: "p"}}
+	if _, err := resolveNativeProfiles(benchmark, map[string]string{"rule-a": "native-a"}); err == nil || !strings.Contains(err.Error(), "inheritance cycle") {
+		t.Fatalf("expected cycle hold, got %v", err)
+	}
+}
+
+func TestNativeProfilesHonorAuthoredRuleDefaultSelection(t *testing.T) {
+	benchmark := source.Benchmark{ID: "bench", Rules: []source.Rule{{ID: "rule-a", Selected: "false"}}, SourceTree: &source.Node{Name: "Benchmark", Children: []*source.Node{
+		{Name: "Rule", Attributes: []source.Attribute{{Name: "id", Value: "rule-a"}, {Name: "selected", Value: "false"}}},
+		{Name: "Profile", Attributes: []source.Attribute{{Name: "id", Value: "default"}}},
+	}}}
+	profiles, err := resolveNativeProfiles(benchmark, map[string]string{"rule-a": "native-a"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := profiles[0].(map[string]any)["disabled_rules"]; !reflect.DeepEqual(got, []any{"native-a"}) {
+		t.Fatalf("authored Rule selected=false was lost: %#v", got)
+	}
+}
+
+func TestNativeProfilesRejectUnresolvedRefineRuleSelector(t *testing.T) {
+	benchmark := source.Benchmark{ID: "bench", Rules: []source.Rule{{ID: "rule-a", CheckRefs: []source.CheckRef{{Selector: "automated"}}}}, SourceTree: &source.Node{Name: "Benchmark", Children: []*source.Node{
+		{Name: "Rule", Attributes: []source.Attribute{{Name: "id", Value: "rule-a"}}},
+		{Name: "Profile", Attributes: []source.Attribute{{Name: "id", Value: "p"}}, Children: []*source.Node{{Name: "refine-rule", Attributes: []source.Attribute{{Name: "idref", Value: "rule-a"}, {Name: "selector", Value: "manual"}}}}},
+	}}}
+	if _, err := resolveNativeProfiles(benchmark, map[string]string{"rule-a": "native-a"}); err == nil || !strings.Contains(err.Error(), "does not resolve to a Rule check") {
+		t.Fatalf("expected refine-rule selector hold, got %v", err)
+	}
+}
+
+func TestNormalizeStateOperationUsesTypedIPSetOperators(t *testing.T) {
+	mapping := profile.Mapping{Native: profile.NativeMapping{StateValueEnums: map[string][]string{}}}
+	cases := []struct {
+		datatype string
+		op       string
+		want     string
+	}{
+		{"ipv4_address", "subset_of", "ipv4_subset_of"},
+		{"ipv4_address", "superset_of", "ipv4_superset_of"},
+		{"ipv6_address", "subset_of", "ipv6_subset_of"},
+		{"ipv6_address", "superset_of", "ipv6_superset_of"},
+		{"string", "subset_of", "subset_of"},
+	}
+	for _, tc := range cases {
+		if got := normalizeStateOperation(mapping, "value", tc.op, tc.datatype); got != tc.want {
+			t.Errorf("normalizeStateOperation(%q, %q)=%q, want %q", tc.datatype, tc.op, got, tc.want)
+		}
+	}
+}
+
+func TestLowerLocalLiteralUsesEnclosingDatatype(t *testing.T) {
+	variable := &source.Node{
+		Name:       "local_variable",
+		Attributes: []source.Attribute{{Name: "id", Value: "oval:example:var:1"}, {Name: "datatype", Value: "int"}},
+		Children:   []*source.Node{{Name: "literal_component", Text: "9"}},
+	}
+	got, err := (&variableLowerer{}).localExpression(variable)
+	if err != nil {
+		t.Fatal(err)
+	}
+	literal := got["literal"].(map[string]any)
+	if literal["datatype"] != "integer" || literal["value"] != int64(9) {
+		t.Fatalf("literal=%#v", literal)
+	}
+}
+
+func TestLowerCriteriaPreservesNestedNegation(t *testing.T) {
+	lowerer := &definitionLowerer{
+		tests: map[string]loweredTest{"oval:example:tst:1": {ID: "native-test"}},
+	}
+	criteria := &source.Node{
+		Name:       "criteria",
+		Attributes: []source.Attribute{{Name: "operator", Value: "AND"}, {Name: "negate", Value: "true"}},
+		Children:   []*source.Node{{Name: "criterion", Attributes: []source.Attribute{{Name: "test_ref", Value: "oval:example:tst:1"}}}},
+	}
+	got, err := lowerer.lowerCriteria(criteria)
+	if err != nil {
+		t.Fatal(err)
+	}
+	not, ok := got["not"].(map[string]any)
+	if !ok || not["test"] != "native-test" {
+		t.Fatalf("nested negation=%#v", got)
+	}
+}

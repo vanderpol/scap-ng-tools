@@ -1,0 +1,83 @@
+{
+  "conversion": {
+    "held_records": 1172,
+    "native_documents": 16374,
+    "records": 9293,
+    "run_receipt_sha256": "e496bbd1eebc86f1c86c9ac3230b4c5cf387a96ae25eca1c1c17cf021ceff4ee",
+    "workers": 8
+  },
+  "format": "scap-ng-tools/issue83-typed-datatype-compatibility-audit/2",
+  "issue": "#149/#83",
+  "profile": {
+    "canonical_sha": "2d983fcbd7b2367d567ca8ccc689a378d08905e4",
+    "compatibility_profile_sha256": "4f690cfbae868e3f4cdb36331a0c0254f904a34235369d5361d87c94f7932dc7",
+    "contract": "canonical-schema-pin.json:datatype_compatibility",
+    "schema_family_sha256": "dc650646a24e727e68de242027cca3058683accc531f07bf6ace217609755b24",
+    "schema_version": "0.4.1"
+  },
+  "python_go_ledger": {
+    "dispositions": {
+      "missing_python_record": 4368,
+      "source_rule_identity_hash+status+hold_class+native_id+assessment_id+source_check_ids+source_definition_ids+source_test_ids+source_object_ids+source_state_ids": 406,
+      "source_rule_identity_hash+status+hold_class+native_id+assessment_id+source_check_ids+source_definition_ids+source_test_ids+source_object_ids+source_state_ids+source_variable_ids": 7,
+      "source_rule_identity_hash+status+hold_class+native_id+assessment_id+source_check_ids+source_test_ids+source_object_ids": 21,
+      "source_rule_identity_hash+status+hold_class+native_id+assessment_id+source_check_ids+source_test_ids+source_object_ids+source_state_ids": 115,
+      "source_rule_identity_hash+status+hold_class+native_id+assessment_id+source_check_ids+source_test_ids+source_object_ids+source_state_ids+source_variable_ids": 47,
+      "source_rule_identity_hash+status+hold_class+native_id+assessment_id+source_check_ids+source_test_ids+source_object_ids+source_variable_ids": 5,
+      "source_rule_identity_hash+status+native_id+assessment_id+native_sha256+source_check_ids+source_definition_ids+source_test_ids+source_object_ids": 439,
+      "source_rule_identity_hash+status+native_id+assessment_id+native_sha256+source_check_ids+source_definition_ids+source_test_ids+source_object_ids+source_state_ids": 1576,
+      "source_rule_identity_hash+status+native_id+assessment_id+native_sha256+source_check_ids+source_definition_ids+source_test_ids+source_object_ids+source_state_ids+source_variable_ids": 136,
+      "source_rule_identity_hash+status+native_id+assessment_id+native_sha256+source_check_ids+source_definition_ids+source_test_ids+source_object_ids+source_variable_ids": 15,
+      "source_rule_identity_hash+status+native_id+assessment_id+native_sha256+source_check_ids+source_test_ids+source_object_ids": 244,
+      "source_rule_identity_hash+status+native_id+assessment_id+native_sha256+source_check_ids+source_test_ids+source_object_ids+source_state_ids": 1238,
+      "source_rule_identity_hash+status+native_id+assessment_id+native_sha256+source_check_ids+source_test_ids+source_object_ids+source_state_ids+source_variable_ids": 268,
+      "source_rule_identity_hash+status+native_id+assessment_id+native_sha256+source_check_ids+source_test_ids+source_object_ids+source_variable_ids": 7
+    },
+    "go_run_receipt_sha256": "0263a87f439eb5f31d0314cb83c815d57c70b9ee29cac71547b4f6d1e3d7e428",
+    "ledger_sha256": "2146521cb58e68e4a275fda3fc7429ff332c206510040d38db8139114578ad32",
+    "python_receipts": "/home/u1239716047117002/Documents/scap-ng-vscode/.external/full65-current/automated-subset-7354a24cdbfe18321153ccaef5d772801a10cd71-20261105",
+    "row_count": 8892,
+    "source_root": "/home/u1239716047117002/Documents/scap-ng-vscode/.external/full65-current/draft-source-preserving-7354a24cdbfe18321153ccaef5d772801a10cd71-20261105"
+  },
+  "qualification_holds": [
+    "The Python side is the frozen historical direct-converter receipt set and is comparison evidence only; it is not used by Go conversion.",
+    "The Python receipt set covers the historical automated subset; 4368 source Rules have no Python row and are explicitly marked missing_python_record.",
+    "The ledger contains no unqualified parity/equivalence claim; differences include source hash, status, operands/closure IDs and native IDs.",
+    "No RI execution, reverse-XML semantic equivalence, signing, or content-release qualification is claimed."
+  ],
+  "source": {
+    "packages": 66,
+    "root": "/home/u1239716047117002/Documents/scap-ng-vscode/.external/scap-content-library-q4/Current",
+    "source_comparisons": 10952
+  },
+  "status": "audit_complete; development-integration-reviewable; authoritative-replacement-and-runtime-equivalence-held",
+  "typed_audit": {
+    "classifications": {
+      "consolidated_source_duplicate_not_admitted": 4783,
+      "missing_provenance": 1407,
+      "nested_or_consolidated_source_not_admitted": 930,
+      "other": 69,
+      "semantic_mismatch": 1603,
+      "source_numeric_emitted_numeric": 883,
+      "source_numeric_type_mismatch": 370,
+      "string_comparison_held_or_missing": 7,
+      "string_non_numeric_field": 498,
+      "string_preserved": 391,
+      "string_to_numeric_emitted_profiled": 11
+    },
+    "linked_comparisons": 5239,
+    "numeric_capable_string_comparisons": 1306,
+    "report_sha256": "1a1c8cfe21abb2320be4d9e655020b66e0b5d1dae570501a3f978f9e20a133aa",
+    "source_comparisons": 10952,
+    "unlinked_cause_counts": {
+      "consolidated_source_duplicate_not_admitted": 4783,
+      "converter_defect": 0,
+      "intentional_exclusion": 0,
+      "missing_provenance": 0,
+      "nested_or_consolidated_source_not_admitted": 930,
+      "source_invalid": 0,
+      "unsupported_source_construct": 0
+    },
+    "unlinked_source_comparison_count": 5713
+  }
+}

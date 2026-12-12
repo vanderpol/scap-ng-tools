@@ -1,0 +1,51 @@
+{
+  "benchmark": {
+    "applicability_catalog": "linux",
+    "assessment_specifications": [],
+    "default_selection": true,
+    "description": [
+      {
+        "language": "en",
+        "text": "Minimal reproduction"
+      }
+    ],
+    "front_matter": [],
+    "groups": [],
+    "id": "independent-constant-benchmark",
+    "language": "en",
+    "metadata": {},
+    "ng_schema_version": "0.4.1",
+    "notices": [],
+    "parameters": [],
+    "platform": {
+      "id": "linux",
+      "title": "Linux"
+    },
+    "profiles": [
+      {
+        "description": null,
+        "disabled_rules": [],
+        "id": "all",
+        "title": "All"
+      }
+    ],
+    "rear_matter": [],
+    "references": [],
+    "rules": [
+      "independent-constant-rule"
+    ],
+    "scoring": [],
+    "status": [],
+    "text_blocks": [],
+    "title": [
+      {
+        "language": "en",
+        "text": "Independent constant Variable reproduction"
+      }
+    ],
+    "use_case": "miscellaneous",
+    "version": {
+      "value": "0.1"
+    }
+  }
+}

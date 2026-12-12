@@ -1,0 +1,36 @@
+{
+  "format": "scap-ng-tools/schema-first-go-normalizer-receipt/1",
+  "normalizer_commit": "18ff8fe58f6cb28a4b8835929b2b7a8e71ec5e79",
+  "input": "/tmp/scapng-go-oracle-current2",
+  "normalized_output": "/tmp/scapng-go-oracle-normalized",
+  "profile": {
+    "schema_version": "0.4.1",
+    "canonical_commit": "2d983fcbd7b2367d567ca8ccc689a378d08905e4",
+    "oval_commit": "2f140ee5c5dd1ed9606fcd5afc301f6baeb48706"
+  },
+  "workers": 4,
+  "documents": 758,
+  "first_pass": {
+    "status": "written",
+    "validated": 758,
+    "changed": 0,
+    "input_bytes": 4337741,
+    "output_bytes": 4337741
+  },
+  "second_pass_check": {
+    "status": "checked",
+    "validated": 758,
+    "changed": 0,
+    "input_bytes": 4337741,
+    "output_bytes": 4337741
+  },
+  "semantic_equivalence": "not_proved",
+  "runtime_execution": "not_run",
+  "qualification": "schema validation and deterministic JSON idempotence only; no semantic repair or RI proof",
+  "negative_mutation": {
+    "mutation": "set native Rule /rule/id to empty string",
+    "status": "rejected",
+    "diagnostic": "/rule/id minLength: got 0, want 1",
+    "rewritten": "false"
+  }
+}

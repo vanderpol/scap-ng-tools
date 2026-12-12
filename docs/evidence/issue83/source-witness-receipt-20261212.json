@@ -1,0 +1,19 @@
+{
+  "format": "scap-ng-tools/issue83-source-witness-receipt-summary/1",
+  "full_receipt_sha256": "7879553ab0d36bbbe9ba9fae7f656fdf58bfd23a897a5be839408ad51a1c28ea",
+  "negative_mutations_rejected": 803,
+  "oval_schema_commit": "2f140ee5c5dd1ed9606fcd5afc301f6baeb48706",
+  "positive_source_witnesses": 803,
+  "qualification": {
+    "converter": "not_run",
+    "expected_outcomes": "not_inferred",
+    "runtime_equivalence": "not_proved",
+    "source_schema": "passed for all bounded witnesses"
+  },
+  "schema_manifest_files": 54,
+  "schema_manifest_sha256": "740713202daef9c24ded3b6d8a19d90eb6101067d9098f2b7cf371b2a38007de",
+  "source_commit": "e3538595c5083b9c34d937a81d319234df9bbfaa",
+  "source_documents": 145,
+  "tests_considered": 803,
+  "unresolved_closures": 0
+}

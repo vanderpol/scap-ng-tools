@@ -1,0 +1,61 @@
+{
+  "format": "scap-ng-tools/issue83/windows-registry-dword-typed-lowering/1",
+  "converter_commit": "6a242e751a7b63cb66fb4d28054baf350a8e544c",
+  "source_archive": "U_Google_Chrome_V2R11_STIG_SCAP_1-4_Benchmark-enhancedV17-signed.zip",
+  "source_archive_sha256": "2791fb4a3bc11f9d812f6087330710e96b6ec18114ea74673a22efb4e56dc124",
+  "canonical_scap_ng_commit": "2d983fcbd7b2367d567ca8ccc689a378d08905e4",
+  "canonical_schema_family_sha256": "dc650646a24e727e68de242027cca3058683accc531f07bf6ace217609755b24",
+  "oval_schema_commit": "2f140ee5c5dd1ed9606fcd5afc301f6baeb48706",
+  "behavior": {
+    "source_rule": "Registry type guard plus source string equality is narrowed only when a single source constant proves dword/dword_big_endian and the lexical is canonical uint32 decimal.",
+    "preserved_source_metadata": "Original source XML, lexical value, source datatype, and variable closure remain in the compatibility sidecar/provenance.",
+    "unsafe_cases": "Noncanonical, out-of-range, unresolved, mixed, unguarded, and non-equality cases remain held or retain their source-faithful type; no host observations or universal casts are used."
+  },
+  "fixture_tests": {
+    "canonical_zero": "passed",
+    "uint32_maximum": "passed",
+    "leading_zero_rejected": "passed",
+    "uint32_out_of_range_rejected": "passed",
+    "reg_sz_string_control_preserved": "passed"
+  },
+  "chrome_probe": {
+    "source_rules": 46,
+    "native_documents": 94,
+    "held_rules": 0,
+    "static_dword_guard_rows": 32,
+    "static_dword_rows_with_integer_values": 32,
+    "static_dword_rows_with_non_integer_values": 0,
+    "json_yaml_schema_validation": "passed during conversion"
+  },
+  "full_corpus_probe": {
+    "input_root": "/home/u1239716047117002/Documents/scap-ng-vscode/.external/scap-content-library-q4/Current",
+    "workers": 8,
+    "packages": 66,
+    "source_rules": 9293,
+    "native_documents": 17864,
+    "held_rules": 427,
+    "hold_class_counts": {
+      "deprecated-source-construct": 169,
+      "owner-excluded": 113,
+      "source-invalid": 85,
+      "source-binding-gap": 9,
+      "schema-mapping-gap": 2,
+      "unsupported-source-construct": 49
+    },
+    "run_json_sha256": "24e65dee6cc5d2efb6a1afa90639c58adf85ce1ea80d768e9f9e31e7db296c44",
+    "qualification": "schema/provenance conversion evidence only; RI execution and semantic equivalence are not proved"
+  },
+  "reverse_xccdf_probe": {
+    "validator": "/usr/bin/oscap",
+    "packages": 66,
+    "xml_well_formed": 66,
+    "xccdf_schema_valid": 66,
+    "source_rules": 9293,
+    "emitted_rules": 8866,
+    "unsupported_packages": 29,
+    "expected_noninvertible_packages": 37,
+    "equivalent_packages": 0,
+    "reverse_report_sha256": "cb948cc2c32569de4085f90aba9b4274b597ccebd30a685baa43afc1b1d2861e",
+    "qualification": "independent diagnostic projection; OVAL semantic reconstruction and source equivalence remain unproved"
+  }
+}
