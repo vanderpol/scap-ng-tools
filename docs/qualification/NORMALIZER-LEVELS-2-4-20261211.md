@@ -62,7 +62,7 @@ builds, and duplicate Benchmark-ID filename safety.
 | Assessment title/procedure/reference similarity | Advisory only; never merged |
 | Assessment `and`/`or`/`one`/`xor` simplification | Disabled pending cardinality/collection/RI proof |
 | Duplicate requirement operands | Disabled; multiplicity and diagnostics may change |
-| Near-duplicate Rule analysis | Advisory only; residual Python/Go candidate ledger retained |
+| Near-duplicate Rule analysis | Advisory only; Go uses canonical 0.4.1 `namespace`/`text` identifiers and explicitly rejects the historical Python absent-field artifact |
 | Runtime/RI equivalence | Unqualified; requires clean pinned RI execution |
 | Python policy grouping and 0.5.0 transformations | Excluded; not a 0.4.1 semantic authority |
 

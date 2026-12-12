@@ -42,9 +42,9 @@
       "go": 0
     },
     "automatic_merge_effect": "none; advisory candidates are never merged",
-    "hold": "The eleven-candidate residual is retained for differential review; it is not a semantic merge or converter defect disposition.",
     "candidate_report_sha256": "3eb989db17a4ebe7b2bc9ac9b4204768ab9d87d3780dc497f02a08fd1328673a",
-    "disposition": "Historical Python emits false shared_identifier evidence when canonical identifier records lack scheme/value. Go rejects absent pairs and recognizes canonical namespace/text instead; this intentional correction is not an executable merge or policy rewrite."
+    "disposition": "Historical Python emits false shared_identifier evidence when canonical identifier records lack scheme/value. Go rejects absent pairs and recognizes canonical namespace/text instead; this intentional correction is not an executable merge or policy rewrite.",
+    "hold": "Historical advisory parity is intentionally not numerical: the Python analyzer treats absent scheme/value fields as identifiers, while Go follows canonical namespace/text fields and rejects absent pairs."
   },
   "compiler": {
     "bundles": 66,
