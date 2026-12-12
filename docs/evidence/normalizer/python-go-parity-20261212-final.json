@@ -1,0 +1,75 @@
+{
+  "format": "scap-ng-tools/python-go-normalizer-parity/2",
+  "qualification": "development differential evidence; not semantic replacement, RI runtime, release, or authoritative content qualification",
+  "specification": "SCAP-NG 0.4.1",
+  "canonical_commit": "2d983fcbd7b2367d567ca8ccc689a378d08905e4",
+  "go_commit": "35fb666",
+  "python_repository_commit": "fc62031c7d8bea470e6bdbc6629bc1c96deb597a",
+  "python_sources": {
+    "normalizer": "tools/scap_ng_repo_normalizer.py",
+    "normalizer_sha256": "259bdf955b7be7546061dc9c7956957a43789057af4fd4563f7d3a97e07aa3d5",
+    "compiler": "tools/scap_ng_content_compiler.py",
+    "compiler_sha256": "f70b0cab0d716e8e5a8f2beefd822126643b910d196db1346620362bd0eed73a",
+    "historical_tests": 24,
+    "historical_tests_passed": 24
+  },
+  "go_parity_tests": {
+    "normalizer_ported_cases": 7,
+    "compiler_graph_safety_cases": 3,
+    "go_full_suite": "passed",
+    "go_race_focused_suite": "passed"
+  },
+  "matched_corpus": {
+    "packages": 66,
+    "rules": 8581,
+    "logical_assessment_instances": 15728,
+    "native_documents": 48882,
+    "source_manifest_sha256": "92cde83b9b36fb381cf00283bd276d9f9f9b875d559e96f8dc3f78fd7f0387f5"
+  },
+  "exact_normalization": {
+    "python": {
+      "exact_duplicate_groups": 1122,
+      "duplicate_instances_avoided": 2944,
+      "after": 12784,
+      "reduction_percent": 18.72
+    },
+    "go": {
+      "exact_duplicate_groups": 1122,
+      "duplicate_instances_avoided": 2944,
+      "after": 12784,
+      "reduction_percent": 18.72,
+      "shared_assessments_emitted": 1122,
+      "references_rewritten": 8144,
+      "schema_validated_documents": 48882,
+      "authoring_reference_closure": true
+    },
+    "result": "exact population and reduction counts agree"
+  },
+  "feature_matrix": {
+    "executable_assessment_fingerprinting": "implemented_and_tested",
+    "exact_cross_benchmark_reuse": "implemented_and_tested",
+    "shared_storage_and_stable_identity": "implemented_and_tested",
+    "rule_and_applicability_rewriting": "implemented_and_tested",
+    "consumer_and_source_provenance": "implemented_durable_manifest",
+    "human_readable_shared_names": "implemented_digest_bound",
+    "os_subject_organization": "implemented_opt_in",
+    "near_duplicate_assessment_review": "implemented_advisory_only",
+    "parameterizable_candidates": "implemented_advisory_only",
+    "near_duplicate_rule_analysis": "implemented_advisory_only",
+    "persistent_fingerprint_cache": "implemented_and_tested",
+    "dry_run_and_transactional_publication": "implemented",
+    "machine_readable_change_manifest": "implemented",
+    "self_contained_compilation": "implemented_separate_command",
+    "signing": "separate_tool_not_normalizer"
+  },
+  "intentional_differences": [
+    "Go emits schema-valid ng-shared-* IDs; historical ng.shared.* identities violate the frozen 0.4.1 identifier pattern.",
+    "Go recognizes canonical namespace/text identifiers and rejects absent identifier pairs; historical Python advisory analysis accepted scheme/value absence as evidence.",
+    "Python signing/test-certificate behavior remains outside normalization parity."
+  ],
+  "nonclaims": [
+    "RI runtime equivalence has not been established.",
+    "This does not qualify authoritative content replacement.",
+    "No 0.5.0 semantics or direct/observation fallback is included."
+  ]
+}
