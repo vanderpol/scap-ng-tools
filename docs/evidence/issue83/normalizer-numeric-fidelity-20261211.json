@@ -1,0 +1,31 @@
+{
+  "changed_documents": 0,
+  "format": "scap-ng-tools/normalizer-qualification/1",
+  "input_bytes": 9336095,
+  "input_documents": 2304,
+  "input_files": 2304,
+  "input_root": "/tmp/bench-go-oracle-20261211c",
+  "normalizer_commit": "8b4c4e71c991b6ade980b56fafb2bae3bcc1e7e7",
+  "normalizer_report_sha256": "9f04f9aa8275808c30261f2592a21eb82374cc7df2e07732e42d53462f84bea6",
+  "numeric_fidelity_tests": {
+    "json_duplicate_keys": "rejected",
+    "json_integer_lexemes": [
+      "2147483647",
+      "4294967295",
+      "9007199254740991",
+      "9007199254740992",
+      "9007199254740993",
+      "9223372036854775807",
+      "18446744073709551615",
+      "-9223372036854775808"
+    ],
+    "trailing_json_values": "rejected",
+    "yaml_non_string_mapping_keys": "rejected"
+  },
+  "output_bytes": 9336095,
+  "qualification": "Level 1 serialization and schema validation evidence only; Levels 2-4 semantic transformations are intentionally not enabled.",
+  "schema_commit": "2d983fcbd7b2367d567ca8ccc689a378d08905e4",
+  "schema_pin_sha256": "d48ef1ad37f43d7f7c4d165f891ebdee7e9884f53e05bebb12a63bd36bd8ad26",
+  "source_converter_commit": "5cc69268d97db8110a87608233544e024fd00dd6",
+  "validated_documents": 2304
+}
