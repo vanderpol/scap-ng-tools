@@ -14,8 +14,8 @@
     "schema-mapping-gap": "OVAL user_test has no pinned 0.4.1 capability mapping; source retained and no fake native Test emitted",
     "source-binding-gap": "OVAL external Variable lacks XCCDF check-export/Input binding; fail closed rather than inventing binding"
   },
-  "conversion_run": "/tmp/scapng-full-20261214e (not durable path; hashes below bind evidence)",
-  "conversion_run_sha256": "dcb0ab6c2ff7ce9b9ac33ae4316a3adceacddcc9866b98c1b6f4145d0e5a7902",
+  "conversion_run": "/tmp/scapng-full-20261211-final (path is ephemeral; run hash binds evidence)",
+  "conversion_run_sha256": "59725be0d68fcabf906f8bdf358645de2d7754da917c1dfa48ff719bfc3f4ab1",
   "format": "scap-ng-tools/issue83/one-oval-two-ocil-disposition/1",
   "qualification": "conversion disposition evidence only; no source equivalence or RI runtime qualification claimed",
   "records": [
