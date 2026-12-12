@@ -1,0 +1,55 @@
+{
+  "assessment_document": {
+    "assessment": {
+      "assessment_title": "Independently authored constant Variable reproduction",
+      "class": "compliance",
+      "evaluate": {
+        "test": "independent-constant-test"
+      },
+      "id": "independent-constant-assessment",
+      "mode": "automated",
+      "specification": {
+        "id": "scap-ng.pre-alpha.assessment",
+        "version": "0.4.1"
+      },
+      "tests": {
+        "independent-constant-test": {
+          "capability": "variable.value",
+          "reported_elements": "all",
+          "require": {
+            "field_requirement": {
+              "values_found": "one_or_more",
+              "values_matching": "every"
+            },
+            "fields": {
+              "value": {
+                "equals": 9
+              }
+            },
+            "item_requirement": {
+              "items_found": "one_or_more",
+              "items_satisfying": "every"
+            }
+          },
+          "test_title": "Independent constant integer must evaluate true",
+          "variable": "independent-constant-variable"
+        }
+      },
+      "variables": {
+        "independent-constant-variable": {
+          "expression": {
+            "literal": {
+              "datatype": "integer",
+              "value": 9
+            }
+          },
+          "kind": "constant",
+          "title": "Independent constant integer 9"
+        }
+      },
+      "version": 1
+    }
+  },
+  "bindings": {},
+  "schema_family_sha256": "56d6e0ace6032a505bdcf61f9140436a1f480d696f7441237c2864ada4ade7d6"
+}

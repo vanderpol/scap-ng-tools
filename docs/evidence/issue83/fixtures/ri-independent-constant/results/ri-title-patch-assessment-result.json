@@ -1,0 +1,92 @@
+{
+  "assessment_result": {
+    "assessment": {
+      "digest": "73c14c2cf8d1c938a9c187a94840dff1d1c990f584bb361773d192224d9c052a",
+      "id": "independent-constant-assessment",
+      "version": 1
+    },
+    "class": "compliance",
+    "dependent_assessments": [],
+    "diagnostics": [],
+    "evidence_complete": true,
+    "evidence_retention": {
+      "maximum_items": 256,
+      "scope": "per_test",
+      "source": "scanner_configuration"
+    },
+    "execution_id": "assessment-4ddc4ca02974d210fb56404e9d78ea5a",
+    "expression_execution": {
+      "assessment": "independent-constant-assessment",
+      "diagnostics": [],
+      "executed_tests": [
+        "independent-constant-test"
+      ],
+      "invocation_ref": "assessment-4ddc4ca02974d210fb56404e9d78ea5a",
+      "outcome": "true",
+      "trace": [
+        {
+          "assessment": "independent-constant-assessment",
+          "kind": "test",
+          "outcome": "true",
+          "owner_invocation_ref": "assessment-4ddc4ca02974d210fb56404e9d78ea5a",
+          "path": "/tests/independent-constant-test",
+          "reused": false,
+          "test": "independent-constant-test"
+        }
+      ]
+    },
+    "field_uses": [],
+    "logical_complete": true,
+    "mode": "automated",
+    "objects": [
+      {
+        "capability": "variable.value",
+        "diagnostics": [],
+        "id": "assessment-4ddc4ca02974d210fb56404e9d78ea5a/object/independent-constant-test",
+        "item_refs": [],
+        "logical_complete": true,
+        "object_title": null,
+        "population_complete": true,
+        "source_execution_ref": "assessment-4ddc4ca02974d210fb56404e9d78ea5a",
+        "status": "complete",
+        "stop_reason": null
+      }
+    ],
+    "outcome": "true",
+    "population_complete": true,
+    "purpose": "assessment",
+    "result_schema_version": "0.4.1",
+    "summary": "Assessment passed: Observed field \"value\" value 9 satisfied the required equals comparison with expected value 9.",
+    "target_ref": "local-linux",
+    "tests": [
+      {
+        "evidence_refs": [],
+        "existence_outcome": "true",
+        "id": "independent-constant-test",
+        "invocation_ref": "assessment-4ddc4ca02974d210fb56404e9d78ea5a",
+        "item_refs": [],
+        "item_summary": {
+          "actual_mismatches": "unknown",
+          "evaluated_items": 1,
+          "observed_mismatches": 0,
+          "returned_items": 0,
+          "truncated_evidence": true
+        },
+        "items_found": "one_or_more",
+        "items_observed": 1,
+        "items_satisfying": "every",
+        "object_refs": [
+          "/tests/independent-constant-test/object"
+        ],
+        "outcome": "true",
+        "per_item_results": [],
+        "reason": "Observed field \"value\" value 9 satisfied the required equals comparison with expected value 9.",
+        "require_refs": [
+          "/tests/independent-constant-test/require"
+        ],
+        "test_title": "Independent constant integer must evaluate true"
+      }
+    ],
+    "variables": []
+  }
+}

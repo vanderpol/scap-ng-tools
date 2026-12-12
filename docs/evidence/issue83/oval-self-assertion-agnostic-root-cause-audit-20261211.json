@@ -41,12 +41,16 @@
     "runtime run used unsigned development override and temporary RI patch; no production/runtime qualification claim"
   ],
   "independent_native_reproduction": {
-    "assessment": "/tmp/ri-independent-constant-repro/assessments/source.json",
+    "assessment": "docs/evidence/issue83/fixtures/ri-independent-constant/assessment.json",
     "assessment_sha256": "73c14c2cf8d1c938a9c187a94840dff1d1c990f584bb361773d192224d9c052a",
     "baseline_diagnostic": "variable_dependency_collection_incomplete",
     "baseline_outcome": "unknown",
+    "baseline_result": "docs/evidence/issue83/fixtures/ri-independent-constant/results/ri-base-assessment-result.json",
     "baseline_result_sha256": "7fd68d34ca88c54f79f49bd92cdb153a353b7010cb1e40326e90f0c0c06f74c0",
+    "package_manifest": "docs/evidence/issue83/fixtures/ri-independent-constant/manifest.json",
+    "package_manifest_sha256": "a0ab82dd5d55bd836141f4756f2aca1263043e3b8f95de2344cde85bdeff5594",
     "patched_outcome": "true",
+    "patched_result": "docs/evidence/issue83/fixtures/ri-independent-constant/results/ri-title-patch-assessment-result.json",
     "patched_result_sha256": "d86993844076801a12a510cdad390d3ecf8edb0f811faedb32ac04d7b02fdb6b",
     "purpose": "proves the title-member failure is RI-side and not converter provenance"
   },
