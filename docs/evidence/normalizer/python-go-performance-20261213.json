@@ -3,7 +3,7 @@
   "qualification": "development differential benchmark; not replacement or runtime qualification",
   "specification": "SCAP-NG 0.4.1",
   "canonical_commit": "2d983fcbd7b2367d567ca8ccc689a378d08905e4",
-  "implementation_commit": "working tree after 510e771; pending numeric-fidelity and Python-parity correction commit",
+  "implementation_commit": "8e2e539",
   "options": {
     "python_advisory": "all",
     "go_advisory": "all",

@@ -1,5 +1,6 @@
 {
   "bundles_root": "/tmp/scapng-compiled-go-v14",
+  "compiler_report": "/tmp/scapng-compile-go-v14.json",
   "counts": {
     "assessment_semantics_preserved": 15548,
     "compiled_rule_preserved": 8581,
@@ -13,6 +14,8 @@
     "source Rules without native_id are accounted as held, not treated as preserved",
     "RI execution comparison remains required"
   ],
+  "implementation_commit": "8e2e539",
+  "normalization_report": "/tmp/scapng-authoring-write-go-v14.json",
   "normalized_root": "/tmp/scapng-authoring-normalized-go-v14",
   "qualification": "independent source-identity structural and Assessment-fingerprint evidence; RI runtime equivalence not proved",
   "source_records": 9293,
