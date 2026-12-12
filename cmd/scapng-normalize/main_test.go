@@ -167,3 +167,23 @@ func TestMarshalYAMLPreservesIntegerLexemes(t *testing.T) {
 		}
 	}
 }
+
+func TestSharedAssessmentPathIsRecognizedOnlyForAuthoringDiscovery(t *testing.T) {
+	if got, err := kindForPath("shared/assessments/file-check-a1b2c3d4.assessment.yaml"); err != nil || got != "assessment" {
+		t.Fatalf("shared Assessment kind=%q err=%v", got, err)
+	}
+	root := t.TempDir()
+	shared := filepath.Join(root, "shared", "assessments", "file-check-a1b2c3d4.assessment.yaml")
+	if err := os.MkdirAll(filepath.Dir(shared), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(shared, []byte("assessment:\n  id: ng-shared-file-check-a1b2c3d4\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, jobs, err := discover(root, false); err != nil || len(jobs) != 0 {
+		t.Fatalf("package discovery included shared authoring document: jobs=%v err=%v", jobs, err)
+	}
+	if _, jobs, err := discover(root, true); err != nil || len(jobs) != 1 || jobs[0].kind != "assessment" {
+		t.Fatalf("authoring discovery missed shared Assessment: jobs=%v err=%v", jobs, err)
+	}
+}

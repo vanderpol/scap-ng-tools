@@ -177,3 +177,162 @@ func TestPythonParityCacheInvalidatesChangedSource(t *testing.T) {
 		t.Fatalf("changed source reused stale cache: %+v err=%v", second, err)
 	}
 }
+
+func copyParityTree(t *testing.T, source, destination string) {
+	t.Helper()
+	err := filepath.Walk(source, func(path string, info os.FileInfo, err error) error {
+		if err != nil {
+			return err
+		}
+		rel, err := filepath.Rel(source, path)
+		if err != nil {
+			return err
+		}
+		target := filepath.Join(destination, rel)
+		if info.IsDir() {
+			return os.MkdirAll(target, 0o755)
+		}
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
+			return err
+		}
+		return os.WriteFile(target, data, 0o644)
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+func treeParityBytes(t *testing.T, root string) map[string][]byte {
+	t.Helper()
+	out := map[string][]byte{}
+	err := filepath.Walk(root, func(path string, info os.FileInfo, err error) error {
+		if err != nil {
+			return err
+		}
+		if info.IsDir() {
+			return nil
+		}
+		rel, err := filepath.Rel(root, path)
+		if err != nil {
+			return err
+		}
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		out[filepath.ToSlash(rel)] = data
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return out
+}
+
+func TestPythonParityAuthoringRewriteIsIdempotentAfterSharedPublication(t *testing.T) {
+	source := t.TempDir()
+	jobs := []job{
+		writeNativeFixture(t, source, "package-a/native/assessment-a.json", parityAssessmentJSON("assessment-a", "file", "/etc/example", "automated")),
+		writeNativeFixture(t, source, "package-b/native/assessment-b.json", parityAssessmentJSON("assessment-b", "file", "/etc/example", "automated")),
+		writeNativeFixture(t, source, "package-a/native/rule-r1.json", parityRuleJSON("R1", "assessment-a", "Ensure /etc/example is configured")),
+		writeNativeFixture(t, source, "package-b/native/rule-r2.json", parityRuleJSON("R2", "assessment-b", "Ensure /etc/example is configured")),
+		writeNativeFixture(t, source, "package-a/native/benchmark-package-a.json", parityBenchmarkJSON("package-a")),
+		writeNativeFixture(t, source, "package-b/native/benchmark-package-b.json", parityBenchmarkJSON("package-b")),
+	}
+	first := t.TempDir()
+	copyParityTree(t, source, first)
+	firstResult, err := applyAuthoringNormalizations(jobs, acceptingValidator{}, first, authoringOptions{sharedLayout: "flat", advisory: "none"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if firstResult.sharedAssessments != 1 || !firstResult.authoringClosureValidated {
+		t.Fatalf("first normalization did not publish a closed shared repository: %+v", firstResult)
+	}
+	sharedJobsRoot, secondJobs, err := discover(first, true)
+	if err != nil || sharedJobsRoot != first {
+		t.Fatalf("rediscovery failed: root=%q err=%v", sharedJobsRoot, err)
+	}
+	foundShared := false
+	for _, item := range secondJobs {
+		if strings.HasPrefix(item.rel, "shared/assessments/") {
+			foundShared = true
+			if item.kind != "assessment" {
+				t.Fatalf("shared document kind=%q for %s", item.kind, item.rel)
+			}
+		}
+	}
+	if !foundShared {
+		t.Fatal("published shared Assessment was not rediscovered for authoring normalization")
+	}
+	second := t.TempDir()
+	copyParityTree(t, first, second)
+	secondResult, err := applyAuthoringNormalizations(secondJobs, acceptingValidator{}, second, authoringOptions{sharedLayout: "flat", advisory: "none"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if secondResult.sharedAssessments != 0 || secondResult.referencesRewritten != 0 || len(secondResult.removed) != 0 || !secondResult.authoringClosureValidated {
+		t.Fatalf("second normalization was not idempotent: %+v", secondResult)
+	}
+	if got, want := treeParityBytes(t, second), treeParityBytes(t, first); len(got) != len(want) {
+		t.Fatalf("idempotent trees differ in file count: got=%d want=%d", len(got), len(want))
+	} else {
+		for path, wantBytes := range want {
+			if string(got[path]) != string(wantBytes) {
+				t.Fatalf("idempotent tree changed %s\nfirst=%s\nsecond=%s", path, wantBytes, got[path])
+			}
+		}
+	}
+}
+
+func TestPythonParityDryRunDoesNotMutateAuthoringRepository(t *testing.T) {
+	root := t.TempDir()
+	jobs := []job{
+		writeNativeFixture(t, root, "package-a/native/assessment-a.json", parityAssessmentJSON("assessment-a", "file", "/etc/example", "automated")),
+		writeNativeFixture(t, root, "package-b/native/assessment-b.json", parityAssessmentJSON("assessment-b", "file", "/etc/example", "automated")),
+		writeNativeFixture(t, root, "package-a/native/rule-r1.json", parityRuleJSON("R1", "assessment-a", "Ensure /etc/example is configured")),
+		writeNativeFixture(t, root, "package-b/native/rule-r2.json", parityRuleJSON("R2", "assessment-b", "Ensure /etc/example is configured")),
+		writeNativeFixture(t, root, "package-a/native/benchmark-package-a.json", parityBenchmarkJSON("package-a")),
+		writeNativeFixture(t, root, "package-b/native/benchmark-package-b.json", parityBenchmarkJSON("package-b")),
+	}
+	before := treeParityBytes(t, root)
+	result, err := applyAuthoringNormalizations(jobs, acceptingValidator{}, "", authoringOptions{sharedLayout: "flat", advisory: "none"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result.sharedAssessments != 1 || len(result.sharedBytes) != 1 || len(result.bytes) != 2 {
+		t.Fatalf("dry-run did not produce an exact rewrite plan: %+v", result)
+	}
+	after := treeParityBytes(t, root)
+	if len(before) != len(after) {
+		t.Fatalf("dry-run changed file count: before=%d after=%d", len(before), len(after))
+	}
+	for path, want := range before {
+		if string(after[path]) != string(want) {
+			t.Fatalf("dry-run mutated %s", path)
+		}
+	}
+}
+
+func TestPythonParityFailedAuthoringValidationDoesNotMutateStaging(t *testing.T) {
+	root := t.TempDir()
+	jobs := []job{
+		writeNativeFixture(t, root, "package-a/native/assessment-a.json", parityAssessmentJSON("assessment-a", "file", "/etc/a", "automated")),
+		writeNativeFixture(t, root, "package-a/native/assessment-a-duplicate.json", parityAssessmentJSON("assessment-a", "file", "/etc/b", "automated")),
+	}
+	staging := t.TempDir()
+	sentinel := filepath.Join(staging, "sentinel.txt")
+	if err := os.WriteFile(sentinel, []byte("preserve me"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := applyAuthoringNormalizations(jobs, acceptingValidator{}, staging, authoringOptions{sharedLayout: "flat", advisory: "none"}); err == nil || !strings.Contains(err.Error(), "conflicting semantic bodies") {
+		t.Fatalf("conflicting source was accepted: %v", err)
+	}
+	data, err := os.ReadFile(sentinel)
+	if err != nil || string(data) != "preserve me" {
+		t.Fatalf("failed normalization mutated staging sentinel: %q err=%v", data, err)
+	}
+}

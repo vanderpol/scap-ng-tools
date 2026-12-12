@@ -1,0 +1,32 @@
+{
+  "format": "scap-ng-tools/normalizer-idempotence/1",
+  "qualification": "development structural/idempotence evidence; not RI runtime qualification",
+  "go_commit": "working tree after 5eabc26; compiler/normalizer fixes pending commit",
+  "input": {
+    "description": "previously published shared authoring repository",
+    "packages": 66,
+    "native_and_shared_documents": 30139,
+    "source_manifest_sha256": "7c0328e49455df0307bf6da3873300ec3a128170ab2f3b1c52943cb056f9ca5c"
+  },
+  "first_write": {
+    "status": "written",
+    "documents": 30139,
+    "validated": 30139,
+    "changed": 32,
+    "shared_assessments": 0,
+    "references_rewritten": 0,
+    "authoring_closure": true,
+    "report_sha256": "5a8af14d34be507280fae70b7488206aa03330d44a641f5eab9de5b12c4ef03e"
+  },
+  "second_check": {
+    "status": "checked",
+    "documents": 30139,
+    "validated": 30139,
+    "changed": 0,
+    "shared_assessments": 0,
+    "references_rewritten": 0,
+    "authoring_closure": true,
+    "report_sha256": "9db29ad0ab7cf936d50de405e1a67d4e448efa4982d31ed8c5d243c11f226316"
+  },
+  "conclusion": "published shared Assessments are rediscovered, the authoring graph remains closed, the manifest remains byte-stable on a no-op, and the second normalization emits no changes"
+}

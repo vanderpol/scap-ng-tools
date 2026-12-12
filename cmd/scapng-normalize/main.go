@@ -151,7 +151,7 @@ func main() {
 	if err != nil {
 		fatal(fmt.Errorf("schema validator error: %w", err))
 	}
-	root, jobs, err := discover(*input)
+	root, jobs, err := discover(*input, *authoringRepository)
 	if err != nil {
 		fatal(err)
 	}
@@ -233,7 +233,7 @@ func main() {
 	fmt.Println(string(data))
 }
 
-func discover(input string) (string, []job, error) {
+func discover(input string, includeShared bool) (string, []job, error) {
 	st, err := os.Stat(input)
 	if err != nil {
 		return "", nil, err
@@ -254,7 +254,7 @@ func discover(input string) (string, []job, error) {
 			return nil
 		}
 		ext := strings.ToLower(filepath.Ext(path))
-		if (ext != ".json" && ext != ".yaml" && ext != ".yml") || !hasNativeSegment(path) {
+		if (ext != ".json" && ext != ".yaml" && ext != ".yml") || (!hasNativeSegment(path) && !(includeShared && hasSharedAssessmentSegment(path))) {
 			return nil
 		}
 		paths = append(paths, path)
@@ -288,7 +288,20 @@ func hasNativeSegment(path string) bool {
 	return false
 }
 
+func hasSharedAssessmentSegment(path string) bool {
+	parts := strings.Split(filepath.ToSlash(path), "/")
+	for i := 0; i+1 < len(parts); i++ {
+		if parts[i] == "shared" && parts[i+1] == "assessments" {
+			return true
+		}
+	}
+	return false
+}
+
 func kindForPath(path string) (string, error) {
+	if hasSharedAssessmentSegment(path) {
+		return "assessment", nil
+	}
 	name := strings.ToLower(strings.TrimSuffix(filepath.Base(path), filepath.Ext(path)))
 	switch {
 	case strings.HasPrefix(name, "assessment-"):

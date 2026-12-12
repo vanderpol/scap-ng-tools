@@ -14,8 +14,8 @@
     "historical_tests_passed": 24
   },
   "go_parity_tests": {
-    "normalizer_ported_cases": 7,
-    "compiler_graph_safety_cases": 3,
+    "normalizer_ported_cases": 10,
+    "compiler_graph_safety_cases": 7,
     "go_full_suite": "passed",
     "go_race_focused_suite": "passed"
   },
@@ -60,7 +60,9 @@
     "dry_run_and_transactional_publication": "implemented",
     "machine_readable_change_manifest": "implemented",
     "self_contained_compilation": "implemented_separate_command",
-    "signing": "separate_tool_not_normalizer"
+    "signing": "separate_tool_not_normalizer",
+    "compilation_of_authoring_paths_to_logical_ids": "implemented_and_tested",
+    "catalog_and_rule_reference_closure": "implemented_and_tested"
   },
   "intentional_differences": [
     "Go emits schema-valid ng-shared-* IDs; historical ng.shared.* identities violate the frozen 0.4.1 identifier pattern.",

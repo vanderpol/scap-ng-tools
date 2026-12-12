@@ -384,8 +384,19 @@ func applyAuthoringNormalizations(jobs []job, validator interface {
 		return out, fmt.Errorf("authoring Assessment reference closure failed after shared normalization")
 	}
 	if staging != "" {
-		if err := writeAuthoringManifest(staging, out); err != nil {
-			return out, err
+		// Keep a previously published manifest byte-stable on a no-op run.
+		// The manifest is durable provenance, not an editor-generated status
+		// file; rewriting it with empty statistics would make normalization
+		// non-idempotent even when every executable document is unchanged.
+		manifestPath := filepath.Join(staging, "authoring-normalization-manifest.json")
+		_, statErr := os.Stat(manifestPath)
+		changed := out.sharedAssessments > 0 || out.referencesRewritten > 0 || len(out.removed) > 0 || len(out.rewritten) > 0
+		if os.IsNotExist(statErr) || changed {
+			if err := writeAuthoringManifest(staging, out); err != nil {
+				return out, err
+			}
+		} else if statErr != nil {
+			return out, fmt.Errorf("stat authoring manifest: %w", statErr)
 		}
 	}
 	return out, nil

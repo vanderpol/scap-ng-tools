@@ -65,6 +65,10 @@ type object struct {
 	Path string
 }
 
+type kindValidator interface {
+	ValidateKind(string, map[string]any) error
+}
+
 func Compile(opts Options) (Summary, error) {
 	if opts.Root == "" || opts.Output == "" {
 		return Summary{}, fmt.Errorf("authoring root and output are required")
@@ -295,7 +299,7 @@ func rootKind(doc map[string]any) (string, string, error) {
 
 // buildBundle is kept below Compile to make the admission and package graph
 // visible in one reviewable function.
-func buildBundle(root, packageDir string, validator *nativevalidate.NativeValidator, prof profile.Loaded) (BundleResult, map[string][]byte, error) {
+func buildBundle(root, packageDir string, validator kindValidator, prof profile.Loaded) (BundleResult, map[string][]byte, error) {
 	files, err := discoverFiles(filepath.Join(packageDir, "native"))
 	if err != nil {
 		return BundleResult{}, nil, err
@@ -306,6 +310,7 @@ func buildBundle(root, packageDir string, validator *nativevalidate.NativeValida
 	}
 	all := append(shared, files...)
 	index := map[string]nativeFile{}
+	assessmentByPath := map[string]nativeFile{}
 	for _, f := range all {
 		if f.Kind != "assessment" {
 			continue
@@ -313,6 +318,7 @@ func buildBundle(root, packageDir string, validator *nativevalidate.NativeValida
 		if err := validator.ValidateKind(f.Kind, f.Doc); err != nil {
 			return BundleResult{}, nil, fmt.Errorf("%s: schema validation: %w", f.Path, err)
 		}
+		assessmentByPath[filepath.Clean(f.Path)] = f
 		if prior, ok := index[f.ID]; ok {
 			a := prior.Doc["assessment"]
 			b := f.Doc["assessment"]
@@ -372,6 +378,28 @@ func buildBundle(root, packageDir string, validator *nativevalidate.NativeValida
 			return BundleResult{}, nil, fmt.Errorf("%s: schema validation: %w", app.Path, err)
 		}
 	}
+	// Resolve authoring-path Assessment references before collecting the
+	// package graph. Distribution documents carry logical IDs only; accepting
+	// a path here preserves the historical compiler contract without making
+	// runtime packages depend on authoring layout.
+	if err := resolveAssessmentReferences(benchmark.Doc, filepath.Dir(benchmark.Path), assessmentByPath); err != nil {
+		return BundleResult{}, nil, err
+	}
+	for _, f := range rules {
+		if err := resolveAssessmentReferences(f.Doc, filepath.Dir(f.Path), assessmentByPath); err != nil {
+			return BundleResult{}, nil, err
+		}
+	}
+	if app != nil {
+		if err := resolveAssessmentReferences(app.Doc, filepath.Dir(app.Path), assessmentByPath); err != nil {
+			return BundleResult{}, nil, err
+		}
+	}
+	for _, f := range index {
+		if err := resolveAssessmentReferences(f.Doc, filepath.Dir(f.Path), assessmentByPath); err != nil {
+			return BundleResult{}, nil, err
+		}
+	}
 	objects := map[string]object{}
 	members := map[string][]byte{}
 	add := func(id, kind, path string, doc map[string]any) error {
@@ -388,6 +416,12 @@ func buildBundle(root, packageDir string, validator *nativevalidate.NativeValida
 		return nil
 	}
 	benchmarkRoot := benchmark.Doc["benchmark"].(map[string]any)
+	if err := resolveBenchmarkReferences(benchmarkRoot, filepath.Dir(benchmark.Path), rules, app); err != nil {
+		return BundleResult{}, nil, err
+	}
+	if err := validator.ValidateKind("benchmark", benchmark.Doc); err != nil {
+		return BundleResult{}, nil, fmt.Errorf("%s: schema validation after reference resolution: %w", benchmark.Path, err)
+	}
 	if err := add(benchmark.ID, "benchmark", "benchmark.json", benchmark.Doc); err != nil {
 		return BundleResult{}, nil, err
 	}
@@ -463,6 +497,96 @@ func buildBundle(root, packageDir string, validator *nativevalidate.NativeValida
 	bundleName := safeMember(benchmark.ID) + "-" + packageLabel + ".scapng"
 	out := BundleResult{BenchmarkID: benchmark.ID, Path: bundleName, Objects: len(objects), References: len(seen), SchemaValid: true}
 	return out, members, nil
+}
+
+func resolveAssessmentReferences(value any, sourceDir string, byPath map[string]nativeFile) error {
+	var walk func(any) error
+	walk = func(current any) error {
+		switch typed := current.(type) {
+		case map[string]any:
+			for key, child := range typed {
+				if key == "assessment" {
+					ref, ok := child.(string)
+					if !ok || ref == "" {
+						continue
+					}
+					candidate := ref
+					if !filepath.IsAbs(candidate) {
+						candidate = filepath.Join(sourceDir, filepath.FromSlash(candidate))
+					}
+					if target, exists := byPath[filepath.Clean(candidate)]; exists {
+						typed[key] = target.ID
+					}
+				}
+				if err := walk(child); err != nil {
+					return err
+				}
+			}
+		case []any:
+			for _, child := range typed {
+				if err := walk(child); err != nil {
+					return err
+				}
+			}
+		}
+		return nil
+	}
+	return walk(value)
+}
+
+func resolveBenchmarkReferences(benchmark map[string]any, packageDir string, rules []nativeFile, catalog *nativeFile) error {
+	if raw, ok := benchmark["rules"]; ok {
+		refs, ok := raw.([]any)
+		if !ok {
+			return fmt.Errorf("Benchmark rules must be an array")
+		}
+		byID := map[string]nativeFile{}
+		byPath := map[string]nativeFile{}
+		for _, rule := range rules {
+			byID[rule.ID] = rule
+			byPath[filepath.Clean(rule.Path)] = rule
+		}
+		for index, rawRef := range refs {
+			ref, ok := rawRef.(string)
+			if !ok || ref == "" {
+				return fmt.Errorf("invalid Rule source reference at benchmark.rules[%d]", index)
+			}
+			if _, exists := byID[ref]; exists {
+				continue
+			}
+			candidate := ref
+			if !filepath.IsAbs(candidate) {
+				candidate = filepath.Join(packageDir, filepath.FromSlash(candidate))
+			}
+			if rule, exists := byPath[filepath.Clean(candidate)]; exists {
+				refs[index] = rule.ID
+				continue
+			}
+			return fmt.Errorf("unresolved Rule source reference %q", ref)
+		}
+		benchmark["rules"] = refs
+	}
+	if raw, exists := benchmark["applicability_catalog"]; exists && raw != nil {
+		ref, ok := raw.(string)
+		if !ok || ref == "" {
+			return fmt.Errorf("invalid applicability_catalog reference")
+		}
+		if catalog == nil {
+			return fmt.Errorf("unresolved applicability_catalog %q", ref)
+		}
+		if ref == catalog.ID {
+			return nil
+		}
+		candidate := ref
+		if !filepath.IsAbs(candidate) {
+			candidate = filepath.Join(packageDir, filepath.FromSlash(candidate))
+		}
+		if filepath.Clean(candidate) != filepath.Clean(catalog.Path) {
+			return fmt.Errorf("applicability_catalog %q does not resolve to catalog identity %q", ref, catalog.ID)
+		}
+		benchmark["applicability_catalog"] = catalog.ID
+	}
+	return nil
 }
 
 func discoverFiles(root string) ([]nativeFile, error) {

@@ -5,10 +5,13 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/vanderpol/scap-ng-tools/internal/profile"
 )
 
 func TestValidateManifestShapeRejectsUnsafeAndMalformedObjects(t *testing.T) {
@@ -117,5 +120,128 @@ func TestSafeMemberProducesBoundedPortableNames(t *testing.T) {
 		if got == "" || strings.Contains(got, "/") || strings.Contains(got, "\\") || len(got) > 100 {
 			t.Fatalf("unsafe member %q -> %q", input, got)
 		}
+	}
+}
+
+// acceptingCompilerValidator isolates compiler graph and layout tests from
+// schema fixture maintenance. Schema admission itself is covered by the
+// production validator and the converter/normalizer integration tests.
+type acceptingCompilerValidator struct{}
+
+func (acceptingCompilerValidator) ValidateKind(string, map[string]any) error { return nil }
+
+func writeCompilerJSON(t *testing.T, root, rel, value string) string {
+	t.Helper()
+	path := filepath.Join(root, filepath.FromSlash(rel))
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(value), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	return path
+}
+
+func compilerProfile() profile.Loaded { return profile.Loaded{} }
+
+func TestHistoricalCompilerParityResolvesRuleAndAssessmentPaths(t *testing.T) {
+	root := t.TempDir()
+	packageDir := filepath.Join(root, "example")
+	writeCompilerJSON(t, packageDir, "native/benchmark.json", `{"benchmark":{"id":"example","rules":["rules/R1.rule.json"]}}`)
+	writeCompilerJSON(t, packageDir, "native/rules/R1.rule.json", `{"rule":{"id":"R1","assessment_choices":{"automated":{"assessment":"../assessments/original.json"}},"default_assessment_choice":"automated"}}`)
+	writeCompilerJSON(t, packageDir, "native/assessments/original.json", `{"assessment":{"id":"example.R1.automated","version":1}}`)
+	result, members, err := buildBundle(root, packageDir, acceptingCompilerValidator{}, compilerProfile())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result.BenchmarkID != "example" {
+		t.Fatalf("benchmark=%q", result.BenchmarkID)
+	}
+	var benchmark map[string]any
+	if err := json.Unmarshal(members["benchmark.json"], &benchmark); err != nil {
+		t.Fatal(err)
+	}
+	if got := benchmark["benchmark"].(map[string]any)["rules"].([]any)[0]; got != "R1" {
+		t.Fatalf("rule source path was not lowered to logical ID: %#v", got)
+	}
+	var rule map[string]any
+	if err := json.Unmarshal(members["rules/R1.json"], &rule); err != nil {
+		t.Fatal(err)
+	}
+	got := rule["rule"].(map[string]any)["assessment_choices"].(map[string]any)["automated"].(map[string]any)["assessment"]
+	if got != "example.R1.automated" {
+		t.Fatalf("assessment path was not lowered to logical ID: %#v", got)
+	}
+}
+
+func TestHistoricalCompilerParityResolvesApplicabilityCatalogAndConditionPaths(t *testing.T) {
+	root := t.TempDir()
+	packageDir := filepath.Join(root, "example")
+	writeCompilerJSON(t, packageDir, "native/benchmark.json", `{"benchmark":{"id":"example","applicability_catalog":"applicability.json","rules":[]}}`)
+	writeCompilerJSON(t, packageDir, "native/applicability.json", `{"applicability":{"id":"example.platform","conditions":{"platform":{"assessment":"assessments/platform.json"}}}}`)
+	writeCompilerJSON(t, packageDir, "native/assessments/platform.json", `{"assessment":{"id":"example.platform.assessment","version":1}}`)
+	result, members, err := buildBundle(root, packageDir, acceptingCompilerValidator{}, compilerProfile())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result.References != 1 {
+		t.Fatalf("references=%d, want one resolved applicability Assessment", result.References)
+	}
+	var benchmark map[string]any
+	if err := json.Unmarshal(members["benchmark.json"], &benchmark); err != nil {
+		t.Fatal(err)
+	}
+	if got := benchmark["benchmark"].(map[string]any)["applicability_catalog"]; got != "example.platform" {
+		t.Fatalf("catalog path was not lowered to logical identity: %#v", got)
+	}
+	var app map[string]any
+	if err := json.Unmarshal(members["applicability.json"], &app); err != nil {
+		t.Fatal(err)
+	}
+	got := app["applicability"].(map[string]any)["conditions"].(map[string]any)["platform"].(map[string]any)["assessment"]
+	if got != "example.platform.assessment" {
+		t.Fatalf("applicability Assessment path was not lowered: %#v", got)
+	}
+}
+
+func TestHistoricalCompilerParityRejectsWrongCatalogAndMissingRule(t *testing.T) {
+	root := t.TempDir()
+	packageDir := filepath.Join(root, "example")
+	writeCompilerJSON(t, packageDir, "native/benchmark.json", `{"benchmark":{"id":"example","applicability_catalog":"wrong.id","rules":["rules/missing.json"]}}`)
+	writeCompilerJSON(t, packageDir, "native/applicability.json", `{"applicability":{"id":"example.platform","conditions":{}}}`)
+	if _, _, err := buildBundle(root, packageDir, acceptingCompilerValidator{}, compilerProfile()); err == nil || !strings.Contains(err.Error(), "unresolved Rule source reference") {
+		t.Fatalf("missing Rule was not rejected first: %v", err)
+	}
+	writeCompilerJSON(t, packageDir, "native/rules/real.json", `{"rule":{"id":"R1"}}`)
+	// Replace the missing Rule reference with a valid ID so the catalog error is reached.
+	writeCompilerJSON(t, packageDir, "native/benchmark.json", `{"benchmark":{"id":"example","applicability_catalog":"wrong.id","rules":["R1"]}}`)
+	if _, _, err := buildBundle(root, packageDir, acceptingCompilerValidator{}, compilerProfile()); err == nil || !strings.Contains(err.Error(), "does not resolve to catalog identity") {
+		t.Fatalf("wrong catalog reference was accepted: %v", err)
+	}
+}
+
+func TestHistoricalCompilerParityRelocatedAssessmentKeepsLogicalIdentityAndRejectsConflict(t *testing.T) {
+	root := t.TempDir()
+	packageDir := filepath.Join(root, "example")
+	writeCompilerJSON(t, packageDir, "native/benchmark.json", `{"benchmark":{"id":"example","rules":["R1"]}}`)
+	writeCompilerJSON(t, packageDir, "native/rules/R1.json", `{"rule":{"id":"R1","assessment_choices":{"automated":{"assessment":"example.R1"}}}}`)
+	assessmentPath := writeCompilerJSON(t, packageDir, "native/assessments/original.json", `{"assessment":{"id":"example.R1","version":1}}`)
+	_, firstMembers, err := buildBundle(root, packageDir, acceptingCompilerValidator{}, compilerProfile())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Rename(assessmentPath, filepath.Join(packageDir, "native/assessments/renamed.json")); err != nil {
+		t.Fatal(err)
+	}
+	_, secondMembers, err := buildBundle(root, packageDir, acceptingCompilerValidator{}, compilerProfile())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(firstMembers["assessments/example.R1.json"]) != string(secondMembers["assessments/example.R1.json"]) {
+		t.Fatal("relocating an Assessment changed the logical package object")
+	}
+	writeCompilerJSON(t, root, "shared/assessments/conflict.json", `{"assessment":{"id":"example.R1","version":2}}`)
+	if _, _, err := buildBundle(root, packageDir, acceptingCompilerValidator{}, compilerProfile()); err == nil || !strings.Contains(err.Error(), "conflicting Assessment identity") {
+		t.Fatalf("conflicting shared Assessment identity was accepted: %v", err)
 	}
 }
