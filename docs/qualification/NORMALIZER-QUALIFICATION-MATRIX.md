@@ -9,6 +9,7 @@ save, compilation, signing, and RI execution.
 | Level 1 serialization | Implemented | Deterministic JSON/YAML emission, schema validation, atomic output publication, bounded workers, reports, and idempotence tests |
 | Numeric fidelity | Implemented for parser boundary | JSON uses `json.Number`; YAML integers are never coerced through `float64`; 2^53 and uint64 boundary tests; schema validation remains authoritative for range |
 | YAML structure safety | Implemented | Duplicate YAML keys remain parser errors; non-string mapping keys are rejected; invalid content is never repaired |
+| Package reference closure | Implemented for native catalog/condition/Assessment edges | Graph audit runs before publish; dangling-reference mutation tests | Full semantic result closure is not claimed |
 | Level 2 structural normalization | Deliberately not enabled | Requires a normative equivalence matrix for SCAP-NG three/four-valued evaluation, cardinality, diagnostics, and ordered collections |
 | Level 3 semantic normalization | Not implemented | No Test/Require/Variable/Assessment deduplication or logical rewriting is permitted until independently proved |
 | Level 4 cross-Benchmark Assessment reuse | Not implemented | Requires graph-wide identity, bindings, applicability, tailoring, provenance, and result-comparator proof |
@@ -18,8 +19,8 @@ save, compilation, signing, and RI execution.
 - Check mode is read-only.
 - `--write` requires a new output directory and publishes only after every input
   document parses and validates.
-- A validation or serialization failure removes the staging tree and emits no
-  partial normalized output.
+- A validation, graph-closure, or serialization failure removes the staging tree
+  and emits no partial normalized output.
 - Large JSON integers are retained lexically through parsing and canonical
   serialization; they are not converted to `float64`.
 - Applicability Assessment documents are classified as Assessments even though

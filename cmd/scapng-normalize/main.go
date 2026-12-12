@@ -45,21 +45,22 @@ type fileResult struct {
 }
 
 type report struct {
-	Format      string           `json:"format"`
-	Status      string           `json:"status"`
-	Mode        string           `json:"mode"`
-	InputRoot   string           `json:"input_root"`
-	OutputRoot  string           `json:"output_root,omitempty"`
-	Profile     profile.Identity `json:"profile"`
-	Workers     int              `json:"workers"`
-	Documents   int              `json:"documents"`
-	Validated   int              `json:"validated"`
-	Changed     int              `json:"changed"`
-	InputBytes  int64            `json:"input_bytes"`
-	OutputBytes int64            `json:"output_bytes"`
-	DurationMS  int64            `json:"duration_ms"`
-	Errors      []string         `json:"errors,omitempty"`
-	Files       []fileReceipt    `json:"files,omitempty"`
+	Format         string           `json:"format"`
+	Status         string           `json:"status"`
+	Mode           string           `json:"mode"`
+	InputRoot      string           `json:"input_root"`
+	OutputRoot     string           `json:"output_root,omitempty"`
+	Profile        profile.Identity `json:"profile"`
+	Workers        int              `json:"workers"`
+	Documents      int              `json:"documents"`
+	Validated      int              `json:"validated"`
+	Changed        int              `json:"changed"`
+	InputBytes     int64            `json:"input_bytes"`
+	OutputBytes    int64            `json:"output_bytes"`
+	GraphValidated bool             `json:"graph_validated"`
+	DurationMS     int64            `json:"duration_ms"`
+	Errors         []string         `json:"errors,omitempty"`
+	Files          []fileReceipt    `json:"files,omitempty"`
 }
 
 type fileReceipt struct {
@@ -139,11 +140,19 @@ func main() {
 			errorsOut = append(errorsOut, fmt.Sprintf("%s: %v", item.job.rel, item.err))
 		}
 	}
+	graphValidated := false
+	if len(errorsOut) == 0 {
+		if err := validateReferenceClosure(jobs); err != nil {
+			errorsOut = append(errorsOut, fmt.Sprintf("package graph: %v", err))
+		} else {
+			graphValidated = true
+		}
+	}
 	if len(errorsOut) > 0 {
 		if staging != "" {
 			_ = os.RemoveAll(staging)
 		}
-		reportValue := makeReport(root, *output, prof, *workers, *write, results, errorsOut, time.Since(started))
+		reportValue := makeReport(root, *output, prof, *workers, *write, graphValidated, results, errorsOut, time.Since(started))
 		writeReport(*reportPath, reportValue)
 		fatal(fmt.Errorf("normalization failed for %d document(s): %s", len(errorsOut), strings.Join(errorsOut, "; ")))
 	}
@@ -153,7 +162,7 @@ func main() {
 			fatal(fmt.Errorf("publish normalized output: %w", err))
 		}
 	}
-	reportValue := makeReport(root, *output, prof, *workers, *write, results, nil, time.Since(started))
+	reportValue := makeReport(root, *output, prof, *workers, *write, graphValidated, results, nil, time.Since(started))
 	writeReport(*reportPath, reportValue)
 	data, _ := json.MarshalIndent(reportValue, "", "  ")
 	fmt.Println(string(data))
@@ -488,8 +497,116 @@ func normalizeYAMLValue(value any) (any, error) {
 	}
 }
 
-func makeReport(root, output string, prof profile.Loaded, workers int, write bool, results []fileResult, errorsOut []string, duration time.Duration) report {
-	value := report{Format: "scap-ng-tools/schema-first-go-normalizer/1", Status: "checked", Mode: "check", InputRoot: root, Profile: prof.Identity, Workers: workers, Documents: len(results), Errors: errorsOut, DurationMS: duration.Milliseconds()}
+func validateReferenceClosure(jobs []job) error {
+	packages := map[string][]job{}
+	for _, item := range jobs {
+		parts := strings.Split(filepath.ToSlash(item.rel), "/")
+		key := "single-input"
+		for _, part := range parts {
+			if strings.HasPrefix(part, "package-") {
+				key = part
+				break
+			}
+		}
+		packages[key] = append(packages[key], item)
+	}
+	keys := make([]string, 0, len(packages))
+	for key := range packages {
+		keys = append(keys, key)
+	}
+	sort.Strings(keys)
+	for _, key := range keys {
+		if err := validatePackageReferences(packages[key]); err != nil {
+			return fmt.Errorf("%s: %w", key, err)
+		}
+	}
+	return nil
+}
+
+// validatePackageReferences checks only references whose targets are defined by
+// the native document graph. It deliberately does not infer executable
+// equivalence or rewrite a missing target. JSON Schema cannot establish these
+// package-level closures, so a missing target is a normalization failure.
+func validatePackageReferences(jobs []job) error {
+	catalogs := map[string]bool{}
+	conditions := map[string]bool{}
+	assessments := map[string]bool{}
+	documents := make([]map[string]any, 0, len(jobs))
+	for _, item := range jobs {
+		raw, err := os.ReadFile(item.path)
+		if err != nil {
+			return fmt.Errorf("read %s: %w", item.rel, err)
+		}
+		document, err := parseNativeDocument(raw, item.path)
+		if err != nil {
+			return fmt.Errorf("parse %s: %w", item.rel, err)
+		}
+		documents = append(documents, document)
+		if root, ok := document["assessment"].(map[string]any); ok {
+			if id, ok := root["id"].(string); ok && id != "" {
+				assessments[id] = true
+			}
+		}
+		if root, ok := document["applicability"].(map[string]any); ok {
+			if id, ok := root["id"].(string); ok && id != "" {
+				catalogs[id] = true
+			}
+			if rawConditions, ok := root["conditions"].(map[string]any); ok {
+				for id := range rawConditions {
+					conditions[id] = true
+				}
+			}
+		}
+	}
+	for _, document := range documents {
+		if root, ok := document["benchmark"].(map[string]any); ok {
+			if id, ok := root["applicability_catalog"].(string); ok && id != "" && !catalogs[id] {
+				return fmt.Errorf("Benchmark references missing applicability catalog %q", id)
+			}
+		}
+		if err := walkReferenceGraph(document, "", catalogs, conditions, assessments); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func walkReferenceGraph(value any, path string, catalogs, conditions, assessments map[string]bool) error {
+	switch typed := value.(type) {
+	case map[string]any:
+		keys := make([]string, 0, len(typed))
+		for key := range typed {
+			keys = append(keys, key)
+		}
+		sort.Strings(keys)
+		for _, key := range keys {
+			child := typed[key]
+			if key == "condition" {
+				if id, ok := child.(string); ok && id != "" && !conditions[id] {
+					return fmt.Errorf("missing applicability condition %q at %s", id, path)
+				}
+			}
+			if key == "assessment" {
+				if id, ok := child.(string); ok && id != "" && !assessments[id] {
+					return fmt.Errorf("missing Assessment reference %q at %s", id, path)
+				}
+			}
+			if err := walkReferenceGraph(child, path+"/"+key, catalogs, conditions, assessments); err != nil {
+				return err
+			}
+		}
+	case []any:
+		for i, child := range typed {
+			if err := walkReferenceGraph(child, fmt.Sprintf("%s/%d", path, i), catalogs, conditions, assessments); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+func makeReport(root, output string, prof profile.Loaded, workers int, write bool, graphValidated bool, results []fileResult, errorsOut []string, duration time.Duration) report {
+	value := report{Format: "scap-ng-tools/schema-first-go-normalizer/1", Status: "checked", Mode: "check", InputRoot: root, Profile: prof.Identity, Workers: workers, Documents: len(results), GraphValidated: graphValidated, Errors: errorsOut, DurationMS: duration.Milliseconds()}
 	if write {
 		value.Status, value.Mode, value.OutputRoot = "written", "write", output
 	}

@@ -2,6 +2,8 @@ package main
 
 import (
 	"encoding/json"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -101,5 +103,44 @@ func TestParseJSONRejectsDuplicateObjectKeys(t *testing.T) {
 	_, err := parseNativeDocument([]byte(`{"assessment":{"id":"a","id":"b"}}`), "assessment-a.json")
 	if err == nil || !strings.Contains(err.Error(), "duplicate JSON object key") {
 		t.Fatalf("duplicate JSON key was accepted: %v", err)
+	}
+}
+
+func TestValidatePackageReferencesRejectsDanglingAssessment(t *testing.T) {
+	root := t.TempDir()
+	path := filepath.Join(root, "package-001", "native", "rule-example.json")
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	raw := []byte(`{"rule":{"id":"rule-example","assessment_choices":{"source":{"assessment":"missing-assessment"}}}}`)
+	if err := os.WriteFile(path, raw, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	err := validateReferenceClosure([]job{{path: path, rel: "package-001/native/rule-example.json", kind: "rule"}})
+	if err == nil || !strings.Contains(err.Error(), "missing Assessment reference") {
+		t.Fatalf("dangling Assessment was accepted: %v", err)
+	}
+}
+
+func TestValidatePackageReferencesAcceptsApplicabilityAssessmentClosure(t *testing.T) {
+	root := t.TempDir()
+	catalogPath := filepath.Join(root, "package-001", "native", "applicability-example.json")
+	assessmentPath := filepath.Join(root, "package-001", "native", "assessment-example.json")
+	for _, path := range []string{catalogPath, assessmentPath} {
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.WriteFile(catalogPath, []byte(`{"applicability":{"id":"catalog-a","conditions":{"condition-a":{"assessment":"assessment-a"}}}}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(assessmentPath, []byte(`{"assessment":{"id":"assessment-a"}}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := validateReferenceClosure([]job{
+		{path: catalogPath, rel: "package-001/native/applicability-example.json", kind: "applicability"},
+		{path: assessmentPath, rel: "package-001/native/assessment-example.json", kind: "assessment"},
+	}); err != nil {
+		t.Fatal(err)
 	}
 }
