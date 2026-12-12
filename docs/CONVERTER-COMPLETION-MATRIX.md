@@ -28,7 +28,7 @@ scanner qualification.
 | XCCDF selection/inheritance/refinement | Effective Profile selection now flattens inheritance, group/rule selection, cycle/missing-id holds; refinements and value overrides retained as source-bound parameters | Targeted adversarial inheritance/selector/refinement tests; full-corpus semantic qualification remains pending | No | `refine-rule`/`refine-value` semantics are preserved but not claimed native-equivalent until independent audit/RI qualification |
 | XCCDF check-export/Input binding | Partial; explicit datatype/cardinality/provenance guards | Targeted binding tests | No | Historical 785 profile/cardinality rows are retained in v5; v7 classifies 356 current Go holds (34 object-cardinality, 322 typed-guard-unproven) and keeps them fail-closed pending independent audit/owner qualification |
 | Atomic Rule/Assessment emission | Yes; complete document sets are validated before append; no partial pair emission | Negative/schema tests and real conversion probe | No | Package-level graph qualification still pending |
-| OVAL source lowering | Broad schema/profile-directed implementation; standalone Self-Assertion lane emits complete validated Rule/Assessment sets | Source grammar, 146/167 Definitions converted; 21 holds durably classified | Corrected three-Test smoke executes through RI with Assessment execution family `56d6e0...`; full RI qualification remains unqualified | Complete family `dc650646...` is retained for converter provenance; execution closure `56d6e0...` is supplied at the RI boundary. Full pinned RI run and independent reconciliation remain pending |
+| OVAL source lowering | Broad schema/profile-directed implementation; standalone Self-Assertion lane emits complete validated Rule/Assessment sets | Source grammar, 146/167 Definitions converted; 21 holds durably classified | Corrected three-Test smoke plus 63 agnostic/Linux/UNIX Definition executions reach RI with Assessment execution family `56d6e0...`; full RI qualification remains unqualified | Complete family `dc650646...` is retained for converter provenance; execution closure `56d6e0...` is supplied at the RI boundary. 83 converted platform-specific Definitions still require appropriate fixtures/collectors and independent reconciliation |
 | Python/Go semantic ledger | Yes; complete 9,293-row v7 ledger archived and hash-bound | Difference causes are explicitly classified in the v2 disposition | No | Historical 3,664 rows are retained in v5; v7 has 3,706 qualification-only rows, still uncredited until independent audit and RI execution |
 | Normalization | Separate tool boundary | Not converter replacement proof | No | Must be qualified independently; no direct/observation fallback |
 | Reverse XCCDF/XML probe | Separate diagnostic tool | XML/schema validity probes | No | Equivalence is explicitly not proved |
@@ -78,8 +78,12 @@ returns the same source to 378 converted-with-hold and zero held Rules.
    The digest-scope smoke is recorded in
    `docs/evidence/issue83/schema-digest-scope-smoke-20261211.json`; it proves
    the execution closure is supplied at the RI boundary without replacing the
-   complete converter family digest. Full pinned RI execution and reconciliation
-   against independently derived expectations remain pending.
+   complete converter family digest. A platform-scoped Definition smoke is
+   recorded in `docs/evidence/issue83/oval-self-assertion-ri-definition-smoke-20261211.json`;
+   63 agnostic/Linux/UNIX Definitions executed, but 83 platform-specific
+   Definitions remain unexecuted and the observed 56 unresolved/mismatched
+   rows remain qualification holds. Full pinned RI execution and reconciliation
+   remain pending.
 5. Replace mutable release authorization with an independently generated,
    hash-bound conversion gate and signed qualification receipt before any
    production packaging.

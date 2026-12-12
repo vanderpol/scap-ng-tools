@@ -38,3 +38,36 @@ hash-bound receipt is
 This remains development smoke evidence: the RI checkout is not the
 canonical `ri_commit` in the pin, unsigned content was explicitly allowed, and
 full independent expected-result reconciliation is still pending.
+
+## Platform-scoped Definition smoke
+
+The full Go conversion was rerun from the pinned 144-file corpus and again
+produced `146/167` converted Definitions and `21` holds. A separate native RI
+Definition lane executed the `63` converted Definitions in the `agnostic`,
+`linux`, and `unix` families using the corrected `56d6e0...` execution
+boundary. It produced `6 TRUE`, `5 FALSE`, `43 UNKNOWN`, and `9 ERROR`
+results. Independent source-title expectations were joined only after
+execution: `7` matched and `56` remain unresolved or mismatched, primarily
+because this Linux lane lacks the required platform fixtures/collectors. The
+full row-level ledger, source-title derivations, and explicit holds are in
+[`oval-self-assertion-ri-definition-smoke-20261211.json`](oval-self-assertion-ri-definition-smoke-20261211.json).
+The remaining `83` converted Definitions are outside these platform families
+and require their appropriate fixtures/collectors; they are not classified as
+runtime-qualified here.
+
+## Remaining unsupported constructs and multiple-check holds
+
+The 14 current Self-Assertion unsupported-construct holds are classified by
+source evidence in
+[`oval-self-assertion-unsupported-construct-audit-20261211.json`](oval-self-assertion-unsupported-construct-audit-20261211.json).
+The audit finds one source-shape gap, two deferred function mappings, eight
+capability-mapping gaps, two source binding-shape gaps, and one profile-guard
+gap. None is promoted through a direct/observation fallback or a silent cast.
+
+The full corpus' 56 distinct compound XCCDF check holds are independently
+listed in
+[`full-corpus-multiple-check-hold-audit-20261211.json`](full-corpus-multiple-check-hold-audit-20261211.json).
+They are not the 460 recovered duplicate-identical-Definition cases. Existing
+0.4.1 Rule/Assessment choices preserve source references but do not yet prove
+compound check selection and roll-up semantics; these remain converter/RI
+qualification holds without a 0.5.0 schema change.
