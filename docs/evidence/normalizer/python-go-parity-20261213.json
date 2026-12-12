@@ -1,0 +1,86 @@
+{
+  "format": "scap-ng-tools/python-go-normalizer-parity/1",
+  "qualification": "development differential evidence; not semantic equivalence, RI runtime, release, or authoritative content qualification",
+  "specification": "SCAP-NG 0.4.1",
+  "canonical_commit": "2d983fcbd7b2367d567ca8ccc689a378d08905e4",
+  "source_corpus": {
+    "packages": 66,
+    "native_documents": 48882,
+    "assessment_files": 31456,
+    "logical_assessment_instances": 15728,
+    "rules": 8581,
+    "source_directory": "pinned native corpus receipt; local materialization path is not part of authority",
+    "source_manifest_sha256": "92cde83b9b36fb381cf00283bd276d9f9f9b875d559e96f8dc3f78fd7f0387f5",
+    "source_manifest_file_count": 49015,
+    "native_document_file_count": 48882
+  },
+  "exact_normalization": {
+    "python": {
+      "exact_duplicate_groups": 1122,
+      "duplicate_assessments_avoided": 2944,
+      "assessment_instances_after": 12784,
+      "reduction_percent": 18.72
+    },
+    "go": {
+      "exact_duplicate_groups": 1122,
+      "duplicate_assessments_avoided": 2944,
+      "assessment_instances_after": 12784,
+      "reduction_percent": 18.72,
+      "references_rewritten": 8144,
+      "shared_assessments_emitted": 1122,
+      "schema_validated_documents": 48882,
+      "authoring_reference_closure": true
+    },
+    "comparison": "exact population and reduction counts agree after language-neutral canonical fingerprinting and logical JSON/YAML representation collapse"
+  },
+  "advisory_analysis": {
+    "python_rule_candidates": 59455,
+    "go_rule_candidates": 59466,
+    "difference": 11,
+    "assessment_near_duplicate_groups": {
+      "python": 0,
+      "go": 0
+    },
+    "automatic_merge_effect": "none; advisory candidates are never merged",
+    "hold": "The eleven-candidate residual is retained for differential review; it is not a semantic merge or converter defect disposition."
+  },
+  "compiler": {
+    "bundles": 66,
+    "bundle_objects": 24353,
+    "bundle_schema_manifest_validation": "independently validated for all 66 bundles",
+    "zip_member_hash_validation": "passed for all emitted object members",
+    "repeat_build_hashes": "identical",
+    "duplicate_benchmark_id_filename_collision": "corrected by package-qualified deterministic filenames",
+    "runtime_qualification": "not performed",
+    "bundle_bytes": 133881745
+  },
+  "feature_parity": {
+    "executable_assessment_fingerprinting": "implemented and independently tested",
+    "exact_cross_benchmark_reuse": "implemented at authoring repository scope",
+    "shared_storage_and_stable_identity": "implemented; 0.4.1 schema-valid IDs",
+    "rule_and_applicability_rewriting": "implemented with closure validation",
+    "consumer_and_source_provenance": "implemented in durable authoring manifest",
+    "human_readable_shared_names": "implemented; identity remains digest-bound",
+    "os_subject_organization": "implemented as opt-in layout; navigation only",
+    "near_duplicate_assessment_review": "implemented advisory-only",
+    "parameterizable_candidates": "reported as shape candidates; no automatic merge",
+    "near_duplicate_rule_analysis": "implemented bounded advisory analysis",
+    "persistent_fingerprint_cache": "implemented with Python-compatible cache format",
+    "dry_run_and_transactional_publication": "implemented",
+    "machine_readable_change_manifest_and_statistics": "implemented",
+    "shared_authoring_compilation": "implemented as separate command; signing remains separate"
+  },
+  "known_nonclaims": [
+    "No 0.5.0 semantics were introduced.",
+    "No direct or observation conversion logic is used.",
+    "Schema validity and package closure do not establish RI runtime equivalence.",
+    "Historical Python behavior is a differential baseline, not normative authority."
+  ],
+  "profile_provenance": {
+    "schema_version": "0.4.1",
+    "canonical_commit": "2d983fcbd7b2367d567ca8ccc689a378d08905e4",
+    "schema_family_sha256": "dc650646a24e727e68de242027cca3058683accc531f07bf6ace217609755b24",
+    "assessment_execution_family_sha256": "56d6e0ace6032a505bdcf61f9140436a1f480d696f7441237c2864ada4ade7d6",
+    "compatibility_profile_sha256": "4f690cfbae868e3f4cdb36331a0c0254f904a34235369d5361d87c94f7932dc7"
+  }
+}

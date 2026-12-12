@@ -1,70 +1,70 @@
 # Native normalizer Levels 2–4 checkpoint
 
-**Date:** 2026-12-11
+**Specification:** frozen SCAP-NG 0.4.1
+**Current parity evidence:** [NORMALIZER-PYTHON-GO-PARITY-20261213.md](NORMALIZER-PYTHON-GO-PARITY-20261213.md)
 
-This checkpoint records the first non-serialization normalizer reductions on
-SCAP-NG 0.4.1. It is development evidence, not converter replacement or RI
-runtime qualification. The machine-readable receipt is
-[`docs/evidence/normalizer/normalizer-levels-2-4-20261211.json`](../evidence/normalizer/normalizer-levels-2-4-20261211.json).
+This document preserves the original package-scope checkpoint. The current Go
+normalizer additionally has an explicit `--authoring-repository` mode, which
+must not be confused with package-local normalization.
 
 ## Qualified transformations
 
 ### Applicability identity (Level 2/3)
 
 A schema-valid `all_of` or `any_of` applicability expression with exactly one
-child is replaced by that child. Under the native applicability contract, a
-single-child conjunction or disjunction is the identity function. The
-independent test exercises true, false, unknown, error, and not-evaluated
-outcomes. Nested negation is not rewritten.
+child is replaced by that child. This is an identity for every native
+applicability outcome. Assessment `and`, `or`, `one`, and `xor` requirements
+remain untouched because OVAL collection and cardinality semantics require a
+separate runtime-backed proof.
 
-This pass does **not** simplify Assessment `and`, `or`, `one`, or `xor`
-requirements. Those operators retain OVAL collection, cardinality, unknown,
-error, and incomplete-collection behavior and require a separate runtime-backed
-proof.
+### Package-local exact identity (Level 3)
 
-### Exact Assessment deduplication (Level 3)
+Within one self-contained package, distinct Assessment IDs with identical
+executable bodies modulo the local ID may be rewritten to one graph node.
+Same-ID JSON/YAML files are representations, not separate logical nodes. The
+pass validates before and after mutation and checks package closure.
 
-Within one package, Assessments whose complete document body is identical
-except for the local Assessment `id` are treated as one graph node. This is an
-exact identity, not a title/procedure similarity heuristic. JSON/YAML files
-with the same Assessment ID remain paired representations; they are not
-mistaken for two Assessments. For distinct IDs, the lexically first package
-path is retained, every reference is rewritten, and all representations of the
-duplicate ID are removed. The transformed document set is schema-validated and
-reference-closure validated before publication.
+### Authoring-repository exact reuse (Level 4)
 
-The mutation tests reject metadata differences and cross-package merges. No
-cross-package rewrite is enabled: the current package closure requires all
-Assessment targets to be present in the package, so a shared Assessment store
-would be a separate versioned packaging contract rather than an implicit
-normalizer behavior.
+The authoring mode operates above package isolation. It fingerprints complete
+Assessment semantics independently of non-semantic identity/title/provenance
+fields, collapses JSON/YAML representations into logical source instances,
+and promotes exact duplicates across Benchmark packages to
+`shared/assessments/`. Rule and applicability references are rewritten with
+source/consumer provenance and the graph is validated before publication.
+The separate compiler resolves this shared store back into self-contained
+Benchmark bundles. This does not change the distributed 0.4.1 package format.
 
-## Full-corpus result
+Near-duplicate Assessments, parameterizable candidates, and near-duplicate
+Rules are advisory review records only. They never cause an automatic merge.
 
-The 66-package corpus contained 48,882 native documents (219,239,730 bytes). A separate cross-package audit found 374 exact-body candidate groups spanning distinct Assessment IDs (378 additional logical Assessments). They are recorded as candidates, but are intentionally not merged because every package is self-contained and no 0.4.1 shared Assessment namespace exists in this package layout.
-All documents validated. The write run emitted 48,876 documents and removed 6
-file representations corresponding to 3 exact logical Assessment duplicates;
-6 Rule/catalog files had 6 reference rewrites. Input bytes decreased by
-10,150 bytes. The output graph validated successfully.
+## Current full-corpus evidence
 
-A second check run over the normalized output validated all 48,876 documents,
-reported zero changed documents, zero further deduplications, zero rewrites,
-and passed graph closure. This is an idempotence result, not an RI execution
-result.
+The matched 66-package corpus contains 48,882 native documents and 15,728
+logical Assessment instances. Historical Python and Go both identify 1,122
+exact groups and avoid 2,944 duplicate logical instances (18.72%). Go emits
+1,122 shared authoring Assessments, rewrites 8,144 references, and validates
+schema and authoring closure. The independent parity receipt is durable at
+[`docs/evidence/normalizer/python-go-parity-20261213.json`](../evidence/normalizer/python-go-parity-20261213.json).
+
+The separate authoring compiler emits 66 self-contained bundles and is tested
+for package manifest schema validity, object hash closure, deterministic repeat
+builds, and duplicate Benchmark-ID filename safety.
 
 ## Explicit holds and dispositions
 
 | Candidate | Disposition |
 |---|---|
-| One-child applicability `all_of`/`any_of` | Enabled; independently tested across five outcomes |
-| Assessment exact identity modulo local ID | Enabled within package; schema/closure checked |
-| JSON/YAML same-ID pair removal | Disabled; alternate representations are retained |
-| Assessment title/procedure/reference similarity | Disabled; not exact executable identity |
+| One-child applicability `all_of`/`any_of` | Enabled; independently tested |
+| Package-local exact Assessment identity | Enabled; schema/closure checked |
+| Authoring-repository exact Assessment reuse | Enabled in explicit authoring mode; compiler boundary required |
+| JSON/YAML same-ID pair removal as executable rewrite | Disabled; representations are retained/collapsed only for logical analysis |
+| Assessment title/procedure/reference similarity | Advisory only; never merged |
 | Assessment `and`/`or`/`one`/`xor` simplification | Disabled pending cardinality/collection/RI proof |
-| Duplicate operands in requirements | Disabled; may change multiplicity and diagnostics |
-| Cross-Benchmark Assessment reuse | Not representable under the current self-contained package closure; requires an owner-approved packaging contract |
-| Python policy grouping and 0.5.0 transformations | Excluded; not a 0.4.1 native semantic authority |
+| Duplicate requirement operands | Disabled; multiplicity and diagnostics may change |
+| Near-duplicate Rule analysis | Advisory only; residual Python/Go candidate ledger retained |
+| Runtime/RI equivalence | Unqualified; requires clean pinned RI execution |
+| Python policy grouping and 0.5.0 transformations | Excluded; not a 0.4.1 semantic authority |
 
-The source tree manifest, native output manifest, schema pins, changed paths,
-and qualification boundaries are recorded in the JSON receipt. Temporary full
-per-file reports are not the authority; the receipt is the durable checkpoint.
+No direct/observation fallback, source repair, signing expansion, or 0.5.0
+language change belongs in this workstream.

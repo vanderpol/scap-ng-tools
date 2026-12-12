@@ -46,28 +46,41 @@ type fileResult struct {
 }
 
 type report struct {
-	Format                  string           `json:"format"`
-	Status                  string           `json:"status"`
-	Mode                    string           `json:"mode"`
-	InputRoot               string           `json:"input_root"`
-	OutputRoot              string           `json:"output_root,omitempty"`
-	Profile                 profile.Identity `json:"profile"`
-	Workers                 int              `json:"workers"`
-	Documents               int              `json:"documents"`
-	Validated               int              `json:"validated"`
-	Changed                 int              `json:"changed"`
-	InputBytes              int64            `json:"input_bytes"`
-	OutputBytes             int64            `json:"output_bytes"`
-	GraphValidated          bool             `json:"graph_validated"`
-	DurationMS              int64            `json:"duration_ms"`
-	Errors                  []string         `json:"errors,omitempty"`
-	Files                   []fileReceipt    `json:"files,omitempty"`
-	Emitted                 int              `json:"emitted"`
-	SimplifiedDocuments     int              `json:"simplified_documents"`
-	AssessmentsDeduplicated int              `json:"assessments_deduplicated"`
-	ReferencesRewritten     int              `json:"references_rewritten"`
-	RemovedFiles            []string         `json:"removed_files,omitempty"`
-	RewrittenFiles          []string         `json:"rewritten_files,omitempty"`
+	Format                      string                   `json:"format"`
+	Status                      string                   `json:"status"`
+	Mode                        string                   `json:"mode"`
+	InputRoot                   string                   `json:"input_root"`
+	OutputRoot                  string                   `json:"output_root,omitempty"`
+	Profile                     profile.Identity         `json:"profile"`
+	Workers                     int                      `json:"workers"`
+	Documents                   int                      `json:"documents"`
+	Validated                   int                      `json:"validated"`
+	Changed                     int                      `json:"changed"`
+	InputBytes                  int64                    `json:"input_bytes"`
+	OutputBytes                 int64                    `json:"output_bytes"`
+	GraphValidated              bool                     `json:"graph_validated"`
+	DurationMS                  int64                    `json:"duration_ms"`
+	Errors                      []string                 `json:"errors,omitempty"`
+	Files                       []fileReceipt            `json:"files,omitempty"`
+	Emitted                     int                      `json:"emitted"`
+	SimplifiedDocuments         int                      `json:"simplified_documents"`
+	AssessmentsDeduplicated     int                      `json:"assessments_deduplicated"`
+	ReferencesRewritten         int                      `json:"references_rewritten"`
+	RemovedFiles                []string                 `json:"removed_files,omitempty"`
+	RewrittenFiles              []string                 `json:"rewritten_files,omitempty"`
+	Scope                       string                   `json:"scope,omitempty"`
+	SharedAssessments           int                      `json:"shared_assessments"`
+	AuthoringAssessmentFiles    int                      `json:"authoring_assessment_files"`
+	AuthoringLogicalAssessments int                      `json:"authoring_logical_assessments"`
+	AuthoringDuplicateAvoided   int                      `json:"authoring_duplicate_assessments_avoided"`
+	NearDuplicateGroups         int                      `json:"near_duplicate_groups"`
+	ParameterizableGroups       int                      `json:"parameterizable_groups"`
+	NearDuplicateReview         []authoringNearDuplicate `json:"near_duplicate_review_groups,omitempty"`
+	RuleCandidates              []authoringRuleCandidate `json:"near_duplicate_rule_candidates,omitempty"`
+	FingerprintCacheHits        int                      `json:"fingerprint_cache_hits"`
+	FingerprintCacheMisses      int                      `json:"fingerprint_cache_misses"`
+	SharedFiles                 []string                 `json:"shared_files,omitempty"`
+	AuthoringClosure            bool                     `json:"authoring_closure"`
 }
 
 type fileReceipt struct {
@@ -87,6 +100,12 @@ func main() {
 	output := flag.String("output", "", "new normalized output directory; requires --write")
 	reportPath := flag.String("report", "", "optional JSON report path")
 	workers := flag.Int("workers", runtime.GOMAXPROCS(0), "maximum concurrent document workers")
+	authoringRepository := flag.Bool("authoring-repository", false, "normalize a shared authoring repository across Benchmark package directories")
+	sharedLayout := flag.String("shared-layout", "flat", "authoring shared Assessment layout: flat or os-subject")
+	fingerprintCache := flag.String("fingerprint-cache", "", "optional persistent authoring Assessment fingerprint cache")
+	advisory := flag.String("advisory", "all", "authoring advisory analysis: all, assessments, rules, or none")
+	topNear := flag.Int("top-near", 250, "maximum Assessment near-duplicate review groups retained")
+	maxRuleCandidates := flag.Int("max-rule-candidates", 0, "maximum Rule overlap candidates retained; 0 retains all")
 	write := flag.Bool("write", false, "publish normalized documents to a new output directory")
 	flag.Parse()
 	if *input == "" || *schemaRoot == "" {
@@ -103,6 +122,18 @@ func main() {
 	}
 	if *workers < 1 {
 		*workers = 1
+	}
+	if *sharedLayout != "flat" && *sharedLayout != "os-subject" {
+		fatal(fmt.Errorf("--shared-layout must be flat or os-subject"))
+	}
+	if *advisory != "all" && *advisory != "assessments" && *advisory != "rules" && *advisory != "none" {
+		fatal(fmt.Errorf("--advisory must be all, assessments, rules, or none"))
+	}
+	if *topNear < 0 || *maxRuleCandidates < 0 {
+		fatal(fmt.Errorf("--top-near and --max-rule-candidates cannot be negative"))
+	}
+	if !*authoringRepository && (*sharedLayout != "flat" || *fingerprintCache != "" || *advisory != "all" || *topNear != 250 || *maxRuleCandidates != 0) {
+		fatal(fmt.Errorf("authoring-only options require --authoring-repository"))
 	}
 	pinAbs, err := filepath.Abs(*pin)
 	if err != nil {
@@ -149,7 +180,11 @@ func main() {
 	}
 	transformations := transformReport{}
 	if len(errorsOut) == 0 {
-		transformations, err = applyQualifiedNormalizations(jobs, validator, staging)
+		if *authoringRepository {
+			transformations, err = applyAuthoringNormalizations(jobs, validator, staging, authoringOptions{sharedLayout: *sharedLayout, fingerprintCache: *fingerprintCache, advisory: *advisory, topNear: *topNear, maxRuleCandidates: *maxRuleCandidates, profile: prof.Identity})
+		} else {
+			transformations, err = applyQualifiedNormalizations(jobs, validator, staging)
+		}
 		if err != nil {
 			errorsOut = append(errorsOut, fmt.Sprintf("qualified normalization: %v", err))
 		}
@@ -157,14 +192,22 @@ func main() {
 	applyTransformationsToResults(results, transformations)
 	graphValidated := false
 	if len(errorsOut) == 0 {
-		graphJobs := jobs
-		if staging != "" {
-			graphJobs = stagedJobs(jobs, staging, transformations.removed)
-		}
-		if err := validateReferenceClosure(graphJobs); err != nil {
-			errorsOut = append(errorsOut, fmt.Sprintf("package graph: %v", err))
+		if *authoringRepository {
+			if !transformations.authoringClosureValidated {
+				errorsOut = append(errorsOut, "authoring repository graph: Assessment reference closure failed")
+			} else {
+				graphValidated = true
+			}
 		} else {
-			graphValidated = true
+			graphJobs := jobs
+			if staging != "" {
+				graphJobs = stagedJobs(jobs, staging, transformations.removed)
+			}
+			if err := validateReferenceClosure(graphJobs); err != nil {
+				errorsOut = append(errorsOut, fmt.Sprintf("package graph: %v", err))
+			} else {
+				graphValidated = true
+			}
 		}
 	}
 	if len(errorsOut) > 0 {
@@ -625,7 +668,7 @@ func walkReferenceGraph(value any, path string, catalogs, conditions, assessment
 }
 
 func makeReport(root, output string, prof profile.Loaded, workers int, write bool, graphValidated bool, results []fileResult, transformations transformReport, errorsOut []string, duration time.Duration) report {
-	value := report{Format: "scap-ng-tools/schema-first-go-normalizer/2", Status: "checked", Mode: "check", InputRoot: root, Profile: prof.Identity, Workers: workers, Documents: len(results), GraphValidated: graphValidated, Errors: errorsOut, DurationMS: duration.Milliseconds(), SimplifiedDocuments: transformations.simplifiedDocuments, AssessmentsDeduplicated: transformations.assessmentsDeduplicated, ReferencesRewritten: transformations.referencesRewritten, RemovedFiles: sortedKeys(transformations.removed), RewrittenFiles: sortedKeys(transformations.rewritten)}
+	value := report{Format: "scap-ng-tools/schema-first-go-normalizer/2", Status: "checked", Mode: "check", InputRoot: root, Profile: prof.Identity, Workers: workers, Documents: len(results), GraphValidated: graphValidated, Errors: errorsOut, DurationMS: duration.Milliseconds(), SimplifiedDocuments: transformations.simplifiedDocuments, AssessmentsDeduplicated: transformations.assessmentsDeduplicated, ReferencesRewritten: transformations.referencesRewritten, RemovedFiles: sortedKeys(transformations.removed), RewrittenFiles: sortedKeys(transformations.rewritten), Scope: transformations.scope, SharedAssessments: transformations.sharedAssessments, AuthoringAssessmentFiles: transformations.authoringAssessmentFiles, AuthoringLogicalAssessments: transformations.authoringLogicalAssessments, AuthoringDuplicateAvoided: transformations.authoringDuplicateAvoided, NearDuplicateGroups: transformations.nearDuplicateGroups, ParameterizableGroups: transformations.parameterizableGroups, NearDuplicateReview: transformations.nearDuplicateReview, RuleCandidates: transformations.ruleCandidates, FingerprintCacheHits: transformations.cacheHits, FingerprintCacheMisses: transformations.cacheMisses, SharedFiles: append([]string(nil), transformations.sharedPaths...), AuthoringClosure: transformations.authoringClosureValidated}
 	if write {
 		value.Status, value.Mode, value.OutputRoot = "written", "write", output
 	}

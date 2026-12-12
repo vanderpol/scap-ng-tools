@@ -12,16 +12,36 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+
+	"github.com/vanderpol/scap-ng-tools/internal/profile"
 )
 
 type transformReport struct {
-	simplifiedDocuments     int
-	assessmentsDeduplicated int
-	referencesRewritten     int
-	removed                 map[string]bool
-	rewritten               map[string]bool
-	bytes                   map[string][]byte
-	simplified              map[string]bool
+	simplifiedDocuments         int
+	assessmentsDeduplicated     int
+	referencesRewritten         int
+	removed                     map[string]bool
+	rewritten                   map[string]bool
+	bytes                       map[string][]byte
+	simplified                  map[string]bool
+	scope                       string
+	sharedAssessments           int
+	authoringAssessmentFiles    int
+	authoringLogicalAssessments int
+	authoringDuplicateAvoided   int
+	nearDuplicateGroups         int
+	parameterizableGroups       int
+	nearDuplicateReview         []authoringNearDuplicate
+	ruleCandidates              []authoringRuleCandidate
+	cacheHits                   int
+	cacheMisses                 int
+	sharedPaths                 []string
+	sharedBytes                 map[string][]byte
+	sharedProvenance            []authoringProvenanceRecord
+	authoringAliases            []authoringAlias
+	sharedIDs                   map[string]bool
+	authoringClosureValidated   bool
+	authoringProfile            profile.Identity
 }
 
 // applyQualifiedNormalizations applies only transformations with an
@@ -39,10 +59,13 @@ func applyQualifiedNormalizations(jobs []job, validator interface {
 	ValidateKind(string, map[string]any) error
 }, staging string) (transformReport, error) {
 	out := transformReport{
-		removed:    map[string]bool{},
-		rewritten:  map[string]bool{},
-		bytes:      map[string][]byte{},
-		simplified: map[string]bool{},
+		removed:     map[string]bool{},
+		rewritten:   map[string]bool{},
+		bytes:       map[string][]byte{},
+		simplified:  map[string]bool{},
+		scope:       "package",
+		sharedBytes: map[string][]byte{},
+		sharedIDs:   map[string]bool{},
 	}
 	docs := make(map[string]map[string]any, len(jobs))
 	for _, item := range jobs {

@@ -11,8 +11,8 @@ save, compilation, signing, and RI execution.
 | YAML structure safety | Implemented | Duplicate YAML keys remain parser errors; non-string mapping keys are rejected; invalid content is never repaired |
 | Package reference closure | Implemented for native catalog/condition/Assessment edges | Graph audit runs before publish; dangling-reference mutation tests | Full semantic result closure is not claimed |
 | Level 2 structural normalization | Partially qualified | One-child applicability `all_of`/`any_of` identity is enabled and independently tested across five outcomes; requirement simplification remains held |
-| Level 3 semantic normalization | Partially qualified | Exact Assessment identity modulo local ID is enabled within a package with safe rewrites, post-transform schema validation, closure validation, mutation tests, and corpus evidence; logical/cardinality simplification remains held |
-| Level 4 cross-Benchmark Assessment reuse | Explicitly held | Current packages require self-contained Assessment closure; shared reuse needs a versioned packaging contract and owner decision, so no implicit cross-package rewrite is performed |
+| Level 3 semantic normalization | Partially qualified | Package-local exact identity and explicit authoring-repository exact reuse are implemented with safe rewrites, post-transform schema validation, provenance, closure validation, mutation tests, and matched corpus evidence; logical/cardinality simplification remains held |
+| Level 4 cross-Benchmark Assessment reuse | Development-qualified authoring mode | Shared authoring Assessments are promoted only by exact semantic fingerprint; the separate compiler restores self-contained package closure. RI/runtime equivalence and release qualification remain unqualified |
 
 ## Current guarantees
 
@@ -32,7 +32,7 @@ save, compilation, signing, and RI execution.
 
 ## Latest Levels 2–4 evidence
 
-See [NORMALIZER-LEVELS-2-4-20261211.md](NORMALIZER-LEVELS-2-4-20261211.md) and the durable [machine-readable receipt](../evidence/normalizer/normalizer-levels-2-4-20261211.json) for the 66-package run: 48,882 validated native documents, 3 exact logical Assessment deduplications, 6 reference rewrites, 48,876 emitted documents, and a zero-change idempotence rerun.
+See [NORMALIZER-PYTHON-GO-PARITY-20261213.md](NORMALIZER-PYTHON-GO-PARITY-20261213.md) and its durable [machine-readable receipt](../evidence/normalizer/python-go-parity-20261213.json): matched Python/Go exact normalization, authoring-repository reuse, and 66-bundle compilation evidence.
 
 ## Required next qualification increments
 
@@ -49,5 +49,7 @@ See [NORMALIZER-LEVELS-2-4-20261211.md](NORMALIZER-LEVELS-2-4-20261211.md) and t
 5. Compare historical Python behavior only as a differential inventory; never
    promote a Python transformation without an independent 0.4.1 proof.
 
-No 0.5.0 grammar changes, direct/observation fallback, source repair, signing,
-or policy-level cross-Benchmark consolidation belongs in this tool.
+No 0.5.0 grammar changes, direct/observation fallback, source repair, or
+signing expansion belongs in this tool. Cross-Benchmark consolidation is
+available only in the explicit authoring-repository mode and is not an implicit
+package rewrite.
