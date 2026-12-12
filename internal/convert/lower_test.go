@@ -754,13 +754,27 @@ func TestSingletonConstantVariableInliningRequiresProfiledVarCheck(t *testing.T)
 	}
 }
 
-func TestLowerSourceTestRejectsMultipleStateReferences(t *testing.T) {
+func TestLowerSourceTestPreservesMultipleStateReferencesAsNativeGroup(t *testing.T) {
 	pkg, benchmark, rule := rpminfoFixture()
 	test := pkg.SourceTree.Children[2]
 	test.Children = append(test.Children, &source.Node{Name: "state", Attributes: []source.Attribute{{Name: "state_ref", Value: "oval:example:ste:1"}}})
 	lowered := LowerRule(pkg, benchmark, rule, source.IndexOVAL(pkg), rpminfoMapping())
-	if lowered.Status != "held" || !strings.Contains(lowered.Reason, "requires one state reference") {
-		t.Fatalf("multiple State references were not held: %#v", lowered)
+	if lowered.Status == "held" || lowered.Document == nil {
+		t.Fatalf("multiple State references were held: %#v", lowered)
+	}
+	assessment := lowered.Document.Document["assessment"].(map[string]any)
+	tests := assessment["tests"].(map[string]any)
+	for _, raw := range tests {
+		require := raw.(map[string]any)["require"].(map[string]any)
+		branches := require["and"].([]any)
+		if len(branches) != 2 {
+			t.Fatalf("state branches=%#v", require)
+		}
+		for _, branch := range branches {
+			if _, ok := branch.(map[string]any)["fields"]; !ok {
+				t.Fatalf("branch lost complete State condition: %#v", branch)
+			}
+		}
 	}
 }
 
@@ -865,7 +879,7 @@ func TestLowerRuleRetainsOCILAlternativeWhenOVALIsDefault(t *testing.T) {
 }
 
 func TestNativeProfilesFlattenInheritanceAndPreserveRefinements(t *testing.T) {
-	benchmark := source.Benchmark{ID: "bench", Values: []source.Value{{ID: "value-mode"}}, Rules: []source.Rule{{ID: "rule-a"}, {ID: "rule-b"}, {ID: "rule-c"}}, SourceTree: &source.Node{Name: "Benchmark", Children: []*source.Node{
+	benchmark := source.Benchmark{ID: "bench", Values: []source.Value{{ID: "value-mode"}}, Rules: []source.Rule{{ID: "rule-a", CheckRefs: []source.CheckRef{{Selector: "automated"}}}, {ID: "rule-b"}, {ID: "rule-c"}}, SourceTree: &source.Node{Name: "Benchmark", Children: []*source.Node{
 		{Name: "Group", Attributes: []source.Attribute{{Name: "id", Value: "group-a"}}, Children: []*source.Node{
 			{Name: "Rule", Attributes: []source.Attribute{{Name: "id", Value: "rule-a"}}},
 			{Name: "Rule", Attributes: []source.Attribute{{Name: "id", Value: "rule-b"}}},
@@ -880,7 +894,7 @@ func TestNativeProfilesFlattenInheritanceAndPreserveRefinements(t *testing.T) {
 		{Name: "Profile", Attributes: []source.Attribute{{Name: "id", Value: "specialized"}, {Name: "extends", Value: "baseline"}}, Children: []*source.Node{
 			{Name: "select", Attributes: []source.Attribute{{Name: "idref", Value: "group-a"}, {Name: "selected", Value: "true"}}},
 			{Name: "select", Attributes: []source.Attribute{{Name: "idref", Value: "rule-b"}, {Name: "selected", Value: "false"}}},
-			{Name: "refine-rule", Attributes: []source.Attribute{{Name: "idref", Value: "rule-a"}, {Name: "severity", Value: "high"}}},
+			{Name: "refine-rule", Attributes: []source.Attribute{{Name: "idref", Value: "rule-a"}, {Name: "selector", Value: "automated"}, {Name: "severity", Value: "high"}}},
 			{Name: "set-value", Attributes: []source.Attribute{{Name: "idref", Value: "value-mode"}, {Name: "selector", Value: "active"}}},
 		}},
 	}}}
@@ -904,6 +918,13 @@ func TestNativeProfilesFlattenInheritanceAndPreserveRefinements(t *testing.T) {
 	if len(params["source_refine_rules"].([]any)) != 1 || len(params["source_set_values"].([]any)) != 1 {
 		t.Fatalf("refinement provenance=%#v", params)
 	}
+	if params["effective_refine_rule_check_selectors"].(map[string]any)["rule-a"] != "automated" {
+		t.Fatalf("refine-rule selector was not resolved: %#v", params)
+	}
+	override := params["effective_value_overrides"].(map[string]any)["value-mode"].(map[string]any)
+	if override["source_value"] != "" {
+		t.Fatalf("unexpected source value=%#v", override)
+	}
 }
 
 func TestNativeProfilesRejectInheritanceAndSelectorHolds(t *testing.T) {
@@ -917,5 +938,29 @@ func TestNativeProfilesRejectInheritanceAndSelectorHolds(t *testing.T) {
 	benchmark.SourceTree.Children[1].Attributes = []source.Attribute{{Name: "id", Value: "p"}, {Name: "extends", Value: "p"}}
 	if _, err := resolveNativeProfiles(benchmark, map[string]string{"rule-a": "native-a"}); err == nil || !strings.Contains(err.Error(), "inheritance cycle") {
 		t.Fatalf("expected cycle hold, got %v", err)
+	}
+}
+
+func TestNativeProfilesHonorAuthoredRuleDefaultSelection(t *testing.T) {
+	benchmark := source.Benchmark{ID: "bench", Rules: []source.Rule{{ID: "rule-a", Selected: "false"}}, SourceTree: &source.Node{Name: "Benchmark", Children: []*source.Node{
+		{Name: "Rule", Attributes: []source.Attribute{{Name: "id", Value: "rule-a"}, {Name: "selected", Value: "false"}}},
+		{Name: "Profile", Attributes: []source.Attribute{{Name: "id", Value: "default"}}},
+	}}}
+	profiles, err := resolveNativeProfiles(benchmark, map[string]string{"rule-a": "native-a"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := profiles[0].(map[string]any)["disabled_rules"]; !reflect.DeepEqual(got, []any{"native-a"}) {
+		t.Fatalf("authored Rule selected=false was lost: %#v", got)
+	}
+}
+
+func TestNativeProfilesRejectUnresolvedRefineRuleSelector(t *testing.T) {
+	benchmark := source.Benchmark{ID: "bench", Rules: []source.Rule{{ID: "rule-a", CheckRefs: []source.CheckRef{{Selector: "automated"}}}}, SourceTree: &source.Node{Name: "Benchmark", Children: []*source.Node{
+		{Name: "Rule", Attributes: []source.Attribute{{Name: "id", Value: "rule-a"}}},
+		{Name: "Profile", Attributes: []source.Attribute{{Name: "id", Value: "p"}}, Children: []*source.Node{{Name: "refine-rule", Attributes: []source.Attribute{{Name: "idref", Value: "rule-a"}, {Name: "selector", Value: "manual"}}}}},
+	}}}
+	if _, err := resolveNativeProfiles(benchmark, map[string]string{"rule-a": "native-a"}); err == nil || !strings.Contains(err.Error(), "does not resolve to a Rule check") {
+		t.Fatalf("expected refine-rule selector hold, got %v", err)
 	}
 }

@@ -28,12 +28,28 @@ scanner qualification.
 | XCCDF selection/inheritance/refinement | Effective Profile selection now flattens inheritance, group/rule selection, cycle/missing-id holds; refinements and value overrides retained as source-bound parameters | Targeted adversarial inheritance/selector/refinement tests; full-corpus semantic qualification remains pending | No | `refine-rule`/`refine-value` semantics are preserved but not claimed native-equivalent until independent audit/RI qualification |
 | XCCDF check-export/Input binding | Partial; explicit datatype/cardinality/provenance guards | Targeted binding tests | No | 785 profile/cardinality holds remain in the frozen ledger |
 | Atomic Rule/Assessment emission | Yes; complete document sets are validated before append; no partial pair emission | Negative/schema tests and real conversion probe | No | Package-level graph qualification still pending |
-| OVAL source lowering | Broad schema/profile-directed implementation; standalone Self-Assertion lane emits complete validated Rule/Assessment sets | Source grammar, 136/167 Self-Assertion native documents schema-valid; 31 holds durably classified | No | RI execution and expected-result reconciliation remain externally blocked |
+| OVAL source lowering | Broad schema/profile-directed implementation; standalone Self-Assertion lane emits complete validated Rule/Assessment sets | Source grammar, 138/167 Definitions converted; 29 holds durably classified | Smoke RI execution performed but rejected the current profile family; full RI qualification remains blocked | Rebuild/use an RI binary aligned to canonical profile family `dc650646...` and reconcile independent expectations |
 | Python/Go semantic ledger | Yes; complete 9,293-row ledger archived and hash-bound | Difference classification exists | No | 3,664 qualification-only differences require disposition |
 | Normalization | Separate tool boundary | Not converter replacement proof | No | Must be qualified independently; no direct/observation fallback |
 | Reverse XCCDF/XML probe | Separate diagnostic tool | XML/schema validity probes | No | Equivalence is explicitly not proved |
 | Bundle creation | Development functionality; requires explicit `qualified` run gate | Deterministic package tests | No | Production authorization must use independent signed evidence, not mutable `run.json` |
 | Detached signing | Development functionality; soft cert and provider boundary | Software signing tests | No hardware qualification | Deferred until converter qualification |
+
+## Current refreshed corpus checkpoint
+
+The matched 66-package refresh used the same source hashes, schema pin, OVAL
+schema commit, and options. It produced 9,293 source Rules, 24,441 native
+documents, and 712 held Rules. The prior temporary matched receipt had 1,172
+holds; 460 Rules recovered through duplicate identical OVAL Definition
+reference handling and generic multiple-State lowering. No Rule became newly
+held in the matched comparison. The 56 current Rules with genuinely distinct
+OVAL check references remain explicit holds. Rule-level details are durable in
+`docs/evidence/issue83/full-corpus-refresh-20261213.json`.
+
+The Oracle Linux regression was reproduced exactly: the intermediate
+checkpoint emitted 50 converted and 328 held from 378 Rules, all due to two
+identical Definition references being mistaken for compound checks. The repair
+returns the same source to 378 converted-with-hold and zero held Rules.
 
 ## Required next gates
 

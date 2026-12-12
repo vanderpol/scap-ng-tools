@@ -764,3 +764,45 @@ and 31 held with explicit categories (deprecated source, native schema gap,
 schema mapping gap, source-invalid, or unsupported source construct). Actual
 native RI execution and expected-result reconciliation remain externally
 blocked. No mutable `run.json` status can authorize packaging.
+
+## Regression, multi-State, and corpus refresh checkpoint — 2026-12-13
+
+The Oracle Linux reduction was reproduced with the exact source SHA
+`31ae6bb6d37920e2fac7451ff116719f87072132c1499a4af5c4def9c6b02d96`, the
+canonical 0.4.1 profile and identical no-OVAL-default options. The intermediate
+checkpoint produced 50 converted and 328 held Rules. Every newly held Rule had
+two XCCDF OVAL references naming the same Definition (empty/default selector
+and `automated` selector); it was incorrectly classified as compound semantics.
+The repair deduplicates only identical Definition IDs and returns 378 converted
+with zero Rule holds. The complete 328-Rule explanation is durable in
+`docs/evidence/issue83/oracle-regression-full-corpus-20261213.json`.
+
+Native SCAP-NG 0.4.1 can represent multiple OVAL State references without a
+schema change. The converter now lowers each State to a complete `fields`
+condition and combines them under native `and`/`or` groups according to
+`state_operator`; explicit per-field `entity_check` is retained as
+`values_matching`, and Test `check` maps to `items_satisfying`. Source State
+IDs remain in NativeIDs/provenance. Targeted tests and the Oracle regression
+show the 486-category hold was not solved by selecting the first State.
+Distinct OVAL Definition references remain held because their XCCDF-level
+check composition still requires an explicit source-semantic decision.
+
+The refreshed full 66-package run used the same pinned inputs/options and
+produced 9,293 Rules, 24,441 native documents, and 712 held Rules. Against the
+matched historical temporary run, 460 Rules recovered (`held` to
+`converted_with_hold`) and none became newly held. The current v6 ledger is
+archived at `docs/evidence/issue83/ledger/python-go-ledger-v6.json.gz` and the
+full transition receipt is `docs/evidence/issue83/full-corpus-refresh-20261213.json`.
+The output remains development/qualification evidence, not authoritative
+content.
+
+Self-Assertion rerun now converts 138/167 Definitions and holds 29; the 29
+causes are durably classified in
+`docs/evidence/issue83/oval-self-assertion-go-conversion-20261213-v2.json`.
+A real smoke execution through the available RI binary was attempted, but the
+binary reports schema-family `56d6e0...` while the current canonical profile
+requires `dc650646...`; all three tests were rejected before collection with
+`schema_pin_mismatch`. The reconciliation plan and exact binary hash are in
+`docs/evidence/issue83/oval-self-assertion-ri-reconciliation-20261213.json`.
+This is now a genuine cross-repository RI rebuild/pin boundary, not a converter
+implementation hold. Expected results were not sent to the evaluator.

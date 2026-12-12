@@ -20,12 +20,14 @@ type profileSelection struct {
 }
 
 type xccdfProfileResolver struct {
-	benchmark  source.Benchmark
-	rules      map[string]bool
-	groups     map[string][]string
-	ruleGroups map[string][]string
-	profiles   map[string]*source.Node
-	values     map[string]bool
+	benchmark       source.Benchmark
+	rules           map[string]bool
+	groups          map[string][]string
+	ruleGroups      map[string][]string
+	profiles        map[string]*source.Node
+	values          map[string]bool
+	defaultSelected map[string]bool
+	ruleChecks      map[string]map[string]bool
 }
 
 func resolveNativeProfiles(benchmark source.Benchmark, nativeIDs map[string]string) ([]any, error) {
@@ -73,9 +75,17 @@ func newProfileResolver(benchmark source.Benchmark) *xccdfProfileResolver {
 	r := &xccdfProfileResolver{
 		benchmark: benchmark, rules: map[string]bool{}, groups: map[string][]string{},
 		ruleGroups: map[string][]string{}, profiles: map[string]*source.Node{}, values: map[string]bool{},
+		defaultSelected: map[string]bool{}, ruleChecks: map[string]map[string]bool{},
 	}
 	for _, rule := range benchmark.Rules {
 		r.rules[rule.ID] = true
+		selected := !strings.EqualFold(rule.Selected, "false")
+		r.defaultSelected[rule.ID] = selected
+		checks := map[string]bool{}
+		for _, check := range rule.CheckRefs {
+			checks[check.Selector] = true
+		}
+		r.ruleChecks[rule.ID] = checks
 	}
 	for _, value := range benchmark.Values {
 		r.values[value.ID] = true
@@ -148,7 +158,7 @@ func (r *xccdfProfileResolver) resolve(id string, visiting map[string]bool) (pro
 	defer delete(visiting, id)
 	selected := map[string]bool{}
 	for rid := range r.rules {
-		selected[rid] = true
+		selected[rid] = r.defaultSelected[rid]
 	}
 	groupSelected := map[string]bool{}
 	for gid := range r.groups {
@@ -255,10 +265,18 @@ func (r *xccdfProfileResolver) applyProfileSelectors(p *source.Node, selected, g
 			return fmt.Errorf("unresolved Profile idref %q", id)
 		}
 	}
+	refineSelectors := map[string]any{}
 	for _, node := range source.Children(p, "refine-rule") {
 		id := source.AttributeValue(node, "idref")
 		if id == "" || !r.rules[id] {
 			return fmt.Errorf("refine-rule unresolved idref %q", id)
+		}
+		selector := source.AttributeValue(node, "selector")
+		if selector != "" && !r.ruleChecks[id][selector] {
+			return fmt.Errorf("refine-rule %q selector %q does not resolve to a Rule check", id, selector)
+		}
+		if selector != "" {
+			refineSelectors[id] = selector
 		}
 	}
 	for _, node := range source.Children(p, "set-value") {
@@ -289,6 +307,26 @@ func (r *xccdfProfileResolver) applyProfileSelectors(p *source.Node, selected, g
 		}
 	}
 	parameters["source_refine_rules"] = nodeValues(source.Children(p, "refine-rule"))
+	if len(refineSelectors) > 0 {
+		parameters["effective_refine_rule_check_selectors"] = refineSelectors
+	}
+	valueOverrides := map[string]any{}
+	if prior, ok := parameters["effective_value_overrides"].(map[string]any); ok {
+		for key, value := range prior {
+			valueOverrides[key] = value
+		}
+	}
+	for _, node := range source.Children(p, "set-value") {
+		id := source.AttributeValue(node, "idref")
+		value := source.AttributeValue(node, "value")
+		if value == "" {
+			value = source.NodeText(node)
+		}
+		valueOverrides[id] = map[string]any{"native_parameter": stableNativeID("input", id, "-input"), "source_value": value}
+	}
+	if len(valueOverrides) > 0 {
+		parameters["effective_value_overrides"] = valueOverrides
+	}
 	parameters["source_set_values"] = nodeValues(source.Children(p, "set-value"))
 	parameters["source_set_complex_values"] = nodeValues(source.Children(p, "set-complex-value"))
 	parameters["source_refine_values"] = nodeValues(source.Children(p, "refine-value"))

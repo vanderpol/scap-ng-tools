@@ -26,3 +26,7 @@ no hold was relabeled as a successful conversion.
 The 31 held Definitions therefore have an explicit cause. The 136 converted
 Definitions passed the local native schema gate only. Expected-result
 comparison and actual RI execution remain an external qualification boundary.
+
+> Superseded conversion rerun: `oval-self-assertion-go-conversion-20261213-v2.json`
+> records the current 138 converted / 29 held result after generic multiple-State
+> lowering. The original 136 / 31 receipt remains retained as historical evidence.

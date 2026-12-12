@@ -1019,8 +1019,20 @@ func LowerRuleWithDefaults(pkg source.Package, benchmark source.Benchmark, rule 
 		return held(result, "Rule has no check-content-ref")
 	}
 	ovalChecks := make([]source.CheckRef, 0, len(rule.CheckRefs))
+	seenOVALDefinitions := map[string]bool{}
 	for _, candidate := range rule.CheckRefs {
 		if strings.Contains(strings.ToLower(candidate.System), "oval") || strings.HasPrefix(candidate.Name, "oval:") {
+			// XCCDF commonly publishes the same OVAL Definition once for the
+			// default/empty selector and once for selector="automated". Those
+			// references are one source computation, not a compound boolean.
+			// Deduplicate only identical Definition IDs; distinct Definitions
+			// remain held until their XCCDF check composition is represented.
+			if candidate.Name != "" && seenOVALDefinitions[candidate.Name] {
+				continue
+			}
+			if candidate.Name != "" {
+				seenOVALDefinitions[candidate.Name] = true
+			}
 			ovalChecks = append(ovalChecks, candidate)
 		}
 	}
@@ -1242,10 +1254,6 @@ func lowerSourceTest(test *source.Node, index source.OVALIndex, mappings map[str
 	if len(objects) != 1 {
 		return result, fmt.Errorf("OVAL Test %q has %d object references; native lowering requires exactly one", source.AttributeValue(test, "id"), len(objects))
 	}
-	states := source.Children(test, "state")
-	if len(states) > 1 {
-		return result, fmt.Errorf("OVAL Test %q has %d state references; native lowering requires one state reference", source.AttributeValue(test, "id"), len(states))
-	}
 	objectRef := source.AttributeValue(objects[0], "object_ref")
 	if objectRef == "" {
 		return result, fmt.Errorf("OVAL Test %q has no object_ref", source.AttributeValue(test, "id"))
@@ -1260,15 +1268,17 @@ func lowerSourceTest(test *source.Node, index source.OVALIndex, mappings map[str
 	if !strings.EqualFold(object.Name, mapping.Source.Object) {
 		return result, fmt.Errorf("source-invalid: OVAL Test %q requires Object %q but references %q", source.AttributeValue(test, "id"), mapping.Source.Object, object.Name)
 	}
-	stateRef := ""
-	if len(states) == 1 {
-		stateRef = source.AttributeValue(states[0], "state_ref")
-	}
-	var state *source.Node
-	if stateRef != "" {
-		state, err = index.State(stateRef)
-		if err != nil {
-			return result, err
+	states := make([]*source.Node, 0, len(source.Children(test, "state")))
+	stateRefs := make([]string, 0, len(source.Children(test, "state")))
+	for _, stateReference := range source.Children(test, "state") {
+		stateRef := source.AttributeValue(stateReference, "state_ref")
+		if stateRef == "" {
+			return result, fmt.Errorf("OVAL Test %q has a state reference with no state_ref", source.AttributeValue(test, "id"))
+		}
+		stateRefs = append(stateRefs, stateRef)
+		state, stateErr := index.State(stateRef)
+		if stateErr != nil {
+			return result, stateErr
 		}
 		if mapping.Source.State == "" {
 			return result, fmt.Errorf("schema-mapping-gap: capability mapping for OVAL Test %q has no source State", source.AttributeValue(test, "id"))
@@ -1276,6 +1286,7 @@ func lowerSourceTest(test *source.Node, index source.OVALIndex, mappings map[str
 		if !strings.EqualFold(state.Name, mapping.Source.State) {
 			return result, fmt.Errorf("source-invalid: OVAL Test %q requires State %q but references %q", source.AttributeValue(test, "id"), mapping.Source.State, state.Name)
 		}
+		states = append(states, state)
 	}
 	var objectValue map[string]any
 	testVariable := ""
@@ -1295,18 +1306,52 @@ func lowerSourceTest(test *source.Node, index source.OVALIndex, mappings map[str
 			return result, err
 		}
 	}
-	fields, err := lowerStateWithResolverContext(state, mapping, variables, compatibilityContext{
-		StateOperator: source.AttributeValue(test, "state_operator"),
-		TestExistence: source.AttributeValue(test, "check_existence"),
-	})
-	if err != nil {
-		return result, err
+	stateFields := make([]map[string]any, 0, len(states))
+	for _, state := range states {
+		fields, stateErr := lowerStateWithResolverContext(state, mapping, variables, compatibilityContext{
+			StateOperator: source.AttributeValue(test, "state_operator"),
+			TestExistence: source.AttributeValue(test, "check_existence"),
+		})
+		if stateErr != nil {
+			return result, stateErr
+		}
+		if len(fields) > 0 {
+			stateFields = append(stateFields, fields)
+		}
+	}
+	var fields any
+	if len(stateFields) == 1 {
+		fields = stateFields[0]
+	}
+	if len(stateFields) > 1 {
+		operator := strings.ToLower(source.AttributeValue(test, "state_operator"))
+		if operator == "" {
+			operator = "and"
+		}
+		if operator != "and" && operator != "or" {
+			return result, fmt.Errorf("OVAL Test %q has unsupported state_operator %q", source.AttributeValue(test, "id"), operator)
+		}
+		branches := make([]any, 0, len(stateFields))
+		for _, stateField := range stateFields {
+			branches = append(branches, map[string]any{"fields": stateField})
+		}
+		fields = map[string]any{operator: branches}
 	}
 	require := map[string]any{"item_requirement": map[string]any{"items_found": existence(mapping, source.AttributeValue(test, "check_existence"))}}
-	if len(fields) > 0 {
-		require["item_requirement"].(map[string]any)["items_satisfying"] = "every"
+	if fields != nil {
+		itemsSatisfying := mappedCheck(mapping, source.AttributeValue(test, "check"), "every")
+		if itemsSatisfying == "" {
+			return result, fmt.Errorf("OVAL Test %q has unsupported check %q", source.AttributeValue(test, "id"), source.AttributeValue(test, "check"))
+		}
+		require["item_requirement"].(map[string]any)["items_satisfying"] = itemsSatisfying
 		require["field_requirement"] = map[string]any{"values_found": "one_or_more", "values_matching": "every"}
-		require["fields"] = fields
+		if grouped, ok := fields.(map[string]any); ok && len(stateFields) > 1 {
+			for operator, branches := range grouped {
+				require[operator] = branches
+			}
+		} else {
+			require["fields"] = fields
+		}
 	}
 	comment := source.AttributeValue(test, "comment")
 	if comment == "" {
@@ -1325,8 +1370,8 @@ func lowerSourceTest(test *source.Node, index source.OVALIndex, mappings map[str
 		result.NativeIDs[objectRef] = result.ID + ":object"
 	}
 	result.Document = document
-	if stateRef != "" {
-		result.NativeIDs[stateRef] = result.ID + ":state"
+	for i, stateRef := range stateRefs {
+		result.NativeIDs[stateRef] = fmt.Sprintf("%s:state:%d", result.ID, i)
 	}
 	return result, nil
 }
@@ -1866,6 +1911,17 @@ func lowerStateWithResolverModeContext(state *source.Node, mapping profile.Mappi
 		predicate := map[string]any{op: value}
 		if valueUsesVariable {
 			predicate["value_match"] = mappedCheck(mapping, source.AttributeValue(child, "var_check"), "every")
+		}
+		// Preserve explicit State entity cardinality at the predicate that owns
+		// the source comparison. This is required for multiple-State groups:
+		// applying one global field requirement would change per-State meaning.
+		if check := source.AttributeValue(child, "entity_check"); check != "" && !forFilter {
+			mapped := mappedCheck(mapping, check, "every")
+			if mapped == "" {
+				return nil, fmt.Errorf("OVAL State field %q has unsupported entity_check %q", child.Name, check)
+			}
+			predicate["values_found"] = "one_or_more"
+			predicate["values_matching"] = mapped
 		}
 		if check := source.AttributeValue(child, "entity_check"); check != "" && forFilter {
 			predicate["values_matching"] = mappedCheck(mapping, check, "every")

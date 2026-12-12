@@ -1,8 +1,13 @@
 package convert
 
 import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 
+	"github.com/vanderpol/scap-ng-tools/internal/profile"
 	"github.com/vanderpol/scap-ng-tools/internal/source"
 )
 
@@ -162,5 +167,61 @@ func TestCompatibilitySidecarUsesBenchmarkSubtreeAndCompactEntityIndex(t *testin
 	}
 	if len(sidecar.SourceEntities) != 1 || sidecar.SourceEntities[0].XMLName != "shellcommand_test" {
 		t.Fatalf("entities=%#v", sidecar.SourceEntities)
+	}
+}
+
+type failingNativeValidator struct{}
+
+func (failingNativeValidator) ValidateKind(kind string, document map[string]any) error {
+	return fmt.Errorf("adversarial validation failure for %s", kind)
+}
+
+func TestRunPipelineAtomicValidationFailureEmitsNoAssociatedDocuments(t *testing.T) {
+	dir := t.TempDir()
+	sourcePath := filepath.Join(dir, "source.xml")
+	xml := `<Benchmark xmlns="http://checklists.nist.gov/xccdf/1.2" id="xccdf.example.benchmark"><title>Example</title><Rule id="xccdf.example.rule"><title>Example Rule</title><check system="http://scap.nist.gov/schema/ocil/2"><check-content-ref name="ocil:example:questionnaire:1"/><check-content>perform the manual check</check-content></check></Rule></Benchmark>`
+	if err := os.WriteFile(sourcePath, []byte(xml), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	out := filepath.Join(dir, "out")
+	err := RunWithOptions([]string{sourcePath}, profile.Loaded{}, out, 1, Options{validatorOverride: failingNativeValidator{}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	inventory, err := os.ReadFile(filepath.Join(out, "package-001", "source-inventory.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(inventory), `"status": "held"`) || !strings.Contains(string(inventory), "atomic Rule/Assessment emission failed") {
+		t.Fatalf("pipeline did not retain atomic validation hold: %s", inventory)
+	}
+	if _, err := os.Stat(filepath.Join(out, "package-001", "native")); !os.IsNotExist(err) {
+		t.Fatalf("associated native documents were emitted after validation failure: err=%v", err)
+	}
+}
+
+func TestReferenceClosureRejectsDanglingApplicabilityAndAssessmentReferences(t *testing.T) {
+	docs := []NativeDocument{{Kind: "rule", Path: "rules/r.json", Document: map[string]any{"rule": map[string]any{
+		"applicability":      map[string]any{"condition": "missing-condition"},
+		"assessment_choices": map[string]any{"source": map[string]any{"assessment": "missing-assessment"}},
+	}}}}
+	if err := validateReferenceClosure(docs); err == nil || !strings.Contains(err.Error(), "missing applicability condition") {
+		t.Fatalf("expected dangling condition hold, got %v", err)
+	}
+	docs[0].Document["rule"].(map[string]any)["applicability"] = nil
+	if err := validateReferenceClosure(docs); err == nil || !strings.Contains(err.Error(), "missing Assessment reference") {
+		t.Fatalf("expected dangling assessment hold, got %v", err)
+	}
+}
+
+func TestReferenceClosureAcceptsCompleteApplicabilityDocumentSet(t *testing.T) {
+	docs := []NativeDocument{
+		{Kind: "applicability", Path: "applicability/c.json", Document: map[string]any{"applicability": map[string]any{"id": "catalog", "conditions": map[string]any{"condition": map[string]any{}}}}},
+		{Kind: "assessment", Path: "assessments/a.json", Document: map[string]any{"assessment": map[string]any{"id": "assessment"}}},
+		{Kind: "benchmark", Path: "benchmarks/b.json", Document: map[string]any{"benchmark": map[string]any{"applicability_catalog": "catalog", "platform": map[string]any{"applicability": map[string]any{"condition": "condition"}}}}},
+		{Kind: "rule", Path: "rules/r.json", Document: map[string]any{"rule": map[string]any{"applicability": map[string]any{"condition": "condition"}, "assessment_choices": map[string]any{"source": map[string]any{"assessment": "assessment"}}}}},
+	}
+	if err := validateReferenceClosure(docs); err != nil {
+		t.Fatal(err)
 	}
 }

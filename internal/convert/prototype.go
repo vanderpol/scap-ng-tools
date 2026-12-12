@@ -124,11 +124,19 @@ type RunReport struct {
 	DurationMS       int64            `json:"duration_ms"`
 }
 
+type nativeDocumentValidator interface {
+	ValidateKind(kind string, document map[string]any) error
+}
+
 type Options struct {
 	SourceRoot     string
 	OVALSchemaRoot string
 	Strict         bool
 	InventoryOnly  bool
+	// validatorOverride is test-only dependency injection for exercising the
+	// complete package pipeline with adversarial validation failures. Normal
+	// callers always use the pinned local schemas loaded below.
+	validatorOverride nativeDocumentValidator
 }
 
 func makeCompatibilitySidecar(p source.Package, b source.Benchmark, status string, links []source.EntityLink, mappings []Record, compatibilityProfileSHA256 string) Sidecar {
@@ -168,9 +176,13 @@ func RunWithOptions(paths []string, schema profile.Loaded, out string, workers i
 	if len(paths) == 0 {
 		return fmt.Errorf("no SCAP 1.4 ZIP/XML inputs found")
 	}
-	validator, err := nativevalidate.LoadNative(schema.Root)
-	if err != nil {
-		return fmt.Errorf("load pinned native schemas: %w", err)
+	var validator nativeDocumentValidator = options.validatorOverride
+	if validator == nil {
+		loadedValidator, err := nativevalidate.LoadNative(schema.Root)
+		if err != nil {
+			return fmt.Errorf("load pinned native schemas: %w", err)
+		}
+		validator = loadedValidator
 	}
 	var ovalDefaults *source.OVALSchemaDefaults
 	if options.OVALSchemaRoot != "" {
@@ -224,14 +236,37 @@ func RunWithOptions(paths []string, schema profile.Loaded, out string, workers i
 					benchmarkRecords := make([]Record, 0, len(b.Rules))
 					nativeIDs := map[string]string{}
 					var applicability *applicabilityLowering
+					applicabilityBlocked := false
 					if !options.InventoryOnly {
 						var applicabilityErr error
 						applicability, applicabilityErr = buildApplicability(p, b, oval, schema.Mappings, ovalDefaults)
 						if applicabilityErr != nil {
 							benchmarkHolds = append(benchmarkHolds, "Benchmark "+b.ID+" applicability: "+applicabilityErr.Error())
+							applicabilityBlocked = true
 						} else if applicability != nil {
 							benchmarkHolds = append(benchmarkHolds, applicability.Holds...)
+							// Validate and append the complete applicability document set
+							// before any Rule receives a reference to its catalog or
+							// condition. A failed set must not leave dangling refs.
+							if validationErr := validateNativeDocuments(applicability.Documents, validator); validationErr != nil {
+								benchmarkHolds = append(benchmarkHolds, "Benchmark "+b.ID+" applicability document set validation failed: "+validationErr.Error())
+								applicabilityBlocked = true
+							} else {
+								nativeDocuments = append(nativeDocuments, applicability.Documents...)
+							}
 						}
+					}
+					if applicabilityBlocked {
+						reason := "applicability document set failed validation; complete Rule/Benchmark native emission suppressed"
+						for _, r := range b.Rules {
+							refs := sourceRuleRefs(r, oval)
+							record := Record{SourceRuleID: r.ID, SourceRuleASTSHA256: source.CanonicalNodeSHA256(r.SourceTree), SourceRulePath: r.SourcePath, SourceBenchmarkID: b.ID, Status: "held", Reason: reason, HoldClass: "native-schema-gap", SourceCheckIDs: refs.CheckIDs, SourceDefinitionIDs: refs.DefinitionIDs, SourceTestIDs: refs.TestIDs, SourceObjectIDs: refs.ObjectIDs, SourceStateIDs: refs.StateIDs, SourceVariableIDs: refs.VariableIDs}
+							benchmarkRecords = append(benchmarkRecords, record)
+							recs = append(recs, record)
+						}
+						links := entityLinks(p, b)
+						sidecars = append(sidecars, makeCompatibilitySidecar(p, b, "incomplete", links, benchmarkRecords, schema.Identity.CompatibilityProfileSHA256))
+						continue
 					}
 					for _, r := range b.Rules {
 						if options.InventoryOnly {
@@ -256,16 +291,17 @@ func RunWithOptions(paths []string, schema profile.Loaded, out string, workers i
 								}
 							}
 							if candidate != nil {
-								if err := completeRuleDocumentSet(candidate, r.ID); err == nil {
-									err = validateNativeDocuments(candidate, validator)
+								validationErr := completeRuleDocumentSet(candidate, r.ID)
+								if validationErr == nil {
+									validationErr = validateNativeDocuments(candidate, validator)
 								}
-								if err != nil {
+								if validationErr != nil {
 									lowered.Documents = nil
 									lowered.Document = nil
 									lowered.NativeIDs = map[string]string{}
 									lowered.AssessmentIDs = map[string]string{}
 									lowered.Status = "held"
-									lowered.Reason = "atomic Rule/Assessment emission failed: " + err.Error()
+									lowered.Reason = "atomic Rule/Assessment emission failed: " + validationErr.Error()
 								} else {
 									nativeDocuments = append(nativeDocuments, candidate...)
 								}
@@ -308,11 +344,7 @@ func RunWithOptions(paths []string, schema profile.Loaded, out string, workers i
 							break
 						}
 					}
-					if applicability != nil {
-						if err := appendValidatedApplicability(&nativeDocuments, applicability, validator); err != nil {
-							benchmarkHolds = append(benchmarkHolds, "Benchmark "+b.ID+" applicability schema validation failed: "+err.Error())
-						}
-					}
+
 					benchmarkNative, benchmarkErr := makeNativeBenchmark(b, p.SourceSHA256, nativeIDs, hasAutomatedAssessments)
 					if benchmarkErr != nil {
 						benchmarkHolds = append(benchmarkHolds, "Benchmark "+b.ID+": "+benchmarkErr.Error())
@@ -348,6 +380,29 @@ func RunWithOptions(paths []string, schema profile.Loaded, out string, workers i
 				holds := append(append([]string{}, sourceComponentHolds...), benchmarkHolds...)
 				if len(holds) > 0 {
 					reason += "; " + strings.Join(holds, "; ")
+				}
+				if closureErr := validateReferenceClosure(nativeDocuments); closureErr != nil {
+					closureReason := "package reference closure failed: " + closureErr.Error()
+					benchmarkHolds = append(benchmarkHolds, closureReason)
+					reason += "; " + closureReason
+					nativeDocuments = nil
+					for i := range recs {
+						if recs[i].Status != "inventory_only" {
+							recs[i].Status = "held"
+							recs[i].Reason = closureReason
+							recs[i].NativeID = nil
+							recs[i].AssessmentID = nil
+							recs[i].NativeSHA256 = ""
+							recs[i].HoldClass = "native-schema-gap"
+						}
+					}
+					for i := range sidecars {
+						for j := range sidecars[i].Links {
+							sidecars[i].Links[j].NativeID = nil
+							sidecars[i].Links[j].Status = "unmapped"
+						}
+					}
+					status = "incomplete"
 				}
 				result := Result{SourcePath: p.SourcePath, SourceSHA256: p.SourceSHA256, Status: status, Reason: reason, Benchmarks: p.Benchmarks, Records: recs, Sidecars: sidecars, NativeDocuments: nativeDocuments, SourceComponentHolds: sourceComponentHolds, BenchmarkHolds: benchmarkHolds, DurationMS: time.Since(t).Milliseconds()}
 				summaries[i] = summarize(result)
@@ -413,7 +468,7 @@ func completeRuleDocumentSet(documents []NativeDocument, sourceRuleID string) er
 	return nil
 }
 
-func validateNativeDocuments(documents []NativeDocument, validator *nativevalidate.NativeValidator) error {
+func validateNativeDocuments(documents []NativeDocument, validator nativeDocumentValidator) error {
 	for _, document := range documents {
 		if err := validator.ValidateKind(document.Kind, document.Document); err != nil {
 			return fmt.Errorf("%s: %w", document.Kind, err)
@@ -422,7 +477,7 @@ func validateNativeDocuments(documents []NativeDocument, validator *nativevalida
 	return nil
 }
 
-func appendValidatedApplicability(target *[]NativeDocument, applicability *applicabilityLowering, validator *nativevalidate.NativeValidator) error {
+func appendValidatedApplicability(target *[]NativeDocument, applicability *applicabilityLowering, validator nativeDocumentValidator) error {
 	if applicability == nil {
 		return nil
 	}
