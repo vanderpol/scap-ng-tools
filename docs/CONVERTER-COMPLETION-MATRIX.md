@@ -46,6 +46,10 @@ held in the matched comparison. The 56 current Rules with genuinely distinct
 OVAL check references remain explicit holds. Rule-level details are durable in
 `docs/evidence/issue83/full-corpus-refresh-20261213.json`.
 
+A post-fix replay at Tools commit `3bcc2fa` regenerated the same native tree;
+49,014 non-run files were byte-identical. The durable replay receipt is
+`docs/evidence/issue83/full-corpus-replay-20261211.json`.
+
 The Oracle Linux regression was reproduced exactly: the intermediate
 checkpoint emitted 50 converted and 328 held from 378 Rules, all due to two
 identical Definition references being mistaken for compound checks. The repair

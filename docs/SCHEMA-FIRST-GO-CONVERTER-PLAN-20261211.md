@@ -794,7 +794,9 @@ matched historical temporary run, 460 Rules recovered (`held` to
 archived at `docs/evidence/issue83/ledger/python-go-ledger-v6.json.gz` and the
 full transition receipt is `docs/evidence/issue83/full-corpus-refresh-20261213.json`.
 The output remains development/qualification evidence, not authoritative
-content.
+content. A post-fix replay at Tools commit `3bcc2fa` regenerated the same
+native tree byte-for-byte (excluding run metadata); the durable receipt is
+`docs/evidence/issue83/full-corpus-replay-20261211.json`.
 
 Self-Assertion rerun now converts 146/167 Definitions and holds 21; all 21
 causes are source-hash-bound in
