@@ -26,10 +26,10 @@ scanner qualification.
 | Applicability condition assembly | Yes; catalog conditions reference executable native Assessments when lowering succeeds | Structural/schema validation only | No | Requires RI condition truth/ERROR/UNKNOWN tests and target CPE policy |
 | Multiple XCCDF checks | Yes for one OVAL plus non-OVAL alternatives: OVAL is default and manual alternative is retained | Targeted unit coverage | No | Multiple OVAL/compound semantics are held, never silently first-selected |
 | XCCDF selection/inheritance/refinement | Effective Profile selection now flattens inheritance, group/rule selection, cycle/missing-id holds; refinements and value overrides retained as source-bound parameters | Targeted adversarial inheritance/selector/refinement tests; full-corpus semantic qualification remains pending | No | `refine-rule`/`refine-value` semantics are preserved but not claimed native-equivalent until independent audit/RI qualification |
-| XCCDF check-export/Input binding | Partial; explicit datatype/cardinality/provenance guards | Targeted binding tests | No | 785 profile/cardinality holds remain in the frozen ledger |
+| XCCDF check-export/Input binding | Partial; explicit datatype/cardinality/provenance guards | Targeted binding tests | No | Historical 785 profile/cardinality rows are retained in v5; v7 classifies 356 current Go holds (34 object-cardinality, 322 typed-guard-unproven) and keeps them fail-closed pending independent audit/owner qualification |
 | Atomic Rule/Assessment emission | Yes; complete document sets are validated before append; no partial pair emission | Negative/schema tests and real conversion probe | No | Package-level graph qualification still pending |
 | OVAL source lowering | Broad schema/profile-directed implementation; standalone Self-Assertion lane emits complete validated Rule/Assessment sets | Source grammar, 138/167 Definitions converted; 29 holds durably classified | Smoke RI execution performed but rejected the current profile family; full RI qualification remains blocked | Rebuild/use an RI binary aligned to canonical profile family `dc650646...` and reconcile independent expectations |
-| Python/Go semantic ledger | Yes; complete 9,293-row ledger archived and hash-bound | Difference classification exists | No | 3,664 qualification-only differences require disposition |
+| Python/Go semantic ledger | Yes; complete 9,293-row v7 ledger archived and hash-bound | Difference causes are explicitly classified in the v2 disposition | No | Historical 3,664 rows are retained in v5; v7 has 3,706 qualification-only rows, still uncredited until independent audit and RI execution |
 | Normalization | Separate tool boundary | Not converter replacement proof | No | Must be qualified independently; no direct/observation fallback |
 | Reverse XCCDF/XML probe | Separate diagnostic tool | XML/schema validity probes | No | Equivalence is explicitly not proved |
 | Bundle creation | Development functionality; requires explicit `qualified` run gate | Deterministic package tests | No | Production authorization must use independent signed evidence, not mutable `run.json` |
@@ -51,23 +51,28 @@ checkpoint emitted 50 converted and 328 held from 378 Rules, all due to two
 identical Definition references being mistaken for compound checks. The repair
 returns the same source to 378 converted-with-hold and zero held Rules.
 
-## Required next gates
+## Remaining qualification gates
 
-1. Complete source-first applicability and XCCDF selection/check crosswalks,
-   including compound/multiple OVAL checks and parameter inheritance. Selection
-   inheritance is now implemented; independent corpus audit remains.
-2. Re-run the full frozen Q4 corpus and regenerate the ledger after the
-   applicability/atomic-emission changes; reconcile every changed Rule by
-   source ID and source hash.
-3. The 785 profile/cardinality holds and 3,664 qualification-only differences
-   now have durable explicit dispositions in
-   `docs/evidence/issue83/python-go-difference-disposition-20261213.*`; keep
-   both groups held until their remaining source-owner/RI gates pass. Neither
-   count may be hidden by a status relabel or universal string cast.
-4. Convert the pinned OVAL Self-Assertion corpus through the Go path, emit
-   native documents, and execute a separately pinned RI truth/evidence lane.
-   Conversion evidence and all 31 hold causes are durable in
-   `docs/evidence/issue83/oval-self-assertion-go-conversion-20261213.*`.
+1. Applicability and XCCDF selection/check conversion are implemented in the
+   schema-first path, including inheritance, compound applicability and effective
+   parameter binding. The remaining gate is an independent full-corpus audit
+   and RI execution; metadata retention alone is not executable-equivalence proof.
+2. The latest matched 66-package refresh and v7 ledger have already been
+   regenerated after the applicability/atomic-emission/state repairs. Any
+   subsequent behavior change must rerun the frozen corpus and reconcile every
+   changed Rule by source ID and source hash before qualification.
+3. The historical 785 profile/cardinality rows and 3,664 qualification-only
+   rows remain durably preserved in the v5 disposition. The refreshed v7
+   ledger is the current denominator: 356 explicit profile/cardinality holds
+   and 3,706 qualification-only rows. Keep both current groups held until
+   their remaining source-owner/RI gates pass. Neither historical nor current
+   counts may be hidden by a status relabel or universal string cast; see
+   `docs/evidence/issue83/python-go-difference-disposition-20261213-v2.*`.
+4. The pinned OVAL Self-Assertion corpus has been converted through the Go
+   path: 138/167 Definitions converted and 29 held, with all hold causes
+   durable in `docs/evidence/issue83/oval-self-assertion-go-conversion-20261213-v2.*`.
+   The remaining gate is execution through an RI build matching the canonical
+   schema family and reconciliation against independently derived expectations.
 5. Replace mutable release authorization with an independently generated,
    hash-bound conversion gate and signed qualification receipt before any
    production packaging.
