@@ -17,13 +17,26 @@ type FilePin struct {
 	SHA256 string `json:"sha256"`
 }
 
+// ExecutionPin identifies the exact Assessment $ref closure expected by the
+// RI execution boundary. It is deliberately separate from Pin.SchemaFamilySHA:
+// the latter covers the complete canonical schema family used for conversion,
+// while this scope covers only the resources needed to validate an Assessment.
+type ExecutionPin struct {
+	FamilySHA256  string             `json:"family_sha256"`
+	ClosureSHA256 string             `json:"closure_sha256"`
+	Files         map[string]FilePin `json:"files"`
+	RICommit      string             `json:"ri_commit,omitempty"`
+	RIPinSHA256   string             `json:"ri_pin_sha256,omitempty"`
+}
+
 type Pin struct {
-	CanonicalSHA    string             `json:"canonical_sha"`
-	SchemaVersion   string             `json:"schema_version"`
-	SchemaFamilySHA string             `json:"schema_family_sha256"`
-	SingleVersion   bool               `json:"single_version"`
-	OVALCommit      string             `json:"oval_commit"`
-	Files           map[string]FilePin `json:"files"`
+	CanonicalSHA        string             `json:"canonical_sha"`
+	SchemaVersion       string             `json:"schema_version"`
+	SchemaFamilySHA     string             `json:"schema_family_sha256"`
+	SingleVersion       bool               `json:"single_version"`
+	OVALCommit          string             `json:"oval_commit"`
+	Files               map[string]FilePin `json:"files"`
+	AssessmentExecution ExecutionPin       `json:"assessment_execution"`
 	// DatatypeCompatibility is a pinned profile contract for compatibility
 	// rules not yet embedded in the canonical mapping JSON. It is declarative;
 	// the converter never infers a cast from a capability or source token.
@@ -31,12 +44,19 @@ type Pin struct {
 }
 
 type Identity struct {
-	SchemaVersion              string `json:"schema_version"`
-	CanonicalCommit            string `json:"canonical_commit"`
-	SchemaFamilySHA            string `json:"schema_family_sha256"`
-	CompatibilityProfileSHA256 string `json:"compatibility_profile_sha256"`
-	FilesChecked               int    `json:"files_checked"`
-	SchemaRoot                 string `json:"schema_root"`
+	SchemaVersion   string `json:"schema_version"`
+	CanonicalCommit string `json:"canonical_commit"`
+	// SchemaFamilySHA is the complete canonical family digest. Keep it in
+	// converter provenance; it must never be sent as the RI execution pin.
+	SchemaFamilySHA               string `json:"schema_family_sha256"`
+	SchemaFamilyScope             string `json:"schema_family_scope"`
+	FlatSchemaFamilySHA           string `json:"flat_schema_family_sha256"`
+	AssessmentExecutionFamilySHA  string `json:"assessment_execution_family_sha256"`
+	AssessmentExecutionClosureSHA string `json:"assessment_execution_closure_sha256"`
+	CompatibilityProfileSHA256    string `json:"compatibility_profile_sha256"`
+	FilesChecked                  int    `json:"files_checked"`
+	ExecutionFilesChecked         int    `json:"assessment_execution_files_checked"`
+	SchemaRoot                    string `json:"schema_root"`
 }
 
 type Loaded struct {
@@ -58,7 +78,7 @@ func Load(schemaRoot, pinPath string) (Loaded, error) {
 	if pin.SchemaVersion != "0.4.1" || !pin.SingleVersion {
 		return Loaded{}, fmt.Errorf("refusing non-single 0.4.1 profile: version=%q single_version=%v", pin.SchemaVersion, pin.SingleVersion)
 	}
-	if pin.CanonicalSHA == "" || pin.SchemaFamilySHA == "" || len(pin.Files) == 0 {
+	if pin.CanonicalSHA == "" || pin.SchemaFamilySHA == "" || len(pin.Files) == 0 || pin.AssessmentExecution.FamilySHA256 == "" || pin.AssessmentExecution.ClosureSHA256 == "" || len(pin.AssessmentExecution.Files) == 0 {
 		return Loaded{}, errors.New("profile pin is incomplete")
 	}
 	root, err := filepath.Abs(schemaRoot)
@@ -96,6 +116,10 @@ func Load(schemaRoot, pinPath string) (Loaded, error) {
 	gotFamily := hex.EncodeToString(family.Sum(nil))
 	if gotFamily != pin.SchemaFamilySHA {
 		return Loaded{}, fmt.Errorf("profile family SHA-256 mismatch: got %s want %s", gotFamily, pin.SchemaFamilySHA)
+	}
+	executionFamily, err := verifyExecutionPin(root, pin)
+	if err != nil {
+		return Loaded{}, err
 	}
 	commit := gitCommit(root)
 	if commit == "" {
@@ -150,8 +174,12 @@ func Load(schemaRoot, pinPath string) (Loaded, error) {
 	}
 	return Loaded{Pin: pin, Root: root, Mappings: mappings, Identity: Identity{
 		SchemaVersion: pin.SchemaVersion, CanonicalCommit: pin.CanonicalSHA,
-		SchemaFamilySHA: pin.SchemaFamilySHA, CompatibilityProfileSHA256: compatibilityDigest,
-		FilesChecked: len(pin.Files), SchemaRoot: root,
+		SchemaFamilySHA: pin.SchemaFamilySHA, SchemaFamilyScope: "complete_canonical_family",
+		FlatSchemaFamilySHA:           pin.SchemaFamilySHA,
+		AssessmentExecutionFamilySHA:  executionFamily,
+		AssessmentExecutionClosureSHA: pin.AssessmentExecution.ClosureSHA256,
+		CompatibilityProfileSHA256:    compatibilityDigest,
+		FilesChecked:                  len(pin.Files), ExecutionFilesChecked: len(pin.AssessmentExecution.Files), SchemaRoot: root,
 	}}, nil
 }
 
@@ -175,6 +203,34 @@ func compatibilityProfileDigest(pinned map[string][]DatatypeCompatibility, effec
 	}
 	sum := sha256.Sum256(data)
 	return hex.EncodeToString(sum[:]), nil
+}
+
+func verifyExecutionPin(root string, pin Pin) (string, error) {
+	files := pin.AssessmentExecution.Files
+	keys := make([]string, 0, len(files))
+	for name, expected := range files {
+		full, ok := pin.Files[name]
+		if !ok || full != expected {
+			return "", fmt.Errorf("assessment execution pin file %s is not identical to complete schema pin", name)
+		}
+		keys = append(keys, name)
+	}
+	sort.Strings(keys)
+	family := sha256.New()
+	for _, name := range keys {
+		raw, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(name)))
+		if err != nil {
+			return "", fmt.Errorf("assessment execution file %s: %w", name, err)
+		}
+		family.Write([]byte(filepath.ToSlash(name)))
+		family.Write([]byte{0})
+		family.Write(raw)
+	}
+	got := hex.EncodeToString(family.Sum(nil))
+	if got != pin.AssessmentExecution.FamilySHA256 || got != pin.AssessmentExecution.ClosureSHA256 {
+		return "", fmt.Errorf("assessment execution family SHA-256 mismatch: got %s want family %s closure %s", got, pin.AssessmentExecution.FamilySHA256, pin.AssessmentExecution.ClosureSHA256)
+	}
+	return got, nil
 }
 
 func equalDatatypeCompatibility(a, b []DatatypeCompatibility) bool {

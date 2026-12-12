@@ -25,27 +25,44 @@ type Entry struct {
 }
 
 type Manifest struct {
-	Format                     string  `json:"format"`
-	BundleVersion              string  `json:"bundle_version"`
-	SchemaVersion              string  `json:"schema_version"`
-	CanonicalCommit            string  `json:"canonical_commit"`
-	SchemaFamilySHA256         string  `json:"schema_family_sha256"`
-	CompatibilityProfileSHA256 string  `json:"compatibility_profile_sha256"`
-	Entries                    []Entry `json:"entries"`
-	Qualification              string  `json:"qualification"`
+	Format          string `json:"format"`
+	BundleVersion   string `json:"bundle_version"`
+	SchemaVersion   string `json:"schema_version"`
+	CanonicalCommit string `json:"canonical_commit"`
+	// SchemaFamilySHA256 is the RI execution-family digest, not the complete
+	// converter schema-family digest. The scope is explicit below.
+	SchemaFamilySHA256               string  `json:"schema_family_sha256"`
+	SchemaFamilyScope                string  `json:"schema_family_scope"`
+	FlatSchemaFamilySHA256           string  `json:"flat_schema_family_sha256"`
+	AssessmentExecutionFamilySHA256  string  `json:"assessment_execution_family_sha256"`
+	AssessmentExecutionClosureSHA256 string  `json:"assessment_execution_closure_sha256"`
+	CompatibilityProfileSHA256       string  `json:"compatibility_profile_sha256"`
+	Entries                          []Entry `json:"entries"`
+	Qualification                    string  `json:"qualification"`
 }
 
 type runIdentity struct {
 	Status  string `json:"status"`
 	Profile struct {
-		SchemaVersion              string `json:"schema_version"`
-		CanonicalCommit            string `json:"canonical_commit"`
-		SchemaFamilySHA256         string `json:"schema_family_sha256"`
-		CompatibilityProfileSHA256 string `json:"compatibility_profile_sha256"`
+		SchemaVersion                    string `json:"schema_version"`
+		CanonicalCommit                  string `json:"canonical_commit"`
+		SchemaFamilySHA256               string `json:"schema_family_sha256"`
+		FlatSchemaFamilySHA256           string `json:"flat_schema_family_sha256"`
+		AssessmentExecutionFamilySHA256  string `json:"assessment_execution_family_sha256"`
+		AssessmentExecutionClosureSHA256 string `json:"assessment_execution_closure_sha256"`
+		CompatibilityProfileSHA256       string `json:"compatibility_profile_sha256"`
 	} `json:"profile"`
 }
 
 func sha(data []byte) string { sum := sha256.Sum256(data); return hex.EncodeToString(sum[:]) }
+
+func validSHA256(value string) bool {
+	if len(value) != sha256.Size*2 {
+		return false
+	}
+	_, err := hex.DecodeString(value)
+	return err == nil
+}
 
 func collect(root string) ([]Entry, map[string][]byte, runIdentity, error) {
 	root, err := filepath.Abs(root)
@@ -65,8 +82,22 @@ func collect(root string) ([]Entry, map[string][]byte, runIdentity, error) {
 	if identity.Status != "qualified" {
 		return nil, nil, identity, fmt.Errorf("refusing unqualified conversion output: run.json status=%q (require qualified)", identity.Status)
 	}
-	if identity.Profile.SchemaVersion != "0.4.1" || identity.Profile.CanonicalCommit == "" || identity.Profile.SchemaFamilySHA256 == "" || identity.Profile.CompatibilityProfileSHA256 == "" {
-		return nil, nil, identity, fmt.Errorf("bundle input lacks complete qualified 0.4.1 run.json profile identity")
+	if identity.Profile.SchemaVersion != "0.4.1" || identity.Profile.CanonicalCommit == "" ||
+		!validSHA256(identity.Profile.SchemaFamilySHA256) ||
+		!validSHA256(identity.Profile.FlatSchemaFamilySHA256) ||
+		!validSHA256(identity.Profile.AssessmentExecutionFamilySHA256) ||
+		!validSHA256(identity.Profile.AssessmentExecutionClosureSHA256) ||
+		!validSHA256(identity.Profile.CompatibilityProfileSHA256) {
+		return nil, nil, identity, fmt.Errorf("bundle input lacks complete qualified 0.4.1 scoped schema identity")
+	}
+	if identity.Profile.SchemaFamilySHA256 != identity.Profile.FlatSchemaFamilySHA256 {
+		return nil, nil, identity, fmt.Errorf("converter schema_family_sha256 must preserve the complete flat family")
+	}
+	if identity.Profile.AssessmentExecutionFamilySHA256 != identity.Profile.AssessmentExecutionClosureSHA256 {
+		return nil, nil, identity, fmt.Errorf("assessment execution family and closure digests differ")
+	}
+	if identity.Profile.AssessmentExecutionFamilySHA256 == identity.Profile.FlatSchemaFamilySHA256 {
+		return nil, nil, identity, fmt.Errorf("assessment execution digest must not substitute for complete schema-family digest")
 	}
 	err = filepath.WalkDir(root, func(path string, d fs.DirEntry, walkErr error) error {
 		if walkErr != nil {
@@ -113,7 +144,18 @@ func BuildManifest(input string) (Manifest, map[string][]byte, error) {
 	if err != nil {
 		return Manifest{}, nil, err
 	}
-	return Manifest{Format: "scap-ng-tools/scapng-bundle-manifest/1", BundleVersion: "0.1", SchemaVersion: identity.Profile.SchemaVersion, CanonicalCommit: identity.Profile.CanonicalCommit, SchemaFamilySHA256: identity.Profile.SchemaFamilySHA256, CompatibilityProfileSHA256: identity.Profile.CompatibilityProfileSHA256, Entries: entries, Qualification: "schema/profile validated package; signing and RI/runtime qualification are separate gates"}, contents, nil
+	return Manifest{
+		Format: "scap-ng-tools/scapng-bundle-manifest/1", BundleVersion: "0.1",
+		SchemaVersion: identity.Profile.SchemaVersion, CanonicalCommit: identity.Profile.CanonicalCommit,
+		SchemaFamilySHA256:               identity.Profile.AssessmentExecutionFamilySHA256,
+		SchemaFamilyScope:                "assessment_ref_closure",
+		FlatSchemaFamilySHA256:           identity.Profile.FlatSchemaFamilySHA256,
+		AssessmentExecutionFamilySHA256:  identity.Profile.AssessmentExecutionFamilySHA256,
+		AssessmentExecutionClosureSHA256: identity.Profile.AssessmentExecutionClosureSHA256,
+		CompatibilityProfileSHA256:       identity.Profile.CompatibilityProfileSHA256,
+		Entries:                          entries,
+		Qualification:                    "schema/profile validated package; signing and RI/runtime qualification are separate gates",
+	}, contents, nil
 }
 
 func Create(input, output string) (Manifest, error) {

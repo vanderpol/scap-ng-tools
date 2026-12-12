@@ -31,7 +31,13 @@ entrypoint rather than silently treated as standalone XCCDF.
 status is explicitly `qualified` and whose profile identity is complete for
 SCAP-NG 0.4.1; prototype, partial, inventory-only, or held output is refused.
 It writes a deterministic `.scapng` ZIP and embeds `bundle-manifest.json` with
-sorted member paths and SHA-256 hashes.
+sorted member paths and SHA-256 hashes. The converter `run.json` retains the
+complete canonical schema-family digest (`schema_family_sha256`, also emitted
+as `flat_schema_family_sha256`). The bundle manifest's `schema_family_sha256`
+is deliberately the narrower `assessment_execution_family_sha256` required by
+the RI boundary, and records both the execution family and closure explicitly.
+The package adapter rejects missing, conflicting, or scope-substituted digests;
+the two scopes must never be treated as interchangeable.
 
 ```sh
 go run ./cmd/scapng-bundle \
