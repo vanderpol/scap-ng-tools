@@ -64,10 +64,11 @@ The audit finds one source-shape gap, two deferred function mappings, eight
 capability-mapping gaps, two source binding-shape gaps, and one profile-guard
 gap. None is promoted through a direct/observation fallback or a silent cast.
 
-The full corpus' 56 distinct compound XCCDF check holds are independently
-listed in
+The full corpus' 56 multiple-check-system records are independently listed in
 [`full-corpus-multiple-check-hold-audit-20261211.json`](full-corpus-multiple-check-hold-audit-20261211.json).
-They are not the 460 recovered duplicate-identical-Definition cases. Existing
-0.4.1 Rule/Assessment choices preserve source references but do not yet prove
-compound check selection and roll-up semantics; these remain converter/RI
-qualification holds without a 0.5.0 schema change.
+The re-audit shows every row has exactly one OVAL Definition reference and two
+OCIL questionnaire references; the prior description as two OVAL references was
+incorrect. They are not the 460 recovered duplicate-identical-Definition cases.
+Existing 0.4.1 Rule/Assessment choices preserve source references but the complete
+XCCDF check hierarchy, selector and alternative semantics still require inspection;
+do not call these compound OVAL holds or first-select a Definition.
