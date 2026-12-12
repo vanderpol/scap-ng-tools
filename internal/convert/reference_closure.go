@@ -2,6 +2,7 @@ package convert
 
 import (
 	"fmt"
+	"sort"
 )
 
 // validateReferenceClosure checks package-level references that JSON Schema
@@ -45,7 +46,13 @@ func validateReferenceClosure(documents []NativeDocument) error {
 func walkPackageReferences(value any, path string, catalogs, conditions, assessments map[string]bool) error {
 	switch typed := value.(type) {
 	case map[string]any:
-		for key, child := range typed {
+		keys := make([]string, 0, len(typed))
+		for key := range typed {
+			keys = append(keys, key)
+		}
+		sort.Strings(keys)
+		for _, key := range keys {
+			child := typed[key]
 			switch key {
 			case "condition":
 				if id, ok := child.(string); ok && id != "" && !conditions[id] {

@@ -127,7 +127,10 @@ licensing boundaries and the gated next steps.
 A new standalone Go command-line vertical slice is documented in
 [docs/GO-CONVERTER-PROTOTYPE.md](docs/GO-CONVERTER-PROTOTYPE.md). It verifies
 an exact canonical 0.4.1 schema checkout, ingests SCAP 1.4 ZIP/XML inputs with a
-bounded worker pool, and emits source inventories plus XCCDF 1.2 compatibility
-sidecars. It intentionally does not invoke the historical direct/observation
-runtime and does not yet emit native authoring documents; unsupported lowering
-is held explicitly.
+bounded worker pool, and emits source inventories, XCCDF 1.2 compatibility
+sidecars, and schema-validated native Rule/Assessment documents for the
+representable subset. It intentionally does not invoke the historical
+direct/observation runtime; unsupported lowering is held explicitly. The
+standalone Self-Assertion probe accepts `--oval-schema-root` for the exact
+pinned OVAL 5.12.3 checkout so source XSD defaults are materialized by
+provenance rather than inferred from benchmark content.

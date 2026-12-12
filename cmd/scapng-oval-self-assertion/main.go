@@ -31,18 +31,20 @@ type fileResult struct {
 }
 
 type runReceipt struct {
-	Format      string           `json:"format"`
-	Tool        string           `json:"tool"`
-	Profile     profile.Identity `json:"profile"`
-	Input       string           `json:"input"`
-	Workers     int              `json:"workers"`
-	Files       int              `json:"files"`
-	Definitions int              `json:"definitions"`
-	Converted   int              `json:"converted"`
-	Held        int              `json:"held"`
-	Status      string           `json:"status"`
-	Runtime     string           `json:"runtime_qualification"`
-	Results     []fileResult     `json:"results"`
+	Format           string           `json:"format"`
+	Tool             string           `json:"tool"`
+	Profile          profile.Identity `json:"profile"`
+	Input            string           `json:"input"`
+	Workers          int              `json:"workers"`
+	Files            int              `json:"files"`
+	Definitions      int              `json:"definitions"`
+	Converted        int              `json:"converted"`
+	Held             int              `json:"held"`
+	Status           string           `json:"status"`
+	Runtime          string           `json:"runtime_qualification"`
+	OVALSchemaRoot   string           `json:"oval_schema_root,omitempty"`
+	OVALSchemaCommit string           `json:"oval_schema_commit,omitempty"`
+	Results          []fileResult     `json:"results"`
 }
 
 func main() {
@@ -50,6 +52,7 @@ func main() {
 	schemaRoot := flag.String("schema-root", "", "exact canonical SCAP-NG schema directory")
 	pin := flag.String("pin-file", "canonical-schema-pin.json", "canonical profile pin")
 	output := flag.String("output", "", "output directory")
+	ovalSchemaRoot := flag.String("oval-schema-root", "", "exact pinned OVAL 5.12.3 checkout for source-schema defaults")
 	workers := flag.Int("workers", runtime.GOMAXPROCS(0), "bounded concurrent source-file workers")
 	flag.Parse()
 	if *input == "" || *schemaRoot == "" || *output == "" {
@@ -64,6 +67,17 @@ func main() {
 	prof, err := profile.Load(*schemaRoot, *pin)
 	if err != nil {
 		fatal(fmt.Errorf("profile error: %w", err))
+	}
+	var ovalDefaults *source.OVALSchemaDefaults
+	if *ovalSchemaRoot != "" {
+		if prof.Pin.OVALCommit == "" {
+			fatal(fmt.Errorf("profile pin has no OVAL commit for --oval-schema-root"))
+		}
+		loaded, loadErr := source.LoadOVALSchemaDefaults(*ovalSchemaRoot, prof.Pin.OVALCommit)
+		if loadErr != nil {
+			fatal(fmt.Errorf("load pinned OVAL schema defaults: %w", loadErr))
+		}
+		ovalDefaults = &loaded
 	}
 	if *workers < 1 {
 		*workers = 1
@@ -83,7 +97,7 @@ func main() {
 		go func() {
 			defer wg.Done()
 			for index := range jobs {
-				results[index] = convertOne(paths[index], *output, prof)
+				results[index] = convertOne(paths[index], *output, prof, ovalDefaults)
 			}
 		}()
 	}
@@ -93,7 +107,11 @@ func main() {
 	close(jobs)
 	wg.Wait()
 
-	receipt := runReceipt{Format: "scap-ng-tools/oval-self-assertion-probe/1", Tool: "scapng-oval-self-assertion", Profile: prof.Identity, Input: *input, Workers: *workers, Files: len(paths), Results: results, Status: "prototype_oval_native_runtime_pending", Runtime: "not executed; RI evaluation and expected-result reconciliation are separate qualification gates"}
+	receipt := runReceipt{Format: "scap-ng-tools/oval-self-assertion-probe/2", Tool: "scapng-oval-self-assertion", Profile: prof.Identity, Input: *input, Workers: *workers, Files: len(paths), Results: results, Status: "prototype_oval_native_runtime_pending", Runtime: "not executed; RI evaluation and expected-result reconciliation are separate qualification gates"}
+	if ovalDefaults != nil {
+		receipt.OVALSchemaRoot = ovalDefaults.Root
+		receipt.OVALSchemaCommit = ovalDefaults.GitCommit
+	}
 	for _, result := range results {
 		receipt.Definitions += result.Definitions
 		receipt.Converted += result.Converted
@@ -134,7 +152,7 @@ func ovalInputs(root string) ([]string, error) {
 	return paths, err
 }
 
-func convertOne(path, output string, prof profile.Loaded) fileResult {
+func convertOne(path, output string, prof profile.Loaded, ovalDefaults *source.OVALSchemaDefaults) fileResult {
 	result := fileResult{Input: path, Status: "held"}
 	pkg, err := source.ParsePathWithSources(path, "")
 	if err != nil {
@@ -145,7 +163,7 @@ func convertOne(path, output string, prof profile.Loaded) fileResult {
 		result.Error = "source is not standalone OVAL definitions"
 		return result
 	}
-	converted, err := convert.ConvertStandaloneOVAL(pkg, prof, nil)
+	converted, err := convert.ConvertStandaloneOVAL(pkg, prof, ovalDefaults)
 	if err != nil {
 		result.Error = err.Error()
 		return result

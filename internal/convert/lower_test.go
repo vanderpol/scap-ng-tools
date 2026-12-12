@@ -46,6 +46,37 @@ func rpminfoFixture() (source.Package, source.Benchmark, source.Rule) {
 	return pkg, benchmark, rule
 }
 
+func TestNativeVariableDatatypeUsesCanonicalProfileTokens(t *testing.T) {
+	tests := map[string]string{
+		"int": "integer", "long": "integer", "unsigned_int": "integer", "unsigned_long": "integer",
+		"evr_string": "rpm_evr", "debian_evr_string": "debian_evr",
+		"ipv4_address": "ipv4", "ipv6_address": "ipv6",
+		"string": "string", "version": "version",
+	}
+	for source, want := range tests {
+		if got := nativeVariableDatatype(source); got != want {
+			t.Fatalf("nativeVariableDatatype(%q)=%q, want %q", source, got, want)
+		}
+	}
+}
+
+func TestCollectionParameterDefaultUsesBehaviorCrosswalk(t *testing.T) {
+	mapping := profile.Mapping{
+		Capability: "linux.rpmverifyfile",
+		Native: profile.NativeMapping{
+			CollectionParameters: map[string]profile.Parameter{"skip_capabilities": {Type: "boolean", Required: true}},
+		},
+		MigrationCrosswalk: profile.MigrationCrosswalk{
+			Behaviors: map[string]string{"nocaps": "object.skip_capabilities"},
+		},
+	}
+	variables := &variableLowerer{sourceDefaults: &source.OVALSchemaDefaults{UniqueAttributeDefaults: map[string]string{"nocaps": "false"}}}
+	got, ok, err := collectionParameterDefault(mapping, "skip_capabilities", mapping.Native.CollectionParameters["skip_capabilities"], variables)
+	if err != nil || !ok || got != false {
+		t.Fatalf("default=%#v ok=%v err=%v", got, ok, err)
+	}
+}
+
 func TestLowerRuleUsesPinnedRpminfoMapping(t *testing.T) {
 	pkg, benchmark, rule := rpminfoFixture()
 	lowered := LowerRule(pkg, benchmark, rule, source.IndexOVAL(pkg), rpminfoMapping())
@@ -731,7 +762,7 @@ func TestDatatypeCompatibilityHoldsStateOperatorAndCardinalityMutations(t *testi
 }
 
 func TestSingletonConstantVariableInliningRequiresProfiledVarCheck(t *testing.T) {
-	for _, check := range []string{"all", "at least one", "only one", "none satisfy"} {
+	for _, check := range []string{"all", "at least one", "only one", "none satisfy", "none exist"} {
 		t.Run(check, func(t *testing.T) {
 			value := &source.Node{Name: "value", Text: "", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}, {Name: "operation", Value: "equals"}, {Name: "var_ref", Value: "oval:example:var:value"}, {Name: "var_check", Value: check}}}
 			state, variables := registryDwordTestState(value, nil)

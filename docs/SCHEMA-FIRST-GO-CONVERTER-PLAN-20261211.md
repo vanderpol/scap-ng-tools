@@ -796,9 +796,12 @@ full transition receipt is `docs/evidence/issue83/full-corpus-refresh-20261213.j
 The output remains development/qualification evidence, not authoritative
 content.
 
-Self-Assertion rerun now converts 138/167 Definitions and holds 29; the 29
-causes are durably classified in
-`docs/evidence/issue83/oval-self-assertion-go-conversion-20261213-v2.json`.
+Self-Assertion rerun now converts 146/167 Definitions and holds 21; all 21
+causes are source-hash-bound in
+`docs/evidence/issue83/oval-self-assertion-go-conversion-20261211-v3.json`. The
+standalone probe now accepts the exact pinned OVAL schema checkout so XSD
+attribute defaults are materialized by source identity rather than mapping
+prose.
 A real smoke execution through the available RI binary was attempted, but the
 binary reports schema-family `56d6e0...` while the current canonical profile
 requires `dc650646...`; all three tests were rejected before collection with

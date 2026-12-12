@@ -860,6 +860,14 @@ func nativeVariableDatatype(datatype string) string {
 	switch strings.ToLower(datatype) {
 	case "int", "long", "unsigned_int", "unsigned_long":
 		return "integer"
+	case "evr_string":
+		return "rpm_evr"
+	case "debian_evr_string":
+		return "debian_evr"
+	case "ipv4_address":
+		return "ipv4"
+	case "ipv6_address":
+		return "ipv6"
 	default:
 		return datatype
 	}
@@ -1581,6 +1589,22 @@ func collectionParameterDefault(mapping profile.Mapping, target string, paramete
 	sourceName := target
 	if mapped := mapping.Native.CollectionParameterSourceMap[target]; mapped != "" {
 		sourceName = mapped
+	} else {
+		// The 0.4.1 mapping contract already identifies the source behavior
+		// name in migration_crosswalk.behaviors. Resolve the reverse edge here
+		// instead of requiring a second hand-maintained source-name registry.
+		// Ambiguous reverse mappings remain a hold rather than guessing.
+		candidates := make([]string, 0, 1)
+		for sourceBehavior, targetRef := range mapping.MigrationCrosswalk.Behaviors {
+			if targetRef == "object."+target {
+				candidates = append(candidates, sourceBehavior)
+			}
+		}
+		if len(candidates) == 1 {
+			sourceName = candidates[0]
+		} else if len(candidates) > 1 {
+			return nil, false, fmt.Errorf("collection parameter %q has ambiguous source behavior mappings", target)
+		}
 	}
 	raw, ok := variables.sourceDefaults.UniqueAttributeDefaults[sourceName]
 	if !ok {
@@ -2249,7 +2273,7 @@ func mappedCheck(mapping profile.Mapping, check, defaultValue string) string {
 		return "one_or_more"
 	case "only one":
 		return "exactly_one"
-	case "none satisfy":
+	case "none satisfy", "none exist":
 		return "none"
 	default:
 		return ""
