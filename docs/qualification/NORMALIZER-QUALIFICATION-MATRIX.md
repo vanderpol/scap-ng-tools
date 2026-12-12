@@ -10,9 +10,9 @@ save, compilation, signing, and RI execution.
 | Numeric fidelity | Implemented for parser boundary | JSON uses `json.Number`; YAML integers are never coerced through `float64`; 2^53 and uint64 boundary tests; schema validation remains authoritative for range |
 | YAML structure safety | Implemented | Duplicate YAML keys remain parser errors; non-string mapping keys are rejected; invalid content is never repaired |
 | Package reference closure | Implemented for native catalog/condition/Assessment edges | Graph audit runs before publish; dangling-reference mutation tests | Full semantic result closure is not claimed |
-| Level 2 structural normalization | Deliberately not enabled | Requires a normative equivalence matrix for SCAP-NG three/four-valued evaluation, cardinality, diagnostics, and ordered collections |
-| Level 3 semantic normalization | Not implemented | No Test/Require/Variable/Assessment deduplication or logical rewriting is permitted until independently proved |
-| Level 4 cross-Benchmark Assessment reuse | Not implemented | Requires graph-wide identity, bindings, applicability, tailoring, provenance, and result-comparator proof |
+| Level 2 structural normalization | Partially qualified | One-child applicability `all_of`/`any_of` identity is enabled and independently tested across five outcomes; requirement simplification remains held |
+| Level 3 semantic normalization | Partially qualified | Exact Assessment identity modulo local ID is enabled within a package with safe rewrites, post-transform schema validation, closure validation, mutation tests, and corpus evidence; logical/cardinality simplification remains held |
+| Level 4 cross-Benchmark Assessment reuse | Explicitly held | Current packages require self-contained Assessment closure; shared reuse needs a versioned packaging contract and owner decision, so no implicit cross-package rewrite is performed |
 
 ## Current guarantees
 
@@ -29,6 +29,10 @@ save, compilation, signing, and RI execution.
 - Output byte identity is not treated as semantic equivalence. The normalizer
   records hashes and changed status, while semantic result comparison remains a
   separate qualification task.
+
+## Latest Levels 2–4 evidence
+
+See [NORMALIZER-LEVELS-2-4-20261211.md](NORMALIZER-LEVELS-2-4-20261211.md) and the durable [machine-readable receipt](../evidence/normalizer/normalizer-levels-2-4-20261211.json) for the 66-package run: 48,882 validated native documents, 3 exact logical Assessment deduplications, 6 reference rewrites, 48,876 emitted documents, and a zero-change idempotence rerun.
 
 ## Required next qualification increments
 

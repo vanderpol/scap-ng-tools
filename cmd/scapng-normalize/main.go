@@ -41,26 +41,33 @@ type fileResult struct {
 	inputBytes  int
 	outputBytes int
 	changed     bool
+	emitted     bool
 	err         error
 }
 
 type report struct {
-	Format         string           `json:"format"`
-	Status         string           `json:"status"`
-	Mode           string           `json:"mode"`
-	InputRoot      string           `json:"input_root"`
-	OutputRoot     string           `json:"output_root,omitempty"`
-	Profile        profile.Identity `json:"profile"`
-	Workers        int              `json:"workers"`
-	Documents      int              `json:"documents"`
-	Validated      int              `json:"validated"`
-	Changed        int              `json:"changed"`
-	InputBytes     int64            `json:"input_bytes"`
-	OutputBytes    int64            `json:"output_bytes"`
-	GraphValidated bool             `json:"graph_validated"`
-	DurationMS     int64            `json:"duration_ms"`
-	Errors         []string         `json:"errors,omitempty"`
-	Files          []fileReceipt    `json:"files,omitempty"`
+	Format                  string           `json:"format"`
+	Status                  string           `json:"status"`
+	Mode                    string           `json:"mode"`
+	InputRoot               string           `json:"input_root"`
+	OutputRoot              string           `json:"output_root,omitempty"`
+	Profile                 profile.Identity `json:"profile"`
+	Workers                 int              `json:"workers"`
+	Documents               int              `json:"documents"`
+	Validated               int              `json:"validated"`
+	Changed                 int              `json:"changed"`
+	InputBytes              int64            `json:"input_bytes"`
+	OutputBytes             int64            `json:"output_bytes"`
+	GraphValidated          bool             `json:"graph_validated"`
+	DurationMS              int64            `json:"duration_ms"`
+	Errors                  []string         `json:"errors,omitempty"`
+	Files                   []fileReceipt    `json:"files,omitempty"`
+	Emitted                 int              `json:"emitted"`
+	SimplifiedDocuments     int              `json:"simplified_documents"`
+	AssessmentsDeduplicated int              `json:"assessments_deduplicated"`
+	ReferencesRewritten     int              `json:"references_rewritten"`
+	RemovedFiles            []string         `json:"removed_files,omitempty"`
+	RewrittenFiles          []string         `json:"rewritten_files,omitempty"`
 }
 
 type fileReceipt struct {
@@ -140,9 +147,21 @@ func main() {
 			errorsOut = append(errorsOut, fmt.Sprintf("%s: %v", item.job.rel, item.err))
 		}
 	}
+	transformations := transformReport{}
+	if len(errorsOut) == 0 {
+		transformations, err = applyQualifiedNormalizations(jobs, validator, staging)
+		if err != nil {
+			errorsOut = append(errorsOut, fmt.Sprintf("qualified normalization: %v", err))
+		}
+	}
+	applyTransformationsToResults(results, transformations)
 	graphValidated := false
 	if len(errorsOut) == 0 {
-		if err := validateReferenceClosure(jobs); err != nil {
+		graphJobs := jobs
+		if staging != "" {
+			graphJobs = stagedJobs(jobs, staging, transformations.removed)
+		}
+		if err := validateReferenceClosure(graphJobs); err != nil {
 			errorsOut = append(errorsOut, fmt.Sprintf("package graph: %v", err))
 		} else {
 			graphValidated = true
@@ -152,7 +171,7 @@ func main() {
 		if staging != "" {
 			_ = os.RemoveAll(staging)
 		}
-		reportValue := makeReport(root, *output, prof, *workers, *write, graphValidated, results, errorsOut, time.Since(started))
+		reportValue := makeReport(root, *output, prof, *workers, *write, graphValidated, results, transformations, errorsOut, time.Since(started))
 		writeReport(*reportPath, reportValue)
 		fatal(fmt.Errorf("normalization failed for %d document(s): %s", len(errorsOut), strings.Join(errorsOut, "; ")))
 	}
@@ -162,7 +181,7 @@ func main() {
 			fatal(fmt.Errorf("publish normalized output: %w", err))
 		}
 	}
-	reportValue := makeReport(root, *output, prof, *workers, *write, graphValidated, results, nil, time.Since(started))
+	reportValue := makeReport(root, *output, prof, *workers, *write, graphValidated, results, transformations, nil, time.Since(started))
 	writeReport(*reportPath, reportValue)
 	data, _ := json.MarshalIndent(reportValue, "", "  ")
 	fmt.Println(string(data))
@@ -270,7 +289,7 @@ func normalizeJobs(jobs []job, validator *nativevalidate.NativeValidator, worker
 }
 
 func normalizeOne(item job, validator *nativevalidate.NativeValidator, staging string) fileResult {
-	result := fileResult{job: item}
+	result := fileResult{job: item, emitted: true}
 	raw, err := os.ReadFile(item.path)
 	if err != nil {
 		result.err = err
@@ -605,8 +624,8 @@ func walkReferenceGraph(value any, path string, catalogs, conditions, assessment
 	return nil
 }
 
-func makeReport(root, output string, prof profile.Loaded, workers int, write bool, graphValidated bool, results []fileResult, errorsOut []string, duration time.Duration) report {
-	value := report{Format: "scap-ng-tools/schema-first-go-normalizer/1", Status: "checked", Mode: "check", InputRoot: root, Profile: prof.Identity, Workers: workers, Documents: len(results), GraphValidated: graphValidated, Errors: errorsOut, DurationMS: duration.Milliseconds()}
+func makeReport(root, output string, prof profile.Loaded, workers int, write bool, graphValidated bool, results []fileResult, transformations transformReport, errorsOut []string, duration time.Duration) report {
+	value := report{Format: "scap-ng-tools/schema-first-go-normalizer/2", Status: "checked", Mode: "check", InputRoot: root, Profile: prof.Identity, Workers: workers, Documents: len(results), GraphValidated: graphValidated, Errors: errorsOut, DurationMS: duration.Milliseconds(), SimplifiedDocuments: transformations.simplifiedDocuments, AssessmentsDeduplicated: transformations.assessmentsDeduplicated, ReferencesRewritten: transformations.referencesRewritten, RemovedFiles: sortedKeys(transformations.removed), RewrittenFiles: sortedKeys(transformations.rewritten)}
 	if write {
 		value.Status, value.Mode, value.OutputRoot = "written", "write", output
 	}
@@ -615,6 +634,9 @@ func makeReport(root, output string, prof profile.Loaded, workers int, write boo
 			continue
 		}
 		value.Validated++
+		if item.emitted {
+			value.Emitted++
+		}
 		if item.changed {
 			value.Changed++
 		}
