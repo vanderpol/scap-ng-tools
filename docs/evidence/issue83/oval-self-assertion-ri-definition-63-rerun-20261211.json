@@ -24,8 +24,22 @@
       "true->true": 38,
       "true->unknown": 10
     },
+    "family_reconciliation": {
+      "agnostic": {
+        "exact_agreements": 32,
+        "rows": 38
+      },
+      "linux": {
+        "exact_agreements": 2,
+        "rows": 13
+      },
+      "unix": {
+        "exact_agreements": 5,
+        "rows": 12
+      }
+    },
     "ledger_sha256": "3d8e9deb79f1cffc17e88fdf67883775d9241191995e9a07c0fb460c28229a81",
-    "note": "38 agnostic cases are the primary core audit. The 25 linux/unix rows are not authoritative equivalence evidence because support fixtures and host/privilege contracts were not staged."
+    "note": "38 agnostic cases are the primary core audit; 32 of those currently agree (the remaining five source lexical holds and one RI float mismatch are separately classified). The 25 linux/unix rows are not authoritative equivalence evidence because support fixtures and host/privilege contracts were not staged."
   },
   "expected_policy": {
     "authority": "OVAL_Test_Content/README.txt plus SCAP 1.4 checklist; default true unless explicitly specified in title",
