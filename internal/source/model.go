@@ -168,3 +168,9 @@ func CanonicalNodeSHA256(node *Node) string {
 	sum := sha256.Sum256(data)
 	return hex.EncodeToString(sum[:])
 }
+
+// IsOVALDefinitions reports whether a parsed package is a standalone OVAL
+// definitions document rather than an XCCDF Benchmark or SCAP datastream.
+func IsOVALDefinitions(pkg Package) bool {
+	return isOVALDefinitionsDocument(pkg.SourceDocument)
+}

@@ -43,6 +43,28 @@ type loweredTest struct {
 func lowerManualRule(pkg source.Package, benchmark source.Benchmark, rule source.Rule) Lowered {
 	result := Lowered{NativeIDs: map[string]string{}, AssessmentIDs: map[string]string{}}
 	assessmentID := stableNativeID("assessment", benchmark.ID+"\x00"+rule.ID, "-manual-assessment")
+	assessment, err := makeManualAssessmentDocument(pkg, benchmark, rule, assessmentID)
+	if err != nil {
+		return held(result, err.Error())
+	}
+	result.Document = &assessment
+	ruleID := stableNativeID("rule", rule.ID, "")
+	ruleDocument, err := makeNativeRule(rule, ruleID, assessmentID, pkg.SourceSHA256, nil)
+	if err != nil {
+		return held(result, err.Error())
+	}
+	result.Documents = append(result.Documents, assessment, *ruleDocument)
+	for _, check := range rule.CheckRefs {
+		result.NativeIDs[check.Name] = assessmentID
+	}
+	result.NativeIDs[rule.ID] = ruleID
+	result.AssessmentIDs[rule.ID] = assessmentID
+	result.Status = "converted_with_hold"
+	result.Reason = "schema-directed manual Assessment preserved from non-OVAL source check; source equivalence and RI qualification remain unqualified"
+	return result
+}
+
+func makeManualAssessmentDocument(pkg source.Package, benchmark source.Benchmark, rule source.Rule, assessmentID string) (NativeDocument, error) {
 	procedure := ""
 	for _, check := range source.Children(rule.SourceTree, "check") {
 		if text := source.NodeText(source.Child(check, "check-content")); text != "" {
@@ -65,33 +87,21 @@ func lowerManualRule(pkg source.Package, benchmark source.Benchmark, rule source
 	references := make([]any, 0, len(rule.CheckRefs))
 	for _, check := range rule.CheckRefs {
 		references = append(references, map[string]any{"source_check_ref": check.Name, "system": check.System, "href": check.Href})
-		result.NativeIDs[check.Name] = assessmentID
 	}
 	document := map[string]any{"assessment": map[string]any{
 		"id": assessmentID, "version": 1, "assessment_title": firstTitle(rule.Titles), "mode": "manual", "class": "compliance",
-		"procedure":  procedure,
-		"response":   map[string]any{"type": "source-manual", "choices": choices, "allow_comment": true, "allow_evidence": true},
+		"procedure": procedure, "response": map[string]any{"type": "source-manual", "choices": choices, "allow_comment": true, "allow_evidence": true},
 		"references": references,
 	}}
-	result.Document = &NativeDocument{Kind: "manual-assessment", Path: "assessments/" + assessmentID + ".json", SourceRule: rule.ID, SourceHash: pkg.SourceSHA256, Document: document}
 	canonical, err := json.Marshal(document)
 	if err != nil {
-		return held(result, "marshal manual native document for hashing: "+err.Error())
+		return NativeDocument{}, heldError("marshal manual native document for hashing: " + err.Error())
 	}
 	sum := sha256.Sum256(canonical)
-	result.Document.DocumentSHA256 = hex.EncodeToString(sum[:])
-	ruleID := stableNativeID("rule", rule.ID, "")
-	ruleDocument, err := makeNativeRule(rule, ruleID, assessmentID, pkg.SourceSHA256, nil)
-	if err != nil {
-		return held(result, err.Error())
-	}
-	result.Documents = append(result.Documents, *result.Document, *ruleDocument)
-	result.NativeIDs[rule.ID] = ruleID
-	result.AssessmentIDs[rule.ID] = assessmentID
-	result.Status = "converted_with_hold"
-	result.Reason = "schema-directed manual Assessment preserved from non-OVAL source check; source equivalence and RI qualification remain unqualified"
-	return result
+	return NativeDocument{Kind: "manual-assessment", Path: "assessments/" + assessmentID + ".json", SourceRule: rule.ID, SourceHash: pkg.SourceSHA256, DocumentSHA256: hex.EncodeToString(sum[:]), Document: document}, nil
 }
+
+func heldError(reason string) error { return fmt.Errorf("%s", reason) }
 
 func makeNativeRule(rule source.Rule, ruleID, assessmentID, sourceHash string, inputBindings map[string]string) (*NativeDocument, error) {
 	// XCCDF carries Rule policy version as an element. The optional @version
@@ -209,7 +219,10 @@ func makeNativeBenchmark(benchmark source.Benchmark, sourceHash string, nativeID
 		}
 	}
 	groups := nativeBenchmarkGroups(benchmark, nativeIDs)
-	profiles := nativeBenchmarkProfiles(benchmark, nativeIDs)
+	profiles, err := nativeBenchmarkProfiles(benchmark, nativeIDs)
+	if err != nil {
+		return nil, err
+	}
 	parameters := nativeBenchmarkParameters(benchmark, nativeIDs)
 	platform, applicability, err := nativeBenchmarkPlatform(benchmark, sourceHash)
 	if err != nil {
@@ -351,55 +364,31 @@ func nativeBenchmarkGroup(group *source.Node, nativeIDs map[string]string) map[s
 	return result
 }
 
-func nativeBenchmarkProfiles(benchmark source.Benchmark, nativeIDs map[string]string) []any {
+func nativeBenchmarkProfiles(benchmark source.Benchmark, nativeIDs map[string]string) ([]any, error) {
 	if benchmark.SourceTree != nil {
-		rawProfiles := source.Children(benchmark.SourceTree, "Profile")
-		if len(rawProfiles) > 0 {
-			profiles := make([]any, 0, len(rawProfiles))
-			for _, profile := range rawProfiles {
-				profiles = append(profiles, nativeBenchmarkProfile(profile, benchmark, nativeIDs))
-			}
-			return profiles
-		}
+		return resolveNativeProfiles(benchmark, nativeIDs)
 	}
 	profiles := make([]any, 0, len(benchmark.Profiles))
 	for _, profile := range benchmark.Profiles {
 		nativeIDs[profile.ID] = profile.ID
-		selected := make([]any, 0, len(profile.SelectedRuleIDs))
+		selectedSet := map[string]bool{}
 		for _, sourceRuleID := range profile.SelectedRuleIDs {
-			if id := nativeIDs[sourceRuleID]; id != "" {
-				selected = append(selected, id)
+			selectedSet[sourceRuleID] = true
+		}
+		disabled := make([]any, 0)
+		for _, rule := range benchmark.Rules {
+			if !selectedSet[rule.ID] {
+				if id := nativeIDs[rule.ID]; id != "" {
+					disabled = append(disabled, id)
+				}
 			}
 		}
 		profiles = append(profiles, map[string]any{
 			"id": profile.ID, "title": nullableString(profile.Title), "description": nil,
-			"disabled_rules": []any{}, "parameters": map[string]any{"selected_rules": selected},
+			"disabled_rules": disabled, "parameters": map[string]any{"selected_rules": profile.SelectedRuleIDs},
 		})
 	}
-	return profiles
-}
-
-func nativeBenchmarkProfile(profile *source.Node, benchmark source.Benchmark, nativeIDs map[string]string) map[string]any {
-	profileID := source.AttributeValue(profile, "id")
-	nativeIDs[profileID] = profileID
-	disabled := make([]any, 0)
-	selects := make([]any, 0)
-	for _, selection := range source.Children(profile, "select") {
-		ruleID := source.AttributeValue(selection, "idref")
-		selected := !strings.EqualFold(source.AttributeValue(selection, "selected"), "false")
-		selects = append(selects, nodeValue(selection))
-		if !selected {
-			if nativeRuleID := nativeIDs[ruleID]; nativeRuleID != "" {
-				disabled = append(disabled, nativeRuleID)
-			}
-		}
-	}
-	result := map[string]any{
-		"id": profileID, "title": nullableString(deepNodeText(source.Child(profile, "title"))),
-		"description":    nullableNodeText(source.Child(profile, "description")),
-		"disabled_rules": disabled, "parameters": map[string]any{"source_selects": selects},
-	}
-	return result
+	return profiles, nil
 }
 
 func nullableNodeText(node *source.Node) any {
@@ -1029,12 +1018,18 @@ func LowerRuleWithDefaults(pkg source.Package, benchmark source.Benchmark, rule 
 	if len(rule.CheckRefs) == 0 {
 		return held(result, "Rule has no check-content-ref")
 	}
-	check := source.CheckRef{}
+	ovalChecks := make([]source.CheckRef, 0, len(rule.CheckRefs))
 	for _, candidate := range rule.CheckRefs {
 		if strings.Contains(strings.ToLower(candidate.System), "oval") || strings.HasPrefix(candidate.Name, "oval:") {
-			check = candidate
-			break
+			ovalChecks = append(ovalChecks, candidate)
 		}
+	}
+	if len(ovalChecks) > 1 {
+		return held(result, fmt.Sprintf("Rule has %d OVAL check-content-ref entries; compound XCCDF check semantics require explicit lowering", len(ovalChecks)))
+	}
+	check := source.CheckRef{}
+	if len(ovalChecks) == 1 {
+		check = ovalChecks[0]
 	}
 	if check.Name == "" {
 		// OCIL and other non-OVAL checks remain executable as an explicit
@@ -1100,7 +1095,31 @@ func LowerRuleWithDefaults(pkg source.Package, benchmark source.Benchmark, rule 
 	if err != nil {
 		return held(result, err.Error())
 	}
-	result.Documents = append(result.Documents, *result.Document, *ruleDocument)
+	result.Documents = append(result.Documents, *result.Document)
+	hasManualAlternative := false
+	if len(rule.CheckRefs) > 1 {
+		manualID := stableNativeID("assessment", benchmark.ID+"\x00"+rule.ID, "-manual-assessment")
+		manualAssessment, err := makeManualAssessmentDocument(pkg, benchmark, rule, manualID)
+		if err != nil {
+			return held(result, "preserve non-OVAL check alternative: "+err.Error())
+		}
+		choices := ruleDocument.Document["rule"].(map[string]any)["assessment_choices"].(map[string]any)
+		choices["manual"] = map[string]any{"assessment": manualID}
+		result.Documents = append(result.Documents, manualAssessment)
+		for _, candidate := range rule.CheckRefs {
+			if candidate.Name != check.Name {
+				result.NativeIDs[candidate.Name] = manualID
+			}
+		}
+		canonical, err := json.Marshal(ruleDocument.Document)
+		if err != nil {
+			return held(result, "hash Rule with manual alternative: "+err.Error())
+		}
+		sum := sha256.Sum256(canonical)
+		ruleDocument.DocumentSHA256 = hex.EncodeToString(sum[:])
+		hasManualAlternative = true
+	}
+	result.Documents = append(result.Documents, *ruleDocument)
 	result.NativeIDs[rule.ID] = ruleID
 	result.AssessmentIDs[rule.ID] = assessmentID
 	result.NativeIDs[check.Name] = assessmentID
@@ -1112,7 +1131,11 @@ func LowerRuleWithDefaults(pkg source.Package, benchmark source.Benchmark, rule 
 		result.NativeIDs[definitionID] = assessmentID
 	}
 	result.Status = "converted_with_hold"
-	result.Reason = "schema-directed native lowering; source linkage and full semantic equivalence remain unqualified"
+	if hasManualAlternative {
+		result.Reason = "schema-directed OVAL lowering selected as default; non-OVAL XCCDF check references preserved as a nondefault manual Assessment alternative; full semantic equivalence remains unqualified"
+	} else {
+		result.Reason = "schema-directed native lowering; source linkage and full semantic equivalence remain unqualified"
+	}
 	return result
 }
 

@@ -327,9 +327,18 @@ func parseXML(path string, data []byte, sum [32]byte, name string) (Package, err
 		}
 	}
 	if len(out.Benchmarks) == 0 {
+		if isOVALDefinitionsDocument(out.SourceDocument) {
+			return out, nil
+		}
 		return Package{}, fmt.Errorf("%s contains no XCCDF Benchmark", name)
 	}
 	return out, nil
+}
+
+func isOVALDefinitionsDocument(document DocumentInfo) bool {
+	name := strings.ToLower(document.XMLName)
+	namespace := strings.ToLower(document.Namespace)
+	return (name == "oval_definitions" || strings.HasSuffix(name, ":oval_definitions")) && strings.Contains(namespace, "oval")
 }
 func normalizeBenchmark(b *Benchmark) {
 	// Preserve source ordering. XCCDF profile and group ordering is source data,

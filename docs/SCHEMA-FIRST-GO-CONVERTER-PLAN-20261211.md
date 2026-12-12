@@ -690,8 +690,10 @@ closure/provenance differences; 712 Python automated-subset omissions; 36
 consolidated duplicate omissions; and 22 source/owner disposition holds. The
 summary and ledger digest are recorded in
 `docs/evidence/issue83/typed-datatype-compatibility-audit-20261211-v3.json`;
-full rows remain outside Git at `/tmp/scapng-python-q4-same-1797030162/`.
-This is comparison evidence only, not parity, runtime equivalence, or
+The complete 9,293-row JSON ledger is durably archived in
+`docs/evidence/issue83/ledger/python-go-ledger-v5.json.gz`; the prior temporary
+path is retained only as historical provenance. This is comparison evidence
+only, not parity, runtime equivalence, or
 authoritative replacement.
 
 ### Separate readiness decisions
@@ -732,3 +734,33 @@ providers, and RI execution require target-environment qualification. Assessment
 Studio should invoke the commands as separate stages and preserve each receipt
 and hold independently. Bundling preserves provenance, including source paths
 when emitted by the converter; it is not a privacy-redaction operation.
+
+## Selection/inheritance and qualification disposition checkpoint — 2026-12-13
+
+XCCDF Profile lowering now resolves the effective selection across `extends`
+chains, rejects inheritance cycles, missing Profile IDs, repeated or invalid
+selectors, and unresolved Rule/Value references, and applies group selection to
+all descendant Rules without allowing a disabled ancestor Group to be bypassed
+by a Rule selector. `refine-rule`, `refine-value`, `set-value`, and
+`set-complex-value` are retained as source-bound Profile parameters; they are
+not silently treated as native equivalent. Targeted tests cover inherited group
+selection, child overrides, disabled-ancestor protection, cycle/missing target
+holds, and refinement retention.
+
+The full frozen Python/Go ledger is now accompanied by the durable
+`docs/evidence/issue83/python-go-difference-disposition-20261213.{json,md}`.
+It classifies all 785 profile/cardinality rows as explicit fail-closed holds
+(486 multiple-state, 263 typed-compatibility guard, 34 object-cardinality,
+2 other explicit cardinality/operator holds). All 3,664 qualification-only
+rows have only `status_class` as a semantic difference: both implementations
+emit Rule/Assessment native presence, but Go correctly remains
+`converted_with_hold` pending independent semantic and RI proof. These are
+resolved dispositions, not release qualification.
+
+The standalone OVAL Self-Assertion receipt is durable at
+`docs/evidence/issue83/oval-self-assertion-go-conversion-20261213.{json,md}`:
+167 Definitions were admitted, 136 converted through the schema/profile path,
+and 31 held with explicit categories (deprecated source, native schema gap,
+schema mapping gap, source-invalid, or unsupported source construct). Actual
+native RI execution and expected-result reconciliation remain externally
+blocked. No mutable `run.json` status can authorize packaging.

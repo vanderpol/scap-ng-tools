@@ -223,6 +223,16 @@ func RunWithOptions(paths []string, schema profile.Loaded, out string, workers i
 					nativeBefore := len(nativeDocuments)
 					benchmarkRecords := make([]Record, 0, len(b.Rules))
 					nativeIDs := map[string]string{}
+					var applicability *applicabilityLowering
+					if !options.InventoryOnly {
+						var applicabilityErr error
+						applicability, applicabilityErr = buildApplicability(p, b, oval, schema.Mappings, ovalDefaults)
+						if applicabilityErr != nil {
+							benchmarkHolds = append(benchmarkHolds, "Benchmark "+b.ID+" applicability: "+applicabilityErr.Error())
+						} else if applicability != nil {
+							benchmarkHolds = append(benchmarkHolds, applicability.Holds...)
+						}
+					}
 					for _, r := range b.Rules {
 						if options.InventoryOnly {
 							refs := sourceRuleRefs(r, oval)
@@ -233,18 +243,31 @@ func RunWithOptions(paths []string, schema profile.Loaded, out string, workers i
 						}
 						lowered := LowerRuleWithDefaults(p, b, r, oval, schema.Mappings, ovalDefaults)
 						if len(lowered.Documents) > 0 {
-							for _, native := range lowered.Documents {
-								if err := validator.ValidateKind(native.Kind, native.Document); err != nil {
+							candidate := append([]NativeDocument(nil), lowered.Documents...)
+							if expression := applicabilityRuleExpression(applicability, r.ID); expression != nil {
+								if err := applyApplicabilityToRuleDocuments(candidate, r.ID, expression); err != nil {
 									lowered.Documents = nil
 									lowered.Document = nil
 									lowered.NativeIDs = map[string]string{}
 									lowered.AssessmentIDs = map[string]string{}
 									lowered.Status = "held"
-									lowered.Reason = "native schema validation failed: " + err.Error()
-									break
+									lowered.Reason = "applicability attachment failed: " + err.Error()
+									candidate = nil
 								}
-								if lowered.Documents != nil {
-									nativeDocuments = append(nativeDocuments, native)
+							}
+							if candidate != nil {
+								if err := completeRuleDocumentSet(candidate, r.ID); err == nil {
+									err = validateNativeDocuments(candidate, validator)
+								}
+								if err != nil {
+									lowered.Documents = nil
+									lowered.Document = nil
+									lowered.NativeIDs = map[string]string{}
+									lowered.AssessmentIDs = map[string]string{}
+									lowered.Status = "held"
+									lowered.Reason = "atomic Rule/Assessment emission failed: " + err.Error()
+								} else {
+									nativeDocuments = append(nativeDocuments, candidate...)
 								}
 							}
 						}
@@ -285,14 +308,9 @@ func RunWithOptions(paths []string, schema profile.Loaded, out string, workers i
 							break
 						}
 					}
-					applicabilityNative, applicabilityErr := makeNativeApplicability(b, p.SourceSHA256)
-					if applicabilityErr != nil {
-						benchmarkHolds = append(benchmarkHolds, "Benchmark "+b.ID+" applicability: "+applicabilityErr.Error())
-					} else if applicabilityNative != nil {
-						if err := validator.ValidateKind(applicabilityNative.Kind, applicabilityNative.Document); err != nil {
+					if applicability != nil {
+						if err := appendValidatedApplicability(&nativeDocuments, applicability, validator); err != nil {
 							benchmarkHolds = append(benchmarkHolds, "Benchmark "+b.ID+" applicability schema validation failed: "+err.Error())
-						} else {
-							nativeDocuments = append(nativeDocuments, *applicabilityNative)
 						}
 					}
 					benchmarkNative, benchmarkErr := makeNativeBenchmark(b, p.SourceSHA256, nativeIDs, hasAutomatedAssessments)
@@ -301,7 +319,17 @@ func RunWithOptions(paths []string, schema profile.Loaded, out string, workers i
 					} else if err := validator.ValidateKind(benchmarkNative.Kind, benchmarkNative.Document); err != nil {
 						benchmarkHolds = append(benchmarkHolds, "Benchmark "+b.ID+" native schema validation failed: "+err.Error())
 					} else {
-						nativeDocuments = append(nativeDocuments, *benchmarkNative)
+						if applicability != nil {
+							if err := applyApplicabilityToBenchmarkDocument(benchmarkNative, b, applicability); err != nil {
+								benchmarkHolds = append(benchmarkHolds, "Benchmark "+b.ID+" applicability attachment failed: "+err.Error())
+							} else if err := validator.ValidateKind(benchmarkNative.Kind, benchmarkNative.Document); err != nil {
+								benchmarkHolds = append(benchmarkHolds, "Benchmark "+b.ID+" native schema validation failed after applicability attachment: "+err.Error())
+							} else {
+								nativeDocuments = append(nativeDocuments, *benchmarkNative)
+							}
+						} else {
+							nativeDocuments = append(nativeDocuments, *benchmarkNative)
+						}
 					}
 					links := entityLinks(p, b)
 					applyNativeIDs(links, nativeIDs)
@@ -359,6 +387,52 @@ func RunWithOptions(paths []string, schema profile.Loaded, out string, workers i
 	}
 	return nil
 }
+func applicabilityRuleExpression(applicability *applicabilityLowering, ruleID string) map[string]any {
+	if applicability == nil {
+		return nil
+	}
+	return applicability.RuleExpressions[ruleID]
+}
+
+func completeRuleDocumentSet(documents []NativeDocument, sourceRuleID string) error {
+	hasRule, hasAssessment := false, false
+	for _, document := range documents {
+		if document.SourceRule != sourceRuleID {
+			continue
+		}
+		switch document.Kind {
+		case "rule":
+			hasRule = true
+		case "assessment", "manual-assessment":
+			hasAssessment = true
+		}
+	}
+	if !hasRule || !hasAssessment {
+		return fmt.Errorf("source Rule %q did not produce both Rule and Assessment documents", sourceRuleID)
+	}
+	return nil
+}
+
+func validateNativeDocuments(documents []NativeDocument, validator *nativevalidate.NativeValidator) error {
+	for _, document := range documents {
+		if err := validator.ValidateKind(document.Kind, document.Document); err != nil {
+			return fmt.Errorf("%s: %w", document.Kind, err)
+		}
+	}
+	return nil
+}
+
+func appendValidatedApplicability(target *[]NativeDocument, applicability *applicabilityLowering, validator *nativevalidate.NativeValidator) error {
+	if applicability == nil {
+		return nil
+	}
+	if err := validateNativeDocuments(applicability.Documents, validator); err != nil {
+		return err
+	}
+	*target = append(*target, applicability.Documents...)
+	return nil
+}
+
 func countHeldRecords(records []Record) int {
 	count := 0
 	for _, record := range records {

@@ -1,6 +1,7 @@
 package convert
 
 import (
+	"reflect"
 	"strings"
 	"testing"
 
@@ -760,5 +761,161 @@ func TestLowerSourceTestRejectsMultipleStateReferences(t *testing.T) {
 	lowered := LowerRule(pkg, benchmark, rule, source.IndexOVAL(pkg), rpminfoMapping())
 	if lowered.Status != "held" || !strings.Contains(lowered.Reason, "requires one state reference") {
 		t.Fatalf("multiple State references were not held: %#v", lowered)
+	}
+}
+
+func TestBuildApplicabilityPreservesInheritedCompoundHierarchy(t *testing.T) {
+	xccdfPlatform := func(id string) *source.Node {
+		return &source.Node{Name: "platform", Namespace: "http://checklists.nist.gov/xccdf/1.2", Attributes: []source.Attribute{{Name: "idref", Value: id}}}
+	}
+	rule := &source.Node{Name: "Rule", Attributes: []source.Attribute{{Name: "id", Value: "rule-nested"}}, Children: []*source.Node{xccdfPlatform("cpe:/rule")}}
+	nested := &source.Node{Name: "Group", Attributes: []source.Attribute{{Name: "id", Value: "group-nested"}}, Children: []*source.Node{xccdfPlatform("cpe:/nested"), rule}}
+	group := &source.Node{Name: "Group", Attributes: []source.Attribute{{Name: "id", Value: "group-parent"}}, Children: []*source.Node{xccdfPlatform("cpe:/group"), nested}}
+	root := &source.Node{Name: "Benchmark", Children: []*source.Node{xccdfPlatform("cpe:/benchmark"), group}}
+	benchmark := source.Benchmark{ID: "benchmark", SourceTree: root, Rules: []source.Rule{{ID: "rule-nested", SourceTree: rule}}}
+	app, err := buildApplicability(source.Package{SourceSHA256: "source"}, benchmark, source.OVALIndex{}, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(app.GroupExpressions) != 2 || len(app.RuleExpressions) != 1 {
+		t.Fatalf("groups=%#v rules=%#v", app.GroupExpressions, app.RuleExpressions)
+	}
+	groupExpr := app.GroupExpressions["group-nested"]
+	if groupExpr["all_of"] == nil {
+		t.Fatalf("nested group lost inherited applicability: %#v", groupExpr)
+	}
+	ruleExpr := app.RuleExpressions["rule-nested"]
+	if ruleExpr["all_of"] == nil {
+		t.Fatalf("rule lost inherited applicability: %#v", ruleExpr)
+	}
+	catalog := app.Catalog.Document["applicability"].(map[string]any)
+	if got := len(catalog["conditions"].(map[string]any)); got != 4 {
+		t.Fatalf("condition count=%d want 4", got)
+	}
+	if len(app.Holds) != 4 {
+		t.Fatalf("holds=%v", app.Holds)
+	}
+}
+
+func TestBuildApplicabilityPreservesCPELogicalOperatorAndNegation(t *testing.T) {
+	logical := &source.Node{
+		Name:       "logical-test",
+		Attributes: []source.Attribute{{Name: "operator", Value: "OR"}, {Name: "negate", Value: "true"}},
+		Children: []*source.Node{
+			{Name: "check-fact-ref", Attributes: []source.Attribute{{Name: "id-ref", Value: "oval:def:one"}, {Name: "href", Value: "oval.xml"}}},
+			{Name: "check-fact-ref", Attributes: []source.Attribute{{Name: "id-ref", Value: "oval:def:two"}}},
+		},
+	}
+	cpePlatform := &source.Node{
+		Name: "platform", Namespace: cpeLanguageNamespace,
+		Attributes: []source.Attribute{{Name: "id", Value: "platform:compound"}},
+		Children:   []*source.Node{{Name: "title", Text: "compound"}, logical},
+	}
+
+	root := &source.Node{Name: "Benchmark", Children: []*source.Node{
+		{Name: "platform-specification", Children: []*source.Node{cpePlatform}},
+		{Name: "platform", Attributes: []source.Attribute{{Name: "idref", Value: "platform:compound"}}},
+	}}
+	benchmark := source.Benchmark{ID: "benchmark", SourceTree: root}
+	app, err := buildApplicability(source.Package{SourceSHA256: "source"}, benchmark, source.OVALIndex{}, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	expression := app.BenchmarkExpression
+	not, ok := expression["not"].(map[string]any)
+	if !ok {
+		t.Fatalf("negation lost: %#v", expression)
+	}
+	anyOf, ok := not["any_of"].([]any)
+	if !ok || len(anyOf) != 2 {
+		t.Fatalf("OR operator lost: %#v", expression)
+	}
+	if len(app.Catalog.Document["applicability"].(map[string]any)["conditions"].(map[string]any)) != 2 {
+		t.Fatalf("conditions=%#v", app.Catalog)
+	}
+}
+
+func TestLowerRuleHoldsMultipleCheckReferencesWithoutSelectingOne(t *testing.T) {
+	pkg, benchmark, rule := rpminfoFixture()
+	rule.CheckRefs = []source.CheckRef{
+		{System: "http://oval.mitre.org", Name: "oval:example:def:one"},
+		{System: "http://oval.mitre.org", Name: "oval:example:def:two"},
+	}
+	lowered := LowerRule(pkg, benchmark, rule, source.IndexOVAL(pkg), rpminfoMapping())
+	if lowered.Document != nil || lowered.Status != "held" || !strings.Contains(lowered.Reason, "compound XCCDF check semantics") {
+		t.Fatalf("lowered=%#v", lowered)
+	}
+}
+
+func TestLowerRuleRetainsOCILAlternativeWhenOVALIsDefault(t *testing.T) {
+	pkg, benchmark, rule := rpminfoFixture()
+	rule.CheckRefs = append(rule.CheckRefs, source.CheckRef{System: "http://scap.nist.gov/schema/ocil/2", Name: "ocil:example:questionnaire:1"})
+	lowered := LowerRule(pkg, benchmark, rule, source.IndexOVAL(pkg), rpminfoMapping())
+	if lowered.Document == nil || len(lowered.Documents) != 3 {
+		t.Fatalf("lowered=%#v", lowered)
+	}
+	ruleDoc := lowered.Documents[len(lowered.Documents)-1].Document["rule"].(map[string]any)
+	choices := ruleDoc["assessment_choices"].(map[string]any)
+	if _, ok := choices["manual"]; !ok || ruleDoc["default_assessment_choice"] != "source" {
+		t.Fatalf("choices=%#v", choices)
+	}
+	if !strings.Contains(lowered.Reason, "non-OVAL") {
+		t.Fatalf("reason=%q", lowered.Reason)
+	}
+}
+
+func TestNativeProfilesFlattenInheritanceAndPreserveRefinements(t *testing.T) {
+	benchmark := source.Benchmark{ID: "bench", Values: []source.Value{{ID: "value-mode"}}, Rules: []source.Rule{{ID: "rule-a"}, {ID: "rule-b"}, {ID: "rule-c"}}, SourceTree: &source.Node{Name: "Benchmark", Children: []*source.Node{
+		{Name: "Group", Attributes: []source.Attribute{{Name: "id", Value: "group-a"}}, Children: []*source.Node{
+			{Name: "Rule", Attributes: []source.Attribute{{Name: "id", Value: "rule-a"}}},
+			{Name: "Rule", Attributes: []source.Attribute{{Name: "id", Value: "rule-b"}}},
+		}},
+		{Name: "Group", Attributes: []source.Attribute{{Name: "id", Value: "group-b"}}, Children: []*source.Node{
+			{Name: "Rule", Attributes: []source.Attribute{{Name: "id", Value: "rule-c"}}},
+		}},
+		{Name: "Profile", Attributes: []source.Attribute{{Name: "id", Value: "baseline"}}, Children: []*source.Node{
+			{Name: "select", Attributes: []source.Attribute{{Name: "idref", Value: "group-a"}, {Name: "selected", Value: "false"}}},
+			{Name: "select", Attributes: []source.Attribute{{Name: "idref", Value: "rule-c"}, {Name: "selected", Value: "false"}}},
+		}},
+		{Name: "Profile", Attributes: []source.Attribute{{Name: "id", Value: "specialized"}, {Name: "extends", Value: "baseline"}}, Children: []*source.Node{
+			{Name: "select", Attributes: []source.Attribute{{Name: "idref", Value: "group-a"}, {Name: "selected", Value: "true"}}},
+			{Name: "select", Attributes: []source.Attribute{{Name: "idref", Value: "rule-b"}, {Name: "selected", Value: "false"}}},
+			{Name: "refine-rule", Attributes: []source.Attribute{{Name: "idref", Value: "rule-a"}, {Name: "severity", Value: "high"}}},
+			{Name: "set-value", Attributes: []source.Attribute{{Name: "idref", Value: "value-mode"}, {Name: "selector", Value: "active"}}},
+		}},
+	}}}
+	nativeIDs := map[string]string{"rule-a": "native-a", "rule-b": "native-b", "rule-c": "native-c"}
+	profiles, err := resolveNativeProfiles(benchmark, nativeIDs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(profiles) != 2 {
+		t.Fatalf("profiles=%#v", profiles)
+	}
+	baseline := profiles[0].(map[string]any)
+	if got := baseline["disabled_rules"]; !reflect.DeepEqual(got, []any{"native-a", "native-b", "native-c"}) {
+		t.Fatalf("baseline disabled=%#v", got)
+	}
+	specialized := profiles[1].(map[string]any)
+	if got := specialized["disabled_rules"]; !reflect.DeepEqual(got, []any{"native-b", "native-c"}) {
+		t.Fatalf("specialized disabled=%#v", got)
+	}
+	params := specialized["parameters"].(map[string]any)
+	if len(params["source_refine_rules"].([]any)) != 1 || len(params["source_set_values"].([]any)) != 1 {
+		t.Fatalf("refinement provenance=%#v", params)
+	}
+}
+
+func TestNativeProfilesRejectInheritanceAndSelectorHolds(t *testing.T) {
+	benchmark := source.Benchmark{ID: "bench", Rules: []source.Rule{{ID: "rule-a"}}, SourceTree: &source.Node{Name: "Benchmark", Children: []*source.Node{
+		{Name: "Rule", Attributes: []source.Attribute{{Name: "id", Value: "rule-a"}}},
+		{Name: "Profile", Attributes: []source.Attribute{{Name: "id", Value: "p"}, {Name: "extends", Value: "missing"}}},
+	}}}
+	if _, err := resolveNativeProfiles(benchmark, map[string]string{"rule-a": "native-a"}); err == nil || !strings.Contains(err.Error(), "extends missing Profile") {
+		t.Fatalf("expected missing parent hold, got %v", err)
+	}
+	benchmark.SourceTree.Children[1].Attributes = []source.Attribute{{Name: "id", Value: "p"}, {Name: "extends", Value: "p"}}
+	if _, err := resolveNativeProfiles(benchmark, map[string]string{"rule-a": "native-a"}); err == nil || !strings.Contains(err.Error(), "inheritance cycle") {
+		t.Fatalf("expected cycle hold, got %v", err)
 	}
 }
