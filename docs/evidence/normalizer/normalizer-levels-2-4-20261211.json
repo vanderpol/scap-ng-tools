@@ -3,7 +3,7 @@
   "status": "development-evidence",
   "date": "2026-12-11",
   "tool": "scapng-normalize",
-  "tool_commit": "d603185-plus-normalizer-levels-2-4-working-tree",
+  "tool_commit": "4a49fce",
   "source": {
     "description": "66-package Go conversion corpus native documents",
     "native_documents": 48882,
