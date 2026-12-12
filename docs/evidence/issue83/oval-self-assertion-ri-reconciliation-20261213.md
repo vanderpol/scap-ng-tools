@@ -72,3 +72,28 @@ incorrect. They are not the 460 recovered duplicate-identical-Definition cases.
 Existing 0.4.1 Rule/Assessment choices preserve source references but the complete
 XCCDF check hierarchy, selector and alternative semantics still require inspection;
 do not call these compound OVAL holds or first-select a Definition.
+
+## Post-review disposition
+
+The next authoritative runtime lane is blocked specifically on RI #439 and
+#440, not on an unavailable platform. #439 rejects schema-valid titled
+Variables during dependency collection; #440 compares binary32 arithmetic
+results with binary64 authored operands. Both have independent native
+reproductions and require generic RI fixes plus permanent RI regression tests.
+The Tools converter must not add a title-specific omission, rounding, cast, or
+source rewrite.
+
+After both fixes are integrated, run the source-pinned permanent runner against
+`expected-valid-definitions.json` and require **33/33 exact expected-result
+agreements**. The five invalid binary lexical Definitions remain outside that
+lane and are recorded as source-invalid holds. The prior 63-Definition run is
+retained as diagnostic-only because it used a temporary RI title decoding
+patch.
+
+The full STIG source regression receipt
+[`stig-source-regression-audit-20261211.json`](stig-source-regression-audit-20261211.json)
+contains the complete check hierarchy for the 56 unique Rules with one
+Definition ID and two OCIL IDs, plus the source-feature inventory for all 66
+archives. It confirms that the two OVAL references are duplicate IDs under
+separate selectors, not two distinct Definitions; selector/alternative
+semantics still require native-choice qualification.

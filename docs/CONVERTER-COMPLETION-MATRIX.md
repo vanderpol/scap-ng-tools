@@ -97,3 +97,21 @@ language, is not runtime-equivalent to Python or the RI, and does not authorize
 release. Intentionally excluded behavior includes direct/observation conversion
 fallbacks, invented applicability outcomes, implicit datatype casts, and
 promotion of unsupported CPE/OVAL constructs to executable success.
+
+## Immediate Self-Assertion checkpoint after independent review
+
+| Item | Implemented | Semantically qualified | Runtime qualified | Current disposition |
+|---|---:|---:|---:|---|
+| RI #439 titled Variable dependency planning | No Tools workaround | No | No | **External RI hold**: generic RI fix and permanent regression required; valid `title` must remain accepted under strict decoding |
+| RI #440 binary32 arithmetic comparison | No Tools workaround | No | No | **External RI hold**: normative 0.4.1 float contract and RI regression required; converter must not round/cast authored operands |
+| 33 valid converted agnostic Definitions | Yes; source expectation manifest and fail-closed gate | Source expectation manifest verified; conversion evidence retained | No | Await a clean RI build with no temporary patch; target is 33/33 exact agreements |
+| Five binary lexical Definitions | Explicit source-invalid exclusion ledger | Normative OVAL lexical hold documented | No | Preserve original source; corrected fixtures/upstream correction tracked separately |
+| Four corrected converter semantics in full STIG corpus | Independent source inventory | Source-shape inventory only | No | `docs/evidence/issue83/stig-source-regression-audit-20261211.*`: 66 archives, 56 unique multi-check Rules, 7 unique Rule IDs (14 archive-level links) linked to nested negation and 203 unique Rule IDs (406 archive-level links) linked to significant whitespace; no typed-IP or missing-datatype local Variables were present in this corpus |
+| 56 one-OVAL/two-OCIL Rules | Complete hierarchy audit retains parent selectors, hrefs, names and order | Source hierarchy verified; native choice equivalence not proved | No | 112 archive records collapse to 56 unique Rule IDs; retain alternatives and do not first-select |
+| Platform fixture setup/cleanup | Contract documented | No | No | Required `support.zip`, symlink fixture, platform, privilege and host contracts are not staged in this checkout |
+| Permanent conversion/execution harness | Go conversion and RI-owned source-pinned runner documented | Conversion/source gate covered; runtime lane pending | No | No temporary RI patch may be used as qualification evidence |
+
+The prior 63-Definition result remains diagnostic because its RI binary used a
+temporary title-decode patch and therefore cannot satisfy the current runtime
+qualification boundary. Historical counts remain provenance only; they are not
+reclassified as PASS by changing a mutable status field.

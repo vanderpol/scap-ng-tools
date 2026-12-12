@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fail-closed Definition-level gate for the pinned agnostic OVAL corpus.
 
-Consumes a REAL newly generated RI definition-results.csv (46 complete rows).
+Consumes a REAL newly generated RI definition-results.csv with the exact rows in the selected source manifest.
 It does NOT run conversion, invoke RI, or treat a stale receipt as execution.
 Expected outcomes are a separate original-source-backed manifest, never
 injected into the scanner or derived from scanner results at gate time.
@@ -22,10 +22,12 @@ def sha_file(path):
 
 def compare(manifest, rows):
     expected = {entry["source_definition_id"]: entry for entry in manifest["definitions"]}
-    if len(expected) != manifest["expected_total"] or len(expected) != 46:
-        raise ValueError("invalid expected-Definition manifest: 46 unique Definitions required")
-    if {k: sum(e["expected_outcome"] == k for e in expected.values())
-        for k in ("true", "false", "unknown")} != manifest["expected_counts"]:
+    if len(expected) != manifest["expected_total"]:
+        raise ValueError("invalid expected-Definition manifest: expected_total does not match unique Definitions")
+    observed_counts = {}
+    for entry in expected.values():
+        observed_counts[entry["expected_outcome"]] = observed_counts.get(entry["expected_outcome"], 0) + 1
+    if observed_counts != manifest["expected_counts"]:
         raise ValueError("invalid source expected-outcome counts")
     observed, problems = {}, []
     for row in rows:
@@ -84,7 +86,7 @@ def main():
         rows = list(csv.DictReader(f))
     result = compare(manifest, rows)
     result["source_commit"] = manifest["source_commit"]
-    result["qualification_policy"] = manifest["qualifications"]
+    result["qualification_policy"] = manifest.get("qualifications", "SOURCE_EXPECTATION_GATE_ONLY")
     result["expectations_sha256"] = sha_file(args.expectations)
     result["definition_results_sha256"] = sha_file(args.definition_results)
     result["execution_proof"] = "NOT_ESTABLISHED_BY_COMPARISON_ONLY"

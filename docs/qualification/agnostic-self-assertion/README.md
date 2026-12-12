@@ -58,3 +58,19 @@ No original XML, generated Assessment or real Result outcome is changed to force
 6. Publish original source SHA, converter/schema/RI SHAs, binary SHA and per-case privacy-safe receipts. Keep PRs draft until the actual gate is green.
 
 If the gate is not 46/46, do not waive it. Inspect the failing source-linked Definition and fix only the reproduced converter or shared evaluator defect, then rerun all 46.
+
+## Current d91e6ba valid-source runtime lane
+
+The frozen 46-row manifest above is retained for its original owner-accepted
+agnostic compatibility lane. For the current correctness checkpoint, use
+`expected-valid-definitions.json`: it contains **33** source-hash-bound,
+converted agnostic Definitions whose expected result is TRUE under the pinned
+Self-Assertion `README.txt` default. The five binary lexical Definitions are
+listed separately as `source_invalid_exclusions`; they remain source holds and
+must not be repaired by the converter. This manifest records the README hash
+and never enters an RI package or command line.
+
+The independent gate accepts either manifest size by its own `expected_total`;
+it requires exact source ID/path/SHA, one executed result per row, and exact
+expected-result agreement. A successful comparison is still not a substitute
+for the RI's own execution receipt and pinned binary evidence.
