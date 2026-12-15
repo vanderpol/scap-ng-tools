@@ -23,7 +23,7 @@ func rpminfoMapping() map[string]profile.Mapping {
 }
 
 func rpminfoFixture() (source.Package, source.Benchmark, source.Rule) {
-	root := &source.Node{Name: "data-stream-collection", Children: []*source.Node{
+	root := &source.Node{Name: "Benchmark", Children: []*source.Node{
 		{Name: "Benchmark", Attributes: []source.Attribute{{Name: "id", Value: "xccdf.example.benchmark"}}},
 		{Name: "definition", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:def:1"}}, Children: []*source.Node{
 			{Name: "criteria", Children: []*source.Node{{Name: "criterion", Attributes: []source.Attribute{{Name: "test_ref", Value: "oval:example:tst:1"}}}}},
@@ -451,6 +451,41 @@ func TestLowerObjectRejectsDeprecatedUpwardTraversal(t *testing.T) {
 	}
 }
 
+func TestBuildApplicabilityResolvesDirectCPEItemCheck(t *testing.T) {
+	pkg, _, rule := rpminfoFixture()
+	// Keep the OVAL fixture nodes in the same source tree as the embedded CPE
+	// dictionary, matching a SCAP data-stream package.
+	root := &source.Node{Name: "Benchmark", Children: []*source.Node{
+		{Name: "platform", Namespace: "http://checklists.nist.gov/xccdf/1.2", Attributes: []source.Attribute{{Name: "idref", Value: "cpe:/o:example:linux:1"}}},
+		{Name: "cpe-item", Namespace: "http://cpe.mitre.org/dictionary/2.0", Attributes: []source.Attribute{{Name: "name", Value: "cpe:/o:example:linux:1"}}, Children: []*source.Node{
+			{Name: "check", Attributes: []source.Attribute{{Name: "system", Value: "http://oval.mitre.org/XMLSchema/oval-definitions-5"}, {Name: "href", Value: "example-oval.xml"}}, Text: "oval:example:def:1"},
+		}},
+		pkg.SourceTree.Children[1], pkg.SourceTree.Children[2], pkg.SourceTree.Children[3], pkg.SourceTree.Children[4],
+	}}
+	benchmark := source.Benchmark{ID: "xccdf.example.benchmark", SourceTree: root}
+	benchmark.Rules = []source.Rule{rule}
+	app, err := buildApplicability(source.Package{SourceSHA256: "source", SourceTree: root}, benchmark, source.IndexOVAL(source.Package{SourceTree: root}), rpminfoMapping(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(app.Holds) != 0 {
+		t.Fatalf("direct CPE item remained held: %v", app.Holds)
+	}
+	condition := app.Catalog.Document["applicability"].(map[string]any)["conditions"].(map[string]any)
+	if len(condition) != 1 {
+		t.Fatalf("conditions=%#v", condition)
+	}
+	for _, raw := range condition {
+		value := raw.(map[string]any)
+		if value["assessment"] == nil {
+			t.Fatalf("CPE check did not retain executable Assessment reference: %#v", value)
+		}
+		if value["source"].(map[string]any)["href"] != "example-oval.xml" {
+			t.Fatalf("CPE check provenance=%#v", value)
+		}
+	}
+}
+
 func TestNativeApplicabilityRetainsCPEIdentityAndSourceDigest(t *testing.T) {
 	benchmark := source.Benchmark{ID: "xccdf.example.benchmark", Titles: []source.Text{{Value: "Example"}}, Platforms: []*source.Node{{Name: "platform", Attributes: []source.Attribute{{Name: "idref", Value: "cpe:/o:example:linux:1"}}}}, SourceTree: &source.Node{Name: "Benchmark", Children: []*source.Node{{Name: "platform-specification"}}}}
 	native, err := makeNativeApplicability(benchmark, "source-sha")
@@ -780,6 +815,35 @@ func TestSingletonConstantVariableInliningRequiresProfiledVarCheck(t *testing.T)
 			_, err := lowerStateWithResolverMode(state, registryDwordTestMapping(), variables, false)
 			if err == nil || !strings.Contains(err.Error(), "cannot replace constant Variable with literal") {
 				t.Fatalf("var_check %q was not held: %v", check, err)
+			}
+		})
+	}
+}
+
+func TestLowerSourceTestMapsOVALExistenceCardinality(t *testing.T) {
+	want := map[string]string{
+		"none_exist":          "none",
+		"any_exist":           "zero_or_more",
+		"only_one_exists":     "exactly_one",
+		"at_least_one_exists": "one_or_more",
+		"all_exist":           "one_or_more",
+	}
+	for sourceExistence, nativeCardinality := range want {
+		t.Run(sourceExistence, func(t *testing.T) {
+			pkg, benchmark, rule := rpminfoFixture()
+			test := pkg.SourceTree.Children[2]
+			test.Attributes = []source.Attribute{{Name: "id", Value: "oval:example:tst:1"}, {Name: "check_existence", Value: sourceExistence}}
+			lowered := LowerRule(pkg, benchmark, rule, source.IndexOVAL(pkg), rpminfoMapping())
+			if lowered.Document == nil {
+				t.Fatalf("existence %q was not lowered: %#v", sourceExistence, lowered)
+			}
+			assessment := lowered.Document.Document["assessment"].(map[string]any)
+			for id, raw := range assessment["tests"].(map[string]any) {
+				require := raw.(map[string]any)["require"].(map[string]any)
+				got := require["item_requirement"].(map[string]any)["items_found"]
+				if got != nativeCardinality {
+					t.Fatalf("test %s mapped OVAL check_existence=%q to %v, want %q", id, sourceExistence, got, nativeCardinality)
+				}
 			}
 		})
 	}

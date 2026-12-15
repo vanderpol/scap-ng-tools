@@ -2493,6 +2493,13 @@ func existence(mapping profile.Mapping, value string) string {
 	switch strings.ToLower(value) {
 	case "none_exist":
 		return "none"
+	case "any_exist":
+		// OVAL any_exist is true for an empty population.  It is
+		// therefore materially different from at_least_one_exists and
+		// must not be widened to one_or_more.
+		return "zero_or_more"
+	case "only_one_exists":
+		return "exactly_one"
 	case "at_least_one_exists", "one_or_more_exist", "all_exist", "":
 		return "one_or_more"
 	default:

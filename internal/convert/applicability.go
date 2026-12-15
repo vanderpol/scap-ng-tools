@@ -34,6 +34,7 @@ type applicabilityBuilder struct {
 	mappings    map[string]profile.Mapping
 	sourceDefs  *source.OVALSchemaDefaults
 	platforms   map[string]*source.Node
+	cpeItems    map[string]*source.Node
 	conditions  map[string]any
 	documents   []NativeDocument
 	holds       []string
@@ -51,10 +52,17 @@ type applicabilityBuilder struct {
 func buildApplicability(pkg source.Package, benchmark source.Benchmark, index source.OVALIndex, mappings map[string]profile.Mapping, sourceDefs *source.OVALSchemaDefaults) (*applicabilityLowering, error) {
 	b := &applicabilityBuilder{
 		pkg: pkg, benchmark: benchmark, index: index, mappings: mappings, sourceDefs: sourceDefs,
-		platforms: map[string]*source.Node{}, conditions: map[string]any{},
+		platforms: map[string]*source.Node{}, cpeItems: map[string]*source.Node{}, conditions: map[string]any{},
 		holdSet: map[string]bool{}, definitions: map[string]string{}, failedDefs: map[string]bool{},
 	}
-	b.indexCPEPlatforms(benchmark.SourceTree)
+	// A data-stream stores the XCCDF Benchmark and CPE dictionary as sibling
+	// components. Index the package root when available, not only the
+	// Benchmark component, so direct CPE references can resolve their checks.
+	indexRoot := pkg.SourceTree
+	if indexRoot == nil {
+		indexRoot = benchmark.SourceTree
+	}
+	b.indexCPEPlatforms(indexRoot)
 
 	var err error
 	result := &applicabilityLowering{GroupExpressions: map[string]map[string]any{}, RuleExpressions: map[string]map[string]any{}}
@@ -107,6 +115,15 @@ func (b *applicabilityBuilder) indexCPEPlatforms(root *source.Node) {
 	if root.Namespace == cpeLanguageNamespace && strings.EqualFold(root.Name, "platform") {
 		if id := source.AttributeValue(root, "id"); id != "" {
 			b.platforms[id] = root
+		}
+	}
+	// A direct XCCDF platform reference such as cpe:/o:... is resolved
+	// through the embedded CPE dictionary item.  Retaining this index keeps
+	// CPE applicability schema-driven and source-faithful instead of turning
+	// an otherwise valid CPE check into an unconditional/guessed result.
+	if strings.EqualFold(root.Name, "cpe-item") {
+		if name := source.AttributeValue(root, "name"); name != "" {
+			b.cpeItems[name] = root
 		}
 	}
 	for _, child := range root.Children {
@@ -182,6 +199,9 @@ func (b *applicabilityBuilder) platformReference(idref string, ref *source.Node)
 	if platform := b.platforms[lookupID]; platform != nil {
 		return b.cpePlatformExpression(lookupID, platform)
 	}
+	if item := b.cpeItems[idref]; item != nil {
+		return b.cpeItemExpression(idref, item)
+	}
 	kind := "xccdf_platform"
 	if isDirectCPEIdentity(idref) {
 		kind = "cpe_platform"
@@ -192,6 +212,48 @@ func (b *applicabilityBuilder) platformReference(idref string, ref *source.Node)
 	})
 	b.addHold("applicability " + idref + " has no executable CPE platform definition; condition remains an RI error hold")
 	return map[string]any{"condition": conditionID}, nil
+}
+
+func (b *applicabilityBuilder) cpeItemExpression(cpeID string, item *source.Node) (map[string]any, error) {
+	parts := make([]any, 0)
+	for i, check := range source.Children(item, "check") {
+		definitionID := strings.TrimSpace(source.NodeText(check))
+		if definitionID == "" {
+			continue
+		}
+		system := source.AttributeValue(check, "system")
+		if system != "" && !strings.Contains(strings.ToLower(system), "oval") {
+			b.addHold("CPE item " + cpeID + " has unsupported check system " + system)
+			continue
+		}
+		conditionID := stableNativeID("applicability-cpe-check", cpeID+"\x00"+fmt.Sprintf("%d", i)+"\x00"+definitionID, "-condition")
+		sourceMap := map[string]any{
+			"kind": "cpe_platform", "id": cpeID, "idref": cpeID,
+			"sha256": source.CanonicalNodeSHA256(check),
+		}
+		if href := source.AttributeValue(check, "href"); href != "" {
+			sourceMap["href"] = href
+		}
+		condition := map[string]any{"source": sourceMap}
+		if assessmentID, ok := b.lowerDefinition(definitionID); ok {
+			condition["assessment"] = assessmentID
+		}
+		b.addCondition(conditionID, condition)
+		parts = append(parts, map[string]any{"condition": conditionID})
+	}
+	if len(parts) == 0 {
+		conditionID := stableNativeID("applicability-condition", cpeID, "-condition")
+		b.addCondition(conditionID, map[string]any{"source": map[string]any{
+			"kind": "cpe_platform", "id": cpeID, "idref": cpeID,
+			"sha256": source.CanonicalNodeSHA256(item),
+		}})
+		b.addHold("CPE item " + cpeID + " has no executable OVAL check")
+		return map[string]any{"condition": conditionID}, nil
+	}
+	if len(parts) == 1 {
+		return parts[0].(map[string]any), nil
+	}
+	return map[string]any{"any_of": parts}, nil
 }
 
 func (b *applicabilityBuilder) cpePlatformExpression(platformID string, platform *source.Node) (map[string]any, error) {
