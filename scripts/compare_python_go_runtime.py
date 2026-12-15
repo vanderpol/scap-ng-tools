@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+import argparse,json,glob,hashlib,zipfile
+from pathlib import Path
+
+def load_result(root):
+ p=next(Path(root).rglob('benchmark-result.json'))
+ d=json.loads(p.read_text())
+ assess={}
+ for q in Path(root).rglob('*-assessment-result.json'):
+  try: x=json.loads(q.read_text()); aid=x['assessment_result']['assessment']['id']; assess[aid]=x['assessment_result']
+  except Exception: pass
+ return d,assess,p
+
+def scan_collection_summary(path):
+ import re
+ if not path: return {'available':False}
+ text=Path(path).read_text(errors='replace')
+ rows=[x for x in text.splitlines() if 'COLLECTION SUMMARY' in x]
+ if not rows: return {'available':False}
+ line=rows[-1]
+ out={}
+ for k,v in re.findall(r'\b(collections|complete|incomplete|acquisition_failures|diagnostics)=(\d+)',line): out[k]=int(v)
+ out['available']=True
+ return out
+
+def outcome_counts(rows):
+ from collections import Counter
+ return dict(sorted(Counter(r.get('outcome') for r in rows).items()))
+
+def main():
+ ap=argparse.ArgumentParser(); ap.add_argument('--go-results',required=True); ap.add_argument('--py-results',required=True); ap.add_argument('--go-inventory',required=True); ap.add_argument('--py-trace',required=True); ap.add_argument('--go-package-sha',required=True); ap.add_argument('--py-package-sha',required=True); ap.add_argument('--ri-sha',required=True); ap.add_argument('--go-scan-log'); ap.add_argument('--py-scan-log'); ap.add_argument('--output',required=True); args=ap.parse_args()
+ go,ga,gp=load_result(args.go_results); py,pa,pp=load_result(args.py_results)
+ gi=json.loads(Path(args.go_inventory).read_text()); gr={r['source_rule_id']:r for r in gi['records']}
+ pt=json.loads(Path(args.py_trace).read_text()); pr={r['source_rule']:r for r in pt['rules']}
+ grow={r['rule_id']:r for r in go['policy']['rules']}; prow={r['rule_id']:r for r in py['policy']['rules']}
+ rows=[]; diffs=[]
+ for source in sorted(set(gr)&set(pr)):
+  gmap,pmap=gr[source],pr[source]
+  gro=grow.get(gmap['native_id']); pro=prow.get(pmap['native_rule'])
+  row={'source_rule_id':source,'go_rule_id':gmap.get('native_id'),'python_rule_id':pmap.get('native_rule'),'go_assessment_id':gmap.get('assessment_id'),'python_assessment_id':pmap.get('assessment')}
+  checks=[]
+  for key in ('applicability','outcome','reason_code'):
+   gv=gro.get(key) if gro else None; pv=pro.get(key) if pro else None
+   row['go_'+key]=gv; row['python_'+key]=pv; checks.append((key,gv,pv))
+  for key in ('mode',):
+   gv=gro.get('assessment',{}).get(key) if gro else None; pv=pro.get('assessment',{}).get(key) if pro else None
+   row['go_assessment_'+key]=gv; row['python_assessment_'+key]=pv; checks.append(('assessment_'+key,gv,pv))
+  for key in ('status','population_complete','evidence_complete'):
+   gv=gro.get('collection',{}).get(key) if gro else None; pv=pro.get('collection',{}).get(key) if pro else None
+   row['go_collection_'+key]=gv; row['python_collection_'+key]=pv; checks.append(('collection_'+key,gv,pv))
+  gaid=gmap.get('assessment_id'); paid=pmap.get('assessment')
+  gx=ga.get(gaid,{}); px=pa.get(paid,{})
+  def execution(x):
+   e=x.get('expression_execution',{}) if x else {}
+   return {'outcome':e.get('outcome'),'diagnostics':len(e.get('diagnostics',[])),'executed_tests':sorted(e.get('executed_tests',[]))}
+  row['go_assessment_execution']=execution(gx); row['python_assessment_execution']=execution(px)
+  row['go_assessment_diagnostics']=len(gx.get('diagnostics',[])) if gx else None; row['python_assessment_diagnostics']=len(px.get('diagnostics',[])) if px else None
+  # Closure from source traces/inventory.
+  gd=set(gmap.get('source_check_ids',[])); pd={x for x in pmap.get('source_checks',[]) for ref in []} # filled below
+  # Python source checks are AST; use trace dependency IDs and explicit reference names from nested AST.
+  import re
+  def refs(v):
+   out=set()
+   if isinstance(v,list):
+    if v and isinstance(v[0],str) and v[0].endswith('check-content-ref'):
+     if len(v)>1 and isinstance(v[1],list):
+      for pair in v[1]:
+       if isinstance(pair,list) and len(pair)==2 and pair[0]=='name': out.add(pair[1])
+    for z in v: out|=refs(z)
+   elif isinstance(v,dict):
+    for z in v.values(): out|=refs(z)
+   return out
+  pd=set()
+  for c in pmap.get('source_checks',[]): pd |= refs(c.get('source'))
+  row['source_check_ids_equal']=gd==pd; row['go_source_check_ids']=sorted(gd); row['python_source_check_ids']=sorted(pd)
+  gdefs=set(gmap.get('source_definition_ids',[])); pdefs={k for k,v in pmap.get('dependencies',{}).items() if v.get('kind')=='definition'}
+  row['source_definition_ids_equal']=gdefs==pdefs; row['go_source_definition_ids']=sorted(gdefs); row['python_source_definition_ids']=sorted(pdefs)
+  checks += [('source_checks',gd,pd),('source_definitions',gdefs,pdefs)]
+  row['differences']=[k for k,a,b in checks if a!=b]
+  row['equivalent']=not row['differences']
+  if row['differences']: diffs.append(row)
+  rows.append(row)
+ missing=sorted((set(gr)|set(pr))-set(gr)&set(pr))
+ out={'format':'scap-ng-tools/python-go-runtime-ledger/1','qualification':'root same-RI matched-host comparison; semantic equivalence remains subject to 37 Assessment disposition','inputs':{'go_package_sha256':args.go_package_sha,'python_package_sha256':args.py_package_sha,'ri_binary_sha256':args.ri_sha,'go_result':str(args.go_results),'python_result':str(args.py_results)},'counts':{'source_rules':len(rows),'source_rule_ids_equal':set(gr)==set(pr),'go_outcomes':outcome_counts(list(grow.values())),'python_outcomes':outcome_counts(list(prow.values())),'rule_rows_equivalent':sum(x['equivalent'] for x in rows),'rule_rows_different':len(diffs),'missing_bindings':len(missing),'go_diagnostics':go.get('diagnostics',{}).get('total'),'python_diagnostics':py.get('diagnostics',{}).get('total'),'rule_rows_collection_complete':sum(1 for x in grow.values() if x.get('collection',{}).get('status')=='complete'),'python_rule_rows_collection_complete':sum(1 for x in prow.values() if x.get('collection',{}).get('status')=='complete'),'go_collection_summary':scan_collection_summary(args.go_scan_log),'python_collection_summary':scan_collection_summary(args.py_scan_log)},'rules':rows,'missing_source_rules':missing}
+ Path(args.output).write_text(json.dumps(out,indent=2,sort_keys=True)+'\n')
+ print(json.dumps(out['counts'],indent=2,sort_keys=True))
+if __name__=='__main__':main()

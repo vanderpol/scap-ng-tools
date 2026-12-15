@@ -1,0 +1,89 @@
+{
+  "comparison": "canonicalized test/object result order; no generated IDs used",
+  "counts": {
+    "evidence_summaries_different": 1,
+    "evidence_summaries_equal": 194,
+    "source_rules": 195
+  },
+  "differences": [
+    {
+      "classification": "environmental_host_state_difference",
+      "go": {
+        "diagnostics": [],
+        "evidence_complete": true,
+        "expression_outcome": "false",
+        "logical_complete": true,
+        "objects": [
+          {
+            "capability": "unix.file",
+            "item_refs": 256,
+            "logical_complete": true,
+            "population_complete": true,
+            "status": "complete"
+          }
+        ],
+        "outcome": "false",
+        "population_complete": true,
+        "tests": [
+          {
+            "existence_outcome": "true",
+            "item_summary": {
+              "actual_mismatches": 3154,
+              "evaluated_items": 3981,
+              "observed_mismatches": 3154,
+              "returned_items": 256,
+              "truncated_evidence": true
+            },
+            "items_found": "zero_or_more",
+            "items_observed": 3981,
+            "items_satisfying": "every",
+            "outcome": "false",
+            "per_item_count": 256
+          }
+        ]
+      },
+      "python": {
+        "diagnostics": [],
+        "evidence_complete": true,
+        "expression_outcome": "false",
+        "logical_complete": true,
+        "objects": [
+          {
+            "capability": "unix.file",
+            "item_refs": 256,
+            "logical_complete": true,
+            "population_complete": true,
+            "status": "complete"
+          }
+        ],
+        "outcome": "false",
+        "population_complete": true,
+        "tests": [
+          {
+            "existence_outcome": "true",
+            "item_summary": {
+              "actual_mismatches": 3159,
+              "evaluated_items": 3987,
+              "observed_mismatches": 3159,
+              "returned_items": 256,
+              "truncated_evidence": true
+            },
+            "items_found": "zero_or_more",
+            "items_observed": 3987,
+            "items_satisfying": "every",
+            "outcome": "false",
+            "per_item_count": 256
+          }
+        ]
+      },
+      "reason": "same native selector and complete collection, but /var/log population changed between sequential root scans",
+      "source_rule_id": "xccdf_mil.disa.stig_rule_SV-270756r1134814_rule"
+    }
+  ],
+  "format": "scap-ng-tools/python-go-evidence-difference/1",
+  "run_logs": {
+    "go": "/home/u1239716047117002/Documents/ChatGPT/ri-440-float-root-test/results/20261215T185532Z-3277891/logs/scan-3429692992.jsonl",
+    "python": "/home/u1239716047117002/Documents/ChatGPT/py-go-qualification-20261215/results/20261215T190823Z-3281242/logs/scan-2236384696.jsonl"
+  },
+  "status": "one_environmental_difference"
+}
