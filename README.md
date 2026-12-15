@@ -122,6 +122,15 @@ See [migration provenance](docs/MIGRATION-PROVENANCE.md) for exact source hashes
 licensing boundaries and the gated next steps.
 
 
+## VS Code Assessment Studio integration
+
+The editor-facing Go command contract is documented in
+[docs/VSCODE-INTEGRATION-CONTRACT.md](docs/VSCODE-INTEGRATION-CONTRACT.md).
+The editor invokes `scapng`, `scapng-import-xccdf`, and `scapng-normalize` by
+default; compilation, package validation, signing, and verification remain
+separate explicit actions. The historical Python converter is not an editor
+fallback.
+
 ## Schema-first Go converter prototype
 
 A new standalone Go command-line vertical slice is documented in
