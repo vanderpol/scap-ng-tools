@@ -1,0 +1,38 @@
+{
+  "format": "scap-ng-tools/issue83-reverse-xccdf-probe-summary/1",
+  "input": "/tmp/scapng-go-prototype-full-20261213c",
+  "reverse_output": "/tmp/scapng-go-prototype-full-20261213c-reverse",
+  "packages": 66,
+  "source_rules": 9293,
+  "native_rule_mappings": 8910,
+  "emitted_rules": 8910,
+  "xml_well_formed": 66,
+  "xccdf_schema_valid": 66,
+  "missing_source_component_issues": 0,
+  "equivalent_packages": 0,
+  "deterministic_xml_comparison": {
+    "baseline_output": "/tmp/scapng-go-prototype-full-20261213b-reverse",
+    "compared_files_excluding_reverse_report": 66,
+    "identical_sha256": true
+  },
+  "status": "partial_probe",
+  "issues_by_kind": {
+    "source_rules_not_emitted": 26,
+    "group_membership_partial": 26,
+    "rule_metadata_not_reconstructed": 66,
+    "check_content_not_reconstructed": 66,
+    "group_metadata_not_reconstructed": 66,
+    "profile_controls_not_reconstructed": 66,
+    "value_content_not_reconstructed": 7,
+    "oval_semantics_not_reconstructed": 66
+  },
+  "qualification": {
+    "xml_well_formed": "passed",
+    "xccdf_schema_validation": "passed under /usr/bin/oscap",
+    "source_equivalence": "not_proved",
+    "native_to_oval_reconstruction": "intentionally_not_attempted",
+    "runtime_equivalence": "not_proved"
+  },
+  "source_schema_commit": "2f140ee5c5dd1ed9606fcd5afc301f6baeb48706",
+  "canonical_scap_ng_commit": "2d983fcbd7b2367d567ca8ccc689a378d08905e4"
+}

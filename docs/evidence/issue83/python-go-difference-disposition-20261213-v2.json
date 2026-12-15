@@ -1,0 +1,30 @@
+{
+  "format": "scap-ng-tools/python-go-difference-disposition/2",
+  "historical_note": "v5/v6 artifacts retain pre-refresh comparison snapshots; this v2 disposition corresponds to v7.",
+  "ledger": "docs/evidence/issue83/ledger/python-go-ledger-v7.json.gz",
+  "ledger_sha256": "474cde6887ac3db24e5977897d2bf14368bd900a0bfa6b44f0fe1d8c1e7c671d",
+  "profile_or_cardinality_disposition": {
+    "cause_counts": {
+      "object-cardinality": 34,
+      "typed-compatibility-guard-unproven": 322
+    },
+    "count": 356,
+    "rule": "No first-state selection, universal cast, or mutable status relabel is authorized.",
+    "status": "explicit_fail_closed_hold"
+  },
+  "qualification_only_disposition": {
+    "count": 3706,
+    "difference": "status_class only for rows credited here; native presence and source closure are otherwise equal",
+    "status": "uncredited_until_independent_audit_and_RI_execution"
+  },
+  "row_count": 9293,
+  "triage_dispositions": {
+    "consolidated_duplicate_not_admitted": 36,
+    "equal_semantic_projection": 4028,
+    "go_qualification_hold_only": 3706,
+    "legitimate_go_profile_or_cardinality_hold": 356,
+    "python_automated_subset_omission": 712,
+    "source_closure_or_check_provenance_difference": 433,
+    "source_or_owner_disposition_hold": 22
+  }
+}

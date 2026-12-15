@@ -1,0 +1,157 @@
+{
+  "canonical_commit": "2d983fcbd7b2367d567ca8ccc689a378d08905e4",
+  "format": "scap-ng-tools/oval-self-assertion-unsupported-construct-audit/1",
+  "qualification": "Audit classifies current evidence; it does not authorize schema changes or silently promote a construct.",
+  "records": [
+    {
+      "action": "retain explicit hold; do not add a direct/observation fallback",
+      "audit_class": "source_shape_gap",
+      "definition_id": "oval:org.mitre.oval.test:def:337",
+      "diagnostic": "oval:org.mitre.oval.test:def:337: OVAL Test \"oval:org.mitre.oval.test:tst:939\" has 0 object references; native lowering requires exactly one",
+      "disposition": "The source Test shape violates the current one-object lowering precondition; no fabricated Object is allowed.",
+      "representability": "not_proven_representable_under_0.4.1",
+      "source_xml": "ind-def_unknown_test.xml",
+      "source_xml_sha256": "f5e8901c703438819f20ef4761d1b4f9f62f630c6c8e96ca016d0d0dd67862a7"
+    },
+    {
+      "action": "retain explicit hold; do not add a direct/observation fallback",
+      "audit_class": "deferred_function_mapping",
+      "definition_id": "oval:org.mitre.oval.test:def:167",
+      "diagnostic": "oval:org.mitre.oval.test:def:167: OVAL Variable expression \"escape_regex\" is not yet represented",
+      "disposition": "Native variable-expression grammar has no approved equivalent for this source function; literal-only lowering is not assumed.",
+      "representability": "not_proven_representable_under_0.4.1",
+      "source_xml": "oval-def_escape_regex_function.xml",
+      "source_xml_sha256": "4e561d9ca7db1cfe33035e78d906b3860ce555a86f459c1e5132c6ba354b6433"
+    },
+    {
+      "action": "retain explicit hold; do not add a direct/observation fallback",
+      "audit_class": "deferred_function_mapping",
+      "definition_id": "oval:x:def:167",
+      "diagnostic": "oval:x:def:167: OVAL Variable expression \"glob_to_regex\" is not yet represented",
+      "disposition": "Native variable-expression grammar has no approved equivalent for this source function; literal-only lowering is not assumed.",
+      "representability": "not_proven_representable_under_0.4.1",
+      "source_xml": "oval-def_globtoregex_test.xml",
+      "source_xml_sha256": "fb061d16c22c204d5ea9e7cbdb6a9bfff530136f9af340dd5cd9870ebde3d587"
+    },
+    {
+      "action": "retain explicit hold; do not add a direct/observation fallback",
+      "audit_class": "capability_mapping_gap",
+      "definition_id": "oval:navy.navwar.niwcatlantic.scc:def:38",
+      "diagnostic": "oval:navy.navwar.niwcatlantic.scc:def:38: OVAL Object field \"var_ref\" is absent from the pinned capability mapping",
+      "disposition": "The source field exists, but the active capability mapping does not admit it.",
+      "representability": "not_representable_by_current_profile",
+      "source_xml": "oval-def_merge.xml",
+      "source_xml_sha256": "e9cf10371c2d41a3c92087a93f62f597043828d0914a21c5ab4314f03fd8a6ef"
+    },
+    {
+      "action": "retain explicit hold; do not add a direct/observation fallback",
+      "audit_class": "capability_mapping_gap",
+      "definition_id": "oval:org.mitre.oval.test:def:670",
+      "diagnostic": "oval:org.mitre.oval.test:def:670: OVAL Object field \"var_ref\" is absent from the pinned capability mapping",
+      "disposition": "The source field exists, but the active capability mapping does not admit it.",
+      "representability": "not_representable_by_current_profile",
+      "source_xml": "oval-def_object_component.xml",
+      "source_xml_sha256": "9a8f889c6bb35ae4a6a70f97dc51d0b38e29250fbac08d518228092626e93914"
+    },
+    {
+      "action": "retain explicit hold; do not add a direct/observation fallback",
+      "audit_class": "capability_mapping_gap",
+      "definition_id": "oval:org.mitre.oval.test:def:580",
+      "diagnostic": "oval:org.mitre.oval.test:def:580: OVAL Object field \"var_ref\" is absent from the pinned capability mapping",
+      "disposition": "The source field exists, but the active capability mapping does not admit it.",
+      "representability": "not_representable_by_current_profile",
+      "source_xml": "oval-def_time_difference_function.xml",
+      "source_xml_sha256": "c7e974a0a14ba4c7b72807e46e8052527b34a6da3672ca916dd57e5b4c2fd056"
+    },
+    {
+      "action": "retain explicit hold; do not add a direct/observation fallback",
+      "audit_class": "source_shape_or_binding_gap",
+      "definition_id": "oval:org.mitre.oval.test:def:549",
+      "diagnostic": "oval:org.mitre.oval.test:def:549: OVAL variable Object \"oval:org.mitre.oval.test:obj:457\" has no var_ref",
+      "disposition": "The source variable Object has no binding identity required by the current lowering contract.",
+      "representability": "not_proven_representable_under_0.4.1",
+      "source_xml": "oval_check_enumeration_object_state.xml",
+      "source_xml_sha256": "bc01119212ddd8de4250f2f9187e62b7f13b2a376dc99ac7fcb97b49a3ca0f7a"
+    },
+    {
+      "action": "retain explicit hold; do not add a direct/observation fallback",
+      "audit_class": "source_shape_or_binding_gap",
+      "definition_id": "oval:org.mitre.oval.test:def:834",
+      "diagnostic": "oval:org.mitre.oval.test:def:834: OVAL variable Object \"oval:org.mitre.oval.test:obj:877\" has no var_ref",
+      "disposition": "The source variable Object has no binding identity required by the current lowering contract.",
+      "representability": "not_proven_representable_under_0.4.1",
+      "source_xml": "oval_existence_enumeration.xml",
+      "source_xml_sha256": "5bc7d6e12fef4d6864f7a7d97ebbd5d4fcc549023d16d5358d7d3b89d171121b"
+    },
+    {
+      "action": "retain explicit hold; do not add a direct/observation fallback",
+      "audit_class": "capability_mapping_gap",
+      "definition_id": "oval:navy.navwar.niwcatlantic.scc.ios:def:1",
+      "diagnostic": "oval:navy.navwar.niwcatlantic.scc.ios:def:1: no pinned capability mapping for OVAL Test \"version_test\"",
+      "disposition": "A source Test family is valid in OVAL but no pinned 0.4.1 capability mapping is present.",
+      "representability": "not_representable_by_current_profile",
+      "source_xml": "ios-def_version55_test.xml",
+      "source_xml_sha256": "a7b8bd9f2b9bc375dfaedccdb34a991eb50d372aea7aceb942c8867e0ba9e897"
+    },
+    {
+      "action": "retain explicit hold; do not add a direct/observation fallback",
+      "audit_class": "capability_mapping_gap",
+      "definition_id": "oval:org.joval.junos.test:def:1",
+      "diagnostic": "oval:org.joval.junos.test:def:1: no pinned capability mapping for OVAL Test \"xml_config_test\"",
+      "disposition": "A source Test family is valid in OVAL but no pinned 0.4.1 capability mapping is present.",
+      "representability": "not_representable_by_current_profile",
+      "source_xml": "junos-def_xml_config_test.xml",
+      "source_xml_sha256": "9e5f0a63627bc1a965aba6e7597af7ac677b3c186696fdd3fd4f5ac2f7c17cf5"
+    },
+    {
+      "action": "retain explicit hold; do not add a direct/observation fallback",
+      "audit_class": "capability_mapping_gap",
+      "definition_id": "oval:navy.navwar.niwcatlantic.scc.test:def:1",
+      "diagnostic": "oval:navy.navwar.niwcatlantic.scc.test:def:1: OVAL State field \"md5_differs\" is absent from the pinned capability mapping",
+      "disposition": "The source field exists, but the active capability mapping does not admit it.",
+      "representability": "not_representable_by_current_profile",
+      "source_xml": "linux-def_rpmverifyfile_test.xml",
+      "source_xml_sha256": "bb8c520b76172b42e78bd2e2801114b0e87fbec5b757fd1e01519ef34dc8653e"
+    },
+    {
+      "action": "retain explicit hold; do not add a direct/observation fallback",
+      "audit_class": "capability_mapping_gap",
+      "definition_id": "oval:org.joval.test:def:20002",
+      "diagnostic": "oval:org.joval.test:def:20002: OVAL Object field \"filepath\": no pinned capability mapping for OVAL Object \"environmentvariable_object\"",
+      "disposition": "The source capability/field is not admitted by the active 0.4.1 mapping; preserve the hold until a canonical mapping is reviewed.",
+      "representability": "not_representable_by_current_profile",
+      "source_xml": "macos-def_keychain_test.xml",
+      "source_xml_sha256": "53e1beb968074d18a1bade43e8d251a2387d44d19e12e76a720966ed5130a62b"
+    },
+    {
+      "action": "retain explicit hold; do not add a direct/observation fallback",
+      "audit_class": "capability_mapping_gap",
+      "definition_id": "oval:org.mitre.oval.test:def:708",
+      "diagnostic": "oval:org.mitre.oval.test:def:708: OVAL State field \"kerberos_ticket_events\" is absent from the pinned capability mapping",
+      "disposition": "The source field exists, but the active capability mapping does not admit it.",
+      "representability": "not_representable_by_current_profile",
+      "source_xml": "win-def_auditeventpolicysubcategories_test.xml",
+      "source_xml_sha256": "ed2cb11222b6fc78e27696b91f87ecbd649757e3e38752c89a245d9099905363"
+    },
+    {
+      "action": "retain explicit hold; do not add a direct/observation fallback",
+      "audit_class": "profile_guard_gap",
+      "definition_id": "oval:navy.navwar.niwcatlantic.scc.windows.test:def:38",
+      "diagnostic": "oval:navy.navwar.niwcatlantic.scc.windows.test:def:38: datatype compatibility for field \"value\" requires a profiled state_operator; got \"or\"",
+      "disposition": "The native field could be considered only after a compatible schema/profile state-operator contract is explicitly pinned.",
+      "representability": "not_proven_representable_under_current_profile",
+      "source_xml": "win-def_ntuser_test.xml",
+      "source_xml_sha256": "0a99c404acffc27b2d22b37e8dde4b9a6a90497bb708ba995ae6c1fb90505e92"
+    }
+  ],
+  "schema_version": "0.4.1",
+  "source_conversion_receipt": "oval-self-assertion-go-conversion-20261111-v3.json",
+  "summary": {
+    "capability_mapping_gap": 8,
+    "deferred_function_mapping": 2,
+    "profile_guard_gap": 1,
+    "source_shape_gap": 1,
+    "source_shape_or_binding_gap": 2
+  },
+  "unsupported_hold_count": 14
+}

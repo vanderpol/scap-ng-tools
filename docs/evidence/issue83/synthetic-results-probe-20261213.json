@@ -1,0 +1,17 @@
+{
+  "format": "scap-ng-tools/synthetic-xccdf-results-probe-receipt/1",
+  "probe_commit": "e172c9f20352dbd2ec632405b8b5fd19a7efc4c4",
+  "input": "/tmp/scapng-go-prototype-full-20261213c",
+  "output": "/tmp/scapng-go-results-probe-20261213f",
+  "packages": 66,
+  "source_rules": 9293,
+  "synthetic_rule_results": 9293,
+  "rules_without_native_mapping": 383,
+  "result_status": "notchecked",
+  "structural_validation": "66/66 passed structural notchecked-only validation",
+  "openscap_validation": "unsupported_result_surface for 66/66; oscap xccdf validate accepts Benchmark checklists, not standalone TestResult documents",
+  "runtime_execution": "not_run",
+  "compliance_evidence": "not_generated",
+  "source_linkage": "sidecar-only",
+  "qualification": "synthetic backward-compatibility linkage probe; not an RI result exporter"
+}

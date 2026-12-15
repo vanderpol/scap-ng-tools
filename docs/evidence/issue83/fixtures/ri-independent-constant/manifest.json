@@ -1,0 +1,47 @@
+{
+  "benchmark_id": "independent-constant-benchmark",
+  "benchmark_version": {
+    "value": "0.1"
+  },
+  "build_provenance": {
+    "source": "independent minimal runtime reproduction"
+  },
+  "entrypoint": "benchmark.json",
+  "format": "scap-ng-package-manifest",
+  "format_version": "0.4.1",
+  "integrity": {
+    "algorithm": "sha-256",
+    "unexpected_members": "reject"
+  },
+  "objects": {
+    "assessment:independent-constant-assessment": {
+      "path": "assessments/source.json",
+      "sha256": "73c14c2cf8d1c938a9c187a94840dff1d1c990f584bb361773d192224d9c052a",
+      "size": 1561,
+      "type": "assessment",
+      "version": 1
+    },
+    "benchmark": {
+      "path": "benchmark.json",
+      "sha256": "e09f94e5608a501af20edd3dd612e399e5e7aae2606394ad81bbba74d88af35c",
+      "size": 1019,
+      "type": "benchmark",
+      "version": {
+        "value": "0.1"
+      }
+    },
+    "rule:independent-constant-rule": {
+      "path": "rules/source.json",
+      "sha256": "653c846ace3041434b39bbe0a3fb3b2990040a9a2fa74f9158c3a670b21b3e95",
+      "size": 436,
+      "type": "rule",
+      "version": "1"
+    }
+  },
+  "signature": {
+    "certificate_path": null,
+    "format": null,
+    "path": null,
+    "trust": null
+  }
+}

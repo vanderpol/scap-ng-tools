@@ -1,0 +1,1008 @@
+{
+  "baseline": {
+    "agnostic_counts": {
+      "definitions": 38,
+      "error": 2,
+      "unknown": 36
+    },
+    "artifact": "docs/evidence/issue83/oval-self-assertion-ri-definition-smoke-20261211.json",
+    "ledger_sha256": "20fe10c685a23b0b6214614b8fdc8aa3c2f4796a033c344a5557ce918c0d55b7",
+    "root_diagnostics": {
+      "selected_test_feature_held": 2,
+      "variable_dependency_collection_incomplete": 36
+    }
+  },
+  "cause_counts": {
+    "converter_criteria_negation": 6,
+    "converter_lexical_text_preservation": 1,
+    "converter_local_literal_datatype": 1,
+    "converter_typed_ip_operator": 2,
+    "ri_dependency_title_decode": 36,
+    "ri_float32_comparison": 1,
+    "source_lexical_binary_hold": 5
+  },
+  "commands": [
+    "PATH=/home/u1239716047117002/go/bin:$PATH go test ./...",
+    "/tmp/scapng-oval-self-assertion-93b3705 --input <OVAL_Test_Content>/agnostic --schema-root <scap-ng>/schema --pin-file ./canonical-schema-pin.json --oval-schema-root <oval-v5.12.3> --workers 4 --output /tmp/scapng-selfassertion-agnostic-93b3705",
+    "python3 /tmp/run_agnostic_93b3705.py (temporary qualification adapter; expected results not passed to RI)"
+  ],
+  "expected_policy": {
+    "authority": "OVAL Self-Assertion OVAL_Test_Content/README.txt and SCAP 1.4 checklist; README says each Definition is true unless explicitly specified otherwise",
+    "checklist_sha256": "e2eb03a6f43ce913119df351ea4387d89abd44b3898fba968b1f8186c242d3c5",
+    "expected_outcome_for_scope": "true",
+    "expected_results_not_passed_to_RI": true,
+    "readme_sha256": "434358c487225c0d4d31aea4351a7c89681155e912c45e2f2a81c1059a39773e",
+    "support_zip_sha256": "09dff17dbd73b1bf3a1d6c933c2b569463907acc9f2712503580fb7a3aa18f16"
+  },
+  "format": "scap-ng-tools/oval-self-assertion-agnostic-root-cause-audit/1",
+  "holds": [
+    "RI float comparison semantic mismatch remains; requires RI fix/qualification",
+    "five source lexical binary/type inconsistencies remain held; do not cast binary true/false to boolean",
+    "runtime run used unsigned development override and temporary RI patch; no production/runtime qualification claim"
+  ],
+  "independent_native_arithmetic_reproduction": {
+    "assessment": "docs/evidence/issue83/fixtures/ri-independent-arithmetic/assessment.json",
+    "expected": "2.1",
+    "observed": "2.0999999046325684",
+    "outcome": "false",
+    "package_manifest": "docs/evidence/issue83/fixtures/ri-independent-arithmetic/manifest.json",
+    "purpose": "proves remaining float mismatch with independently authored native content, not converter output",
+    "result": "docs/evidence/issue83/fixtures/ri-independent-arithmetic/results/ri-float-patch-assessment-result.json",
+    "result_sha256": "e13599232e3b9c925a7bdfa7782f454e30bdbcb7f95b3b5ff58e1bdb72267fdf"
+  },
+  "independent_native_reproduction": {
+    "assessment": "docs/evidence/issue83/fixtures/ri-independent-constant/assessment.json",
+    "assessment_sha256": "73c14c2cf8d1c938a9c187a94840dff1d1c990f584bb361773d192224d9c052a",
+    "baseline_diagnostic": "variable_dependency_collection_incomplete",
+    "baseline_outcome": "unknown",
+    "baseline_result": "docs/evidence/issue83/fixtures/ri-independent-constant/results/ri-base-assessment-result.json",
+    "baseline_result_sha256": "7fd68d34ca88c54f79f49bd92cdb153a353b7010cb1e40326e90f0c0c06f74c0",
+    "package_manifest": "docs/evidence/issue83/fixtures/ri-independent-constant/manifest.json",
+    "package_manifest_sha256": "a0ab82dd5d55bd836141f4756f2aca1263043e3b8f95de2344cde85bdeff5594",
+    "patched_outcome": "true",
+    "patched_result": "docs/evidence/issue83/fixtures/ri-independent-constant/results/ri-title-patch-assessment-result.json",
+    "patched_result_sha256": "d86993844076801a12a510cdad390d3ecf8edb0f811faedb32ac04d7b02fdb6b",
+    "purpose": "proves the title-member failure is RI-side and not converter provenance"
+  },
+  "pins": {
+    "assessment_execution_sha256": "56d6e0ace6032a505bdcf61f9140436a1f480d696f7441237c2864ada4ade7d6",
+    "converter_binary_sha256": "b453486800f36ba6855ee9806c8061ea03ce1be21e086c0e6624971f337fec36",
+    "converter_commit": "93b3705",
+    "ri_base_commit": "83052f32c03bfb69fe0f1429e18068e402565187",
+    "ri_binary_sha256": "fc14489c95dedcf1ec028749cd34bae75adf0563a3816115c133748018a9ca15",
+    "ri_diagnostic_patch_sha256": "be13daa781273d7c4e8f9bd501b3715586714d701086257fbe31806f15891552",
+    "schema_commit": "2d983fcbd7b2367d567ca8ccc689a378d08905e4",
+    "schema_family_sha256": "dc650646a24e727e68de242027cca3058683accc531f07bf6ace217609755b24",
+    "source_commit": "d91e6ba33841e3202dc27d3e0d469a7abd939b16",
+    "unsigned_development_override": true
+  },
+  "post_correction_diagnostic_run": {
+    "conversion_run_sha256": "21f7a2a5952edf4b30329eaebbecb5d0b0ead8498d8a9cd6959dc9a9de5db10c",
+    "counts": {
+      "executed_false": 1,
+      "executed_true": 32,
+      "executed_unknown": 5
+    },
+    "note": "Uses temporary RI diagnostic patch only; not a released RI qualification result. Five source lexical holds and one RI float semantic mismatch remain.",
+    "runtime_ledger_sha256": "96d6415cb5ee52b64568033a563fc72bef4f29c0da1f88f6c1f1619cf7c3a18a"
+  },
+  "records": [
+    {
+      "artifact": "cases/oval_org.mitre.oval.test_def_95-6966982d66e0",
+      "assessment_outcome": "true",
+      "baseline_diagnostics": [
+        "variable_dependency_collection_incomplete",
+        "collection_failed"
+      ],
+      "cause_details": [
+        "RI strict dependency declaration decode rejects valid authored title member; temporary one-field Title admission patch makes independent native constant case TRUE"
+      ],
+      "definition_id": "oval:org.mitre.oval.test:def:95",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "root_causes": [
+        "ri_dependency_title_decode"
+      ],
+      "source_xml": "agnostic/ind-def_family_test.xml",
+      "source_xml_sha256": "6966982d66e004f77ceb9e5ccceb5161275a79729d4178f290f99efd3b8b84a7",
+      "status": "executed_true",
+      "tests_emitted": 1
+    },
+    {
+      "artifact": "cases/oval_org.mitre.oval.test_def_538-878fa0adc9e2",
+      "assessment_outcome": "true",
+      "baseline_diagnostics": [
+        "variable_dependency_collection_incomplete"
+      ],
+      "cause_details": [
+        "RI strict dependency declaration decode rejects valid authored title member; temporary one-field Title admission patch makes independent native constant case TRUE"
+      ],
+      "definition_id": "oval:org.mitre.oval.test:def:538",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "root_causes": [
+        "ri_dependency_title_decode"
+      ],
+      "source_xml": "agnostic/ind-def_variable_test.xml",
+      "source_xml_sha256": "878fa0adc9e27e518fbdac75756b04ef8ed0c9facf937caf98576dc185414b85",
+      "status": "executed_true",
+      "tests_emitted": 4
+    },
+    {
+      "artifact": "cases/oval_org.mitre.oval.test_def_895-573351f7b8e8",
+      "assessment_outcome": "false",
+      "baseline_diagnostics": [
+        "variable_dependency_collection_incomplete"
+      ],
+      "cause_details": [
+        "RI strict dependency declaration decode rejects valid authored title member; temporary one-field Title admission patch makes independent native constant case TRUE",
+        "RI arithmetic uses binary32 but comparison parses authored expected float as binary64; 2.1/1.1 arithmetic results mismatch"
+      ],
+      "definition_id": "oval:org.mitre.oval.test:def:895",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "root_causes": [
+        "ri_dependency_title_decode",
+        "ri_float32_comparison"
+      ],
+      "source_xml": "agnostic/oval-def_arithmetic_function.xml",
+      "source_xml_sha256": "573351f7b8e8a685ec90596ba7d0d5f8842988c42fbd6e1a34cdc73dc38ec1f8",
+      "status": "executed_false",
+      "tests_emitted": 10
+    },
+    {
+      "artifact": "cases/oval_org.mitre.oval.test_def_826-f7261105aceb",
+      "assessment_outcome": "true",
+      "baseline_diagnostics": [
+        "variable_dependency_collection_incomplete"
+      ],
+      "cause_details": [
+        "RI strict dependency declaration decode rejects valid authored title member; temporary one-field Title admission patch makes independent native constant case TRUE"
+      ],
+      "definition_id": "oval:org.mitre.oval.test:def:826",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "root_causes": [
+        "ri_dependency_title_decode"
+      ],
+      "source_xml": "agnostic/oval-def_begin_function.xml",
+      "source_xml_sha256": "f7261105acebb72aaf0e62793b289a21867a7a1b13eba71ad7fa1fa93e58db57",
+      "status": "executed_true",
+      "tests_emitted": 4
+    },
+    {
+      "artifact": "cases/oval_org.mitre.oval.test_def_65-6e5beb1c5efd",
+      "assessment_outcome": "true",
+      "baseline_diagnostics": [
+        "variable_dependency_collection_incomplete"
+      ],
+      "cause_details": [
+        "RI strict dependency declaration decode rejects valid authored title member; temporary one-field Title admission patch makes independent native constant case TRUE"
+      ],
+      "definition_id": "oval:org.mitre.oval.test:def:65",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "root_causes": [
+        "ri_dependency_title_decode"
+      ],
+      "source_xml": "agnostic/oval-def_concat_function.xml",
+      "source_xml_sha256": "6e5beb1c5efd6b4646955e0fdb36c50a9845609b44fd27d2aef306f57a07d4ba",
+      "status": "executed_true",
+      "tests_emitted": 4
+    },
+    {
+      "artifact": "cases/oval_org.mitre.oval.test_def_92-57113e1d5991",
+      "assessment_outcome": "true",
+      "baseline_diagnostics": [
+        "variable_dependency_collection_incomplete"
+      ],
+      "cause_details": [
+        "RI strict dependency declaration decode rejects valid authored title member; temporary one-field Title admission patch makes independent native constant case TRUE"
+      ],
+      "definition_id": "oval:org.mitre.oval.test:def:92",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "root_causes": [
+        "ri_dependency_title_decode"
+      ],
+      "source_xml": "agnostic/oval-def_constant_variable.xml",
+      "source_xml_sha256": "57113e1d5991bec0c7cee30d2789ecf9bff5223d2f2ab78900098c187a716e91",
+      "status": "executed_true",
+      "tests_emitted": 2
+    },
+    {
+      "artifact": "cases/oval_org.mitre.oval.test_def_560-2908b910c40b",
+      "assessment_outcome": "true",
+      "baseline_diagnostics": [
+        "variable_dependency_collection_incomplete"
+      ],
+      "cause_details": [
+        "RI strict dependency declaration decode rejects valid authored title member; temporary one-field Title admission patch makes independent native constant case TRUE",
+        "converter dropped negate on nested OVAL criteria; preserving the not expression restores AND/ONE/XOR Definition truth tables"
+      ],
+      "definition_id": "oval:org.mitre.oval.test:def:560",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "root_causes": [
+        "ri_dependency_title_decode",
+        "converter_criteria_negation"
+      ],
+      "source_xml": "agnostic/oval-def_criteria.xml",
+      "source_xml_sha256": "2908b910c40b7e802eef47efe47eb557674bb286fbe1c0f03bbc442a44c76bea",
+      "status": "executed_true",
+      "tests_emitted": 2
+    },
+    {
+      "artifact": "cases/oval_org.mitre.oval.test_def_404-2908b910c40b",
+      "assessment_outcome": "true",
+      "baseline_diagnostics": [
+        "variable_dependency_collection_incomplete"
+      ],
+      "cause_details": [
+        "RI strict dependency declaration decode rejects valid authored title member; temporary one-field Title admission patch makes independent native constant case TRUE",
+        "converter dropped negate on nested OVAL criteria; preserving the not expression restores AND/ONE/XOR Definition truth tables"
+      ],
+      "definition_id": "oval:org.mitre.oval.test:def:404",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "root_causes": [
+        "ri_dependency_title_decode",
+        "converter_criteria_negation"
+      ],
+      "source_xml": "agnostic/oval-def_criteria.xml",
+      "source_xml_sha256": "2908b910c40b7e802eef47efe47eb557674bb286fbe1c0f03bbc442a44c76bea",
+      "status": "executed_true",
+      "tests_emitted": 2
+    },
+    {
+      "artifact": "cases/oval_org.mitre.oval.test_def_599-2908b910c40b",
+      "assessment_outcome": "true",
+      "baseline_diagnostics": [
+        "variable_dependency_collection_incomplete"
+      ],
+      "cause_details": [
+        "RI strict dependency declaration decode rejects valid authored title member; temporary one-field Title admission patch makes independent native constant case TRUE",
+        "converter dropped negate on nested OVAL criteria; preserving the not expression restores AND/ONE/XOR Definition truth tables"
+      ],
+      "definition_id": "oval:org.mitre.oval.test:def:599",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "root_causes": [
+        "ri_dependency_title_decode",
+        "converter_criteria_negation"
+      ],
+      "source_xml": "agnostic/oval-def_criteria.xml",
+      "source_xml_sha256": "2908b910c40b7e802eef47efe47eb557674bb286fbe1c0f03bbc442a44c76bea",
+      "status": "executed_true",
+      "tests_emitted": 2
+    },
+    {
+      "artifact": "cases/oval_org.mitre.oval.test_def_503-2908b910c40b",
+      "assessment_outcome": "true",
+      "baseline_diagnostics": [
+        "variable_dependency_collection_incomplete"
+      ],
+      "cause_details": [
+        "RI strict dependency declaration decode rejects valid authored title member; temporary one-field Title admission patch makes independent native constant case TRUE",
+        "converter dropped negate on nested OVAL criteria; preserving the not expression restores AND/ONE/XOR Definition truth tables"
+      ],
+      "definition_id": "oval:org.mitre.oval.test:def:503",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "root_causes": [
+        "ri_dependency_title_decode",
+        "converter_criteria_negation"
+      ],
+      "source_xml": "agnostic/oval-def_criteria.xml",
+      "source_xml_sha256": "2908b910c40b7e802eef47efe47eb557674bb286fbe1c0f03bbc442a44c76bea",
+      "status": "executed_true",
+      "tests_emitted": 2
+    },
+    {
+      "artifact": "cases/oval_org.mitre.oval.test_def_142-2908b910c40b",
+      "assessment_outcome": "true",
+      "baseline_diagnostics": [
+        "variable_dependency_collection_incomplete"
+      ],
+      "cause_details": [
+        "RI strict dependency declaration decode rejects valid authored title member; temporary one-field Title admission patch makes independent native constant case TRUE",
+        "converter dropped negate on nested OVAL criteria; preserving the not expression restores AND/ONE/XOR Definition truth tables"
+      ],
+      "definition_id": "oval:org.mitre.oval.test:def:142",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "root_causes": [
+        "ri_dependency_title_decode",
+        "converter_criteria_negation"
+      ],
+      "source_xml": "agnostic/oval-def_criteria.xml",
+      "source_xml_sha256": "2908b910c40b7e802eef47efe47eb557674bb286fbe1c0f03bbc442a44c76bea",
+      "status": "executed_true",
+      "tests_emitted": 2
+    },
+    {
+      "artifact": "cases/oval_org.mitre.oval.test_def_357-2908b910c40b",
+      "assessment_outcome": "true",
+      "baseline_diagnostics": [
+        "variable_dependency_collection_incomplete"
+      ],
+      "cause_details": [
+        "RI strict dependency declaration decode rejects valid authored title member; temporary one-field Title admission patch makes independent native constant case TRUE",
+        "converter dropped negate on nested OVAL criteria; preserving the not expression restores AND/ONE/XOR Definition truth tables"
+      ],
+      "definition_id": "oval:org.mitre.oval.test:def:357",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "root_causes": [
+        "ri_dependency_title_decode",
+        "converter_criteria_negation"
+      ],
+      "source_xml": "agnostic/oval-def_criteria.xml",
+      "source_xml_sha256": "2908b910c40b7e802eef47efe47eb557674bb286fbe1c0f03bbc442a44c76bea",
+      "status": "executed_true",
+      "tests_emitted": 1
+    },
+    {
+      "artifact": "cases/oval_org.mitre.oval.test_def_903-2908b910c40b",
+      "assessment_outcome": "true",
+      "baseline_diagnostics": [
+        "variable_dependency_collection_incomplete"
+      ],
+      "cause_details": [
+        "RI strict dependency declaration decode rejects valid authored title member; temporary one-field Title admission patch makes independent native constant case TRUE"
+      ],
+      "definition_id": "oval:org.mitre.oval.test:def:903",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "root_causes": [
+        "ri_dependency_title_decode"
+      ],
+      "source_xml": "agnostic/oval-def_criteria.xml",
+      "source_xml_sha256": "2908b910c40b7e802eef47efe47eb557674bb286fbe1c0f03bbc442a44c76bea",
+      "status": "executed_true",
+      "tests_emitted": 2
+    },
+    {
+      "artifact": "cases/oval_org.mitre.oval.test_def_388-2908b910c40b",
+      "assessment_outcome": "true",
+      "baseline_diagnostics": [
+        "variable_dependency_collection_incomplete"
+      ],
+      "cause_details": [
+        "RI strict dependency declaration decode rejects valid authored title member; temporary one-field Title admission patch makes independent native constant case TRUE"
+      ],
+      "definition_id": "oval:org.mitre.oval.test:def:388",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "root_causes": [
+        "ri_dependency_title_decode"
+      ],
+      "source_xml": "agnostic/oval-def_criteria.xml",
+      "source_xml_sha256": "2908b910c40b7e802eef47efe47eb557674bb286fbe1c0f03bbc442a44c76bea",
+      "status": "executed_true",
+      "tests_emitted": 2
+    },
+    {
+      "artifact": "cases/oval_org.mitre.oval.test_def_962-2908b910c40b",
+      "assessment_outcome": "true",
+      "baseline_diagnostics": [
+        "variable_dependency_collection_incomplete"
+      ],
+      "cause_details": [
+        "RI strict dependency declaration decode rejects valid authored title member; temporary one-field Title admission patch makes independent native constant case TRUE"
+      ],
+      "definition_id": "oval:org.mitre.oval.test:def:962",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "root_causes": [
+        "ri_dependency_title_decode"
+      ],
+      "source_xml": "agnostic/oval-def_criteria.xml",
+      "source_xml_sha256": "2908b910c40b7e802eef47efe47eb557674bb286fbe1c0f03bbc442a44c76bea",
+      "status": "executed_true",
+      "tests_emitted": 2
+    },
+    {
+      "artifact": "cases/oval_org.mitre.oval.test_def_67-943136ebe4c6",
+      "assessment_outcome": "unknown",
+      "baseline_diagnostics": [
+        "variable_dependency_collection_incomplete"
+      ],
+      "cause_details": [
+        "RI strict dependency declaration decode rejects valid authored title member; temporary one-field Title admission patch makes independent native constant case TRUE",
+        "source constant Variables declare binary datatype with true/false lexical values; OVAL binary is hexBinary and RI correctly rejects invalid_binary_payload; no platform dependency"
+      ],
+      "definition_id": "oval:org.mitre.oval.test:def:67",
+      "diagnostics": [
+        "invalid_binary_payload"
+      ],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "root_causes": [
+        "ri_dependency_title_decode",
+        "source_lexical_binary_hold"
+      ],
+      "source_xml": "agnostic/oval-def_criterion.xml",
+      "source_xml_sha256": "943136ebe4c6a9fd014a6dda43d1be126c801130dc1e7867165e56434d232f38",
+      "status": "executed_unknown",
+      "tests_emitted": 2
+    },
+    {
+      "artifact": "cases/oval_org.mitre.oval.test_def_427-cbbc98cd2203",
+      "assessment_outcome": "true",
+      "baseline_diagnostics": [
+        "variable_dependency_collection_incomplete"
+      ],
+      "cause_details": [
+        "RI strict dependency declaration decode rejects valid authored title member; temporary one-field Title admission patch makes independent native constant case TRUE"
+      ],
+      "definition_id": "oval:org.mitre.oval.test:def:427",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "root_causes": [
+        "ri_dependency_title_decode"
+      ],
+      "source_xml": "agnostic/oval-def_end_function.xml",
+      "source_xml_sha256": "cbbc98cd2203a27ca10ca75316c0f0910cf5dfb29db8ef2ef52582e31823846b",
+      "status": "executed_true",
+      "tests_emitted": 4
+    },
+    {
+      "artifact": "cases/oval_org.mitre.oval.test_def_620-ed488025fedd",
+      "assessment_outcome": "unknown",
+      "baseline_diagnostics": [
+        "variable_dependency_collection_incomplete"
+      ],
+      "cause_details": [
+        "RI strict dependency declaration decode rejects valid authored title member; temporary one-field Title admission patch makes independent native constant case TRUE",
+        "source constant Variables declare binary datatype with true/false lexical values; OVAL binary is hexBinary and RI correctly rejects invalid_binary_payload; no platform dependency"
+      ],
+      "definition_id": "oval:org.mitre.oval.test:def:620",
+      "diagnostics": [
+        "invalid_binary_payload"
+      ],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "root_causes": [
+        "ri_dependency_title_decode",
+        "source_lexical_binary_hold"
+      ],
+      "source_xml": "agnostic/oval-def_extend_definition.xml",
+      "source_xml_sha256": "ed488025fedd372fbfc0bf0930139e6ab50cd0343dc04d016b0a185fba6c42be",
+      "status": "executed_unknown",
+      "tests_emitted": 1
+    },
+    {
+      "artifact": "cases/oval_org.mitre.oval.test_def_997-ed488025fedd",
+      "assessment_outcome": "unknown",
+      "baseline_diagnostics": [
+        "variable_dependency_collection_incomplete"
+      ],
+      "cause_details": [
+        "RI strict dependency declaration decode rejects valid authored title member; temporary one-field Title admission patch makes independent native constant case TRUE",
+        "source constant Variables declare binary datatype with true/false lexical values; OVAL binary is hexBinary and RI correctly rejects invalid_binary_payload; no platform dependency"
+      ],
+      "definition_id": "oval:org.mitre.oval.test:def:997",
+      "diagnostics": [
+        "invalid_binary_payload"
+      ],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "root_causes": [
+        "ri_dependency_title_decode",
+        "source_lexical_binary_hold"
+      ],
+      "source_xml": "agnostic/oval-def_extend_definition.xml",
+      "source_xml_sha256": "ed488025fedd372fbfc0bf0930139e6ab50cd0343dc04d016b0a185fba6c42be",
+      "status": "executed_unknown",
+      "tests_emitted": 1
+    },
+    {
+      "artifact": "cases/oval_org.mitre.oval.test_def_117-ed488025fedd",
+      "assessment_outcome": "unknown",
+      "baseline_diagnostics": [
+        "variable_dependency_collection_incomplete"
+      ],
+      "cause_details": [
+        "RI strict dependency declaration decode rejects valid authored title member; temporary one-field Title admission patch makes independent native constant case TRUE",
+        "source constant Variables declare binary datatype with true/false lexical values; OVAL binary is hexBinary and RI correctly rejects invalid_binary_payload; no platform dependency"
+      ],
+      "definition_id": "oval:org.mitre.oval.test:def:117",
+      "diagnostics": [
+        "invalid_binary_payload"
+      ],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "root_causes": [
+        "ri_dependency_title_decode",
+        "source_lexical_binary_hold"
+      ],
+      "source_xml": "agnostic/oval-def_extend_definition.xml",
+      "source_xml_sha256": "ed488025fedd372fbfc0bf0930139e6ab50cd0343dc04d016b0a185fba6c42be",
+      "status": "executed_unknown",
+      "tests_emitted": 1
+    },
+    {
+      "artifact": "cases/oval_org.mitre.oval.test_def_97-ed488025fedd",
+      "assessment_outcome": "unknown",
+      "baseline_diagnostics": [
+        "variable_dependency_collection_incomplete"
+      ],
+      "cause_details": [
+        "RI strict dependency declaration decode rejects valid authored title member; temporary one-field Title admission patch makes independent native constant case TRUE",
+        "source constant Variables declare binary datatype with true/false lexical values; OVAL binary is hexBinary and RI correctly rejects invalid_binary_payload; no platform dependency"
+      ],
+      "definition_id": "oval:org.mitre.oval.test:def:97",
+      "diagnostics": [
+        "invalid_binary_payload"
+      ],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "root_causes": [
+        "ri_dependency_title_decode",
+        "source_lexical_binary_hold"
+      ],
+      "source_xml": "agnostic/oval-def_extend_definition.xml",
+      "source_xml_sha256": "ed488025fedd372fbfc0bf0930139e6ab50cd0343dc04d016b0a185fba6c42be",
+      "status": "executed_unknown",
+      "tests_emitted": 1
+    },
+    {
+      "artifact": "cases/oval_org.mitre.oval.test_def_367-6adbc711c9d0",
+      "assessment_outcome": "true",
+      "baseline_diagnostics": [
+        "variable_dependency_collection_incomplete"
+      ],
+      "cause_details": [
+        "RI strict dependency declaration decode rejects valid authored title member; temporary one-field Title admission patch makes independent native constant case TRUE"
+      ],
+      "definition_id": "oval:org.mitre.oval.test:def:367",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "root_causes": [
+        "ri_dependency_title_decode"
+      ],
+      "source_xml": "agnostic/oval-def_literal_component.xml",
+      "source_xml_sha256": "6adbc711c9d046611c7c4987e14647155202d01299b5bf8a30ff470fcb43976a",
+      "status": "executed_true",
+      "tests_emitted": 7
+    },
+    {
+      "artifact": "cases/oval_org.mitre.oval.test_def_270-bfde9f6411bf",
+      "assessment_outcome": "true",
+      "baseline_diagnostics": [
+        "variable_dependency_collection_incomplete"
+      ],
+      "cause_details": [
+        "RI strict dependency declaration decode rejects valid authored title member; temporary one-field Title admission patch makes independent native constant case TRUE",
+        "local literal_component omitted datatype; converter inferred string instead of enclosing local_variable int; typed literal lowering makes case TRUE"
+      ],
+      "definition_id": "oval:org.mitre.oval.test:def:270",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "root_causes": [
+        "ri_dependency_title_decode",
+        "converter_local_literal_datatype"
+      ],
+      "source_xml": "agnostic/oval-def_local_variable.xml",
+      "source_xml_sha256": "bfde9f6411bf7b0d6b63fc2ef81cb9ecf801cf7df36fe96556ea47169c4bd308",
+      "status": "executed_true",
+      "tests_emitted": 2
+    },
+    {
+      "artifact": "cases/oval_org.mitre.oval.test_def_781-97eb7a96b6d8",
+      "assessment_outcome": "true",
+      "baseline_diagnostics": [
+        "variable_dependency_collection_incomplete"
+      ],
+      "cause_details": [
+        "RI strict dependency declaration decode rejects valid authored title member; temporary one-field Title admission patch makes independent native constant case TRUE",
+        "source-significant newline was whitespace-collapsed by normalized NodeText; lexical text preservation makes the no-match regex case TRUE"
+      ],
+      "definition_id": "oval:org.mitre.oval.test:def:781",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "root_causes": [
+        "ri_dependency_title_decode",
+        "converter_lexical_text_preservation"
+      ],
+      "source_xml": "agnostic/oval-def_regex_capture_function.xml",
+      "source_xml_sha256": "97eb7a96b6d893b80277b0f0ae973884d736f8e4689992b93fa57fe0c5fa4c55",
+      "status": "executed_true",
+      "tests_emitted": 4
+    },
+    {
+      "artifact": "cases/oval_org.mitre.oval.test_def_29-823114699db0",
+      "assessment_outcome": "true",
+      "baseline_diagnostics": [
+        "variable_dependency_collection_incomplete"
+      ],
+      "cause_details": [
+        "RI strict dependency declaration decode rejects valid authored title member; temporary one-field Title admission patch makes independent native constant case TRUE"
+      ],
+      "definition_id": "oval:org.mitre.oval.test:def:29",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "root_causes": [
+        "ri_dependency_title_decode"
+      ],
+      "source_xml": "agnostic/oval-def_split_function.xml",
+      "source_xml_sha256": "823114699db0b071d3b1b7a2393ee31a5f91d35847e3ab0ec5a032146af9a674",
+      "status": "executed_true",
+      "tests_emitted": 5
+    },
+    {
+      "artifact": "cases/oval_org.mitre.oval.test_def_455-892d18d9fa05",
+      "assessment_outcome": "true",
+      "baseline_diagnostics": [
+        "variable_dependency_collection_incomplete"
+      ],
+      "cause_details": [
+        "RI strict dependency declaration decode rejects valid authored title member; temporary one-field Title admission patch makes independent native constant case TRUE"
+      ],
+      "definition_id": "oval:org.mitre.oval.test:def:455",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "root_causes": [
+        "ri_dependency_title_decode"
+      ],
+      "source_xml": "agnostic/oval-def_substring_function.xml",
+      "source_xml_sha256": "892d18d9fa055cb59882b470a8e97e43c4069b968d4c136984b0692fcbd73e97",
+      "status": "executed_true",
+      "tests_emitted": 5
+    },
+    {
+      "artifact": "cases/oval_org.mitre.oval.test_def_118-5d32d88d7773",
+      "assessment_outcome": "true",
+      "baseline_diagnostics": [
+        "variable_dependency_collection_incomplete"
+      ],
+      "cause_details": [
+        "RI strict dependency declaration decode rejects valid authored title member; temporary one-field Title admission patch makes independent native constant case TRUE"
+      ],
+      "definition_id": "oval:org.mitre.oval.test:def:118",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "root_causes": [
+        "ri_dependency_title_decode"
+      ],
+      "source_xml": "agnostic/oval-def_variable_component.xml",
+      "source_xml_sha256": "5d32d88d7773bd89438f9afcb95f0afb9c3b9c6eca199899799b409b12abf2be",
+      "status": "executed_true",
+      "tests_emitted": 2
+    },
+    {
+      "artifact": "cases/oval_org.mitre.oval.test_def_707-eb50e4c0ad2e",
+      "assessment_outcome": "true",
+      "baseline_diagnostics": [
+        "variable_dependency_collection_incomplete"
+      ],
+      "cause_details": [
+        "RI strict dependency declaration decode rejects valid authored title member; temporary one-field Title admission patch makes independent native constant case TRUE"
+      ],
+      "definition_id": "oval:org.mitre.oval.test:def:707",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "root_causes": [
+        "ri_dependency_title_decode"
+      ],
+      "source_xml": "agnostic/oval_binary_datatype.xml",
+      "source_xml_sha256": "eb50e4c0ad2e1d94941e0a1c31d43dd31c6ce030c072790f5dbb3793aa8e1e91",
+      "status": "executed_true",
+      "tests_emitted": 4
+    },
+    {
+      "artifact": "cases/oval_org.mitre.oval.test_def_709-f58c191f31a8",
+      "assessment_outcome": "true",
+      "baseline_diagnostics": [
+        "variable_dependency_collection_incomplete"
+      ],
+      "cause_details": [
+        "RI strict dependency declaration decode rejects valid authored title member; temporary one-field Title admission patch makes independent native constant case TRUE"
+      ],
+      "definition_id": "oval:org.mitre.oval.test:def:709",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "root_causes": [
+        "ri_dependency_title_decode"
+      ],
+      "source_xml": "agnostic/oval_boolean_datatype.xml",
+      "source_xml_sha256": "f58c191f31a8c1e32a5f4503a9252702cbc308ccc1462d36569f71dee09e2cef",
+      "status": "executed_true",
+      "tests_emitted": 8
+    },
+    {
+      "artifact": "cases/oval_org.mitre.oval.test_def_687-f9e0c3706ecb",
+      "assessment_outcome": "true",
+      "baseline_diagnostics": [
+        "variable_dependency_collection_incomplete"
+      ],
+      "cause_details": [
+        "RI strict dependency declaration decode rejects valid authored title member; temporary one-field Title admission patch makes independent native constant case TRUE"
+      ],
+      "definition_id": "oval:org.mitre.oval.test:def:687",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "root_causes": [
+        "ri_dependency_title_decode"
+      ],
+      "source_xml": "agnostic/oval_check_enumeration_entity.xml",
+      "source_xml_sha256": "f9e0c3706ecbe282f2e0ece9a833cfa419510557356bc0dfc3edd0d2a29ca19a",
+      "status": "executed_true",
+      "tests_emitted": 10
+    },
+    {
+      "artifact": "cases/oval_org.mitre.oval.test_def_170-cb317fa5d807",
+      "assessment_outcome": "true",
+      "baseline_diagnostics": [
+        "variable_dependency_collection_incomplete"
+      ],
+      "cause_details": [
+        "RI strict dependency declaration decode rejects valid authored title member; temporary one-field Title admission patch makes independent native constant case TRUE"
+      ],
+      "definition_id": "oval:org.mitre.oval.test:def:170",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "root_causes": [
+        "ri_dependency_title_decode"
+      ],
+      "source_xml": "agnostic/oval_check_enumeration_variable_values.xml",
+      "source_xml_sha256": "cb317fa5d8073a9fe994175e4ba270857f4278c3f00bd895096147e962e6e8be",
+      "status": "executed_true",
+      "tests_emitted": 10
+    },
+    {
+      "artifact": "cases/oval_org.mitre.oval.test_def_392-d47f8b10868e",
+      "assessment_outcome": "true",
+      "baseline_diagnostics": [
+        "variable_dependency_collection_incomplete"
+      ],
+      "cause_details": [
+        "RI strict dependency declaration decode rejects valid authored title member; temporary one-field Title admission patch makes independent native constant case TRUE"
+      ],
+      "definition_id": "oval:org.mitre.oval.test:def:392",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "root_causes": [
+        "ri_dependency_title_decode"
+      ],
+      "source_xml": "agnostic/oval_evr_string_datatype.xml",
+      "source_xml_sha256": "d47f8b10868e052481aa9cfbe67f616d683f244a93c7810ee40c20b62c21d179",
+      "status": "executed_true",
+      "tests_emitted": 16
+    },
+    {
+      "artifact": "cases/oval_org.mitre.oval.test_def_275-006e8d8d2938",
+      "assessment_outcome": "true",
+      "baseline_diagnostics": [
+        "variable_dependency_collection_incomplete"
+      ],
+      "cause_details": [
+        "RI strict dependency declaration decode rejects valid authored title member; temporary one-field Title admission patch makes independent native constant case TRUE"
+      ],
+      "definition_id": "oval:org.mitre.oval.test:def:275",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "root_causes": [
+        "ri_dependency_title_decode"
+      ],
+      "source_xml": "agnostic/oval_float_datatype.xml",
+      "source_xml_sha256": "006e8d8d293849e3478c1fa727eb3b7bda14ca490395608b40ea49dc686ec07e",
+      "status": "executed_true",
+      "tests_emitted": 16
+    },
+    {
+      "artifact": "cases/oval_org.mitre.oval.test_def_356-bf3ae1b0f7db",
+      "assessment_outcome": "true",
+      "baseline_diagnostics": [
+        "variable_dependency_collection_incomplete"
+      ],
+      "cause_details": [
+        "RI strict dependency declaration decode rejects valid authored title member; temporary one-field Title admission patch makes independent native constant case TRUE"
+      ],
+      "definition_id": "oval:org.mitre.oval.test:def:356",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "root_causes": [
+        "ri_dependency_title_decode"
+      ],
+      "source_xml": "agnostic/oval_int_datatype.xml",
+      "source_xml_sha256": "bf3ae1b0f7dbbe4dde8bae9e30b16202ffd6101bfc42f053110eefaa97fa5965",
+      "status": "executed_true",
+      "tests_emitted": 20
+    },
+    {
+      "artifact": "cases/oval_org.mitre.oval.test_def_884-cb45247269fc",
+      "assessment_outcome": "true",
+      "baseline_diagnostics": [
+        "selected_test_feature_held",
+        "selected_test_feature_held",
+        "selected_test_feature_held",
+        "selected_test_feature_held",
+        "selected_test_feature_held",
+        "selected_test_feature_held",
+        "selected_test_feature_held",
+        "selected_test_feature_held",
+        "selected_test_feature_held",
+        "selected_test_feature_held",
+        "selected_test_feature_held",
+        "selected_test_feature_held",
+        "selected_test_feature_held"
+      ],
+      "cause_details": [
+        "converter emitted generic subset_of/superset_of for typed ipv4/ipv6 State; typed operator lowering makes the complete case TRUE"
+      ],
+      "definition_id": "oval:org.mitre.oval.test:def:884",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "root_causes": [
+        "converter_typed_ip_operator"
+      ],
+      "source_xml": "agnostic/oval_ipv4address_datatype.xml",
+      "source_xml_sha256": "cb45247269fcb983047c4f06d1aa3dfcf7fb9f5ed690f3c0358f87f308115d2b",
+      "status": "executed_true",
+      "tests_emitted": 13
+    },
+    {
+      "artifact": "cases/oval_org.mitre.oval.test_def_231-7eb8fd0c02a0",
+      "assessment_outcome": "true",
+      "baseline_diagnostics": [
+        "selected_test_feature_held",
+        "selected_test_feature_held",
+        "selected_test_feature_held",
+        "selected_test_feature_held",
+        "selected_test_feature_held",
+        "selected_test_feature_held",
+        "selected_test_feature_held",
+        "selected_test_feature_held",
+        "selected_test_feature_held",
+        "selected_test_feature_held",
+        "selected_test_feature_held",
+        "selected_test_feature_held",
+        "selected_test_feature_held"
+      ],
+      "cause_details": [
+        "converter emitted generic subset_of/superset_of for typed ipv4/ipv6 State; typed operator lowering makes the complete case TRUE"
+      ],
+      "definition_id": "oval:org.mitre.oval.test:def:231",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "root_causes": [
+        "converter_typed_ip_operator"
+      ],
+      "source_xml": "agnostic/oval_ipv6address_datatype.xml",
+      "source_xml_sha256": "7eb8fd0c02a044435981684cf02650e49b3c87247b3da45050a38dbe51c376b7",
+      "status": "executed_true",
+      "tests_emitted": 13
+    },
+    {
+      "artifact": "cases/oval_org.mitre.oval.test_def_252-58ca3747e110",
+      "assessment_outcome": "true",
+      "baseline_diagnostics": [
+        "variable_dependency_collection_incomplete"
+      ],
+      "cause_details": [
+        "RI strict dependency declaration decode rejects valid authored title member; temporary one-field Title admission patch makes independent native constant case TRUE"
+      ],
+      "definition_id": "oval:org.mitre.oval.test:def:252",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "root_causes": [
+        "ri_dependency_title_decode"
+      ],
+      "source_xml": "agnostic/oval_string_datatype.xml",
+      "source_xml_sha256": "58ca3747e110831969600ecdd72f591c37adf099658e4cc3babf03779a2a9a2e",
+      "status": "executed_true",
+      "tests_emitted": 10
+    },
+    {
+      "artifact": "cases/oval_org.mitre.oval.test_def_291-c20249735d19",
+      "assessment_outcome": "true",
+      "baseline_diagnostics": [
+        "variable_dependency_collection_incomplete"
+      ],
+      "cause_details": [
+        "RI strict dependency declaration decode rejects valid authored title member; temporary one-field Title admission patch makes independent native constant case TRUE"
+      ],
+      "definition_id": "oval:org.mitre.oval.test:def:291",
+      "diagnostics": [],
+      "expected_outcome": "true",
+      "family": "agnostic",
+      "independent_oval_outcome": null,
+      "root_causes": [
+        "ri_dependency_title_decode"
+      ],
+      "source_xml": "agnostic/oval_version_datatype.xml",
+      "source_xml_sha256": "c20249735d1900285a293b958f03a94b359eb00b1023b87e22d8c2a9776737df",
+      "status": "executed_true",
+      "tests_emitted": 48
+    }
+  ],
+  "ri_issues": [
+    {
+      "cause": "ri_dependency_title_decode",
+      "number": 439,
+      "url": "https://github.com/vanderpol/scap-ng-ri/issues/439"
+    },
+    {
+      "cause": "ri_float32_comparison",
+      "number": 440,
+      "url": "https://github.com/vanderpol/scap-ng-ri/issues/440"
+    }
+  ],
+  "scope": {
+    "definitions": 38,
+    "family": "agnostic",
+    "source_files": 35
+  },
+  "status": "diagnostic_not_qualification"
+}

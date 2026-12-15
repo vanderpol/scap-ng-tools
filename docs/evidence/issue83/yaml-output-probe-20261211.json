@@ -1,0 +1,23 @@
+{
+  "format": "scap-ng-tools/schema-first-go-yaml-receipt/1",
+  "converter_commit": "7f195df854a79faa4a1a0715bb71b71c2340a813",
+  "input": "/home/u1239716047117002/Documents/scap-ng-vscode/.external/scap-content-library-q4/Current/U_Oracle_Linux_8_V2R10_STIG_SCAP_1-4_Benchmark-enhancedV20-signed.zip",
+  "output": "/tmp/scapng-go-oracle-yaml-fixed",
+  "profile": {
+    "schema_version": "0.4.1",
+    "canonical_commit": "2d983fcbd7b2367d567ca8ccc689a378d08905e4",
+    "oval_commit": "2f140ee5c5dd1ed9606fcd5afc301f6baeb48706"
+  },
+  "native_json_documents": 758,
+  "native_yaml_documents": 758,
+  "matching_stems": 758,
+  "independent_yaml_parser_comparison": {
+    "parser": "PyYAML 6.0.1",
+    "matched_data_models": 758,
+    "mismatches": 0
+  },
+  "json_schema_validation": "all emitted native JSON documents passed the pinned local schema gate",
+  "semantic_equivalence": "not_proved",
+  "runtime_execution": "not_run",
+  "qualification": "serialization data-model equivalence only; YAML does not add semantics or repair content"
+}

@@ -1,0 +1,35 @@
+{
+  "format": "scap-ng-tools/full-corpus-replay/1",
+  "tool_commit": "3bcc2fa",
+  "source": {
+    "packages": 66,
+    "rules": 9293,
+    "source_root": "pinned Q4 Current corpus",
+    "options": {
+      "workers": 8,
+      "inventory_only": false,
+      "oval_schema_commit": "2f140ee5c5dd1ed9606fcd5afc301f6baeb48706",
+      "schema_pin": "canonical-schema-pin.json"
+    }
+  },
+  "output": {
+    "native_documents": 24441,
+    "held_rules": 712,
+    "files_excluding_run_json": 49014,
+    "tree_manifest_sha256": "ed55e3eaeda8b5ee6d6bed6ed31b88bc5740f378cb28d4ac82757a2fc3ceee2c",
+    "run_json_sha256": "99e95dab223c734c6f180798f629a96c6d1fd96aee3afc12712d3bd090171df4"
+  },
+  "comparison_to_prior_accepted_native_tree": {
+    "prior_receipt": "docs/evidence/issue83/full-corpus-refresh-20261213.json",
+    "prior_tree": "/tmp/scapng-go-full-fixed-final-20261213",
+    "native_files_compared": 49014,
+    "different_files": 0,
+    "status": "byte_identical_excluding_run_json"
+  },
+  "ledger": {
+    "path": "docs/evidence/issue83/ledger/python-go-ledger-v7.json.gz",
+    "sha256": "474cde6887ac3db24e5977897d2bf14368bd900a0bfa6b44f0fe1d8c1e7c671d",
+    "status": "unchanged_validated_against_byte_identical_native_tree"
+  },
+  "qualification": "Schema/profile conversion and deterministic replay evidence only; RI execution, independent semantic equivalence, and content release qualification remain unproved."
+}

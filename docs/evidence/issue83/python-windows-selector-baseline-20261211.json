@@ -1,0 +1,39 @@
+{
+  "format": "scap-ng-tools/python-windows-selector-baseline/1",
+  "status": "pre_existing_failure",
+  "test": "test_filesystem_selector_compatibility.FilesystemSelectorCompatibilityTests.test_windows_pattern_path_recursion_guard_uses_canonical_selector_map",
+  "failure": {
+    "exception": "KeyError",
+    "key": "acquisition",
+    "current_location": "tests/test_filesystem_selector_compatibility.py:147",
+    "message": "native['acquisition']['filesystem']"
+  },
+  "environment": {
+    "python": "/home/u1239716047117002/Documents/scap-ng/scap-ng-tools/.venv/bin/python",
+    "schema_root": "/home/u1239716047117002/Documents/scap-ng-vscode/.external/scap-ng/schema",
+    "oval_root": "/home/u1239716047117002/Documents/scap-ng-vscode/.external/oval-v5.12.3",
+    "command": "SCAP_NG_SCHEMA_ROOT=/home/u1239716047117002/Documents/scap-ng-vscode/.external/scap-ng/schema SCAP_NG_OVAL_ROOT=/home/u1239716047117002/Documents/scap-ng-vscode/.external/oval-v5.12.3 PYTHONPATH=src /home/u1239716047117002/Documents/scap-ng/scap-ng-tools/.venv/bin/python -m unittest discover -s tests -q"
+  },
+  "runs": [
+    {
+      "label": "pre-existing baseline",
+      "commit": "164c53bab3061828ced97972e2f5c8d209147222",
+      "tests": 552,
+      "skipped": 13,
+      "errors": 1,
+      "exit_code": 1,
+      "stdout_stderr_sha256": "c978563866ac2a13c311132d6b38244b4676948fde50751f9d9f7cc01e88e71b"
+    },
+    {
+      "label": "PR 149 current head",
+      "commit": "17d1bd549f7b3886c937e908905b35759ab97dce",
+      "tests": 552,
+      "skipped": 13,
+      "errors": 1,
+      "errors_same_test": true,
+      "exit_code": 1,
+      "stdout_stderr_sha256": "ed057aa978bc3dd08e065d7bf0839e3ff61bd5e7daa4473c5e20a3c07f83084f"
+    }
+  ],
+  "disposition": "Pre-existing and unchanged across the frozen PR 149 baseline and current head. It is not a newly introduced converter/runtime regression in this checkpoint. Keep it visible; do not weaken the assertion or classify the Python suite as green."
+}

@@ -1,0 +1,74 @@
+{
+  "format": "scap-ng-tools/schema-first-go-full-conversion-receipt/2",
+  "tool": "scapng-go",
+  "branch": "codex/schema-first-go-converter-plan-20261211",
+  "converter_commit": "7f195df854a79faa4a1a0715bb71b71c2340a813",
+  "input_root": "/home/u1239716047117002/Documents/scap-ng-vscode/.external/scap-content-library-q4/Current",
+  "output_root": "/tmp/scapng-go-full-yaml-w8",
+  "workers": 8,
+  "packages": 66,
+  "benchmarks": 66,
+  "source_rules": 9293,
+  "native_documents": 17952,
+  "rules_with_native_documents": 8910,
+  "held_rules": 383,
+  "source_component_holds": 0,
+  "output_bytes": 859408973,
+  "compatibility_sidecars": 66,
+  "hold_class_counts": {
+    "deprecated-source-construct": 169,
+    "owner-excluded": 113,
+    "source-binding-gap": 9,
+    "source-invalid": 86,
+    "unsupported-source-construct": 6
+  },
+  "canonical_scap_ng_commit": "2d983fcbd7b2367d567ca8ccc689a378d08905e4",
+  "oval_schema_commit": "2f140ee5c5dd1ed9606fcd5afc301f6baeb48706",
+  "schema_validation": "all emitted native documents passed the pinned local schema gate",
+  "strict_gate": "fails closed while 383 source Rules remain held",
+  "runtime_execution": "not_run",
+  "semantic_equivalence": "not_proved",
+  "legacy_direct_or_observation_logic": "not_used",
+  "reverse_probe": {
+    "probe_commit": "bad9703cb25cca9d2917503e862d5af282690eff",
+    "packages": 66,
+    "xml_well_formed": "66/66",
+    "xccdf_schema_valid": "66/66",
+    "source_rules": 9293,
+    "projected_rules": 8910,
+    "equivalence": "none; all packages explicitly non-equivalent or unsupported",
+    "loss_classes": [
+      "Rule metadata",
+      "check content and OVAL semantic reconstruction",
+      "Group metadata and held membership",
+      "Profile controls",
+      "Value content"
+    ],
+    "input": "/tmp/scapng-go-full-yaml-w8",
+    "output": "/tmp/scapng-go-reverse-yaml-current"
+  },
+  "deterministic_worker_comparison": {
+    "workers": [
+      8,
+      1
+    ],
+    "compared_files_excluding_run_json": 36036,
+    "identical_sha256": true,
+    "missing_files": 0,
+    "extra_files": 0,
+    "source_rule_and_native_counts_match": true,
+    "run_json_duration_bytes_excluded": true
+  },
+  "native_yaml_documents": 17952,
+  "native_output_files": 35904,
+  "results_probe": {
+    "input": "/tmp/scapng-go-full-yaml-w8",
+    "output": "/tmp/scapng-go-results-yaml-current",
+    "probe_commit": "bab3af85dc0ac31c462c66011fe11f5a94700626",
+    "synthetic_rule_results": 9293,
+    "status": "synthetic_notchecked_probe_with_schema_hold",
+    "nested_testresult_validation": "invalid for 66/66",
+    "standalone_testresult_validation": "invalid for 66/66",
+    "runtime_execution": "not_run"
+  }
+}

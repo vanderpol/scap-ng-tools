@@ -1,0 +1,107 @@
+{
+  "format": "scap-ng-tools/runtime-followup/1",
+  "date": "2026-12-15",
+  "source_archive_sha256": "9429eb85a8fd36f9b46360f1567a61c251a0a8016b5575d8e595536b41dbca42",
+  "canonical_commit": "2d983fcbd7b2367d567ca8ccc689a378d08905e4",
+  "flat_schema_family_sha256": "dc650646a24e727e68de242027cca3058683accc531f07bf6ace217609755b24",
+  "assessment_execution_family_sha256": "56d6e0ace6032a505bdcf61f9140436a1f480d696f7441237c2864ada4ade7d6",
+  "oval_schema_commit": "2f140ee5c5dd1ed9606fcd5afc301f6baeb48706",
+  "corrections": [
+    {
+      "kind": "oval_check_existence",
+      "source_rule": "xccdf_mil.disa.stig_rule_SV-270772r1066805_rule",
+      "source_tests": [
+        "oval:mil.disa.stig.ind:tst:26047400",
+        "oval:mil.disa.stig.ind:tst:26047401"
+      ],
+      "source_value": "any_exist",
+      "previous_native_value": "one_or_more",
+      "corrected_native_value": "zero_or_more",
+      "independent_baseline_value": "zero_or_more",
+      "qualification": "native_lowering_regression_pass; RI_runtime_pending"
+    },
+    {
+      "kind": "direct_cpe_dictionary_resolution",
+      "source_identity": "cpe:/o:canonical:ubuntu_linux:24.04::~~lts~~~",
+      "previous_status": "unresolved_cpe_hold",
+      "corrected_status": "embedded_cpe_item_check_lowered_to_executable_assessment",
+      "qualification": "native_lowering_regression_pass; RI_runtime_pending"
+    },
+    {
+      "kind": "string_lexical_whitespace",
+      "source_rule": "xccdf_mil.disa.stig_rule_SV-270678r1101791_rule",
+      "source_evidence": "independent.shellcommand command literal contains a trailing space in the pinned XML source",
+      "previous_native_behavior": "trimmed XML string lexical text",
+      "corrected_native_behavior": "preserves leading/trailing string lexical text; numeric and boolean parsing still trims",
+      "qualification": "native_lowering_regression_pass; RI_runtime_pending"
+    },
+    {
+      "kind": "xsi_nil_entity",
+      "source_rule": "xccdf_mil.disa.stig_rule_SV-270698r1101751_rule",
+      "source_evidence": "OVAL filename entities are explicitly xsi:nil=true in the pinned XML",
+      "previous_native_behavior": "emitted equals empty-string selector",
+      "corrected_native_behavior": "omits nil selector/state entities",
+      "qualification": "native_lowering_regression_pass; RI_runtime_pending"
+    },
+    {
+      "kind": "typed_comparison_operation",
+      "source_rule": "xccdf_mil.disa.stig_rule_SV-270816r1066937_rule",
+      "source_evidence": "OVAL State subexpression datatype=float with greater than or equal operation",
+      "previous_native_behavior": "generic greater_than_or_equal",
+      "corrected_native_behavior": "typed float_greater_than_or_equal operation selected from source datatype",
+      "qualification": "native_lowering_regression_pass; RI_runtime_pending"
+    },
+    {
+      "kind": "deterministic_package_provenance",
+      "source_scope": "authoring compiler manifest",
+      "previous_native_behavior": "embedded local authoring_root basename, making package digest depend on the temporary output directory",
+      "corrected_native_behavior": "stable authoring_root marker authoring-repository",
+      "qualification": "package_preflight_pass; path-independent repeat hash verified; RI_execution_pending"
+    },
+    {
+      "kind": "typed_manifest_object_keys",
+      "source_scope": "RI 0.4.1 package manifest object index",
+      "previous_native_behavior": "manifest objects were keyed by raw logical IDs, so RI could not resolve the typed applicability Assessment entry during execution",
+      "corrected_native_behavior": "manifest keys are benchmark, rule:<id>, assessment:<id>, and applicability_catalog:<id>; authored references remain raw logical IDs",
+      "qualification": "compiler_regression_pass; package_preflight_pass; RI_execution_pending"
+    },
+    {
+      "kind": "collection_parameter_operation",
+      "source_scope": "schema-owned native collection parameter operation contract",
+      "source_evidence": "independent.shellcommand object.pattern source operation pattern_match with native collection parameter pattern",
+      "previous_native_behavior": "lowered pattern_match to matches_regex on the collection parameter",
+      "corrected_native_behavior": "profiled collection parameter operations lower to literal equals; the regex remains the parameter value consumed by the collector",
+      "qualification": "unit_regression_pass; package_preflight_pass; RI_execution_pending"
+    },
+    {
+      "kind": "profiled_nullable_selector",
+      "source_scope": "schema-owned native nullable_selectors mapping",
+      "source_evidence": "unix.file filename entity is explicitly xsi:nil=true while path selector alternative requires filename representation",
+      "previous_native_behavior": "omitted nil filename selector",
+      "corrected_native_behavior": "emits filename: null only when the pinned mapping declares the selector nullable",
+      "qualification": "unit_regression_pass; package_preflight_pass; RI_execution_pending"
+    },
+    {
+      "kind": "variable_object_capability",
+      "source_scope": "schema-driven Variable object-component lowering",
+      "source_evidence": "local Variable values expression embeds an Object from a mapped capability",
+      "previous_native_behavior": "embedded variable-value Object omitted capability identity",
+      "corrected_native_behavior": "embedded Object carries the resolved mapping capability; no capability-specific exception",
+      "qualification": "unit_regression_pass; package_preflight_pass; RI_execution_pending"
+    }
+  ],
+  "regenerated": {
+    "rule_count": 195,
+    "assessment_count": 381,
+    "applicability_catalog_count": 1,
+    "benchmark_count": 1,
+    "manifest_object_count": 578,
+    "manifest_assessment_reference_count": 381,
+    "package_sha256": "a3b808d06f8cf519498510d31400c35c41bfe313832dddb55d726813996fff37",
+    "local_package_preflight": "pass",
+    "runtime_equivalence": "not_qualified",
+    "package_path": "/tmp/scapng-go-root-fix-packages/xccdf_mil.disa.stig_benchmark_CAN_Ubuntu_24-04_STIG-package-001.scapng"
+  },
+  "next_gate": "install and execute with pinned RI, then refresh Rule-level runtime comparison",
+  "converter_commit": "e5725121220a0e5ca030219518656a00abffd2d7"
+}

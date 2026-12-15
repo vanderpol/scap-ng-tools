@@ -1,0 +1,92 @@
+{
+  "assessment_result": {
+    "assessment": {
+      "digest": "4b2fb85c7eb3b763276a39ab227defafa8d86dcd8bd9c9cddd656c756fd2a9f5",
+      "id": "independent-arithmetic-assessment",
+      "version": 1
+    },
+    "class": "compliance",
+    "dependent_assessments": [],
+    "diagnostics": [],
+    "evidence_complete": true,
+    "evidence_retention": {
+      "maximum_items": 256,
+      "scope": "per_test",
+      "source": "scanner_configuration"
+    },
+    "execution_id": "assessment-39dff8948a6057962288922a2da17333",
+    "expression_execution": {
+      "assessment": "independent-arithmetic-assessment",
+      "diagnostics": [],
+      "executed_tests": [
+        "independent-arithmetic-test"
+      ],
+      "invocation_ref": "assessment-39dff8948a6057962288922a2da17333",
+      "outcome": "false",
+      "trace": [
+        {
+          "assessment": "independent-arithmetic-assessment",
+          "kind": "test",
+          "outcome": "false",
+          "owner_invocation_ref": "assessment-39dff8948a6057962288922a2da17333",
+          "path": "/tests/independent-arithmetic-test",
+          "reused": false,
+          "test": "independent-arithmetic-test"
+        }
+      ]
+    },
+    "field_uses": [],
+    "logical_complete": true,
+    "mode": "automated",
+    "objects": [
+      {
+        "capability": "variable.value",
+        "diagnostics": [],
+        "id": "assessment-39dff8948a6057962288922a2da17333/object/independent-arithmetic-test",
+        "item_refs": [],
+        "logical_complete": true,
+        "object_title": null,
+        "population_complete": true,
+        "source_execution_ref": "assessment-39dff8948a6057962288922a2da17333",
+        "status": "complete",
+        "stop_reason": null
+      }
+    ],
+    "outcome": "false",
+    "population_complete": true,
+    "purpose": "assessment",
+    "result_schema_version": "0.4.1",
+    "summary": "The observed Item has field \"value\" with observed value 2.0999999046325684; the required equals comparison with expected value 2.1 evaluated FALSE.",
+    "target_ref": "local-linux",
+    "tests": [
+      {
+        "evidence_refs": [],
+        "existence_outcome": "true",
+        "id": "independent-arithmetic-test",
+        "invocation_ref": "assessment-39dff8948a6057962288922a2da17333",
+        "item_refs": [],
+        "item_summary": {
+          "actual_mismatches": "unknown",
+          "evaluated_items": 1,
+          "observed_mismatches": 0,
+          "returned_items": 0,
+          "truncated_evidence": true
+        },
+        "items_found": "one_or_more",
+        "items_observed": 1,
+        "items_satisfying": "every",
+        "object_refs": [
+          "/tests/independent-arithmetic-test/object"
+        ],
+        "outcome": "false",
+        "per_item_results": [],
+        "reason": "The observed Item has field \"value\" with observed value 2.0999999046325684; the required equals comparison with expected value 2.1 evaluated FALSE.",
+        "require_refs": [
+          "/tests/independent-arithmetic-test/require"
+        ],
+        "test_title": "Independent 1 plus 1.1 must equal 2.1"
+      }
+    ],
+    "variables": []
+  }
+}

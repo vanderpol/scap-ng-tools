@@ -1,0 +1,19 @@
+{
+  "rule": {
+    "assessment_choices": {
+      "automated": {
+        "assessment": "independent-constant-assessment"
+      }
+    },
+    "conflicts": [],
+    "default_assessment_choice": "automated",
+    "id": "independent-constant-rule",
+    "parameters": {},
+    "requires": [],
+    "role": "full",
+    "severity": "informational",
+    "title": "Independent constant Variable reproduction",
+    "version": "1",
+    "weight": 1
+  }
+}

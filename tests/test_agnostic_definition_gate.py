@@ -39,6 +39,22 @@ class DefinitionQualificationGateTests(unittest.TestCase):
         self.assertEqual(sum(e["expected_outcome"] == "unknown" for e in entries), 1)
         self.assertEqual(gate.compare(self.manifest, self.rows())["status"], "PASS")
 
+    def test_valid_agnostic_manifest_accepts_33_exact_rows(self):
+        manifest = json.loads((ROOT / "docs/qualification/agnostic-self-assertion/expected-valid-definitions.json").read_text())
+        rows = [{
+            "family": "agnostic",
+            "source_id": item["source_definition_id"],
+            "source_xml": item["source_path"],
+            "source_xml_sha256": item["source_sha256"],
+            "execution_status": "executed",
+            "actual_outcome": item["expected_outcome"],
+        } for item in manifest["definitions"]]
+        checked = gate.compare(manifest, rows)
+        self.assertEqual(checked["status"], "PASS")
+        self.assertEqual(checked["expected_definitions"], 33)
+        self.assertEqual(len(manifest["source_invalid_exclusions"]), 5)
+        self.assertEqual(manifest["readme_sha256"], "434358c487225c0d4d31aea4351a7c89681155e912c45e2f2a81c1059a39773e")
+
     def test_no_waiver_for_unknown_or_blocked_definitions(self):
         rows = self.rows()
         for row in rows:

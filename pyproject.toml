@@ -10,6 +10,9 @@ requires-python = ">=3.11"
 license = {text = "Apache-2.0"}
 dependencies = ["PyYAML>=6.0,<7", "jsonschema>=4.24,<5"]
 
+[project.optional-dependencies]
+test = ["pytest>=8,<9"]
+
 [project.scripts]
 scapng-convert-v04 = "scap_ng_tools.converter.direct04:main"
 

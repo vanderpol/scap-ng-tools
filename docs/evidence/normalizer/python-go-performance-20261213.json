@@ -1,0 +1,155 @@
+{
+  "format": "scap-ng-tools/normalizer-performance/1",
+  "qualification": "development differential benchmark; not replacement or runtime qualification",
+  "specification": "SCAP-NG 0.4.1",
+  "canonical_commit": "2d983fcbd7b2367d567ca8ccc689a378d08905e4",
+  "implementation_commit": "8e2e539",
+  "options": {
+    "python_advisory": "all",
+    "go_advisory": "all",
+    "go_workers": 4,
+    "write": false,
+    "persistent_cache": true
+  },
+  "logical_corpus": {
+    "packages": 66,
+    "rules": 8581,
+    "logical_assessment_instances": 15728,
+    "exact_duplicate_groups": 1122,
+    "duplicate_instances_avoided": 2944,
+    "logical_assessments_after": 12784
+  },
+  "layouts": {
+    "python": {
+      "root": "/tmp/scapng-native-authoring-adapter-20261212",
+      "purpose": "lossless historical-layout adapter",
+      "files": 24441,
+      "bytes": 58410400,
+      "yaml_files": 24441
+    },
+    "go": {
+      "root": "/tmp/scapng-go-full-fixed-final-20261213",
+      "purpose": "native JSON/YAML pair corpus",
+      "files": 49015,
+      "bytes": 891277040,
+      "json_files": 24574,
+      "yaml_files": 24441
+    }
+  },
+  "runs": {
+    "python_cold": {
+      "timing": {
+        "wall_seconds": 179.56,
+        "user_seconds": 178.4,
+        "system_seconds": 1.14,
+        "cpu_percent": 99.0,
+        "peak_rss_kib": 611744,
+        "exit_status": 0
+      },
+      "report": {
+        "status": "completed",
+        "benchmarks": 66,
+        "rules": 8581,
+        "logical_assessment_instances_before": 15728,
+        "exact_duplicate_groups": 1122,
+        "duplicate_instances_avoided": 2944,
+        "logical_assessments_after": 12784,
+        "reduction_percent": 18.72,
+        "rule_candidates": 59455,
+        "cache_hits": 0,
+        "cache_misses": 15728,
+        "report_sha256": "ab35e210414eafd15e81fcb4b9832c4889dd96589044a6838406e0867faa3e10"
+      }
+    },
+    "python_warm": {
+      "timing": {
+        "wall_seconds": 168.44,
+        "user_seconds": 159.12,
+        "system_seconds": 1.43,
+        "cpu_percent": 95.0,
+        "peak_rss_kib": 619868,
+        "exit_status": 0
+      },
+      "report": {
+        "status": "completed",
+        "benchmarks": 66,
+        "rules": 8581,
+        "logical_assessment_instances_before": 15728,
+        "exact_duplicate_groups": 1122,
+        "duplicate_instances_avoided": 2944,
+        "logical_assessments_after": 12784,
+        "reduction_percent": 18.72,
+        "rule_candidates": 59455,
+        "cache_hits": 15728,
+        "cache_misses": 0,
+        "report_sha256": "fb9e16b180e63a8423c43ee079480273697e644a66f238d815ea847cabb72492"
+      }
+    },
+    "go_cold": {
+      "timing": {
+        "wall_seconds": 63.82,
+        "user_seconds": 112.75,
+        "system_seconds": 5.17,
+        "cpu_percent": 184.0,
+        "peak_rss_kib": 2890080,
+        "exit_status": 0
+      },
+      "report": {
+        "status": "checked",
+        "documents": 48882,
+        "validated": 48882,
+        "input_bytes": 219239730,
+        "output_bytes": 200967093,
+        "changed": 16052,
+        "logical_assessment_instances_before": 15728,
+        "exact_duplicate_groups": 1122,
+        "duplicate_instances_avoided": 2944,
+        "references_rewritten": 8144,
+        "cache_hits": 0,
+        "cache_misses": 31456,
+        "report_sha256": "c12fd26090b0fb5a944e66e71a1bcb55b77aa18dc199652f02ebb0c3f3036480"
+      }
+    },
+    "go_warm": {
+      "timing": {
+        "wall_seconds": 50.83,
+        "user_seconds": 110.76,
+        "system_seconds": 4.71,
+        "cpu_percent": 227.0,
+        "peak_rss_kib": 2704288,
+        "exit_status": 0
+      },
+      "report": {
+        "status": "checked",
+        "documents": 48882,
+        "validated": 48882,
+        "input_bytes": 219239730,
+        "output_bytes": 200967093,
+        "changed": 16052,
+        "logical_assessment_instances_before": 15728,
+        "exact_duplicate_groups": 1122,
+        "duplicate_instances_avoided": 2944,
+        "references_rewritten": 8144,
+        "cache_hits": 31456,
+        "cache_misses": 0,
+        "report_sha256": "889044c858e927a1ce6eb247a4636ae83967782e7b3fd6ea300d3fb072bcfc99"
+      }
+    }
+  },
+  "materialization": {
+    "go_authoring_output": {
+      "root": "/tmp/scapng-authoring-normalized-go-v14",
+      "documents": 48882,
+      "bytes": 200967093,
+      "shared_assessments": 1122,
+      "references_rewritten": 8144
+    },
+    "go_compiled_output": {
+      "root": "/tmp/scapng-compiled-go-v14",
+      "bundles": 66,
+      "objects": 24353,
+      "bytes": 133817688
+    },
+    "independent_rule_audit_sha256": "e87101083ccc888b5ab725e9c428358cc00a94d8af23d33891e877c7b162fc1b"
+  }
+}

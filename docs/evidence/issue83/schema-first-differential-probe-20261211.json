@@ -1,0 +1,46 @@
+{
+  "format": "scap-ng-tools/schema-first-differential-receipt/1",
+  "candidate_tool": "scapng-go",
+  "candidate_profile": {
+    "schema_version": "0.4.1",
+    "canonical_commit": "2d983fcbd7b2367d567ca8ccc689a378d08905e4",
+    "oval_commit": "2f140ee5c5dd1ed9606fcd5afc301f6baeb48706"
+  },
+  "source_archive_sha256": "31ae6bb6d37920e2fac7451ff116719f87072132c1499a4af5c4def9c6b02d96",
+  "source_benchmark_id": "xccdf_mil.disa.stig_benchmark_Oracle_Linux_8_STIG",
+  "source_rules": 378,
+  "joined_source_rule_ids": 378,
+  "missing_source_rule_ids": 0,
+  "added_source_rule_ids": 0,
+  "candidate_status": "converted_with_hold",
+  "candidate_mappings": 378,
+  "historical_status_differences": 378,
+  "historical_native_id_non_reuse": 378,
+  "semantic_equivalence": "not_proved",
+  "join_contract": "source archive SHA-256, then original XCCDF Benchmark/Rule IDs; historical native IDs and pipeline labels are never reused",
+  "historical_corpus_role": "read-only comparison evidence",
+  "reverse_probe": {
+    "xml_well_formed": true,
+    "xccdf_schema_valid": true,
+    "projected_rules": 378,
+    "equivalent": false,
+    "equivalence": "expected-noninvertible",
+    "loss_classes": [
+      "rule metadata",
+      "check content and OVAL semantic reconstruction",
+      "Group metadata",
+      "Profile controls"
+    ]
+  },
+  "determinism": {
+    "worker_runs": [
+      1,
+      4
+    ],
+    "compared_files_excluding_run_json": 760,
+    "matching_sha256": 760,
+    "different_sha256": 0,
+    "missing_files": 0,
+    "extra_files": 0
+  }
+}

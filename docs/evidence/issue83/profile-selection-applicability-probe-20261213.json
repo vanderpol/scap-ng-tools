@@ -1,0 +1,163 @@
+{
+  "applicability_holds": [
+    "applicability cpe:/o:oracle:linux:8 has no executable CPE platform definition; condition remains an RI error hold",
+    "applicability Definition oval:mil.disa.stig.linux:def:100014: OVAL Test \"oval:mil.disa.stig.linux:tst:10001400\" has 2 state references; native lowering requires one state reference",
+    "applicability Definition oval:mil.disa.stig.linux:def:100015: OVAL Test \"oval:mil.disa.stig.linux:tst:10001500\" has 2 state references; native lowering requires one state reference",
+    "applicability Definition oval:mil.disa.stig.linux:def:100003: source ID \"oval:mil.disa.stig.linux:obj:10000003\" is duplicated",
+    "applicability Definition oval:mil.disa.stig.linux:def:100004: source ID \"oval:mil.disa.stig.linux:obj:10000003\" is duplicated",
+    "applicability Definition oval:mil.disa.stig.linux:def:100010: source ID \"oval:mil.disa.stig.linux:obj:10000003\" is duplicated"
+  ],
+  "benchmark_id": "xccdf_mil.disa.stig_benchmark_Oracle_Linux_8_STIG",
+  "format": "scap-ng-tools/profile-selection-applicability-probe/1",
+  "input": "/home/u1239716047117002/Documents/scap-ng-vscode/.external/scap-content-library-q4/Current/U_Oracle_Linux_8_V2R10_STIG_SCAP_1-4_Benchmark-enhancedV20-signed.zip",
+  "input_sha256": "31ae6bb6d37920e2fac7451ff116719f87072132c1499a4af5c4def9c6b02d96",
+  "native_documents": 116,
+  "output_benchmark_sha256": "9790c796af2127e892832fa8f57a87ffe99883626ebc62a8a0b5b04c4f13b542",
+  "profile": {
+    "canonical_commit": "2d983fcbd7b2367d567ca8ccc689a378d08905e4",
+    "compatibility_profile_sha256": "4f690cfbae868e3f4cdb36331a0c0254f904a34235369d5361d87c94f7932dc7",
+    "files_checked": 147,
+    "schema_family_sha256": "dc650646a24e727e68de242027cca3058683accc531f07bf6ace217609755b24",
+    "schema_root": "/home/u1239716047117002/Documents/scap-ng-vscode/.external/scap-ng/schema",
+    "schema_version": "0.4.1"
+  },
+  "profile_count": 11,
+  "profiles": [
+    {
+      "disabled_rule_count": 0,
+      "id": "xccdf_mil.disa.stig_profile_MAC-1_Classified",
+      "source_parameter_keys": [
+        "source_profile_id",
+        "source_refine_rules",
+        "source_refine_values",
+        "source_selects",
+        "source_set_complex_values",
+        "source_set_values"
+      ]
+    },
+    {
+      "disabled_rule_count": 0,
+      "id": "xccdf_mil.disa.stig_profile_MAC-1_Public",
+      "source_parameter_keys": [
+        "source_profile_id",
+        "source_refine_rules",
+        "source_refine_values",
+        "source_selects",
+        "source_set_complex_values",
+        "source_set_values"
+      ]
+    },
+    {
+      "disabled_rule_count": 0,
+      "id": "xccdf_mil.disa.stig_profile_MAC-1_Sensitive",
+      "source_parameter_keys": [
+        "source_profile_id",
+        "source_refine_rules",
+        "source_refine_values",
+        "source_selects",
+        "source_set_complex_values",
+        "source_set_values"
+      ]
+    },
+    {
+      "disabled_rule_count": 0,
+      "id": "xccdf_mil.disa.stig_profile_MAC-2_Classified",
+      "source_parameter_keys": [
+        "source_profile_id",
+        "source_refine_rules",
+        "source_refine_values",
+        "source_selects",
+        "source_set_complex_values",
+        "source_set_values"
+      ]
+    },
+    {
+      "disabled_rule_count": 0,
+      "id": "xccdf_mil.disa.stig_profile_MAC-2_Public",
+      "source_parameter_keys": [
+        "source_profile_id",
+        "source_refine_rules",
+        "source_refine_values",
+        "source_selects",
+        "source_set_complex_values",
+        "source_set_values"
+      ]
+    },
+    {
+      "disabled_rule_count": 0,
+      "id": "xccdf_mil.disa.stig_profile_MAC-2_Sensitive",
+      "source_parameter_keys": [
+        "source_profile_id",
+        "source_refine_rules",
+        "source_refine_values",
+        "source_selects",
+        "source_set_complex_values",
+        "source_set_values"
+      ]
+    },
+    {
+      "disabled_rule_count": 0,
+      "id": "xccdf_mil.disa.stig_profile_MAC-3_Classified",
+      "source_parameter_keys": [
+        "source_profile_id",
+        "source_refine_rules",
+        "source_refine_values",
+        "source_selects",
+        "source_set_complex_values",
+        "source_set_values"
+      ]
+    },
+    {
+      "disabled_rule_count": 0,
+      "id": "xccdf_mil.disa.stig_profile_MAC-3_Public",
+      "source_parameter_keys": [
+        "source_profile_id",
+        "source_refine_rules",
+        "source_refine_values",
+        "source_selects",
+        "source_set_complex_values",
+        "source_set_values"
+      ]
+    },
+    {
+      "disabled_rule_count": 0,
+      "id": "xccdf_mil.disa.stig_profile_MAC-3_Sensitive",
+      "source_parameter_keys": [
+        "source_profile_id",
+        "source_refine_rules",
+        "source_refine_values",
+        "source_selects",
+        "source_set_complex_values",
+        "source_set_values"
+      ]
+    },
+    {
+      "disabled_rule_count": 46,
+      "id": "xccdf_mil.disa.stig_profile_CAT_I_Only",
+      "source_parameter_keys": [
+        "source_profile_id",
+        "source_refine_rules",
+        "source_refine_values",
+        "source_selects",
+        "source_set_complex_values",
+        "source_set_values"
+      ]
+    },
+    {
+      "disabled_rule_count": 0,
+      "id": "xccdf_mil.disa.stig_profile_Disable_Slow_Rules",
+      "source_parameter_keys": [
+        "source_profile_id",
+        "source_refine_rules",
+        "source_refine_values",
+        "source_selects",
+        "source_set_complex_values",
+        "source_set_values"
+      ]
+    }
+  ],
+  "qualification_boundary": "No full-corpus semantic qualification or RI runtime equivalence is claimed.",
+  "rule_count": 378,
+  "status": "targeted_schema_and_source_probe_only",
+  "tool": "scapng-go"
+}

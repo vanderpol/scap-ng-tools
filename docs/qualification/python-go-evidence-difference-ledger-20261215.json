@@ -1,0 +1,66 @@
+{
+  "comparison": "canonicalized test/object evidence summaries; generated IDs, generated Variable IDs, and serializer indentation excluded; authored regex/text preserved",
+  "counts": {
+    "evidence_summaries_different": 0,
+    "evidence_summaries_equal": 195,
+    "source_rules": 195
+  },
+  "diagnostic_comparison": {
+    "disposition": "same host/RI collector condition: unix.interface reports unsupported interface hardware type 65534; not a converter difference; scan remains DIAGNOSTIC_ONLY",
+    "go_categories": {
+      "collector": 3,
+      "dependency": 1,
+      "evaluation": 1
+    },
+    "go_total": 5,
+    "python_categories": {
+      "collector": 3,
+      "dependency": 1,
+      "evaluation": 1
+    },
+    "python_total": 5,
+    "semantic_payload_equal": true
+  },
+  "differences": [],
+  "format": "scap-ng-tools/python-go-evidence-difference/1",
+  "go": {
+    "package_sha256": "1a779ca1311094ed11a56171f03a8befe467418ea53e7ab86523faeb0cc68a13",
+    "result_path": "/home/u1239716047117002/Documents/ChatGPT/ri-440-float-root-test/results/20261215T191638Z-3289719",
+    "scheduler_summary": {
+      "available": true,
+      "cancelled": 0,
+      "collections": 385,
+      "completed": 253,
+      "deadline_exceeded": 0,
+      "empty": 129,
+      "evaluation_truncated": 0,
+      "failed": 3,
+      "incomplete": 0,
+      "items": 4601,
+      "permission_denied": 0,
+      "scope": "ri_scheduler_all_collections",
+      "unsupported": 0
+    }
+  },
+  "python": {
+    "package_sha256": "67da6a24569a287c4e2ab4fee0a8a8d21a5c941040867fb9c198d058214c0870",
+    "result_path": "/home/u1239716047117002/Documents/ChatGPT/py-go-qualification-20261215/results/20261215T191806Z-3289960",
+    "scheduler_summary": {
+      "available": true,
+      "cancelled": 0,
+      "collections": 385,
+      "completed": 253,
+      "deadline_exceeded": 0,
+      "empty": 129,
+      "evaluation_truncated": 0,
+      "failed": 3,
+      "incomplete": 0,
+      "items": 4601,
+      "permission_denied": 0,
+      "scope": "ri_scheduler_all_collections",
+      "unsupported": 0
+    }
+  },
+  "ri_binary_sha256": "97ac104ded2747b717ac16a91fc89e97e045dad7c445547b4e670e1ec085b9c9",
+  "status": "evidence_summaries_equivalent"
+}

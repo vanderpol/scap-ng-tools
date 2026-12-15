@@ -1,0 +1,187 @@
+{
+  "assessment_difference_disposition": "assessment-difference-disposition.json",
+  "collection_metric_disposition": {
+    "not_equivalent": true,
+    "scheduler_count": "393 total: 260 completed, 133 empty, 0 incomplete (RI JSONL metric)",
+    "status": "reconciled_scopes",
+    "wrapper_count": "349/349 complete (wrapper receipt metric)"
+  },
+  "controlled_rerun": {
+    "go_package_sha256": "1a779ca1311094ed11a56171f03a8befe467418ea53e7ab86523faeb0cc68a13",
+    "go_result": "/home/u1239716047117002/Documents/ChatGPT/ri-440-float-root-test/results/20261215T191638Z-3289719",
+    "go_scan_exit": 0,
+    "observed_diagnostic_payload_equivalence": true,
+    "observed_evidence_summary_equivalence": true,
+    "observed_rule_outcome_equivalence": true,
+    "python_package_sha256": "67da6a24569a287c4e2ab4fee0a8a8d21a5c941040867fb9c198d058214c0870",
+    "python_result": "/home/u1239716047117002/Documents/ChatGPT/py-go-qualification-20261215/results/20261215T191806Z-3289960",
+    "python_scan_exit": 0,
+    "scan_status": "DIAGNOSTIC_ONLY"
+  },
+  "conversion": {
+    "compile_options": [
+      "--workers",
+      "1"
+    ],
+    "go_commit": "918f10d60655c4620e18d6a5b0da60c8e31f7750",
+    "go_native_documents": 578,
+    "go_options": [
+      "--workers",
+      "1"
+    ],
+    "python_commit": "fc857c96bbb850168cc730e55d03e18d4ea895c7",
+    "python_native_documents": 578,
+    "python_options": [
+      "--all-rules",
+      "--include-applicability",
+      "--human-compact"
+    ],
+    "source_rules": 195
+  },
+  "evidence_difference_ledger": "python-go-evidence-difference-ledger-20261215.json",
+  "format": "scap-ng-tools/python-go-final-qualification/1",
+  "go_root_execution": {
+    "collection_scopes": {
+      "qualification_wrapper": {
+        "acquisition_failures": 3,
+        "complete": 340,
+        "diagnostics": 5,
+        "incomplete": 2,
+        "total": 342
+      },
+      "ri_scheduler": {
+        "collections": 385,
+        "completed": 253,
+        "empty": 129,
+        "failed": 3,
+        "incomplete": 0,
+        "items": 4601,
+        "unsupported": 0
+      }
+    },
+    "diagnostics": 5,
+    "install_exit": 0,
+    "outcomes": {
+      "error": 0,
+      "fail": 46,
+      "not_applicable": 2,
+      "not_evaluated": 15,
+      "pass": 130,
+      "unknown": 2
+    },
+    "result_path": "/home/u1239716047117002/Documents/ChatGPT/ri-440-float-root-test/results/20261215T191638Z-3289719",
+    "rules_executed": 195,
+    "scan_exit": 0
+  },
+  "packages": {
+    "go": {
+      "path": "/tmp/go-918-package-ubuntu24-v1r6-20261215/xccdf_mil.disa.stig_benchmark_CAN_Ubuntu_24-04_STIG-package-001.scapng",
+      "sha256": "1a779ca1311094ed11a56171f03a8befe467418ea53e7ab86523faeb0cc68a13"
+    },
+    "python": {
+      "adapter": "Python native output compiled with the PR #150 Go package compiler to isolate conversion semantics",
+      "path": "/home/u1239716047117002/Documents/ChatGPT/py-go-qualification-20261215/package/python.scapng",
+      "sha256": "67da6a24569a287c4e2ab4fee0a8a8d21a5c941040867fb9c198d058214c0870"
+    }
+  },
+  "python_root_execution": {
+    "collection_scopes": {
+      "qualification_wrapper": {
+        "status": "not_recorded_in_supplied_receipt"
+      },
+      "ri_scheduler": {
+        "collections": 385,
+        "completed": 253,
+        "empty": 129,
+        "failed": 3,
+        "incomplete": 0,
+        "items": 4601,
+        "unsupported": 0
+      }
+    },
+    "diagnostics": 5,
+    "install_exit": 0,
+    "outcomes": {
+      "error": 0,
+      "fail": 46,
+      "not_applicable": 2,
+      "not_evaluated": 15,
+      "pass": 130,
+      "unknown": 2
+    },
+    "receipt_sha256": null,
+    "result_path": "/home/u1239716047117002/Documents/ChatGPT/py-go-qualification-20261215/results/20261215T191806Z-3289960",
+    "rules_executed": 195,
+    "scan_exit": 0,
+    "status": "complete"
+  },
+  "qualification": "root runtime outcomes and canonical evidence summaries equivalent for this pinned same-host lane; scan remains DIAGNOSTIC_ONLY and release qualification remains separate",
+  "ri": {
+    "binary_sha256": "97ac104ded2747b717ac16a91fc89e97e045dad7c445547b4e670e1ec085b9c9",
+    "options": [
+      "--allow-unsigned",
+      "--security-context",
+      "local-process",
+      "root execution"
+    ],
+    "source_commit": "bd8a2f7bc3c8a2232a0415b95d656e2bfcdb0321"
+  },
+  "runtime_comparison": {
+    "evidence_summaries_different": 0,
+    "evidence_summaries_equal": 195,
+    "go_package_sha256": "1a779ca1311094ed11a56171f03a8befe467418ea53e7ab86523faeb0cc68a13",
+    "go_result": "/home/u1239716047117002/Documents/ChatGPT/ri-440-float-root-test/results/20261215T191638Z-3289719",
+    "ledger": "runtime-ledger.json",
+    "python_package_sha256": "67da6a24569a287c4e2ab4fee0a8a8d21a5c941040867fb9c198d058214c0870",
+    "python_result": "/home/u1239716047117002/Documents/ChatGPT/py-go-qualification-20261215/results/20261215T191806Z-3289960",
+    "ri_binary_sha256": "97ac104ded2747b717ac16a91fc89e97e045dad7c445547b4e670e1ec085b9c9",
+    "rule_rows_different": 0,
+    "rule_rows_equivalent": 195,
+    "scheduler_collection_summary": {
+      "go": {
+        "collections": 385,
+        "completed": 253,
+        "empty": 129,
+        "failed": 3,
+        "incomplete": 0,
+        "items": 4601,
+        "unsupported": 0
+      },
+      "interpretation": "Scheduler totals are distinct from the qualification wrapper summary. The wrapper reported 342 total, 340 complete, 2 incomplete and 3 acquisition failures for the Go run; both metrics are retained without relabeling.",
+      "python": {
+        "collections": 385,
+        "completed": 253,
+        "empty": 129,
+        "failed": 3,
+        "incomplete": 0,
+        "items": 4601,
+        "unsupported": 0
+      },
+      "scope": "ri_scheduler_all_collections",
+      "source": "RI JSONL code=collection_summary event"
+    },
+    "source_rule_rows": 195
+  },
+  "schema": {
+    "assessment_execution_family_sha256": "56d6e0ace6032a505bdcf61f9140436a1f480d696f7441237c2864ada4ade7d6",
+    "canonical_commit": "2d983fcbd7b2367d567ca8ccc689a378d08905e4",
+    "flat_schema_family_sha256": "dc650646a24e727e68de242027cca3058683accc531f07bf6ace217609755b24",
+    "oval_schema_commit": "2f140ee5c5dd1ed9606fcd5afc301f6baeb48706"
+  },
+  "semantic_parity": {
+    "applicability_conditions_equal": 6,
+    "assessment_signatures_different": 37,
+    "assessment_signatures_equal": 158,
+    "difference_ledger": "semantic-parity-ledger.json",
+    "profiles_equal": 11,
+    "rule_metadata_equal": 195,
+    "source_check_sets_equal": 195,
+    "source_definition_sets_equal": 195,
+    "source_rule_ids_equal": true
+  },
+  "source_archive": {
+    "path": "/home/u1239716047117002/Documents/scap-ng-vscode/.external/scap-content-library-q4/Current/U_CAN_Ubuntu_24-04_LTS_V1R6_STIG_SCAP_1-4_Benchmark-enhancedV8-signed.zip",
+    "sha256": "9429eb85a8fd36f9b46360f1567a61c251a0a8016b5575d8e595536b41dbca42"
+  },
+  "status": "root_runtime_equivalent_comparison_lane_diagnostic_only"
+}

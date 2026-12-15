@@ -1,0 +1,19 @@
+{
+  "format": "scap-ng-tools/issue83/full-corpus-summary/1",
+  "held_rules": 718,
+  "hold_class_counts": {
+    "deprecated-source-construct": 2,
+    "owner-excluded": 113,
+    "schema-mapping-gap": 173,
+    "source-binding-gap": 9,
+    "source-invalid": 37,
+    "unclassified-hold": 343,
+    "unsupported-source-construct": 41
+  },
+  "native_documents": 52074,
+  "packages": 66,
+  "qualification": "conversion evidence only; native/runtime equivalence is not qualified",
+  "rules": 9293,
+  "run_sha256": "59725be0d68fcabf906f8bdf358645de2d7754da917c1dfa48ff719bfc3f4ab1",
+  "source_identity_note": "Counts are package-local source identities; duplicate Rule IDs across benchmarks remain distinct."
+}
