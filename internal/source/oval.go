@@ -102,15 +102,16 @@ func NodeText(n *Node) string {
 	return strings.Join(strings.Fields(n.Text), " ")
 }
 
-// LexicalNodeText trims only XML element-boundary whitespace and preserves
-// internal whitespace. It is required for typed OVAL literals and regex/string
-// operands; NodeText is presentation-normalized and must not be used for
-// source values whose lexical content is semantic.
+// LexicalNodeText returns the source lexical text unchanged. OVAL string and
+// regex operands use XML Schema whitespace-preserving semantics; trimming here
+// changes commands, patterns, and string comparisons. Numeric and boolean
+// conversion trims only where their lexical parsers require it. NodeText
+// remains available for presentation-normalized text and identifiers.
 func LexicalNodeText(n *Node) string {
 	if n == nil {
 		return ""
 	}
-	return strings.TrimSpace(n.Text)
+	return n.Text
 }
 
 func (i OVALIndex) ambiguous(id string) bool { return len(i.DuplicateIDs[id]) > 0 }

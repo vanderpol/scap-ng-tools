@@ -283,6 +283,19 @@ func TestLowerStateKeepsRegistryStringValueString(t *testing.T) {
 	}
 }
 
+func TestLowerStatePreservesStringLexicalWhitespace(t *testing.T) {
+	typeNode := &source.Node{Name: "type", Text: "reg_sz", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}}}
+	value := &source.Node{Name: "value", Text: "  value with boundary whitespace  ", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}, {Name: "operation", Value: "equals"}}}
+	state, variables := registryDwordTestState(value, typeNode)
+	got, err := lowerStateWithResolverMode(state, registryDwordTestMapping(), variables, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got["value"].(map[string]any)["equals"] != "  value with boundary whitespace  " {
+		t.Fatalf("string lexical whitespace was changed: %#v", got)
+	}
+}
+
 func TestLowerStateCompatibilityIsCapabilityGeneric(t *testing.T) {
 	mapping := profile.Mapping{
 		Capability: "example.typed",

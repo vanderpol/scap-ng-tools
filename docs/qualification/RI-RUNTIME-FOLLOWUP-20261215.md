@@ -98,3 +98,20 @@ Python package. The prior runtime ledger remains historical diagnostic
 runtime-qualified. Differences caused by host state, security context,
 collector availability, applicability, or actual semantics must remain
 separately classified.
+
+### String lexical whitespace correction
+
+The exact-source comparison also exposed a generic source-fidelity defect in the
+Go lexical helper: `LexicalNodeText` and `typedLiteral` trimmed all lexical
+values, including XML Schema `string` operands. The pinned Ubuntu source contains
+a shell command with a meaningful trailing lexical space (`SV-270678`). The
+converter now returns lexical text unchanged for strings and trims only numeric,
+boolean, and floating-point forms for their typed parsers. This preserves command,
+regex, and exact-string semantics without adding a source-specific exception.
+
+Regression coverage exercises the native state-lowering path and the source
+lexical helper. A regenerated package was schema/preflight validated:
+
+- package SHA-256: `650359afc565df760999c1e005acdc73bfae21e9e69024a134d197d121d0e44a`
+- package path: `/tmp/scapng-go-whitespace-package-20261215-3172168/xccdf_mil.disa.stig_benchmark_CAN_Ubuntu_24-04_STIG-package-001.scapng`
+- runtime equivalence: **not qualified**

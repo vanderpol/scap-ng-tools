@@ -2439,22 +2439,25 @@ func nativeOperation(operation string) string {
 }
 
 func typedLiteral(value, datatype string) (any, error) {
-	value = strings.TrimSpace(value)
+	// Keep string lexical content byte-for-byte. XML Schema string values
+	// preserve leading/trailing whitespace, and it can be semantic for shell
+	// commands, regexes, and exact comparisons. Numeric/boolean lexical forms
+	// use the XML Schema whitespace-collapsed convention.
 	switch strings.ToLower(datatype) {
 	case "int", "integer", "long", "unsigned_int", "unsigned_long":
-		parsed, err := strconv.ParseInt(value, 10, 64)
+		parsed, err := strconv.ParseInt(strings.TrimSpace(value), 10, 64)
 		if err != nil {
 			return nil, fmt.Errorf("invalid %s literal %q: %w", datatype, value, err)
 		}
 		return parsed, nil
 	case "boolean":
-		parsed, err := strconv.ParseBool(value)
+		parsed, err := strconv.ParseBool(strings.TrimSpace(value))
 		if err != nil {
 			return nil, fmt.Errorf("invalid boolean literal %q: %w", value, err)
 		}
 		return parsed, nil
 	case "float":
-		parsed, err := strconv.ParseFloat(value, 64)
+		parsed, err := strconv.ParseFloat(strings.TrimSpace(value), 64)
 		if err != nil {
 			return nil, fmt.Errorf("invalid float literal %q: %w", value, err)
 		}
