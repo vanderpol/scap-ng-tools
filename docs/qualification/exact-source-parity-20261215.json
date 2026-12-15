@@ -372,7 +372,7 @@
   ],
   "format": "scap-ng-tools/exact-source-parity/1",
   "inputs": {
-    "go_converter_commit": "pending-typed-operation-commit",
+    "go_converter_commit": "79b09ad2396cbb406c29912811eb482af042abbc",
     "go_inventory_source": "generated package-001/source-inventory.json",
     "python_converter_commit": "fc857c96bbb850168cc730e55d03e18d4ea895c7",
     "python_output_scope": "authoring/direct-slice",
