@@ -19,20 +19,20 @@ func TestValidateManifestShapeRejectsUnsafeAndMalformedObjects(t *testing.T) {
 		"format": "scap-ng-package-manifest", "format_version": "0.4.1",
 		"benchmark_id": "b", "entrypoint": "b", "integrity": map[string]any{},
 		"build_provenance": map[string]any{}, "signature": map[string]any{},
-		"objects": map[string]any{"b": map[string]any{"type": "benchmark", "path": "benchmark.json", "sha256": hex.EncodeToString(make([]byte, 32)), "size": 1}},
+		"objects": map[string]any{"benchmark": map[string]any{"type": "benchmark", "path": "benchmark.json", "sha256": hex.EncodeToString(make([]byte, 32)), "size": 1}},
 	}
 	if err := validateManifestShape(base); err != nil {
 		t.Fatalf("valid shape rejected: %v", err)
 	}
 	for _, path := range []string{"../outside.json", "/absolute.json", `dir\\escape.json"`} {
 		copy := cloneManifest(base)
-		copy["objects"].(map[string]any)["b"].(map[string]any)["path"] = path
+		copy["objects"].(map[string]any)["benchmark"].(map[string]any)["path"] = path
 		if err := validateManifestShape(copy); err == nil {
 			t.Fatalf("unsafe path %q accepted", path)
 		}
 	}
 	copy := cloneManifest(base)
-	copy["objects"].(map[string]any)["b"].(map[string]any)["sha256"] = "not-a-digest"
+	copy["objects"].(map[string]any)["benchmark"].(map[string]any)["sha256"] = "not-a-digest"
 	if err := validateManifestShape(copy); err == nil {
 		t.Fatal("invalid digest accepted")
 	}
@@ -314,5 +314,30 @@ func TestManifestIsIndependentOfLocalAuthoringRoot(t *testing.T) {
 	second := build("/tmp/authoring-two")
 	if !bytes.Equal(first, second) {
 		t.Fatalf("package archive depends on local authoring root")
+	}
+}
+
+func TestManifestUsesTypedObjectKeys(t *testing.T) {
+	objects := map[string]object{
+		"benchmark-id":     {ID: "benchmark-id", Kind: "benchmark", Path: "benchmark.json", Doc: map[string]any{"benchmark": map[string]any{"id": "benchmark-id"}}},
+		"rule-id":          {ID: "rule-id", Kind: "rule", Path: "rules/rule-id.json", Doc: map[string]any{"rule": map[string]any{"id": "rule-id"}}},
+		"assessment-id":    {ID: "assessment-id", Kind: "assessment", Path: "assessments/assessment-id.json", Doc: map[string]any{"assessment": map[string]any{"id": "assessment-id"}}},
+		"applicability-id": {ID: "applicability-id", Kind: "applicability_catalog", Path: "applicability.json", Doc: map[string]any{"applicability": map[string]any{"id": "applicability-id"}}},
+	}
+	manifest, err := makeManifest(map[string]any{"id": "benchmark-id", "version": map[string]any{"value": "1"}}, objects, profile.Loaded{}, "/tmp/authoring")
+	if err != nil {
+		t.Fatal(err)
+	}
+	rows := manifest["objects"].(map[string]any)
+	for _, key := range []string{"benchmark", "rule:rule-id", "assessment:assessment-id", "applicability_catalog:applicability-id"} {
+		if _, ok := rows[key]; !ok {
+			t.Fatalf("missing typed manifest key %q: %#v", key, rows)
+		}
+	}
+	if len(rows) != 4 {
+		t.Fatalf("manifest object count=%d, want 4", len(rows))
+	}
+	if err := validateManifestShape(manifest); err != nil {
+		t.Fatalf("typed manifest rejected: %v", err)
 	}
 }

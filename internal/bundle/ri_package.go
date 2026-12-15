@@ -26,6 +26,44 @@ const (
 	maxPackageMember = int64(32 << 20)
 )
 
+// ManifestObjectKey returns the frozen RI manifest-map key for a logical
+// object. References inside native documents remain raw logical IDs; the type
+// prefix exists only in the manifest index so the RI can resolve object kind
+// without opening every member first.
+func ManifestObjectKey(kind, id string) (string, error) {
+	if id == "" {
+		return "", fmt.Errorf("manifest %s object has empty identity", kind)
+	}
+	switch kind {
+	case "benchmark":
+		return "benchmark", nil
+	case "rule", "assessment", "applicability_catalog":
+		return kind + ":" + id, nil
+	default:
+		return "", fmt.Errorf("unsupported manifest object type %q", kind)
+	}
+}
+
+// ValidateManifestObjectKey verifies the type-aware key required by the RI
+// package contract. It deliberately validates the key against the declared
+// row type rather than trusting a mutable key alone.
+func ValidateManifestObjectKey(key, kind string) error {
+	switch kind {
+	case "benchmark":
+		if key != "benchmark" {
+			return fmt.Errorf("manifest object key %q is not typed for benchmark (want %q)", key, "benchmark")
+		}
+	case "rule", "assessment", "applicability_catalog":
+		prefix := kind + ":"
+		if !strings.HasPrefix(key, prefix) || len(key) == len(prefix) {
+			return fmt.Errorf("manifest object key %q is not typed for %s (want %s<id>)", key, kind, prefix)
+		}
+	default:
+		return fmt.Errorf("unsupported manifest object type %q", kind)
+	}
+	return nil
+}
+
 type riManifest struct {
 	Format           string                      `json:"format"`
 	FormatVersion    string                      `json:"format_version"`
@@ -304,6 +342,13 @@ func validateManifestValue(value any) error {
 			if _, ok := row[field]; !ok {
 				return fmt.Errorf("object %q missing %q", key, field)
 			}
+		}
+		kind, ok := row["type"].(string)
+		if !ok || kind == "" {
+			return fmt.Errorf("object %q type must be a non-empty string", key)
+		}
+		if err := ValidateManifestObjectKey(key, kind); err != nil {
+			return fmt.Errorf("object %q: %w", key, err)
 		}
 	}
 	if _, ok := m["build_provenance"].(map[string]any); !ok {

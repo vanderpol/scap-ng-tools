@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -161,5 +162,30 @@ func TestValidateDirectoryRejectsInterchangedSchemaDigestsAndDanglingReferences(
 	}
 	if err := ValidateDirectory(root); err == nil {
 		t.Fatal("dangling Assessment reference accepted")
+	}
+}
+
+func TestValidateDirectoryRejectsUntypedManifestObjectKey(t *testing.T) {
+	root := writeRIAdmissionFixture(t)
+	manifestPath := filepath.Join(root, "manifest.json")
+	raw, err := os.ReadFile(manifestPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var m map[string]any
+	if err := json.Unmarshal(raw, &m); err != nil {
+		t.Fatal(err)
+	}
+	objects := m["objects"].(map[string]any)
+	objects["r-1"] = objects["rule:r-1"]
+	delete(objects, "rule:r-1")
+	bad, _ := json.Marshal(m)
+	if err := os.WriteFile(manifestPath, append(bad, '\n'), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := ValidateDirectory(root); err == nil {
+		t.Fatal("untyped Rule manifest key accepted")
+	} else if !strings.Contains(err.Error(), "not typed for rule") {
+		t.Fatalf("unexpected untyped-key error: %v", err)
 	}
 }

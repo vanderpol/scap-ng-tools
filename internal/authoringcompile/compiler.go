@@ -190,6 +190,13 @@ func validateManifestShape(value map[string]any) error {
 		if !ok {
 			return fmt.Errorf("manifest object %s is not an object", id)
 		}
+		kind, ok := row["type"].(string)
+		if !ok || kind == "" {
+			return fmt.Errorf("manifest object %s has no object type", id)
+		}
+		if err := bundle.ValidateManifestObjectKey(id, kind); err != nil {
+			return fmt.Errorf("manifest object %s: %w", id, err)
+		}
 		path, ok := row["path"].(string)
 		if !ok || path == "" || strings.HasPrefix(path, "/") || strings.Contains(path, "\\") || strings.Contains(path, "../") {
 			return fmt.Errorf("unsafe manifest path for %s", id)
@@ -693,8 +700,15 @@ func makeManifest(benchmark map[string]any, objects map[string]object, prof prof
 	sort.Strings(ids)
 	for _, id := range ids {
 		o := objects[id]
+		key, err := bundle.ManifestObjectKey(o.Kind, id)
+		if err != nil {
+			return nil, err
+		}
+		if _, exists := rows[key]; exists {
+			return nil, fmt.Errorf("duplicate manifest object key %q", key)
+		}
 		data := append(mustMarshalIndent(o.Doc), '\n')
-		rows[id] = map[string]any{"type": o.Kind, "version": objectVersion(o.Doc, o.Kind), "path": o.Path, "sha256": sha(data), "size": len(data)}
+		rows[key] = map[string]any{"type": o.Kind, "version": objectVersion(o.Doc, o.Kind), "path": o.Path, "sha256": sha(data), "size": len(data)}
 	}
 	provenance := map[string]any{"compiler": "scap-ng-tools/scapng-compile", "schema_version": prof.Identity.SchemaVersion, "canonical_commit": prof.Identity.CanonicalCommit, "schema_family_sha256": prof.Identity.AssessmentExecutionFamilySHA, "schema_family_scope": "assessment_ref_closure", "flat_schema_family_sha256": prof.Identity.FlatSchemaFamilySHA, "assessment_execution_family_sha256": prof.Identity.AssessmentExecutionFamilySHA, "assessment_execution_closure_sha256": prof.Identity.AssessmentExecutionClosureSHA, "compatibility_profile_sha256": prof.Identity.CompatibilityProfileSHA256, "authoring_root": "authoring-repository", "package_format": "scap-ng-package-manifest/0.4.1"}
 	if assembly := applicabilityAssemblyProvenance(objects, prof); assembly != nil {
