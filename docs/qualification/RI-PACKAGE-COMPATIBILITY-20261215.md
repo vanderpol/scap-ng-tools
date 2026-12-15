@@ -44,8 +44,10 @@ conversion output `/tmp/scapng-go-cpe-fixed-output-exact3`, source SHA
   applicable in 32.36 seconds. The outcome differences are unresolved
   converter/runtime/content differences and must not be manufactured away.
   The durable Rule-level ledger joins all 195 source Rules; 170 had the same
-  observed technical outcome and 25 differed. This is diagnostic only: the
-  two scans were sequential and not a qualified runtime-equivalence proof.
+  observed technical outcome and 25 differed. An explicit `local-process`
+  security-context rerun improved the observed lane to 172/195 same and 23
+  different, but this is still diagnostic only: the scans were sequential and
+  not a qualified runtime-equivalence proof.
 
 ## Permanent controls
 
