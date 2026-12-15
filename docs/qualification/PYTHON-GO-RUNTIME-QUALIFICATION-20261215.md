@@ -22,6 +22,18 @@ Both converters used all Rules, applicability lowering, compact authoring, and o
 - Both executed 195/195 Rules with `131 PASS`, `47 FAIL`, `0 UNKNOWN`, `0 ERROR`, `15 NOT_EVALUATED`, and `2 NOT_APPLICABLE`.
 - Both reported zero diagnostics and applicable content.
 
+### Collection metric scope reconciliation
+
+The qualification wrapper receipt reports `349/349` complete collections. The
+RI JSONL scheduler summary is a separate, broader metric and reports the same
+shape for both runs: **393** scheduler collections, **260** completed, **133**
+empty, **0** incomplete, and **0** failed/unsupported. It also reports 4,593
+Go items versus 4,599 Python items. These metrics must not be merged or labeled
+as one count: the wrapper count is rule-scoped, while the RI summary includes
+all scheduler work. The item difference is consistent with the separately
+recorded volatile `/var/log` population for `SV-270756`. The machine-readable
+ledger now preserves both scopes.
+
 ## Rule-level comparison
 
 Using stable source Rule IDs:

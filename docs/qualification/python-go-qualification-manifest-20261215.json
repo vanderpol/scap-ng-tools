@@ -1,5 +1,11 @@
 {
   "assessment_difference_disposition": "assessment-difference-disposition.json",
+  "collection_metric_disposition": {
+    "not_equivalent": true,
+    "scheduler_count": "393 total: 260 completed, 133 empty, 0 incomplete (RI JSONL metric)",
+    "status": "reconciled_scopes",
+    "wrapper_count": "349/349 complete (wrapper receipt metric)"
+  },
   "conversion": {
     "compile_options": [
       "--workers",
@@ -22,9 +28,20 @@
   },
   "format": "scap-ng-tools/python-go-final-qualification/1",
   "go_root_execution": {
-    "collections": {
-      "complete": 349,
-      "total": 349
+    "collection_scopes": {
+      "qualification_wrapper": {
+        "complete": 349,
+        "total": 349
+      },
+      "ri_scheduler": {
+        "collections": 393,
+        "completed": 260,
+        "empty": 133,
+        "failed": 0,
+        "incomplete": 0,
+        "items": 4593,
+        "unsupported": 0
+      }
     },
     "diagnostics": 0,
     "install_exit": 0,
@@ -52,9 +69,20 @@
     }
   },
   "python_root_execution": {
-    "collections": {
-      "complete": 349,
-      "total": 349
+    "collection_scopes": {
+      "qualification_wrapper": {
+        "complete": 349,
+        "total": 349
+      },
+      "ri_scheduler": {
+        "collections": 393,
+        "completed": 260,
+        "empty": 133,
+        "failed": 0,
+        "incomplete": 0,
+        "items": 4599,
+        "unsupported": 0
+      }
     },
     "diagnostics": 0,
     "install_exit": 0,
@@ -90,6 +118,29 @@
     "ri_binary_sha256": "97ac104ded2747b717ac16a91fc89e97e045dad7c445547b4e670e1ec085b9c9",
     "rule_rows_different": 0,
     "rule_rows_equivalent": 195,
+    "scheduler_collection_summary": {
+      "go": {
+        "collections": 393,
+        "completed": 260,
+        "empty": 133,
+        "failed": 0,
+        "incomplete": 0,
+        "items": 4593,
+        "unsupported": 0
+      },
+      "interpretation": "Scheduler totals are not interchangeable with the qualification wrapper rule-scoped 349/349 count. Item-count difference is consistent with the separately documented volatile /var/log collection.",
+      "python": {
+        "collections": 393,
+        "completed": 260,
+        "empty": 133,
+        "failed": 0,
+        "incomplete": 0,
+        "items": 4599,
+        "unsupported": 0
+      },
+      "scope": "ri_scheduler_all_collections",
+      "source": "RI JSONL code=collection_summary event"
+    },
     "source_rule_rows": 195
   },
   "schema": {

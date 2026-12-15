@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import argparse,json,glob,hashlib,zipfile
+import argparse,json,glob,hashlib,zipfile,re
 from pathlib import Path
 
 def load_result(root):
@@ -12,16 +12,47 @@ def load_result(root):
  return d,assess,p
 
 def scan_collection_summary(path):
- import re
- if not path: return {'available':False}
- text=Path(path).read_text(errors='replace')
- rows=[x for x in text.splitlines() if 'COLLECTION SUMMARY' in x]
- if not rows: return {'available':False}
- line=rows[-1]
- out={}
- for k,v in re.findall(r'\b(collections|complete|incomplete|acquisition_failures|diagnostics)=(\d+)',line): out[k]=int(v)
- out['available']=True
- return out
+    """Read the RI scheduler collection summary without collapsing its scope.
+
+    Current RI logs are JSONL and expose scheduler counts as
+    ``code=collection_summary`` with ``counts.completed`` and ``counts.empty``.
+    Older wrappers emitted a human-readable ``COLLECTION SUMMARY`` line.  Keep
+    both readers because these are different observability boundaries; never
+    relabel scheduler totals as the wrapper's rule-scoped collection count.
+    """
+    if not path:
+        return {'available': False}
+    rows = []
+    for line in Path(path).read_text(errors='replace').splitlines():
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if event.get('code') == 'collection_summary':
+            counts = event.get('counts')
+            if isinstance(counts, dict):
+                rows.append(counts)
+    if rows:
+        counts = rows[-1]
+        out = {k: counts[k] for k in (
+            'collections', 'items', 'completed', 'empty', 'incomplete',
+            'unsupported', 'failed', 'permission_denied', 'cancelled',
+            'deadline_exceeded', 'evaluation_truncated') if k in counts}
+        out['scope'] = 'ri_scheduler_all_collections'
+        out['available'] = True
+        return out
+
+    # Compatibility with the pre-JSONL wrapper output.
+    text = Path(path).read_text(errors='replace')
+    rows = [x for x in text.splitlines() if 'COLLECTION SUMMARY' in x]
+    if not rows:
+        return {'available': False}
+    out = {}
+    for k, v in re.findall(r'\b(collections|complete|incomplete|acquisition_failures|diagnostics)=(\d+)', rows[-1]):
+        out[k] = int(v)
+    out['scope'] = 'legacy_wrapper_summary'
+    out['available'] = True
+    return out
 
 def outcome_counts(rows):
  from collections import Counter

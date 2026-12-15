@@ -1,7 +1,19 @@
 {
   "counts": {
     "go_collection_summary": {
-      "available": false
+      "available": true,
+      "cancelled": 0,
+      "collections": 393,
+      "completed": 260,
+      "deadline_exceeded": 0,
+      "empty": 133,
+      "evaluation_truncated": 0,
+      "failed": 0,
+      "incomplete": 0,
+      "items": 4593,
+      "permission_denied": 0,
+      "scope": "ri_scheduler_all_collections",
+      "unsupported": 0
     },
     "go_diagnostics": 0,
     "go_outcomes": {
@@ -12,7 +24,19 @@
     },
     "missing_bindings": 0,
     "python_collection_summary": {
-      "available": false
+      "available": true,
+      "cancelled": 0,
+      "collections": 393,
+      "completed": 260,
+      "deadline_exceeded": 0,
+      "empty": 133,
+      "evaluation_truncated": 0,
+      "failed": 0,
+      "incomplete": 0,
+      "items": 4599,
+      "permission_denied": 0,
+      "scope": "ri_scheduler_all_collections",
+      "unsupported": 0
     },
     "python_diagnostics": 0,
     "python_outcomes": {
@@ -28,9 +52,6 @@
     "source_rule_ids_equal": true,
     "source_rules": 195
   },
-  "evidence_difference_ledger": "python-go-evidence-difference-ledger-20261215.json",
-  "evidence_summary_different_rules": 1,
-  "evidence_summary_equal_rules": 194,
   "format": "scap-ng-tools/python-go-runtime-ledger/1",
   "inputs": {
     "go_package_sha256": "1a779ca1311094ed11a56171f03a8befe467418ea53e7ab86523faeb0cc68a13",
@@ -40,7 +61,7 @@
     "ri_binary_sha256": "97ac104ded2747b717ac16a91fc89e97e045dad7c445547b4e670e1ec085b9c9"
   },
   "missing_source_rules": [],
-  "qualification": "Rule outcome/status/source-closure equivalence; full evidence-population identity has one environmental hold documented separately",
+  "qualification": "root same-RI matched-host comparison; semantic equivalence remains subject to 37 Assessment disposition",
   "rules": [
     {
       "differences": [],
