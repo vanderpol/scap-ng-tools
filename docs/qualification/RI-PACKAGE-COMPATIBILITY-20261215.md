@@ -43,6 +43,9 @@ conversion output `/tmp/scapng-go-cpe-fixed-output-exact3`, source SHA
   62 pass, 28 fail, 8 unknown, 80 error, 15 not evaluated and 2 not
   applicable in 32.36 seconds. The outcome differences are unresolved
   converter/runtime/content differences and must not be manufactured away.
+  The durable Rule-level ledger joins all 195 source Rules; 170 had the same
+  observed technical outcome and 25 differed. This is diagnostic only: the
+  two scans were sequential and not a qualified runtime-equivalence proof.
 
 ## Permanent controls
 
@@ -53,6 +56,9 @@ conversion output `/tmp/scapng-go-cpe-fixed-output-exact3`, source SHA
   applicability references and incomplete dependency closure.
 - `scapng-compile` validates the exact archive after writing it and before
   publishing the compile result.
+- `docs/qualification/ri-package-runtime-equivalence-ledger-20261215.json`
+  records the complete source-Rule join and outcome pairs without collapsing
+  differences into a summary count.
 - `scapng-package-validate --package FILE.scapng` exposes the same local
   preflight for CI and editor integrations; RI installation remains required.
 - `scripts/validate_ri_package.py` plus
