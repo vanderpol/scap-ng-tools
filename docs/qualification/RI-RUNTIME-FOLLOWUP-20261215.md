@@ -139,3 +139,17 @@ package preflight passed:
 
 - package SHA-256: `743ab5436a04bf607f1da78f9f29b31c194fbaeb2cb05b2ad9af53324ea76d62`
 - runtime equivalence: **not qualified**
+
+
+### Path-independent package provenance
+
+Independent RI testing found a package SHA mismatch despite identical source and
+schema pins. The cause was `build_provenance.authoring_root` containing the local
+temporary output directory basename. This was a package reproducibility defect,
+not Assessment semantic divergence. The compiler now emits the stable marker
+`authoring-repository`; two different local roots produced the same package
+SHA-256:
+
+- `44d29e2a38bcf9018e9775282c78c4146922a83e1df1097f8cc3cf4b24e60788`
+- package preflight: **pass**
+- RI execution/equivalence: **pending**

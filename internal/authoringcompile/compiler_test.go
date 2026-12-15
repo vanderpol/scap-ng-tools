@@ -283,3 +283,36 @@ func TestBuildBundleEmitsRIManifestAndAssessmentExecutionEnvelope(t *testing.T) 
 		t.Fatalf("missing assessment_document: %#v", env)
 	}
 }
+
+func TestManifestIsIndependentOfLocalAuthoringRoot(t *testing.T) {
+	benchmark := map[string]any{"id": "example", "version": map[string]any{"value": "0.1"}}
+	objects := map[string]object{"example": {ID: "example", Kind: "benchmark", Path: "benchmark.json", Doc: map[string]any{"benchmark": benchmark}}}
+	build := func(root string) []byte {
+		manifest, err := makeManifest(benchmark, objects, profile.Loaded{}, root)
+		if err != nil {
+			t.Fatal(err)
+		}
+		provenance := manifest["build_provenance"].(map[string]any)
+		if provenance["authoring_root"] != "authoring-repository" {
+			t.Fatalf("authoring_root=%v", provenance["authoring_root"])
+		}
+		members := map[string][]byte{
+			"benchmark.json": append(mustMarshalIndent(objects["example"].Doc), '\n'),
+			"manifest.json":  append(mustMarshalIndent(manifest), '\n'),
+		}
+		path := filepath.Join(t.TempDir(), "package.scapng")
+		if _, err := writeZip(path, members); err != nil {
+			t.Fatal(err)
+		}
+		data, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return data
+	}
+	first := build("/tmp/authoring-one")
+	second := build("/tmp/authoring-two")
+	if !bytes.Equal(first, second) {
+		t.Fatalf("package archive depends on local authoring root")
+	}
+}

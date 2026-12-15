@@ -29,6 +29,11 @@
     "canonical_operation_mapping": [
       "`SV-270816` is now lowered by Go as `float_greater_than_or_equal`, selected generically from the source `datatype=float`; the remaining receipt difference is only conservative native wrapper/materialization representation."
     ],
+    "package_digest": {
+      "correction": "Compiler now emits stable authoring_root=authoring-repository; two different local roots produced the same SHA-256 44d29e2a38bcf9018e9775282c78c4146922a83e1df1097f8cc3cf4b24e60788.",
+      "old_mismatch_cause": "The manifest embedded filepath.Base(authoring_root), so two otherwise identical compilations from different temporary directories produced different archive bytes.",
+      "qualification": "package preflight passed; RI execution pending."
+    },
     "source_fidelity_or_native_schema_representation": "The remaining differences include Python shared-object/constant-variable materialization versus Go source-preserving references, native predicate wrapper form, optional datatype/default materialization, and Python null versus absent optional fields. These are not silently counted as equivalent; they require schema-aware semantic review.",
     "unresolved_rule_level_review": "The 37 remaining Assessment signature differences are diagnostic and require independent source/schema review; no runtime-equivalence conclusion is drawn."
   },
@@ -372,7 +377,7 @@
   ],
   "format": "scap-ng-tools/exact-source-parity/1",
   "inputs": {
-    "go_converter_commit": "79b09ad2396cbb406c29912811eb482af042abbc",
+    "go_converter_commit": "pending-stable-provenance-commit",
     "go_inventory_source": "generated package-001/source-inventory.json",
     "python_converter_commit": "fc857c96bbb850168cc730e55d03e18d4ea895c7",
     "python_output_scope": "authoring/direct-slice",
@@ -380,7 +385,7 @@
   },
   "package": {
     "manifest_json_member_count": 579,
-    "sha256": "743ab5436a04bf607f1da78f9f29b31c194fbaeb2cb05b2ad9af53324ea76d62"
+    "sha256": "44d29e2a38bcf9018e9775282c78c4146922a83e1df1097f8cc3cf4b24e60788"
   },
   "profile_differences": [],
   "python_source_archive_sha256": "9429eb85a8fd36f9b46360f1567a61c251a0a8016b5575d8e595536b41dbca42",
