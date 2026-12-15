@@ -1310,3 +1310,130 @@ func TestVariableObjectComponentCarriesCapabilityIdentity(t *testing.T) {
 		t.Fatalf("variable Object capability=%#v", objectValue["capability"])
 	}
 }
+
+func TestLowerCollectionParameterVariableUsesDirectExecutionOperand(t *testing.T) {
+	mapping := profile.Mapping{
+		Capability: "independent.shellcommand",
+		Source:     profile.SourceMapping{Object: "shellcommand_object"},
+		Native: profile.NativeMapping{
+			SelectorMap: map[string]string{"command": "command"},
+			CollectionParameters: map[string]profile.Parameter{
+				"command": {Type: "string", Required: true, AllowVariable: true},
+			},
+			CollectionParameterSourceMap:        map[string]string{"command": "command"},
+			CollectionParameterSourceOperations: map[string][]string{"command": {"equals"}},
+		},
+	}
+	root := &source.Node{Name: "oval_definitions", Children: []*source.Node{
+		{Name: "shellcommand_object", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:1"}}, Children: []*source.Node{{
+			Name: "command", Attributes: []source.Attribute{{Name: "var_ref", Value: "oval:example:var:1"}},
+		}}},
+		{Name: "constant_variable", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:var:1"}, {Name: "datatype", Value: "string"}}, Children: []*source.Node{{Name: "value", Text: "printf test"}}},
+	}}
+	variables := &variableLowerer{index: source.IndexOVAL(source.Package{SourceTree: root}), mappings: map[string]profile.Mapping{mapping.Capability: mapping}, declarations: map[string]any{}, resolving: map[string]bool{}}
+	got, err := lowerObjectWithResolver(root.Children[0], mapping, variables.index, variables)
+	if err != nil {
+		t.Fatal(err)
+	}
+	command, ok := got["command"].(map[string]any)
+	if !ok || command["variable"] != variables.nativeName("oval:example:var:1") {
+		t.Fatalf("command selector=%#v; want direct Variable reference", got["command"])
+	}
+}
+
+func TestLowerCollectionParameterPatternVariableRemainsPredicate(t *testing.T) {
+	mapping := profile.Mapping{
+		Capability: "independent.shellcommand",
+		Source:     profile.SourceMapping{Object: "shellcommand_object"},
+		Native: profile.NativeMapping{
+			SelectorMap: map[string]string{"pattern": "pattern"},
+			CollectionParameters: map[string]profile.Parameter{
+				"pattern": {Type: "string", AllowVariable: true},
+			},
+			CollectionParameterSourceMap:        map[string]string{"pattern": "pattern"},
+			CollectionParameterSourceOperations: map[string][]string{"pattern": {"pattern match"}},
+		},
+	}
+	root := &source.Node{Name: "oval_definitions", Children: []*source.Node{
+		{Name: "shellcommand_object", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:1"}}, Children: []*source.Node{{
+			Name: "pattern", Attributes: []source.Attribute{{Name: "operation", Value: "pattern match"}, {Name: "var_ref", Value: "oval:example:var:1"}},
+		}}},
+		{Name: "constant_variable", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:var:1"}, {Name: "datatype", Value: "string"}}, Children: []*source.Node{{Name: "value", Text: `^ok$`}}},
+	}}
+	variables := &variableLowerer{index: source.IndexOVAL(source.Package{SourceTree: root}), mappings: map[string]profile.Mapping{mapping.Capability: mapping}, declarations: map[string]any{}, resolving: map[string]bool{}}
+	got, err := lowerObjectWithResolver(root.Children[0], mapping, variables.index, variables)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pattern := got["pattern"].(map[string]any)
+	if _, direct := pattern["variable"]; direct || pattern["matches_regex"].(map[string]any)["variable"] == nil {
+		t.Fatalf("pattern selector=%#v; want predicate Variable reference", pattern)
+	}
+}
+
+func TestLocalIntegerVariableAddsOnlyExplicitStringConversion(t *testing.T) {
+	mapping := profile.Mapping{
+		Capability: "independent.textfilecontent",
+		Source:     profile.SourceMapping{Object: "textfilecontent_object"},
+		Native: profile.NativeMapping{
+			StateFieldMap:  map[string]string{"subexpression": "subexpression"},
+			FieldDatatypes: map[string][]string{"subexpression": {"string", "integer"}},
+		},
+	}
+	root := &source.Node{Name: "oval_definitions", Children: []*source.Node{
+		{Name: "textfilecontent_object", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:1"}}},
+	}}
+	v := &variableLowerer{index: source.IndexOVAL(source.Package{SourceTree: root}), mappings: map[string]profile.Mapping{mapping.Capability: mapping}}
+	local := &source.Node{Name: "local_variable", Attributes: []source.Attribute{{Name: "datatype", Value: "int"}}, Children: []*source.Node{{
+		Name: "object_component", Attributes: []source.Attribute{{Name: "object_ref", Value: "oval:example:obj:1"}, {Name: "item_field", Value: "subexpression"}},
+	}}}
+	got, err := v.localExpression(local)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := got["to_integer"]; !ok {
+		t.Fatalf("integer lexical expression=%#v; want explicit to_integer", got)
+	}
+}
+
+func TestLocalIntegerCountVariableIsNotImplicitlyCast(t *testing.T) {
+	mapping := profile.Mapping{
+		Capability: "unix.password",
+		Source:     profile.SourceMapping{Object: "password_object"},
+		Native: profile.NativeMapping{
+			StateFieldMap:  map[string]string{"user_id": "user_id"},
+			FieldDatatypes: map[string][]string{"user_id": {"integer"}},
+		},
+	}
+	root := &source.Node{Name: "oval_definitions", Children: []*source.Node{
+		{Name: "password_object", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:1"}}},
+	}}
+	v := &variableLowerer{index: source.IndexOVAL(source.Package{SourceTree: root}), mappings: map[string]profile.Mapping{mapping.Capability: mapping}}
+	local := &source.Node{Name: "local_variable", Attributes: []source.Attribute{{Name: "datatype", Value: "int"}}, Children: []*source.Node{{
+		Name: "count", Children: []*source.Node{{Name: "object_component", Attributes: []source.Attribute{{Name: "object_ref", Value: "oval:example:obj:1"}, {Name: "item_field", Value: "user_id"}}}},
+	}}}
+	got, err := v.localExpression(local)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := got["to_integer"]; ok {
+		t.Fatalf("typed count was incorrectly cast: %#v", got)
+	}
+}
+
+func TestLowerObjectMaterializesPinnedOVALFilesystemDefault(t *testing.T) {
+	mapping := profile.Mapping{
+		Capability:         "independent.textfilecontent",
+		Native:             profile.NativeMapping{TraversalDefinition: "file_traversal"},
+		MigrationCrosswalk: profile.MigrationCrosswalk{Traversal: map[string]string{"recurse_file_system.all": "all"}},
+	}
+	variables := &variableLowerer{sourceDefaults: &source.OVALSchemaDefaults{UniqueAttributeDefaults: map[string]string{"recurse_file_system": "all"}}}
+	object := &source.Node{Name: "textfilecontent_object"}
+	got, err := lowerObjectWithResolver(object, mapping, source.OVALIndex{}, variables)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got["filesystem"] != "all" {
+		t.Fatalf("filesystem default=%#v; want source-schema default", got["filesystem"])
+	}
+}

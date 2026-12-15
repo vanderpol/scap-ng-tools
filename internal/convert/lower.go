@@ -689,7 +689,94 @@ func (v *variableLowerer) localExpression(node *source.Node) (map[string]any, er
 		clone.Attributes = append(clone.Attributes, source.Attribute{Name: "datatype", Value: source.AttributeValue(node, "datatype")})
 		root = &clone
 	}
-	return v.expression(root)
+	expression, err := v.expression(root)
+	if err != nil {
+		return nil, err
+	}
+	// OVAL local_variable/@datatype is an explicit result boundary.  It is
+	// not a native declaration datatype and must never be implemented as an
+	// implicit cast.  The only source-defined conversion needed by the current
+	// 0.4.1 contract here is an int result over a proven lexical string
+	// population (for example textfilecontent subexpression captures).  Emit
+	// the canonical elementwise conversion only when the source expression is
+	// statically known to produce strings; count/arithmetic/time_difference and
+	// already typed integer literals remain untouched.
+	if nativeVariableDatatype(source.AttributeValue(node, "datatype")) == "integer" &&
+		v.sourceExpressionNeedsIntegerConversion(root, map[string]bool{}) {
+		expression = map[string]any{"to_integer": expression}
+	}
+	return expression, nil
+}
+
+// sourceExpressionNeedsIntegerConversion proves that an OVAL expression is
+// lexical/string-valued at an explicit local_variable/@datatype="int"
+// boundary.  This deliberately inspects the source graph and the pinned
+// capability mapping rather than guessing from the emitted JSON token.
+func (v *variableLowerer) sourceExpressionNeedsIntegerConversion(node *source.Node, active map[string]bool) bool {
+	if node == nil {
+		return false
+	}
+	switch node.Name {
+	case "literal_component":
+		datatype := source.AttributeValue(node, "datatype")
+		return datatype != "" && nativeVariableDatatype(datatype) == "string"
+	case "object_component":
+		object, err := v.index.Object(source.AttributeValue(node, "object_ref"))
+		if err != nil {
+			return false
+		}
+		mapping, ok := mappingForObject(object, v.mappings)
+		if !ok {
+			return false
+		}
+		itemField := source.AttributeValue(node, "item_field")
+		target := mapping.Native.StateFieldMap[itemField]
+		if target == "" {
+			target = mapping.MigrationCrosswalk.State[itemField]
+		}
+		types := mapping.Native.FieldDatatypes[target]
+		if len(types) == 0 {
+			return false
+		}
+		// A field admitted only as integer is already typed.  A polymorphic or
+		// string field is a lexical witness and requires the explicit OVAL
+		// conversion.  Do not cast an unknown domain.
+		for _, typ := range types {
+			if nativeVariableDatatype(typ) != "integer" {
+				return true
+			}
+		}
+		return false
+	case "variable_component":
+		ref := source.AttributeValue(node, "var_ref")
+		if ref == "" || active[ref] {
+			return false
+		}
+		variable := v.index.Variables[ref]
+		if variable == nil {
+			return false
+		}
+		if nativeVariableDatatype(source.AttributeValue(variable, "datatype")) != "string" {
+			// An explicitly integer source Variable has its own result boundary;
+			// do not add a second cast at this consumer.
+			return false
+		}
+		active[ref] = true
+		defer delete(active, ref)
+		if len(variable.Children) != 1 {
+			return false
+		}
+		return v.sourceExpressionNeedsIntegerConversion(variable.Children[0], active)
+	case "unique":
+		// OVAL unique returns lexical strings even when its operand is typed.
+		return true
+	case "concat", "begin", "end", "split", "substring", "regex_capture", "merge":
+		return true
+	case "count", "arithmetic", "time_difference":
+		return false
+	default:
+		return false
+	}
 }
 
 func (v *variableLowerer) expression(node *source.Node) (map[string]any, error) {
@@ -801,9 +888,26 @@ func (v *variableLowerer) expression(node *source.Node) (map[string]any, error) 
 		if len(parts) == 0 {
 			return nil, fmt.Errorf("OVAL unique requires at least one component")
 		}
-		var value any = parts[0]
-		if len(parts) > 1 {
-			value = parts
+		// OVAL unique has a lexical-string result, whereas native unique
+		// preserves its operand datatype.  The empty-prefix concat is the
+		// canonical one-to-one projection used by the 0.4.1 contract; it
+		// preserves population, order, multiplicity and source statuses while
+		// making the source conversion explicit.
+		projected := make([]any, 0, len(parts))
+		for _, part := range parts {
+			alreadyProjected := false
+			if expression, ok := part.(map[string]any); ok {
+				_, alreadyProjected = expression["concat"]
+			}
+			if alreadyProjected {
+				projected = append(projected, part)
+				continue
+			}
+			projected = append(projected, map[string]any{"concat": []any{map[string]any{"literal": ""}, part}})
+		}
+		var value any = projected[0]
+		if len(projected) > 1 {
+			value = projected
 		}
 		return map[string]any{"unique": value}, nil
 	case "count":
@@ -1633,9 +1737,29 @@ func lowerObjectSeen(object *source.Node, mapping profile.Mapping, index source.
 		if sourceOperation == "" {
 			sourceOperation = "equals"
 		}
-		op, collectionParameter, err := collectionParameterOperation(mapping, target, name, sourceOperation)
-		if err != nil {
-			return nil, err
+		// A profiled collection parameter may be a direct execution operand
+		// (for example shellcommand.command).  It is not a comparison selector:
+		// wrapping the Variable in {equals: ...} changes the RI command contract
+		// and is rejected.  Predicate-style parameters such as a regex pattern
+		// continue through the normal operation lowering below.
+		if ref := source.AttributeValue(child, "var_ref"); ref != "" && collectionParameterDirectVariable(mapping, target, name, sourceOperation) {
+			out[target] = value
+			continue
+		}
+		var op string
+		collectionParameter := false
+		if source.AttributeValue(child, "var_ref") != "" {
+			// Variable-backed predicate parameters retain the authored operation
+			// (notably pattern_match -> matches_regex).  The collection-parameter
+			// literal adapter is only for literal acquisition arguments.
+			op = mappedOperation(mapping, sourceOperation)
+			op = normalizeSelectorOperation(mapping, name, op)
+		} else {
+			var err error
+			op, collectionParameter, err = collectionParameterOperation(mapping, target, name, sourceOperation)
+			if err != nil {
+				return nil, err
+			}
 		}
 		if !collectionParameter {
 			op = mappedOperation(mapping, sourceOperation)
@@ -1664,6 +1788,9 @@ func lowerObjectSeen(object *source.Node, mapping profile.Mapping, index source.
 			return nil, fmt.Errorf("source-invalid: OVAL Object Set contains direct fields or behaviors")
 		}
 		return out, nil
+	}
+	if err := materializeObjectSchemaDefaults(mapping, out, variables); err != nil {
+		return nil, err
 	}
 	defaultNames := make([]string, 0, len(mapping.MigrationCrosswalk.MaterializedDefaults))
 	for sourceDefault := range mapping.MigrationCrosswalk.MaterializedDefaults {
@@ -1713,6 +1840,33 @@ func lowerObjectSeen(object *source.Node, mapping profile.Mapping, index source.
 		return nil, fmt.Errorf("required collection parameter %q has no source value or materialized default", target)
 	}
 	return out, nil
+}
+
+// materializeObjectSchemaDefaults preserves source XSD defaults that affect
+// collection scope.  OVAL's recurse_file_system defaults to "all" even when
+// <behaviors> is omitted; omitting the native filesystem selector changes the
+// acquisition domain.  The default is admitted only from the pinned source
+// schema and the mapping's explicit traversal crosswalk.
+func materializeObjectSchemaDefaults(mapping profile.Mapping, out map[string]any, variables *variableLowerer) error {
+	if variables == nil || variables.sourceDefaults == nil || out["filesystem"] != nil {
+		return nil
+	}
+	if _, alreadyPresent := out["filesystem"]; alreadyPresent {
+		return nil
+	}
+	if mapping.Native.TraversalDefinition == "" && !mapping.Native.UsesFileTraversal {
+		return nil
+	}
+	raw, ok := variables.sourceDefaults.UniqueAttributeDefaults["recurse_file_system"]
+	if !ok {
+		return nil
+	}
+	target, ok := mapping.MigrationCrosswalk.Traversal["recurse_file_system."+raw]
+	if !ok || target == "" {
+		return fmt.Errorf("%s source default recurse_file_system=%q has no pinned native crosswalk", mapping.Capability, raw)
+	}
+	out["filesystem"] = target
+	return nil
 }
 
 func collectionParameterDefault(mapping profile.Mapping, target string, parameter profile.Parameter, variables *variableLowerer) (any, bool, error) {
@@ -2001,6 +2155,18 @@ func collectionParameterOperation(mapping profile.Mapping, target, sourceName, s
 		}
 	}
 	return "", true, fmt.Errorf("collection parameter %q does not permit source operation %q", target, sourceOperation)
+}
+
+func collectionParameterDirectVariable(mapping profile.Mapping, target, sourceName, sourceOperation string) bool {
+	parameter, ok := mapping.Native.CollectionParameters[target]
+	if !ok || !parameter.AllowVariable {
+		return false
+	}
+	if sourceField := mapping.Native.CollectionParameterSourceMap[target]; sourceField == "" || sourceField != sourceName {
+		return false
+	}
+	normalized := normalizeSourceOperation(sourceOperation)
+	return normalized == "equals" || normalized == "case insensitive equals"
 }
 
 func objectTarget(target string) (string, bool) {

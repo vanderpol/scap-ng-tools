@@ -142,9 +142,10 @@ type TestSource struct {
 }
 
 type Parameter struct {
-	Type        string `json:"type"`
-	Required    bool   `json:"required"`
-	Description string `json:"description,omitempty"`
+	Type          string `json:"type"`
+	Required      bool   `json:"required"`
+	AllowVariable bool   `json:"allow_variable"`
+	Description   string `json:"description,omitempty"`
 }
 
 type SemanticRule struct {
