@@ -1,0 +1,47 @@
+# Exact-source Python/Go conversion parity — 2026-12-15
+
+This receipt compares clean Python and Go runs over the same pinned source ZIP
+bytes and canonical SCAP-NG schema. It is differential development evidence;
+it is not runtime equivalence or release qualification.
+
+## Matched inputs
+
+- Source ZIP SHA-256: `9429eb85a8fd36f9b46360f1567a61c251a0a8016b5575d8e595536b41dbca42`
+- Canonical schema commit: `2d983fcbd7b2367d567ca8ccc689a378d08905e4`
+- Go converter commit: `225a9f6f2`
+- Python converter commit: `fc857c96bbb850168cc730e55d03e18d4ea895c7`
+- Complete schema-family digest: `dc650646a24e727e68de242027cca3058683accc531f07bf6ace217609755b24`
+- Assessment execution-family digest: `56d6e0ace6032a505bdcf61f9140436a1f480d696f7441237c2864ada4ade7d6`
+
+## Results
+
+- Source Rule IDs: **195/195 equal**
+- Rule metadata signatures: **195/195 equal**
+- Source check closure: **195/195 equal**
+- Source Definition closure: **195/195 equal**
+- Effective profile selection: **11/11 equal**
+- Applicability conditions: **6/6 each; source ID/href sets equal**
+- Executable Assessment signatures: **153 equal, 42 different**
+- Go package SHA-256: `650359afc565df760999c1e005acdc73bfae21e9e69024a134d197d121d0e44a`
+
+The 42 Assessment differences remain explicit in the JSON receipt. They are
+not normalized away or treated as runtime equivalence. The signature comparison
+removes only document IDs, non-executable metadata, source-reference fields,
+reference IDs, and equivalent `filesystem: all` default materialization; it does
+not erase operands, predicates, cardinality, or evaluation structure.
+
+## Identity and provenance disposition
+
+Go preserves the source XCCDF Benchmark identity:
+`xccdf_mil.disa.stig_benchmark_CAN_Ubuntu_24-04_STIG`. The historical Python
+run uses a normalized compatibility ID. This is an intentional identity-policy
+difference, not a semantic equality claim. Short human-readable Benchmark IDs
+remain deferred to the 0.5.0 tracker.
+
+The applicability source identities match, while provenance kinds/hashes may
+differ because the two converters hash different source-expression scopes. This
+must remain visible until independently reconciled; it is not evidence that the
+applicability executions are equivalent.
+
+See `exact-source-parity-20261215.json` for the source-bound machine-readable
+receipt and every Rule-level Assessment difference.

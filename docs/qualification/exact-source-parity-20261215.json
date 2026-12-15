@@ -1,0 +1,384 @@
+{
+  "assessment_execution_family_sha256": "56d6e0ace6032a505bdcf61f9140436a1f480d696f7441237c2864ada4ade7d6",
+  "benchmark_identity": {
+    "go": "xccdf_mil.disa.stig_benchmark_CAN_Ubuntu_24-04_STIG",
+    "policy": "Go preserves source XCCDF Benchmark identity; Python normalized a compatibility ID. Short human-readable IDs remain deferred to 0.5.0.",
+    "python": "benchmark-xccdf-mil-disa-stig-benchmark-can-ubuntu-20a127ba9acc"
+  },
+  "canonical_commit": "2d983fcbd7b2367d567ca8ccc689a378d08905e4",
+  "counts": {
+    "applicability_conditions_go": 6,
+    "applicability_conditions_python": 6,
+    "applicability_source_id_sets_equal": true,
+    "assessment_semantics_different": 42,
+    "assessment_semantics_equal": 153,
+    "missing_bindings": 0,
+    "profiles_effective_selection_different": 0,
+    "profiles_effective_selection_equal": 11,
+    "profiles_go": 11,
+    "profiles_python": 11,
+    "rule_metadata_different": 0,
+    "rule_metadata_equal": 195,
+    "source_check_sets_equal": 195,
+    "source_definition_sets_equal": 195,
+    "source_rule_ids_equal": true,
+    "source_rules_go": 195,
+    "source_rules_python": 195
+  },
+  "differences": [
+    {
+      "go_id": "assessment-2acd69c2-assessment",
+      "go_tests": 4,
+      "kind": "assessment_semantics",
+      "python_id": "ubuntu-24-04-lts-audit-being-audited-sv-270658-assessment",
+      "python_tests": 4,
+      "source_rule": "xccdf_mil.disa.stig_rule_SV-270658r1067151_rule"
+    },
+    {
+      "go_id": "assessment-d65f2729-assessment",
+      "go_tests": 3,
+      "kind": "assessment_semantics",
+      "python_id": "ubuntu-24-04-lts-initiate-of-inactivity-sv-270678-assessment",
+      "python_tests": 3,
+      "source_rule": "xccdf_mil.disa.stig_rule_SV-270678r1101791_rule"
+    },
+    {
+      "go_id": "assessment-3d0ab7be-assessment",
+      "go_tests": 2,
+      "kind": "assessment_semantics",
+      "python_id": "ubuntu-24-04-lts-display-via-ssh-logon-sv-270691-assessment",
+      "python_tests": 2,
+      "source_rule": "xccdf_mil.disa.stig_rule_SV-270691r1268215_rule"
+    },
+    {
+      "go_id": "assessment-0765a9c9-assessment",
+      "go_tests": 2,
+      "kind": "assessment_semantics",
+      "python_id": "ubuntu-24-04-lts-library-less-permissive-sv-270696-assessment",
+      "python_tests": 2,
+      "source_rule": "xccdf_mil.disa.stig_rule_SV-270696r1107306_rule"
+    },
+    {
+      "go_id": "assessment-0351d802-assessment",
+      "go_tests": 1,
+      "kind": "assessment_semantics",
+      "python_id": "ubuntu-24-04-lts-library-owned-by-root-sv-270697-assessment",
+      "python_tests": 1,
+      "source_rule": "xccdf_mil.disa.stig_rule_SV-270697r1107308_rule"
+    },
+    {
+      "go_id": "assessment-320b3a89-assessment",
+      "go_tests": 1,
+      "kind": "assessment_semantics",
+      "python_id": "ubuntu-24-04-lts-library-owned-by-root-sv-270698-assessment",
+      "python_tests": 1,
+      "source_rule": "xccdf_mil.disa.stig_rule_SV-270698r1101751_rule"
+    },
+    {
+      "go_id": "assessment-38acd330-assessment",
+      "go_tests": 1,
+      "kind": "assessment_semantics",
+      "python_id": "ubuntu-24-04-lts-library-or-system-account-sv-270699-assessment",
+      "python_tests": 1,
+      "source_rule": "xccdf_mil.disa.stig_rule_SV-270699r1107310_rule"
+    },
+    {
+      "go_id": "assessment-3a032d27-assessment",
+      "go_tests": 1,
+      "kind": "assessment_semantics",
+      "python_id": "ubuntu-24-04-lts-library-owned-by-root-sv-270700-assessment",
+      "python_tests": 1,
+      "source_rule": "xccdf_mil.disa.stig_rule_SV-270700r1066589_rule"
+    },
+    {
+      "go_id": "assessment-4a5fbf3e-assessment",
+      "go_tests": 2,
+      "kind": "assessment_semantics",
+      "python_id": "ubuntu-24-04-lts-have-or-less-permissive-sv-270701-assessment",
+      "python_tests": 2,
+      "source_rule": "xccdf_mil.disa.stig_rule_SV-270701r1066592_rule"
+    },
+    {
+      "go_id": "assessment-44856ab4-assessment",
+      "go_tests": 1,
+      "kind": "assessment_semantics",
+      "python_id": "ubuntu-24-04-lts-have-or-system-account-sv-270702-assessment",
+      "python_tests": 1,
+      "source_rule": "xccdf_mil.disa.stig_rule_SV-270702r1066595_rule"
+    },
+    {
+      "go_id": "assessment-39d3991e-assessment",
+      "go_tests": 1,
+      "kind": "assessment_semantics",
+      "python_id": "ubuntu-24-04-lts-have-or-system-account-sv-270703-assessment",
+      "python_tests": 1,
+      "source_rule": "xccdf_mil.disa.stig_rule_SV-270703r1066598_rule"
+    },
+    {
+      "go_id": "assessment-537b72b0-assessment",
+      "go_tests": 1,
+      "kind": "assessment_semantics",
+      "python_id": "ubuntu-24-04-lts-uniquely-users-sv-270720-assessment",
+      "python_tests": 1,
+      "source_rule": "xccdf_mil.disa.stig_rule_SV-270720r1066649_rule"
+    },
+    {
+      "go_id": "assessment-433bf641-assessment",
+      "go_tests": 2,
+      "kind": "assessment_semantics",
+      "python_id": "ubuntu-24-04-lts-restrict-message-buffer-sv-270749-assessment",
+      "python_tests": 2,
+      "source_rule": "xccdf_mil.disa.stig_rule_SV-270749r1268233_rule"
+    },
+    {
+      "go_id": "assessment-0fcf8408-assessment",
+      "go_tests": 1,
+      "kind": "assessment_semantics",
+      "python_id": "ubuntu-24-04-lts-set-system-resources-sv-270750-assessment",
+      "python_tests": 1,
+      "source_rule": "xccdf_mil.disa.stig_rule_SV-270750r1268233_rule"
+    },
+    {
+      "go_id": "assessment-de8125eb-assessment",
+      "go_tests": 3,
+      "kind": "assessment_semantics",
+      "python_id": "ubuntu-24-04-lts-greater-than-one-second-sv-270752-assessment",
+      "python_tests": 3,
+      "source_rule": "xccdf_mil.disa.stig_rule_SV-270752r1068365_rule"
+    },
+    {
+      "go_id": "assessment-42946153-assessment",
+      "go_tests": 2,
+      "kind": "assessment_semantics",
+      "python_id": "ubuntu-24-04-lts-use-tcp-syncookies-sv-270753-assessment",
+      "python_tests": 2,
+      "source_rule": "xccdf_mil.disa.stig_rule_SV-270753r1066748_rule"
+    },
+    {
+      "go_id": "assessment-dd04b145-assessment",
+      "go_tests": 1,
+      "kind": "assessment_semantics",
+      "python_id": "ubuntu-24-04-lts-network-interfaces-sv-270754-assessment",
+      "python_tests": 1,
+      "source_rule": "xccdf_mil.disa.stig_rule_SV-270754r1066751_rule"
+    },
+    {
+      "go_id": "assessment-0cd1deda-assessment",
+      "go_tests": 1,
+      "kind": "assessment_semantics",
+      "python_id": "ubuntu-24-04-lts-disable-network-adapters-sv-270755-assessment",
+      "python_tests": 1,
+      "source_rule": "xccdf_mil.disa.stig_rule_SV-270755r1268254_rule"
+    },
+    {
+      "go_id": "assessment-94bde1f2-assessment",
+      "go_tests": 4,
+      "kind": "assessment_semantics",
+      "python_id": "ubuntu-24-04-lts-generate-by-adversaries-sv-270757-assessment",
+      "python_tests": 4,
+      "source_rule": "xccdf_mil.disa.stig_rule_SV-270757r1261493_rule"
+    },
+    {
+      "go_id": "assessment-59eb47e5-assessment",
+      "go_tests": 2,
+      "kind": "assessment_semantics",
+      "python_id": "ubuntu-24-04-lts-owned-by-systemd-journal-sv-270761-assessment",
+      "python_tests": 2,
+      "source_rule": "xccdf_mil.disa.stig_rule_SV-270761r1261495_rule"
+    },
+    {
+      "go_id": "assessment-b5dfca87-assessment",
+      "go_tests": 2,
+      "kind": "assessment_semantics",
+      "python_id": "ubuntu-24-04-lts-owned-by-systemd-journal-sv-270762-assessment",
+      "python_tests": 2,
+      "source_rule": "xccdf_mil.disa.stig_rule_SV-270762r1184076_rule"
+    },
+    {
+      "go_id": "assessment-827a2f52-assessment",
+      "go_tests": 2,
+      "kind": "assessment_semantics",
+      "python_id": "ubuntu-24-04-lts-journal-owned-by-root-sv-270763-assessment",
+      "python_tests": 2,
+      "source_rule": "xccdf_mil.disa.stig_rule_SV-270763r1261497_rule"
+    },
+    {
+      "go_id": "assessment-4ef7e4ce-assessment",
+      "go_tests": 1,
+      "kind": "assessment_semantics",
+      "python_id": "ubuntu-24-04-lts-group-owned-by-syslog-sv-270765-assessment",
+      "python_tests": 1,
+      "source_rule": "xccdf_mil.disa.stig_rule_SV-270765r1066784_rule"
+    },
+    {
+      "go_id": "assessment-52577eb1-assessment",
+      "go_tests": 1,
+      "kind": "assessment_semantics",
+      "python_id": "ubuntu-24-04-lts-directory-owned-by-root-sv-270766-assessment",
+      "python_tests": 1,
+      "source_rule": "xccdf_mil.disa.stig_rule_SV-270766r1066787_rule"
+    },
+    {
+      "go_id": "assessment-6906604e-assessment",
+      "go_tests": 1,
+      "kind": "assessment_semantics",
+      "python_id": "ubuntu-24-04-lts-0755-or-less-permissive-sv-270767-assessment",
+      "python_tests": 1,
+      "source_rule": "xccdf_mil.disa.stig_rule_SV-270767r1066790_rule"
+    },
+    {
+      "go_id": "assessment-41a29af2-assessment",
+      "go_tests": 1,
+      "kind": "assessment_semantics",
+      "python_id": "ubuntu-24-04-lts-file-group-owned-by-adm-sv-270768-assessment",
+      "python_tests": 1,
+      "source_rule": "xccdf_mil.disa.stig_rule_SV-270768r1066793_rule"
+    },
+    {
+      "go_id": "assessment-fc7ea318-assessment",
+      "go_tests": 1,
+      "kind": "assessment_semantics",
+      "python_id": "ubuntu-24-04-lts-file-owned-by-syslog-sv-270769-assessment",
+      "python_tests": 1,
+      "source_rule": "xccdf_mil.disa.stig_rule_SV-270769r1066796_rule"
+    },
+    {
+      "go_id": "assessment-e7a28112-assessment",
+      "go_tests": 2,
+      "kind": "assessment_semantics",
+      "python_id": "ubuntu-24-04-lts-code-execution-sv-270771-assessment",
+      "python_tests": 2,
+      "source_rule": "xccdf_mil.disa.stig_rule_SV-270771r1066802_rule"
+    },
+    {
+      "go_id": "assessment-ddadf3f0-assessment",
+      "go_tests": 3,
+      "kind": "assessment_semantics",
+      "python_id": "ubuntu-24-04-lts-permit-files-sv-270776-assessment",
+      "python_tests": 3,
+      "source_rule": "xccdf_mil.disa.stig_rule_SV-270776r1066817_rule"
+    },
+    {
+      "go_id": "assessment-4342860d-assessment",
+      "go_tests": 24,
+      "kind": "assessment_semantics",
+      "python_id": "ubuntu-24-04-lts-generate-system-calls-sv-270784-assessment",
+      "python_tests": 24,
+      "source_rule": "xccdf_mil.disa.stig_rule_SV-270784r1068371_rule"
+    },
+    {
+      "go_id": "assessment-89b96496-assessment",
+      "go_tests": 2,
+      "kind": "assessment_semantics",
+      "python_id": "ubuntu-24-04-lts-allocate-storage-facility-sv-270816-assessment",
+      "python_tests": 2,
+      "source_rule": "xccdf_mil.disa.stig_rule_SV-270816r1066937_rule"
+    },
+    {
+      "go_id": "assessment-7cbf3e7c-assessment",
+      "go_tests": 1,
+      "kind": "assessment_semantics",
+      "python_id": "ubuntu-24-04-lts-0755-or-less-permissive-sv-270821-assessment",
+      "python_tests": 1,
+      "source_rule": "xccdf_mil.disa.stig_rule_SV-270821r1134818_rule"
+    },
+    {
+      "go_id": "assessment-17ec1cf9-assessment",
+      "go_tests": 1,
+      "kind": "assessment_semantics",
+      "python_id": "ubuntu-24-04-lts-audit-tools-owned-by-root-sv-270822-assessment",
+      "python_tests": 1,
+      "source_rule": "xccdf_mil.disa.stig_rule_SV-270822r1134821_rule"
+    },
+    {
+      "go_id": "assessment-459012e5-assessment",
+      "go_tests": 1,
+      "kind": "assessment_semantics",
+      "python_id": "ubuntu-24-04-lts-tools-group-owned-by-root-sv-270823-assessment",
+      "python_tests": 1,
+      "source_rule": "xccdf_mil.disa.stig_rule_SV-270823r1134824_rule"
+    },
+    {
+      "go_id": "assessment-d9ddd680-assessment",
+      "go_tests": 2,
+      "kind": "assessment_semantics",
+      "python_id": "ubuntu-24-04-lts-have-or-less-permissive-sv-270824-assessment",
+      "python_tests": 2,
+      "source_rule": "xccdf_mil.disa.stig_rule_SV-270824r1066961_rule"
+    },
+    {
+      "go_id": "assessment-0c206ad4-assessment",
+      "go_tests": 1,
+      "kind": "assessment_semantics",
+      "python_id": "ubuntu-24-04-lts-have-owned-by-root-sv-270825-assessment",
+      "python_tests": 1,
+      "source_rule": "xccdf_mil.disa.stig_rule_SV-270825r1066964_rule"
+    },
+    {
+      "go_id": "assessment-d91e28e3-assessment",
+      "go_tests": 1,
+      "kind": "assessment_semantics",
+      "python_id": "ubuntu-24-04-lts-have-group-owned-by-root-sv-270826-assessment",
+      "python_tests": 1,
+      "source_rule": "xccdf_mil.disa.stig_rule_SV-270826r1066967_rule"
+    },
+    {
+      "go_id": "assessment-d0d68d3a-assessment",
+      "go_tests": 1,
+      "kind": "assessment_semantics",
+      "python_id": "ubuntu-24-04-lts-so-that-users-sv-270827-assessment",
+      "python_tests": 1,
+      "source_rule": "xccdf_mil.disa.stig_rule_SV-270827r1066970_rule"
+    },
+    {
+      "go_id": "assessment-d48650ee-assessment",
+      "go_tests": 1,
+      "kind": "assessment_semantics",
+      "python_id": "ubuntu-24-04-lts-permit-of-audit-log-files-sv-270828-assessment",
+      "python_tests": 1,
+      "source_rule": "xccdf_mil.disa.stig_rule_SV-270828r1066973_rule"
+    },
+    {
+      "go_id": "assessment-31d3fe0d-assessment",
+      "go_tests": 2,
+      "kind": "assessment_semantics",
+      "python_id": "ubuntu-24-04-lts-permit-of-audit-log-files-sv-270829-assessment",
+      "python_tests": 2,
+      "source_rule": "xccdf_mil.disa.stig_rule_SV-270829r1066976_rule"
+    },
+    {
+      "go_id": "assessment-53db67bf-assessment",
+      "go_tests": 1,
+      "kind": "assessment_semantics",
+      "python_id": "ubuntu-24-04-lts-so-that-users-sv-270830-assessment",
+      "python_tests": 1,
+      "source_rule": "xccdf_mil.disa.stig_rule_SV-270830r1068397_rule"
+    },
+    {
+      "go_id": "assessment-a520f63c-assessment",
+      "go_tests": 1,
+      "kind": "assessment_semantics",
+      "python_id": "ubuntu-24-04-lts-prevent-autorun-function-sv-274872-assessment",
+      "python_tests": 1,
+      "source_rule": "xccdf_mil.disa.stig_rule_SV-274872r1107297_rule"
+    }
+  ],
+  "format": "scap-ng-tools/exact-source-parity/1",
+  "inputs": {
+    "go_converter_commit": "225a9f6f2",
+    "go_inventory_source": "generated package-001/source-inventory.json",
+    "python_converter_commit": "fc857c96bbb850168cc730e55d03e18d4ea895c7",
+    "python_output_scope": "authoring/direct-slice",
+    "source_zip_name": "U_CAN_Ubuntu_24-04_LTS_V1R6_STIG_SCAP_1-4_Benchmark-enhancedV8-signed.zip"
+  },
+  "package": {
+    "manifest_json_member_count": 579,
+    "sha256": "650359afc565df760999c1e005acdc73bfae21e9e69024a134d197d121d0e44a"
+  },
+  "profile_differences": [],
+  "python_source_archive_sha256": "9429eb85a8fd36f9b46360f1567a61c251a0a8016b5575d8e595536b41dbca42",
+  "qualification": "exact-source differential evidence; not runtime equivalence or release qualification",
+  "schema_family_sha256": "dc650646a24e727e68de242027cca3058683accc531f07bf6ace217609755b24",
+  "source_archive_sha256": "9429eb85a8fd36f9b46360f1567a61c251a0a8016b5575d8e595536b41dbca42",
+  "source_bytes_equal": true
+}
