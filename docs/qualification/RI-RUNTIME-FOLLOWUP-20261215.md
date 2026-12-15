@@ -153,3 +153,18 @@ SHA-256:
 - `44d29e2a38bcf9018e9775282c78c4146922a83e1df1097f8cc3cf4b24e60788`
 - package preflight: **pass**
 - RI execution/equivalence: **pending**
+
+### RI manifest object-key correction
+
+The pinned RI accepted the prior archive but did not execute it because the
+manifest object map used raw logical IDs. The RI contract requires typed keys:
+`benchmark`, `rule:<id>`, `assessment:<id>`, and
+`applicability_catalog:<id>`. The compiler now emits those keys while leaving
+Assessment and applicability references inside native documents as raw logical
+IDs. Compiler and package-preflight regression tests reject untyped or
+mismatched keys. The exact regenerated package is:
+
+- converter commit: `a95cbce3d79dfc16cb3fd2a6ed36df8fc086bfed`
+- package SHA-256: `f2f8d9c3069572c433dc3c87fcf05940a9bdbf8be482bdf51b37afcd3e686394`
+- package preflight: **pass**
+- RI execution/equivalence: **pending**

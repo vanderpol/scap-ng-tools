@@ -65,3 +65,14 @@ the archive digest. The compiler now emits the stable marker
 `authoring-repository`. Two different local roots produced the identical package
 SHA-256 `44d29e2a38bcf9018e9775282c78c4146922a83e1df1097f8cc3cf4b24e60788`, and
 both packages passed local preflight.
+
+### RI manifest object-key correction
+
+The first exact package admission run exposed a separate package contract defect:
+manifest object map keys were raw logical IDs. RI admission accepted the archive,
+but execution could not resolve the applicability Assessment because the RI index
+requires typed keys. The compiler now emits `benchmark`, `rule:<id>`,
+`assessment:<id>`, and `applicability_catalog:<id>` keys; native document
+references remain raw logical IDs. The regenerated package has SHA-256
+`f2f8d9c3069572c433dc3c87fcf05940a9bdbf8be482bdf51b37afcd3e686394` and passes
+local package preflight. RI execution of this exact archive is pending.

@@ -35,7 +35,13 @@
       "qualification": "package preflight passed; RI execution pending."
     },
     "source_fidelity_or_native_schema_representation": "The remaining differences include Python shared-object/constant-variable materialization versus Go source-preserving references, native predicate wrapper form, optional datatype/default materialization, and Python null versus absent optional fields. These are not silently counted as equivalent; they require schema-aware semantic review.",
-    "unresolved_rule_level_review": "The 37 remaining Assessment signature differences are diagnostic and require independent source/schema review; no runtime-equivalence conclusion is drawn."
+    "unresolved_rule_level_review": "The 37 remaining Assessment signature differences are diagnostic and require independent source/schema review; no runtime-equivalence conclusion is drawn.",
+    "typed_manifest_keys": {
+      "cause": "RI package admission accepted the untyped manifest, but execution could not resolve the applicability Assessment because manifest object-map keys lacked type prefixes.",
+      "correction": "Compiler emits benchmark, rule:<id>, assessment:<id>, and applicability_catalog:<id> keys; authored document references remain raw logical IDs.",
+      "regression": "Compiler and package-preflight tests reject untyped or mismatched keys.",
+      "qualification": "local_package_preflight_pass; RI_execution_pending"
+    }
   },
   "differences": [
     {
@@ -392,5 +398,7 @@
   "qualification": "exact-source differential evidence; not runtime equivalence or release qualification",
   "schema_family_sha256": "dc650646a24e727e68de242027cca3058683accc531f07bf6ace217609755b24",
   "source_archive_sha256": "9429eb85a8fd36f9b46360f1567a61c251a0a8016b5575d8e595536b41dbca42",
-  "source_bytes_equal": true
+  "source_bytes_equal": true,
+  "go_converter_commit": "a95cbce3d79dfc16cb3fd2a6ed36df8fc086bfed",
+  "go_package_sha256": "f2f8d9c3069572c433dc3c87fcf05940a9bdbf8be482bdf51b37afcd3e686394"
 }
