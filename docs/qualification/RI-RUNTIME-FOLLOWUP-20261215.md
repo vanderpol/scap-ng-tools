@@ -126,3 +126,16 @@ selector from being emitted. The regenerated package preflight passed:
 
 - package SHA-256: `04a7f608837ac6e7f175a57c30c403fbcb9d80d244832827ad4578aa47f0c5c4`
 - runtime equivalence: **not qualified**
+
+### Typed comparison operation correction
+
+The source parity review found a generic lowering defect for typed relational
+operations. An OVAL State entity with `datatype="float"` must retain the
+canonical typed operation `float_greater_than_or_equal`; using generic
+`greater_than_or_equal` loses the source comparison domain. Operation selection
+now derives the canonical typed spelling from the source datatype for the
+supported typed domains, with a focused regression table. The regenerated
+package preflight passed:
+
+- package SHA-256: `743ab5436a04bf607f1da78f9f29b31c194fbaeb2cb05b2ad9af53324ea76d62`
+- runtime equivalence: **not qualified**

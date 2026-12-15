@@ -1225,3 +1225,21 @@ func TestLowerObjectOmitsNilSelectorEntity(t *testing.T) {
 		t.Fatalf("xsi:nil selector became an empty predicate: %#v", got["filename"])
 	}
 }
+
+func TestNormalizeStateOperationUsesSourceDatatype(t *testing.T) {
+	mapping := profile.Mapping{}
+	cases := map[string]string{
+		"float":   "float_greater_than_or_equal",
+		"version": "version_less_than",
+		"ipv4":    "ipv4_subset_of",
+		"string":  "greater_than_or_equal",
+	}
+	for datatype, want := range cases {
+		if got := normalizeStateOperation(mapping, "value", map[string]string{
+			"float": "greater_than_or_equal", "version": "less_than",
+			"ipv4": "subset_of", "string": "greater_than_or_equal",
+		}[datatype], datatype); got != want {
+			t.Errorf("datatype %q: got %q, want %q", datatype, got, want)
+		}
+	}
+}

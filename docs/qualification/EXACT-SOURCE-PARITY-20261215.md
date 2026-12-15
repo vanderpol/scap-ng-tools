@@ -22,7 +22,7 @@ it is not runtime equivalence or release qualification.
 - Effective profile selection: **11/11 equal**
 - Applicability conditions: **6/6 each; source ID/href sets equal**
 - Executable Assessment signatures: **158 equal, 37 different**
-- Go package SHA-256: `04a7f608837ac6e7f175a57c30c403fbcb9d80d244832827ad4578aa47f0c5c4`
+- Go package SHA-256: `743ab5436a04bf607f1da78f9f29b31c194fbaeb2cb05b2ad9af53324ea76d62`
 
 The 37 Assessment differences remain explicit in the JSON receipt. They are
 not normalized away or treated as runtime equivalence. The signature comparison
@@ -52,6 +52,6 @@ The nil-entity and lexical-whitespace corrections reduce the diagnostic
 difference count from 42 to 37. The remaining differences are not assumed to be
 defects or equivalent: they include Python shared-object/constant-Variable
 materialization versus Go source-preserving references, native predicate-wrapper
-form, optional datatype/default materialization, and one operation/datatype
-case requiring normative review (`SV-270816`). The machine-readable receipt
+form, optional datatype/default materialization, and typed operation spelling; `SV-270816` is now lowered as
+`float_greater_than_or_equal`. The machine-readable receipt
 retains this disposition and the complete Rule list.

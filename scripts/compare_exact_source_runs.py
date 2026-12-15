@@ -109,6 +109,11 @@ def effective_assessment(value: dict[str, Any]) -> dict[str, Any]:
             return output
         if isinstance(node, list):
             return [clean(child) for child in node]
+        # JSON has one numeric value domain for comparison purposes; preserve
+        # datatype/operator provenance separately rather than treating 10 and
+        # 10.0 as executable differences.
+        if isinstance(node, float) and node.is_integer():
+            return int(node)
         return node
     tests = value.get("tests", {})
     return {"tests": sorted(json.dumps(clean(test), sort_keys=True) for test in tests.values()),

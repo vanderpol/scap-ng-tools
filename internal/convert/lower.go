@@ -2372,27 +2372,34 @@ func normalizeStateOperation(mapping profile.Mapping, field, operation, sourceDa
 	if operation == "case_insensitive_equals" && len(mapping.Native.StateValueEnums[field]) > 0 {
 		return "equals"
 	}
-	// The canonical predicate schema has typed IP set operators. Preserve the
-	// source operation while selecting the schema-owned native spelling from
-	// the source entity datatype; emitting generic subset_of/superset_of
-	// leaves a schema-valid but RI-unexecutable predicate.
-	switch nativeVariableDatatype(sourceDatatype) {
-	case "ipv4":
-		switch operation {
-		case "subset_of":
-			return "ipv4_subset_of"
-		case "superset_of":
-			return "ipv4_superset_of"
-		}
-	case "ipv6":
-		switch operation {
-		case "subset_of":
-			return "ipv6_subset_of"
-		case "superset_of":
-			return "ipv6_superset_of"
-		}
+	// Typed comparison operators are part of the canonical schema contract.
+	// Select the schema-owned spelling from the source entity datatype rather
+	// than emitting a generic operator whose numeric/structured domain is
+	// ambiguous to the RI.
+	datatype := nativeVariableDatatype(sourceDatatype)
+	if typed := typedOperation(datatype, operation); typed != "" {
+		return typed
 	}
 	return operation
+}
+
+func typedOperation(datatype, operation string) string {
+	prefixes := map[string]string{
+		"float": "float_", "binary": "binary_", "version": "version_",
+		"ios_version": "ios_version_", "rpm_evr": "rpm_evr_",
+		"debian_evr": "debian_evr_", "fileset_revision": "fileset_revision_",
+		"ipv4": "ipv4_", "ipv6": "ipv6_",
+	}
+	prefix, ok := prefixes[datatype]
+	if !ok {
+		return ""
+	}
+	switch operation {
+	case "equals", "not_equal", "greater_than", "greater_than_or_equal", "less_than", "less_than_or_equal", "subset_of", "superset_of":
+		return prefix + operation
+	default:
+		return ""
+	}
 }
 
 func mappedCheck(mapping profile.Mapping, check, defaultValue string) string {
