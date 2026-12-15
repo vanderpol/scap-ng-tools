@@ -27,10 +27,10 @@ entrypoint rather than silently treated as standalone XCCDF.
 
 ## Deterministic SCAP-NG bundle creation
 
-`scapng-bundle` is packaging only. It requires a converter `run.json` whose
-status is explicitly `qualified` and whose profile identity is complete for
-SCAP-NG 0.4.1; prototype, partial, inventory-only, or held output is refused.
-It writes a deterministic `.scapng` ZIP and embeds `bundle-manifest.json` with
+`scapng-bundle` is packaging only. It requires a converted or normalized authoring tree and an exact pinned schema profile for
+SCAP-NG 0.4.1. The compiler validates every emitted document and refuses
+incomplete reference closure; conversion qualification remains a separate gate.
+It writes a deterministic `.scapng` ZIP and embeds the RI-required `manifest.json` with
 sorted member paths and SHA-256 hashes. The converter `run.json` retains the
 complete canonical schema-family digest (`schema_family_sha256`, also emitted
 as `flat_schema_family_sha256`). The bundle manifest's `schema_family_sha256`
@@ -42,6 +42,8 @@ the two scopes must never be treated as interchangeable.
 ```sh
 go run ./cmd/scapng-bundle \
   --input /tmp/stig-import \
+  --schema-root /path/to/scap-ng/schema \
+  --pin-file /path/to/canonical-schema-pin.json \
   --output /tmp/stig-import.scapng
 ```
 

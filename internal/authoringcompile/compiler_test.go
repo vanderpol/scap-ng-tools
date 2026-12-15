@@ -245,3 +245,41 @@ func TestHistoricalCompilerParityRelocatedAssessmentKeepsLogicalIdentityAndRejec
 		t.Fatalf("conflicting shared Assessment identity was accepted: %v", err)
 	}
 }
+
+func TestBuildBundleEmitsRIManifestAndAssessmentExecutionEnvelope(t *testing.T) {
+	root := t.TempDir()
+	packageDir := filepath.Join(root, "example")
+	writeCompilerJSON(t, packageDir, "native/benchmark.json", `{"benchmark":{"id":"example","ng_schema_version":"0.4.1","version":{"value":"0.1"},"rules":["R1"],"groups":[]}}`)
+	writeCompilerJSON(t, packageDir, "native/rules/R1.json", `{"rule":{"id":"R1","version":"1","assessment_choices":{"automated":{"assessment":"A1"}},"default_assessment_choice":"automated"}}`)
+	writeCompilerJSON(t, packageDir, "native/assessments/A1.json", `{"assessment":{"id":"A1","version":1}}`)
+	prof := profile.Loaded{Identity: profile.Identity{SchemaVersion: "0.4.1", CanonicalCommit: "canonical", SchemaFamilySHA: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", FlatSchemaFamilySHA: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", AssessmentExecutionFamilySHA: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", AssessmentExecutionClosureSHA: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", CompatibilityProfileSHA256: "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"}}
+	_, members, err := buildBundle(root, packageDir, acceptingCompilerValidator{}, prof)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := members["bundle-manifest.json"]; ok {
+		t.Fatal("legacy prototype manifest was emitted")
+	}
+	manifest, ok := members["manifest.json"]
+	if !ok {
+		t.Fatal("RI manifest was not emitted")
+	}
+	var m map[string]any
+	if err := json.Unmarshal(manifest, &m); err != nil {
+		t.Fatal(err)
+	}
+	if m["entrypoint"] != "benchmark.json" {
+		t.Fatalf("entrypoint=%v", m["entrypoint"])
+	}
+	raw := members["assessments/A1.json"]
+	var env map[string]any
+	if err := json.Unmarshal(raw, &env); err != nil {
+		t.Fatal(err)
+	}
+	if env["schema_family_sha256"] != prof.Identity.AssessmentExecutionFamilySHA || env["bindings"] == nil {
+		t.Fatalf("invalid execution envelope: %#v", env)
+	}
+	if _, ok := env["assessment_document"].(map[string]any); !ok {
+		t.Fatalf("missing assessment_document: %#v", env)
+	}
+}

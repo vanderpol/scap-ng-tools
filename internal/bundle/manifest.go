@@ -158,6 +158,9 @@ func BuildManifest(input string) (Manifest, map[string][]byte, error) {
 	}, contents, nil
 }
 
+// Create archives an already validated, self-contained RI package directory.
+// Conversion/authoring trees must go through scapng-compile first; this
+// function deliberately refuses to invent a package manifest from run.json.
 func Create(input, output string) (Manifest, error) {
 	inputAbs, err := filepath.Abs(input)
 	if err != nil {
@@ -170,10 +173,22 @@ func Create(input, output string) (Manifest, error) {
 	if pathWithin(inputAbs, outputAbs) {
 		return Manifest{}, fmt.Errorf("refusing bundle output inside input tree: %s", output)
 	}
-	manifest, contents, err := BuildManifest(inputAbs)
+	if err := ValidateDirectory(inputAbs); err != nil {
+		return Manifest{}, fmt.Errorf("package preflight: %w", err)
+	}
+	manifestRaw, err := os.ReadFile(filepath.Join(inputAbs, "manifest.json"))
 	if err != nil {
 		return Manifest{}, err
 	}
+	var ri riManifest
+	if err := json.Unmarshal(manifestRaw, &ri); err != nil {
+		return Manifest{}, err
+	}
+	manifest := Manifest{Format: ri.Format, BundleVersion: ri.FormatVersion, SchemaVersion: "0.4.1", CanonicalCommit: stringValue(ri.BuildProvenance["canonical_commit"]), SchemaFamilySHA256: stringValue(ri.BuildProvenance["schema_family_sha256"]), SchemaFamilyScope: stringValue(ri.BuildProvenance["schema_family_scope"]), FlatSchemaFamilySHA256: stringValue(ri.BuildProvenance["flat_schema_family_sha256"]), AssessmentExecutionFamilySHA256: stringValue(ri.BuildProvenance["assessment_execution_family_sha256"]), AssessmentExecutionClosureSHA256: stringValue(ri.BuildProvenance["assessment_execution_closure_sha256"]), CompatibilityProfileSHA256: stringValue(ri.BuildProvenance["compatibility_profile_sha256"]), Qualification: "validated RI package; signing and runtime qualification are separate gates"}
+	for _, obj := range ri.Objects {
+		manifest.Entries = append(manifest.Entries, Entry{Path: obj.Path, Bytes: obj.Size, SHA256: obj.SHA256})
+	}
+	sort.Slice(manifest.Entries, func(i, j int) bool { return manifest.Entries[i].Path < manifest.Entries[j].Path })
 	if _, err := os.Stat(outputAbs); err == nil {
 		return Manifest{}, fmt.Errorf("refusing to overwrite bundle: %s", output)
 	} else if !os.IsNotExist(err) {
@@ -187,26 +202,42 @@ func Create(input, output string) (Manifest, error) {
 		return Manifest{}, err
 	}
 	zw := zip.NewWriter(file)
-	manifestData, err := json.MarshalIndent(manifest, "", "  ")
+	var paths []string
+	err = filepath.WalkDir(inputAbs, func(pathName string, d fs.DirEntry, walkErr error) error {
+		if walkErr != nil {
+			return walkErr
+		}
+		if d.IsDir() {
+			return nil
+		}
+		rel, e := filepath.Rel(inputAbs, pathName)
+		if e != nil {
+			return e
+		}
+		paths = append(paths, filepath.ToSlash(rel))
+		return nil
+	})
 	if err != nil {
-		file.Close()
+		_ = zw.Close()
+		_ = file.Close()
 		return Manifest{}, err
 	}
-	manifestData = append(manifestData, '\n')
-	if err := add(zw, "bundle-manifest.json", manifestData); err != nil {
-		zw.Close()
-		file.Close()
-		return Manifest{}, err
-	}
-	for _, entry := range manifest.Entries {
-		if err := add(zw, entry.Path, contents[entry.Path]); err != nil {
-			zw.Close()
-			file.Close()
-			return Manifest{}, err
+	sort.Strings(paths)
+	for _, rel := range paths {
+		data, e := os.ReadFile(filepath.Join(inputAbs, filepath.FromSlash(rel)))
+		if e != nil {
+			_ = zw.Close()
+			_ = file.Close()
+			return Manifest{}, e
+		}
+		if e = add(zw, rel, data); e != nil {
+			_ = zw.Close()
+			_ = file.Close()
+			return Manifest{}, e
 		}
 	}
 	if err := zw.Close(); err != nil {
-		file.Close()
+		_ = file.Close()
 		return Manifest{}, err
 	}
 	if err := file.Close(); err != nil {
@@ -215,9 +246,11 @@ func Create(input, output string) (Manifest, error) {
 	return manifest, nil
 }
 
+func stringValue(value any) string { s, _ := value.(string); return s }
+
 func add(zw *zip.Writer, path string, data []byte) error {
 	h := &zip.FileHeader{Name: filepath.ToSlash(path), Method: zip.Store}
-	h.SetModTime(time.Unix(0, 0).UTC())
+	h.SetModTime(time.Date(1980, 1, 1, 0, 0, 0, 0, time.UTC))
 	h.SetMode(0o644)
 	w, err := zw.CreateHeader(h)
 	if err != nil {

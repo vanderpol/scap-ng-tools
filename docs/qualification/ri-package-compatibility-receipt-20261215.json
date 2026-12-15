@@ -1,0 +1,79 @@
+{
+  "admission": {
+    "go": "pass",
+    "python": "pass"
+  },
+  "canonical_commit": "2d983fcbd7b2367d567ca8ccc689a378d08905e4",
+  "discrepancies": [
+    "Go prototype emitted bundle-manifest.json instead of manifest.json",
+    "Go prototype used logical Benchmark ID as entrypoint instead of declared benchmark.json",
+    "Go prototype emitted raw Assessment documents instead of execution envelopes",
+    "Go CPE conversion must be sourced from the corrected output; the stale output retains a non-executable CPE condition",
+    "Runtime outcomes are not equivalent and remain unqualified"
+  ],
+  "format": "scap-ng-tools/ri-package-compatibility-receipt/1",
+  "go_compiled": {
+    "assessment_envelopes": 381,
+    "assessment_execution_family_sha256": "56d6e0ace6032a505bdcf61f9140436a1f480d696f7441237c2864ada4ade7d6",
+    "bytes": 3088314,
+    "entrypoint": "benchmark.json",
+    "flat_schema_family_sha256": "dc650646a24e727e68de242027cca3058683accc531f07bf6ace217609755b24",
+    "manifest_filename": true,
+    "member_count": 579,
+    "object_count": 578,
+    "object_types": {
+      "applicability_catalog": 1,
+      "assessment": 381,
+      "benchmark": 1,
+      "rule": 195
+    },
+    "schema_family_sha256": "56d6e0ace6032a505bdcf61f9140436a1f480d696f7441237c2864ada4ade7d6",
+    "sha256": "4d86afd8355402263c06dafc5ca17ec02a0f4c86435b9b104d8b32021031e57a"
+  },
+  "python_baseline": {
+    "assessment_envelopes": 381,
+    "assessment_execution_family_sha256": null,
+    "bytes": 686888,
+    "entrypoint": "benchmark.json",
+    "flat_schema_family_sha256": "dc650646a24e727e68de242027cca3058683accc531f07bf6ace217609755b24",
+    "manifest_filename": true,
+    "member_count": 581,
+    "object_count": 578,
+    "object_types": {
+      "applicability_catalog": 1,
+      "assessment": 381,
+      "benchmark": 1,
+      "rule": 195
+    },
+    "schema_family_sha256": "56d6e0ace6032a505bdcf61f9140436a1f480d696f7441237c2864ada4ade7d6",
+    "sha256": "5f7dac3328892ad83307f8816c51497e98f61924ece23980dd2412a27e8bd0ce"
+  },
+  "ri_binary_sha256": "8852906e506ea3d48bfd1e964eeef8471e7fa11927dd6cf6a691599cb78b5042",
+  "runtime": {
+    "go": {
+      "diagnostic_count": 62,
+      "outcome_counts": {
+        "error": 84,
+        "fail": 25,
+        "not_applicable": 1,
+        "not_evaluated": 15,
+        "pass": 51,
+        "unknown": 19
+      },
+      "package_sha256": "4d86afd8355402263c06dafc5ca17ec02a0f4c86435b9b104d8b32021031e57a",
+      "wall_seconds": 9.58
+    },
+    "python": {
+      "outcome_counts": {
+        "error": 80,
+        "fail": 28,
+        "not_applicable": 2,
+        "not_evaluated": 15,
+        "pass": 62,
+        "unknown": 8
+      },
+      "wall_seconds": 32.36
+    }
+  },
+  "source_sha256": "9429eb85a8fd36f9b46360f1567a61c251a0a8016b5575d8e595536b41dbca42"
+}
