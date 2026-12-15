@@ -22,7 +22,7 @@ it is not runtime equivalence or release qualification.
 - Effective profile selection: **11/11 equal**
 - Applicability conditions: **6/6 each; source ID/href sets equal**
 - Executable Assessment signatures: **158 equal, 37 different**
-- Go package SHA-256: `44d29e2a38bcf9018e9775282c78c4146922a83e1df1097f8cc3cf4b24e60788`
+- Go package SHA-256: `a3b808d06f8cf519498510d31400c35c41bfe313832dddb55d726813996fff37`
 
 The 37 Assessment differences remain explicit in the JSON receipt. They are
 not normalized away or treated as runtime equivalence. The signature comparison
@@ -76,3 +76,9 @@ requires typed keys. The compiler now emits `benchmark`, `rule:<id>`,
 references remain raw logical IDs. The regenerated package has SHA-256
 `f2f8d9c3069572c433dc3c87fcf05940a9bdbf8be482bdf51b37afcd3e686394` and passes
 local package preflight. RI execution of this exact archive is pending.
+
+
+The latest package digest includes generic RI contract corrections for profiled
+collection-parameter operations, nullable selectors, and Variable embedded
+Object capability identity. The 37 Assessment signature differences remain
+unchanged and unqualified; this is not a runtime-equivalence claim.

@@ -64,6 +64,30 @@
       "previous_native_behavior": "manifest objects were keyed by raw logical IDs, so RI could not resolve the typed applicability Assessment entry during execution",
       "corrected_native_behavior": "manifest keys are benchmark, rule:<id>, assessment:<id>, and applicability_catalog:<id>; authored references remain raw logical IDs",
       "qualification": "compiler_regression_pass; package_preflight_pass; RI_execution_pending"
+    },
+    {
+      "kind": "collection_parameter_operation",
+      "source_scope": "schema-owned native collection parameter operation contract",
+      "source_evidence": "independent.shellcommand object.pattern source operation pattern_match with native collection parameter pattern",
+      "previous_native_behavior": "lowered pattern_match to matches_regex on the collection parameter",
+      "corrected_native_behavior": "profiled collection parameter operations lower to literal equals; the regex remains the parameter value consumed by the collector",
+      "qualification": "unit_regression_pass; package_preflight_pass; RI_execution_pending"
+    },
+    {
+      "kind": "profiled_nullable_selector",
+      "source_scope": "schema-owned native nullable_selectors mapping",
+      "source_evidence": "unix.file filename entity is explicitly xsi:nil=true while path selector alternative requires filename representation",
+      "previous_native_behavior": "omitted nil filename selector",
+      "corrected_native_behavior": "emits filename: null only when the pinned mapping declares the selector nullable",
+      "qualification": "unit_regression_pass; package_preflight_pass; RI_execution_pending"
+    },
+    {
+      "kind": "variable_object_capability",
+      "source_scope": "schema-driven Variable object-component lowering",
+      "source_evidence": "local Variable values expression embeds an Object from a mapped capability",
+      "previous_native_behavior": "embedded variable-value Object omitted capability identity",
+      "corrected_native_behavior": "embedded Object carries the resolved mapping capability; no capability-specific exception",
+      "qualification": "unit_regression_pass; package_preflight_pass; RI_execution_pending"
     }
   ],
   "regenerated": {
@@ -73,11 +97,11 @@
     "benchmark_count": 1,
     "manifest_object_count": 578,
     "manifest_assessment_reference_count": 381,
-    "package_sha256": "f2f8d9c3069572c433dc3c87fcf05940a9bdbf8be482bdf51b37afcd3e686394",
+    "package_sha256": "a3b808d06f8cf519498510d31400c35c41bfe313832dddb55d726813996fff37",
     "local_package_preflight": "pass",
     "runtime_equivalence": "not_qualified",
-    "package_path": "/tmp/scapng-go-typed-key-packages/xccdf_mil.disa.stig_benchmark_CAN_Ubuntu_24-04_STIG-package-001.scapng"
+    "package_path": "/tmp/scapng-go-root-fix-packages/xccdf_mil.disa.stig_benchmark_CAN_Ubuntu_24-04_STIG-package-001.scapng"
   },
   "next_gate": "install and execute with pinned RI, then refresh Rule-level runtime comparison",
-  "converter_commit": "a95cbce3d79dfc16cb3fd2a6ed36df8fc086bfed"
+  "converter_commit": "e5725121220a0e5ca030219518656a00abffd2d7"
 }

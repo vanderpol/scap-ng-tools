@@ -168,3 +168,30 @@ mismatched keys. The exact regenerated package is:
 - package SHA-256: `f2f8d9c3069572c433dc3c87fcf05940a9bdbf8be482bdf51b37afcd3e686394`
 - package preflight: **pass**
 - RI execution/equivalence: **pending**
+
+### Root RI diagnostics and generic compiler corrections
+
+The exact package was subsequently executed under sudo/root. All 195 Rules
+executed, but RI reported three converter-visible contract failures: shellcommand
+collection `pattern` used a regex predicate instead of a literal `equals`
+parameter; file path Objects omitted a mapping-required explicit null filename;
+and Variable object-component expressions omitted the capability identity
+needed for collection planning.
+
+Commit `e5725121220a0e5ca030219518656a00abffd2d7` corrects these generically
+from schema-owned mapping data:
+
+- `collection_parameter_source_operations` drives literal parameter lowering;
+- `nullable_selectors` drives explicit null emission;
+- Variable embedded Objects carry their resolved mapping capability.
+
+The regenerated package is:
+
+- SHA-256: `a3b808d06f8cf519498510d31400c35c41bfe313832dddb55d726813996fff37`
+- 195 Rules, 381 Assessments, 578 manifest objects
+- local package preflight: **pass**
+- identical sudo/root RI execution: **required**
+
+No Ubuntu/STIG-specific exception or RI validation weakening was added.
+Runtime equivalence remains unqualified pending the root rerun and matched
+Python comparison.

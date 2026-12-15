@@ -41,6 +41,12 @@
       "correction": "Compiler emits benchmark, rule:<id>, assessment:<id>, and applicability_catalog:<id> keys; authored document references remain raw logical IDs.",
       "regression": "Compiler and package-preflight tests reject untyped or mismatched keys.",
       "qualification": "local_package_preflight_pass; RI_execution_pending"
+    },
+    "ri_contract_corrections": {
+      "collection_parameter_operations": "schema profile now lowers profiled collection parameter operations, including source pattern_match, to native literal equals",
+      "nullable_selectors": "schema profile now controls explicit null selector emission",
+      "variable_object_capability": "embedded Variable value Objects now retain resolved capability identity",
+      "qualification": "package_preflight_pass; root_RI_rerun_pending"
     }
   },
   "differences": [
@@ -383,7 +389,7 @@
   ],
   "format": "scap-ng-tools/exact-source-parity/1",
   "inputs": {
-    "go_converter_commit": "pending-stable-provenance-commit",
+    "go_converter_commit": "e5725121220a0e5ca030219518656a00abffd2d7",
     "go_inventory_source": "generated package-001/source-inventory.json",
     "python_converter_commit": "fc857c96bbb850168cc730e55d03e18d4ea895c7",
     "python_output_scope": "authoring/direct-slice",
@@ -391,7 +397,7 @@
   },
   "package": {
     "manifest_json_member_count": 579,
-    "sha256": "44d29e2a38bcf9018e9775282c78c4146922a83e1df1097f8cc3cf4b24e60788"
+    "sha256": "a3b808d06f8cf519498510d31400c35c41bfe313832dddb55d726813996fff37"
   },
   "profile_differences": [],
   "python_source_archive_sha256": "9429eb85a8fd36f9b46360f1567a61c251a0a8016b5575d8e595536b41dbca42",
@@ -399,6 +405,6 @@
   "schema_family_sha256": "dc650646a24e727e68de242027cca3058683accc531f07bf6ace217609755b24",
   "source_archive_sha256": "9429eb85a8fd36f9b46360f1567a61c251a0a8016b5575d8e595536b41dbca42",
   "source_bytes_equal": true,
-  "go_converter_commit": "a95cbce3d79dfc16cb3fd2a6ed36df8fc086bfed",
-  "go_package_sha256": "f2f8d9c3069572c433dc3c87fcf05940a9bdbf8be482bdf51b37afcd3e686394"
+  "go_converter_commit": "e5725121220a0e5ca030219518656a00abffd2d7",
+  "go_package_sha256": "a3b808d06f8cf519498510d31400c35c41bfe313832dddb55d726813996fff37"
 }
