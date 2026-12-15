@@ -1,89 +1,66 @@
 {
-  "comparison": "canonicalized test/object result order; no generated IDs used",
+  "comparison": "canonicalized test/object evidence summaries; generated IDs, generated Variable IDs, and serializer indentation excluded; authored regex/text preserved",
   "counts": {
-    "evidence_summaries_different": 1,
-    "evidence_summaries_equal": 194,
+    "evidence_summaries_different": 0,
+    "evidence_summaries_equal": 195,
     "source_rules": 195
   },
-  "differences": [
-    {
-      "classification": "environmental_host_state_difference",
-      "go": {
-        "diagnostics": [],
-        "evidence_complete": true,
-        "expression_outcome": "false",
-        "logical_complete": true,
-        "objects": [
-          {
-            "capability": "unix.file",
-            "item_refs": 256,
-            "logical_complete": true,
-            "population_complete": true,
-            "status": "complete"
-          }
-        ],
-        "outcome": "false",
-        "population_complete": true,
-        "tests": [
-          {
-            "existence_outcome": "true",
-            "item_summary": {
-              "actual_mismatches": 3154,
-              "evaluated_items": 3981,
-              "observed_mismatches": 3154,
-              "returned_items": 256,
-              "truncated_evidence": true
-            },
-            "items_found": "zero_or_more",
-            "items_observed": 3981,
-            "items_satisfying": "every",
-            "outcome": "false",
-            "per_item_count": 256
-          }
-        ]
-      },
-      "python": {
-        "diagnostics": [],
-        "evidence_complete": true,
-        "expression_outcome": "false",
-        "logical_complete": true,
-        "objects": [
-          {
-            "capability": "unix.file",
-            "item_refs": 256,
-            "logical_complete": true,
-            "population_complete": true,
-            "status": "complete"
-          }
-        ],
-        "outcome": "false",
-        "population_complete": true,
-        "tests": [
-          {
-            "existence_outcome": "true",
-            "item_summary": {
-              "actual_mismatches": 3159,
-              "evaluated_items": 3987,
-              "observed_mismatches": 3159,
-              "returned_items": 256,
-              "truncated_evidence": true
-            },
-            "items_found": "zero_or_more",
-            "items_observed": 3987,
-            "items_satisfying": "every",
-            "outcome": "false",
-            "per_item_count": 256
-          }
-        ]
-      },
-      "reason": "same native selector and complete collection, but /var/log population changed between sequential root scans",
-      "source_rule_id": "xccdf_mil.disa.stig_rule_SV-270756r1134814_rule"
-    }
-  ],
-  "format": "scap-ng-tools/python-go-evidence-difference/1",
-  "run_logs": {
-    "go": "/home/u1239716047117002/Documents/ChatGPT/ri-440-float-root-test/results/20261215T185532Z-3277891/logs/scan-3429692992.jsonl",
-    "python": "/home/u1239716047117002/Documents/ChatGPT/py-go-qualification-20261215/results/20261215T190823Z-3281242/logs/scan-2236384696.jsonl"
+  "diagnostic_comparison": {
+    "disposition": "same host/RI collector condition: unix.interface reports unsupported interface hardware type 65534; not a converter difference; scan remains DIAGNOSTIC_ONLY",
+    "go_categories": {
+      "collector": 3,
+      "dependency": 1,
+      "evaluation": 1
+    },
+    "go_total": 5,
+    "python_categories": {
+      "collector": 3,
+      "dependency": 1,
+      "evaluation": 1
+    },
+    "python_total": 5,
+    "semantic_payload_equal": true
   },
-  "status": "one_environmental_difference"
+  "differences": [],
+  "format": "scap-ng-tools/python-go-evidence-difference/1",
+  "go": {
+    "package_sha256": "1a779ca1311094ed11a56171f03a8befe467418ea53e7ab86523faeb0cc68a13",
+    "result_path": "/home/u1239716047117002/Documents/ChatGPT/ri-440-float-root-test/results/20261215T191638Z-3289719",
+    "scheduler_summary": {
+      "available": true,
+      "cancelled": 0,
+      "collections": 385,
+      "completed": 253,
+      "deadline_exceeded": 0,
+      "empty": 129,
+      "evaluation_truncated": 0,
+      "failed": 3,
+      "incomplete": 0,
+      "items": 4601,
+      "permission_denied": 0,
+      "scope": "ri_scheduler_all_collections",
+      "unsupported": 0
+    }
+  },
+  "python": {
+    "package_sha256": "67da6a24569a287c4e2ab4fee0a8a8d21a5c941040867fb9c198d058214c0870",
+    "result_path": "/home/u1239716047117002/Documents/ChatGPT/py-go-qualification-20261215/results/20261215T191806Z-3289960",
+    "scheduler_summary": {
+      "available": true,
+      "cancelled": 0,
+      "collections": 385,
+      "completed": 253,
+      "deadline_exceeded": 0,
+      "empty": 129,
+      "evaluation_truncated": 0,
+      "failed": 3,
+      "incomplete": 0,
+      "items": 4601,
+      "permission_denied": 0,
+      "scope": "ri_scheduler_all_collections",
+      "unsupported": 0
+    }
+  },
+  "ri_binary_sha256": "97ac104ded2747b717ac16a91fc89e97e045dad7c445547b4e670e1ec085b9c9",
+  "status": "evidence_summaries_equivalent"
 }

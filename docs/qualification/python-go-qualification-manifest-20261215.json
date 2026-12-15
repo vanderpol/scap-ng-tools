@@ -6,6 +6,18 @@
     "status": "reconciled_scopes",
     "wrapper_count": "349/349 complete (wrapper receipt metric)"
   },
+  "controlled_rerun": {
+    "go_package_sha256": "1a779ca1311094ed11a56171f03a8befe467418ea53e7ab86523faeb0cc68a13",
+    "go_result": "/home/u1239716047117002/Documents/ChatGPT/ri-440-float-root-test/results/20261215T191638Z-3289719",
+    "go_scan_exit": 0,
+    "observed_diagnostic_payload_equivalence": true,
+    "observed_evidence_summary_equivalence": true,
+    "observed_rule_outcome_equivalence": true,
+    "python_package_sha256": "67da6a24569a287c4e2ab4fee0a8a8d21a5c941040867fb9c198d058214c0870",
+    "python_result": "/home/u1239716047117002/Documents/ChatGPT/py-go-qualification-20261215/results/20261215T191806Z-3289960",
+    "python_scan_exit": 0,
+    "scan_status": "DIAGNOSTIC_ONLY"
+  },
   "conversion": {
     "compile_options": [
       "--workers",
@@ -26,34 +38,38 @@
     ],
     "source_rules": 195
   },
+  "evidence_difference_ledger": "python-go-evidence-difference-ledger-20261215.json",
   "format": "scap-ng-tools/python-go-final-qualification/1",
   "go_root_execution": {
     "collection_scopes": {
       "qualification_wrapper": {
-        "complete": 349,
-        "total": 349
+        "acquisition_failures": 3,
+        "complete": 340,
+        "diagnostics": 5,
+        "incomplete": 2,
+        "total": 342
       },
       "ri_scheduler": {
-        "collections": 393,
-        "completed": 260,
-        "empty": 133,
-        "failed": 0,
+        "collections": 385,
+        "completed": 253,
+        "empty": 129,
+        "failed": 3,
         "incomplete": 0,
-        "items": 4593,
+        "items": 4601,
         "unsupported": 0
       }
     },
-    "diagnostics": 0,
+    "diagnostics": 5,
     "install_exit": 0,
     "outcomes": {
       "error": 0,
-      "fail": 47,
+      "fail": 46,
       "not_applicable": 2,
       "not_evaluated": 15,
-      "pass": 131,
-      "unknown": 0
+      "pass": 130,
+      "unknown": 2
     },
-    "result_path": "/home/u1239716047117002/Documents/ChatGPT/ri-440-float-root-test/results/20261215T185532Z-3277891",
+    "result_path": "/home/u1239716047117002/Documents/ChatGPT/ri-440-float-root-test/results/20261215T191638Z-3289719",
     "rules_executed": 195,
     "scan_exit": 0
   },
@@ -71,36 +87,35 @@
   "python_root_execution": {
     "collection_scopes": {
       "qualification_wrapper": {
-        "complete": 349,
-        "total": 349
+        "status": "not_recorded_in_supplied_receipt"
       },
       "ri_scheduler": {
-        "collections": 393,
-        "completed": 260,
-        "empty": 133,
-        "failed": 0,
+        "collections": 385,
+        "completed": 253,
+        "empty": 129,
+        "failed": 3,
         "incomplete": 0,
-        "items": 4599,
+        "items": 4601,
         "unsupported": 0
       }
     },
-    "diagnostics": 0,
+    "diagnostics": 5,
     "install_exit": 0,
     "outcomes": {
       "error": 0,
-      "fail": 47,
+      "fail": 46,
       "not_applicable": 2,
       "not_evaluated": 15,
-      "pass": 131,
-      "unknown": 0
+      "pass": 130,
+      "unknown": 2
     },
     "receipt_sha256": null,
-    "result_path": "/home/u1239716047117002/Documents/ChatGPT/py-go-qualification-20261215/results/20261215T190823Z-3281242",
+    "result_path": "/home/u1239716047117002/Documents/ChatGPT/py-go-qualification-20261215/results/20261215T191806Z-3289960",
     "rules_executed": 195,
     "scan_exit": 0,
     "status": "complete"
   },
-  "qualification": "Rule outcome/status/source-closure equivalence established for this lane; one volatile /var/log evidence-population difference remains",
+  "qualification": "root runtime outcomes and canonical evidence summaries equivalent for this pinned same-host lane; scan remains DIAGNOSTIC_ONLY and release qualification remains separate",
   "ri": {
     "binary_sha256": "97ac104ded2747b717ac16a91fc89e97e045dad7c445547b4e670e1ec085b9c9",
     "options": [
@@ -112,30 +127,34 @@
     "source_commit": "bd8a2f7bc3c8a2232a0415b95d656e2bfcdb0321"
   },
   "runtime_comparison": {
+    "evidence_summaries_different": 0,
+    "evidence_summaries_equal": 195,
     "go_package_sha256": "1a779ca1311094ed11a56171f03a8befe467418ea53e7ab86523faeb0cc68a13",
+    "go_result": "/home/u1239716047117002/Documents/ChatGPT/ri-440-float-root-test/results/20261215T191638Z-3289719",
     "ledger": "runtime-ledger.json",
     "python_package_sha256": "67da6a24569a287c4e2ab4fee0a8a8d21a5c941040867fb9c198d058214c0870",
+    "python_result": "/home/u1239716047117002/Documents/ChatGPT/py-go-qualification-20261215/results/20261215T191806Z-3289960",
     "ri_binary_sha256": "97ac104ded2747b717ac16a91fc89e97e045dad7c445547b4e670e1ec085b9c9",
     "rule_rows_different": 0,
     "rule_rows_equivalent": 195,
     "scheduler_collection_summary": {
       "go": {
-        "collections": 393,
-        "completed": 260,
-        "empty": 133,
-        "failed": 0,
+        "collections": 385,
+        "completed": 253,
+        "empty": 129,
+        "failed": 3,
         "incomplete": 0,
-        "items": 4593,
+        "items": 4601,
         "unsupported": 0
       },
-      "interpretation": "Scheduler totals are not interchangeable with the qualification wrapper rule-scoped 349/349 count. Item-count difference is consistent with the separately documented volatile /var/log collection.",
+      "interpretation": "Scheduler totals are distinct from the qualification wrapper summary. The wrapper reported 342 total, 340 complete, 2 incomplete and 3 acquisition failures for the Go run; both metrics are retained without relabeling.",
       "python": {
-        "collections": 393,
-        "completed": 260,
-        "empty": 133,
-        "failed": 0,
+        "collections": 385,
+        "completed": 253,
+        "empty": 129,
+        "failed": 3,
         "incomplete": 0,
-        "items": 4599,
+        "items": 4601,
         "unsupported": 0
       },
       "scope": "ri_scheduler_all_collections",
@@ -164,5 +183,5 @@
     "path": "/home/u1239716047117002/Documents/scap-ng-vscode/.external/scap-content-library-q4/Current/U_CAN_Ubuntu_24-04_LTS_V1R6_STIG_SCAP_1-4_Benchmark-enhancedV8-signed.zip",
     "sha256": "9429eb85a8fd36f9b46360f1567a61c251a0a8016b5575d8e595536b41dbca42"
   },
-  "status": "root_outcomes_equivalent_one_environmental_evidence_difference"
+  "status": "root_runtime_equivalent_comparison_lane_diagnostic_only"
 }
