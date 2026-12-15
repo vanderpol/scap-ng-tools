@@ -74,3 +74,12 @@ func TestLexicalNodeTextPreservesAllWhitespace(t *testing.T) {
 		t.Fatalf("NodeText=%q", got)
 	}
 }
+
+func TestIsNilRecognizesXMLSchemaNil(t *testing.T) {
+	if !IsNil(&Node{Attributes: []Attribute{{Name: "xsi:nil", Value: "1"}}}) {
+		t.Fatal("xsi:nil=1 was not recognized")
+	}
+	if IsNil(&Node{Attributes: []Attribute{{Name: "xsi:nil", Value: "false"}}}) {
+		t.Fatal("xsi:nil=false was recognized as nil")
+	}
+}

@@ -1556,6 +1556,11 @@ func lowerObjectSeen(object *source.Node, mapping profile.Mapping, index source.
 	directFieldSeen := false
 	behaviorsSeen := false
 	for _, child := range object.Children {
+		// xsi:nil means the OVAL entity is absent. Do not lower it as an
+		// equals-empty selector; that changes collection scope.
+		if source.IsNil(child) {
+			continue
+		}
 		name := child.Name
 		if name == "behaviors" {
 			behaviorsSeen = true
@@ -1990,6 +1995,10 @@ func lowerStateWithResolverModeContext(state *source.Node, mapping profile.Mappi
 	}
 	out := map[string]any{}
 	for _, child := range state.Children {
+		// A nil OVAL State entity imposes no predicate on that field.
+		if source.IsNil(child) {
+			continue
+		}
 		target, ok := mapping.Native.StateFieldMap[child.Name]
 		if !ok {
 			target = mapping.MigrationCrosswalk.State[child.Name]

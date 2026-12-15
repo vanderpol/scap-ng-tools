@@ -63,6 +63,13 @@ func walkNodes(n *Node, visit func(*Node)) {
 	}
 }
 
+// IsNil reports an XML Schema instance with xsi:nil=true. A nil OVAL
+// entity is absent, not an empty string selector or predicate.
+func IsNil(n *Node) bool {
+	value := strings.ToLower(strings.TrimSpace(AttributeValue(n, "nil")))
+	return value == "true" || value == "1"
+}
+
 func AttributeValue(n *Node, name string) string {
 	if n == nil {
 		return ""

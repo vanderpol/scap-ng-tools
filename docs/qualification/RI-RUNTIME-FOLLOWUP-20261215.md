@@ -115,3 +115,14 @@ lexical helper. A regenerated package was schema/preflight validated:
 - package SHA-256: `650359afc565df760999c1e005acdc73bfae21e9e69024a134d197d121d0e44a`
 - package path: `/tmp/scapng-go-whitespace-package-20261215-3172168/xccdf_mil.disa.stig_benchmark_CAN_Ubuntu_24-04_STIG-package-001.scapng`
 - runtime equivalence: **not qualified**
+
+### `xsi:nil` entity correction
+
+The exact source also contains OVAL entities such as `filename xsi:nil="true"`.
+Those entities mean that the selector/state field is absent, not that it equals
+an empty string. The generic source model now recognizes XML Schema nil and the
+Object/State lowerers omit nil entities. Regression coverage prevents an empty
+selector from being emitted. The regenerated package preflight passed:
+
+- package SHA-256: `04a7f608837ac6e7f175a57c30c403fbcb9d80d244832827ad4578aa47f0c5c4`
+- runtime equivalence: **not qualified**

@@ -21,10 +21,10 @@ it is not runtime equivalence or release qualification.
 - Source Definition closure: **195/195 equal**
 - Effective profile selection: **11/11 equal**
 - Applicability conditions: **6/6 each; source ID/href sets equal**
-- Executable Assessment signatures: **153 equal, 42 different**
-- Go package SHA-256: `650359afc565df760999c1e005acdc73bfae21e9e69024a134d197d121d0e44a`
+- Executable Assessment signatures: **158 equal, 37 different**
+- Go package SHA-256: `04a7f608837ac6e7f175a57c30c403fbcb9d80d244832827ad4578aa47f0c5c4`
 
-The 42 Assessment differences remain explicit in the JSON receipt. They are
+The 37 Assessment differences remain explicit in the JSON receipt. They are
 not normalized away or treated as runtime equivalence. The signature comparison
 removes only document IDs, non-executable metadata, source-reference fields,
 reference IDs, and equivalent `filesystem: all` default materialization; it does
@@ -45,3 +45,13 @@ applicability executions are equivalent.
 
 See `exact-source-parity-20261215.json` for the source-bound machine-readable
 receipt and every Rule-level Assessment difference.
+
+### Current difference disposition
+
+The nil-entity and lexical-whitespace corrections reduce the diagnostic
+difference count from 42 to 37. The remaining differences are not assumed to be
+defects or equivalent: they include Python shared-object/constant-Variable
+materialization versus Go source-preserving references, native predicate-wrapper
+form, optional datatype/default materialization, and one operation/datatype
+case requiring normative review (`SV-270816`). The machine-readable receipt
+retains this disposition and the complete Rule list.

@@ -94,6 +94,10 @@ def effective_assessment(value: dict[str, Any]) -> dict[str, Any]:
                             "response", "source_check_ref", "source_catalog_ref",
                             "source_component", "href"}:
                     continue
+                # Optional null is the JSON materialization of an absent
+                # source entity (for example xsi:nil filename).
+                if child is None:
+                    continue
                 if name in {"test", "variable"}:
                     output[name] = "<ref>"
                     continue

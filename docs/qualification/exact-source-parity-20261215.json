@@ -10,8 +10,8 @@
     "applicability_conditions_go": 6,
     "applicability_conditions_python": 6,
     "applicability_source_id_sets_equal": true,
-    "assessment_semantics_different": 42,
-    "assessment_semantics_equal": 153,
+    "assessment_semantics_different": 37,
+    "assessment_semantics_equal": 158,
     "missing_bindings": 0,
     "profiles_effective_selection_different": 0,
     "profiles_effective_selection_equal": 11,
@@ -24,6 +24,14 @@
     "source_rule_ids_equal": true,
     "source_rules_go": 195,
     "source_rules_python": 195
+  },
+  "difference_disposition": {
+    "canonical_operation_mapping": [
+      "xccdf_mil.disa.stig_rule_SV-270816r1066937_rule: Python retains historical float_greater_than_or_equal/float lexical form; Go lowers to canonical greater_than_or_equal with native numeric typing. Verify against 0.4.1 operation/datatype semantics before dispositioning.",
+      "xccdf_mil.disa.stig_rule_SV-270784r1068371_rule: compare source variable-backed regex semantics; Go retains variable references while Python materializes values."
+    ],
+    "source_fidelity_or_native_schema_representation": "The remaining differences include Python shared-object/constant-variable materialization versus Go source-preserving references, native predicate wrapper form, optional datatype/default materialization, and Python null versus absent optional fields. These are not silently counted as equivalent; they require schema-aware semantic review.",
+    "unresolved_rule_level_review": "The 37 remaining Assessment signature differences are diagnostic and require independent source/schema review; no runtime-equivalence conclusion is drawn."
   },
   "differences": [
     {
@@ -365,7 +373,7 @@
   ],
   "format": "scap-ng-tools/exact-source-parity/1",
   "inputs": {
-    "go_converter_commit": "225a9f6f2",
+    "go_converter_commit": "pending-commit-xsi-nil-entity",
     "go_inventory_source": "generated package-001/source-inventory.json",
     "python_converter_commit": "fc857c96bbb850168cc730e55d03e18d4ea895c7",
     "python_output_scope": "authoring/direct-slice",
@@ -373,7 +381,7 @@
   },
   "package": {
     "manifest_json_member_count": 579,
-    "sha256": "650359afc565df760999c1e005acdc73bfae21e9e69024a134d197d121d0e44a"
+    "sha256": "04a7f608837ac6e7f175a57c30c403fbcb9d80d244832827ad4578aa47f0c5c4"
   },
   "profile_differences": [],
   "python_source_archive_sha256": "9429eb85a8fd36f9b46360f1567a61c251a0a8016b5575d8e595536b41dbca42",

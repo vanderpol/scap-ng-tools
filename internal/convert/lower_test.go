@@ -1210,3 +1210,18 @@ func TestLowerCriteriaPreservesNestedNegation(t *testing.T) {
 		t.Fatalf("nested negation=%#v", got)
 	}
 }
+
+func TestLowerObjectOmitsNilSelectorEntity(t *testing.T) {
+	mapping := unixFileTraversalMapping()
+	object := &source.Node{Name: "file_object", Children: []*source.Node{
+		{Name: "path", Text: "/usr/lib"},
+		{Name: "filename", Attributes: []source.Attribute{{Name: "xsi:nil", Value: "true"}}},
+	}}
+	got, err := lowerObjectWithResolver(object, mapping, source.OVALIndex{}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := got["filename"]; ok {
+		t.Fatalf("xsi:nil selector became an empty predicate: %#v", got["filename"])
+	}
+}

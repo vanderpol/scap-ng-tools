@@ -34,6 +34,14 @@
       "previous_native_behavior": "trimmed XML string lexical text",
       "corrected_native_behavior": "preserves leading/trailing string lexical text; numeric and boolean parsing still trims",
       "qualification": "native_lowering_regression_pass; RI_runtime_pending"
+    },
+    {
+      "kind": "xsi_nil_entity",
+      "source_rule": "xccdf_mil.disa.stig_rule_SV-270698r1101751_rule",
+      "source_evidence": "OVAL filename entities are explicitly xsi:nil=true in the pinned XML",
+      "previous_native_behavior": "emitted equals empty-string selector",
+      "corrected_native_behavior": "omits nil selector/state entities",
+      "qualification": "native_lowering_regression_pass; RI_runtime_pending"
     }
   ],
   "regenerated": {
@@ -43,10 +51,10 @@
     "benchmark_count": 1,
     "manifest_object_count": 578,
     "manifest_assessment_reference_count": 381,
-    "package_sha256": "650359afc565df760999c1e005acdc73bfae21e9e69024a134d197d121d0e44a",
+    "package_sha256": "04a7f608837ac6e7f175a57c30c403fbcb9d80d244832827ad4578aa47f0c5c4",
     "local_package_preflight": "pass",
     "runtime_equivalence": "not_qualified",
-    "package_path": "/tmp/scapng-go-whitespace-package-20261215-3172168/xccdf_mil.disa.stig_benchmark_CAN_Ubuntu_24-04_STIG-package-001.scapng"
+    "package_path": "/tmp/scapng-go-nil-package-20261215-3173786/xccdf_mil.disa.stig_benchmark_CAN_Ubuntu_24-04_STIG-package-001.scapng"
   },
   "next_gate": "install and execute with pinned RI, then refresh Rule-level runtime comparison"
 }
