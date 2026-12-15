@@ -877,6 +877,10 @@ func (v *variableLowerer) objectComponentExpression(node *source.Node) (map[stri
 	if err != nil {
 		return nil, err
 	}
+	// A variable expression can evaluate Objects from multiple capabilities;
+	// unlike a Test-level Object, its embedded Object must carry the mapping
+	// identity for the RI to plan collection correctly.
+	objectValue["capability"] = mapping.Capability
 	field, ok := mapping.Native.StateFieldMap[itemField]
 	if !ok {
 		field = mapping.MigrationCrosswalk.State[itemField]
@@ -1556,9 +1560,17 @@ func lowerObjectSeen(object *source.Node, mapping profile.Mapping, index source.
 	directFieldSeen := false
 	behaviorsSeen := false
 	for _, child := range object.Children {
-		// xsi:nil means the OVAL entity is absent. Do not lower it as an
-		// equals-empty selector; that changes collection scope.
+		// xsi:nil means the OVAL entity is absent. The schema-owned mapping may
+		// nevertheless require an explicit null selector to select the correct
+		// native Object alternative (for example file path + null filename).
 		if source.IsNil(child) {
+			target, ok := mapping.Native.SelectorMap[child.Name]
+			if !ok {
+				target, ok = objectCrosswalkTarget(mapping, child.Name)
+			}
+			if ok && nullableSelector(mapping, child.Name, target) {
+				out[target] = nil
+			}
 			continue
 		}
 		name := child.Name
@@ -1617,12 +1629,18 @@ func lowerObjectSeen(object *source.Node, mapping profile.Mapping, index source.
 			return nil, fmt.Errorf("OVAL Object field %q: %w", name, err)
 		}
 		directFieldSeen = true
-		op := source.AttributeValue(child, "operation")
-		if op == "" {
-			op = "equals"
+		sourceOperation := source.AttributeValue(child, "operation")
+		if sourceOperation == "" {
+			sourceOperation = "equals"
 		}
-		op = mappedOperation(mapping, op)
-		op = normalizeSelectorOperation(mapping, name, op)
+		op, collectionParameter, err := collectionParameterOperation(mapping, target, name, sourceOperation)
+		if err != nil {
+			return nil, err
+		}
+		if !collectionParameter {
+			op = mappedOperation(mapping, sourceOperation)
+			op = normalizeSelectorOperation(mapping, name, op)
+		}
 		if op == "" {
 			return nil, fmt.Errorf("OVAL Object field %q has unsupported operation", name)
 		}
@@ -1938,6 +1956,51 @@ func stateFilterExpression(fields map[string]any) map[string]any {
 		entries = append(entries, map[string]any{name: fields[name]})
 	}
 	return map[string]any{"and": entries}
+}
+
+func normalizeSourceOperation(value string) string {
+	value = strings.ToLower(strings.TrimSpace(value))
+	value = strings.ReplaceAll(value, "_", " ")
+	value = strings.ReplaceAll(value, "-", " ")
+	return strings.Join(strings.Fields(value), " ")
+}
+
+func nullableSelector(mapping profile.Mapping, sourceName, target string) bool {
+	for _, selector := range mapping.Native.NullableSelectors {
+		if selector == sourceName || selector == target {
+			return true
+		}
+	}
+	return false
+}
+
+// collectionParameterOperation lowers an OVAL Object collection parameter as
+// a native literal selector. A source pattern_match here describes the regex
+// value consumed by the command collector; it is not a native predicate over
+// the command parameter itself. The mapping's allowed source operations are
+// the sole authority for this conversion.
+func collectionParameterOperation(mapping profile.Mapping, target, sourceName, sourceOperation string) (string, bool, error) {
+	parameter, ok := mapping.Native.CollectionParameters[target]
+	if !ok {
+		return "", false, nil
+	}
+	sourceField, profiled := mapping.Native.CollectionParameterSourceMap[target]
+	if !profiled || sourceField == "" || sourceField != sourceName {
+		return "", false, nil
+	}
+	allowed := mapping.Native.CollectionParameterSourceOperations[target]
+	if len(allowed) == 0 {
+		return "", true, fmt.Errorf("collection parameter %q has no profiled source operations", target)
+	}
+	for _, candidate := range allowed {
+		if normalizeSourceOperation(candidate) == normalizeSourceOperation(sourceOperation) {
+			if parameter.Type == "" {
+				return "", true, fmt.Errorf("collection parameter %q has no profiled datatype", target)
+			}
+			return "equals", true, nil
+		}
+	}
+	return "", true, fmt.Errorf("collection parameter %q does not permit source operation %q", target, sourceOperation)
 }
 
 func objectTarget(target string) (string, bool) {

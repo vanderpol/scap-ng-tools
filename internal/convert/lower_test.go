@@ -1211,7 +1211,23 @@ func TestLowerCriteriaPreservesNestedNegation(t *testing.T) {
 	}
 }
 
-func TestLowerObjectOmitsNilSelectorEntity(t *testing.T) {
+func TestLowerObjectPreservesProfiledNilSelector(t *testing.T) {
+	mapping := unixFileTraversalMapping()
+	mapping.Native.NullableSelectors = []string{"filename"}
+	object := &source.Node{Name: "file_object", Children: []*source.Node{
+		{Name: "path", Text: "/usr/lib"},
+		{Name: "filename", Attributes: []source.Attribute{{Name: "xsi:nil", Value: "true"}}},
+	}}
+	got, err := lowerObjectWithResolver(object, mapping, source.OVALIndex{}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if value, ok := got["filename"]; !ok || value != nil {
+		t.Fatalf("profiled xsi:nil selector was not represented as explicit null: %#v", got)
+	}
+}
+
+func TestLowerObjectLeavesUnprofiledNilSelectorAbsent(t *testing.T) {
 	mapping := unixFileTraversalMapping()
 	object := &source.Node{Name: "file_object", Children: []*source.Node{
 		{Name: "path", Text: "/usr/lib"},
@@ -1222,7 +1238,7 @@ func TestLowerObjectOmitsNilSelectorEntity(t *testing.T) {
 		t.Fatal(err)
 	}
 	if _, ok := got["filename"]; ok {
-		t.Fatalf("xsi:nil selector became an empty predicate: %#v", got["filename"])
+		t.Fatalf("unprofiled xsi:nil selector was invented: %#v", got)
 	}
 }
 
@@ -1241,5 +1257,56 @@ func TestNormalizeStateOperationUsesSourceDatatype(t *testing.T) {
 		}[datatype], datatype); got != want {
 			t.Errorf("datatype %q: got %q, want %q", datatype, got, want)
 		}
+	}
+}
+
+func TestLowerCollectionParameterPatternUsesProfiledLiteralOperation(t *testing.T) {
+	mapping := profile.Mapping{
+		Capability: "independent.shellcommand",
+		Native: profile.NativeMapping{
+			SelectorMap:                         map[string]string{"pattern": "pattern"},
+			CollectionParameters:                map[string]profile.Parameter{"pattern": {Type: "string"}},
+			CollectionParameterSourceMap:        map[string]string{"pattern": "pattern"},
+			CollectionParameterSourceOperations: map[string][]string{"pattern": {"equals", "pattern match"}},
+		},
+		MigrationCrosswalk: profile.MigrationCrosswalk{},
+	}
+	object := &source.Node{Name: "shellcommand_object", Children: []*source.Node{
+		{Name: "pattern", Text: `^ok\\s+$`, Attributes: []source.Attribute{{Name: "operation", Value: "pattern_match"}}},
+	}}
+	got, err := lowerObjectWithResolver(object, mapping, source.OVALIndex{}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	predicate := got["pattern"].(map[string]any)
+	if predicate["equals"] != `^ok\\s+$` {
+		t.Fatalf("collection pattern=%#v; expected literal equals", predicate)
+	}
+	if _, exists := predicate["matches_regex"]; exists {
+		t.Fatalf("collection pattern was lowered as a predicate regex: %#v", predicate)
+	}
+}
+
+func TestVariableObjectComponentCarriesCapabilityIdentity(t *testing.T) {
+	mapping := profile.Mapping{
+		Capability: "independent.textfilecontent",
+		Source:     profile.SourceMapping{Object: "textfilecontent_object"},
+		Native: profile.NativeMapping{
+			SelectorMap:   map[string]string{"full_path": "full_path"},
+			StateFieldMap: map[string]string{"subexpression": "subexpression"},
+		},
+		MigrationCrosswalk: profile.MigrationCrosswalk{},
+	}
+	object := &source.Node{Name: "textfilecontent_object", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:1"}}, Children: []*source.Node{{Name: "full_path", Text: "/etc/example"}}}
+	root := &source.Node{Name: "oval_definitions", Children: []*source.Node{object}}
+	variables := &variableLowerer{index: source.IndexOVAL(source.Package{SourceTree: root}), mappings: map[string]profile.Mapping{"independent.textfilecontent": mapping}}
+	node := &source.Node{Name: "object_component", Attributes: []source.Attribute{{Name: "object_ref", Value: "oval:example:obj:1"}, {Name: "item_field", Value: "subexpression"}}}
+	got, err := variables.objectComponentExpression(node)
+	if err != nil {
+		t.Fatal(err)
+	}
+	objectValue := got["values"].(map[string]any)["object"].(map[string]any)
+	if objectValue["capability"] != "independent.textfilecontent" {
+		t.Fatalf("variable Object capability=%#v", objectValue["capability"])
 	}
 }
