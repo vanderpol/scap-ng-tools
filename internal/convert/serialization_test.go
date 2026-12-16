@@ -1,6 +1,7 @@
 package convert
 
 import (
+	"bytes"
 	"encoding/json"
 	"os"
 	"path/filepath"
@@ -66,5 +67,38 @@ func TestWriteNativeDocumentPairEmitsJSONAndYAML(t *testing.T) {
 		if _, err := os.Stat(filepath.Join(dir, name)); err != nil {
 			t.Fatalf("missing %s: %v", name, err)
 		}
+	}
+}
+
+func TestNativeYAMLEmitsValidTabContainingString(t *testing.T) {
+	document := map[string]any{"benchmark": map[string]any{"metadata": "first\n\t\n\t\t\nlast\n"}}
+	data, err := marshalNativeYAML(document)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := yamlJSONValue(data)
+	if err != nil {
+		t.Fatalf("generated YAML must parse: %v\n%s", err, data)
+	}
+	wantJSON, err := canonicalJSONValue(document)
+	if err != nil {
+		t.Fatal(err)
+	}
+	gotJSON, err := canonicalJSONValue(got)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var wantValue, gotValue any
+	if err := json.Unmarshal(wantJSON, &wantValue); err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(gotJSON, &gotValue); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(wantValue, gotValue) {
+		t.Fatalf("YAML changed tab-containing string: want=%#v got=%#v", wantValue, gotValue)
+	}
+	if bytes.Contains(data, []byte("\n\t")) {
+		t.Fatalf("generated YAML retains literal tab after a line break: %q", data)
 	}
 }

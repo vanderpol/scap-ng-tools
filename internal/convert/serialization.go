@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/vanderpol/scap-ng-tools/internal/yamlutil"
 	"gopkg.in/yaml.v3"
 )
 
@@ -21,11 +22,7 @@ func marshalNativeYAML(value any) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	var jsonValue any
-	if err := json.Unmarshal(jsonData, &jsonValue); err != nil {
-		return nil, err
-	}
-	data, err := yaml.Marshal(jsonValue)
+	data, err := yamlutil.MarshalJSONModel(jsonData)
 	if err != nil {
 		return nil, err
 	}
