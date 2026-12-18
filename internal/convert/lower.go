@@ -2539,9 +2539,6 @@ func narrowCompatibleValue(child *source.Node, mapping profile.Mapping, facts []
 		if field != fact.rule.Field || !fact.present {
 			continue
 		}
-		if err := compatibilityCardinality(fact.rule, child, false); err != nil {
-			return nil, false, err
-		}
 		value, datatype, known, err := sourceStaticString(child, variables)
 		if err != nil {
 			return nil, false, err
@@ -2553,10 +2550,23 @@ func narrowCompatibleValue(child *source.Node, mapping profile.Mapping, facts []
 			continue
 		}
 		if !fact.known {
+			// Preserve the fail-closed unresolved-guard hold, but do not
+			// apply a numeric-adaptation cardinality contract until the
+			// guard has actually been proven to select this native type.
+			if err := compatibilityCardinality(fact.rule, child, false); err != nil {
+				return nil, false, err
+			}
 			return nil, false, fmt.Errorf("datatype compatibility for field %q has an unresolved %q guard", child.Name, fact.rule.GuardField)
 		}
 		if !fact.matched {
+			// This value uses the capability's ordinary native datatype;
+			// compatibility cardinality restrictions belong only to the
+			// proven source-to-native adaptation, not to every field sharing
+			// the same mapping (for example reg_sz beside reg_dword).
 			continue
+		}
+		if err := compatibilityCardinality(fact.rule, child, false); err != nil {
+			return nil, false, err
 		}
 		op := source.AttributeValue(child, "operation")
 		if op == "" {

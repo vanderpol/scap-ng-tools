@@ -283,6 +283,29 @@ func TestLowerStateKeepsRegistryStringValueString(t *testing.T) {
 	}
 }
 
+func TestLowerStateMapsNoneSatisfyForNativeStringValue(t *testing.T) {
+	typeNode := &source.Node{Name: "type", Text: "reg_sz", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}}}
+	value := &source.Node{Name: "value", Text: `(^| *, *)RequireMutualAuthentication=(?!1( *, *|$))`, Attributes: []source.Attribute{{Name: "datatype", Value: "string"}, {Name: "operation", Value: "pattern match"}, {Name: "entity_check", Value: "none satisfy"}}}
+	state, variables := registryDwordTestState(value, typeNode)
+	got, err := lowerStateWithResolverMode(state, registryDwordTestMapping(), variables, false)
+	if err != nil {
+		t.Fatalf("none satisfy on ordinary registry string was held: %v", err)
+	}
+	predicate := got["value"].(map[string]any)
+	if predicate["matches_regex"] != value.Text || predicate["values_found"] != "one_or_more" || predicate["values_matching"] != "none" {
+		t.Fatalf("none satisfy was not preserved as native values_matching none: %#v", predicate)
+	}
+}
+
+func TestLowerStateNoneSatisfyDoesNotBypassNumericCompatibility(t *testing.T) {
+	typeNode := &source.Node{Name: "type", Text: "reg_dword", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}}}
+	value := &source.Node{Name: "value", Text: "7", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}, {Name: "operation", Value: "equals"}, {Name: "entity_check", Value: "none satisfy"}}}
+	state, variables := registryDwordTestState(value, typeNode)
+	if _, err := lowerStateWithResolverMode(state, registryDwordTestMapping(), variables, false); err == nil || !strings.Contains(err.Error(), "unsupported entity_check") {
+		t.Fatalf("numeric compatibility cardinality mutation was accepted: %v", err)
+	}
+}
+
 func TestLowerStatePreservesStringLexicalWhitespace(t *testing.T) {
 	typeNode := &source.Node{Name: "type", Text: "reg_sz", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}}}
 	value := &source.Node{Name: "value", Text: "  value with boundary whitespace  ", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}, {Name: "operation", Value: "equals"}}}
