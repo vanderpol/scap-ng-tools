@@ -143,7 +143,9 @@ type TestSource struct {
 
 type Parameter struct {
 	Type          string `json:"type"`
+	SchemaRef     string `json:"schema_ref,omitempty"`
 	Required      bool   `json:"required"`
+	Nullable      bool   `json:"nullable"`
 	AllowVariable bool   `json:"allow_variable"`
 	Description   string `json:"description,omitempty"`
 }

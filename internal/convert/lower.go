@@ -1738,11 +1738,15 @@ func lowerObjectSeen(object *source.Node, mapping profile.Mapping, index source.
 			sourceOperation = "equals"
 		}
 		// A profiled collection parameter may be a direct execution operand
-		// (for example shellcommand.command).  It is not a comparison selector:
-		// wrapping the Variable in {equals: ...} changes the RI command contract
-		// and is rejected.  Predicate-style parameters such as a regex pattern
-		// continue through the normal operation lowering below.
-		if ref := source.AttributeValue(child, "var_ref"); ref != "" && collectionParameterDirectVariable(mapping, target, name, sourceOperation) {
+		// (for example WMI namespace/query or cmdlet module/parameters).  The
+		// canonical mapping intentionally omits source-operation lists for these
+		// direct operands. They are literals, not comparison selectors: wrapping
+		// them in {equals: ...} changes the RI acquisition contract.  An
+		// explicitly profiled operation list still denotes a predicate-style
+		// parameter (for example shellcommand.pattern) and follows the normal
+		// operation lowering below.
+		if collectionParameterDirect(mapping, target, name, sourceOperation) ||
+			(source.AttributeValue(child, "var_ref") != "" && collectionParameterDirectVariable(mapping, target, name, sourceOperation)) {
 			out[target] = value
 			continue
 		}
@@ -1854,7 +1858,11 @@ func materializeObjectSchemaDefaults(mapping profile.Mapping, out map[string]any
 	if _, alreadyPresent := out["filesystem"]; alreadyPresent {
 		return nil
 	}
-	if mapping.Native.TraversalDefinition == "" && !mapping.Native.UsesFileTraversal {
+	// recurse_file_system is a filesystem acquisition default. A hierarchy
+	// traversal (registry, NT-user, SID, etc.) is not a filesystem traversal;
+	// applying this default there invents a native selector and creates false
+	// schema-mapping holds.
+	if !mapping.Native.UsesFileTraversal && !strings.Contains(mapping.Native.TraversalDefinition, "file") {
 		return nil
 	}
 	raw, ok := variables.sourceDefaults.UniqueAttributeDefaults["recurse_file_system"]
@@ -2125,6 +2133,9 @@ func nullableSelector(mapping profile.Mapping, sourceName, target string) bool {
 			return true
 		}
 	}
+	if parameter, ok := mapping.Native.CollectionParameters[target]; ok && parameter.Nullable {
+		return true
+	}
 	return false
 }
 
@@ -2155,6 +2166,23 @@ func collectionParameterOperation(mapping profile.Mapping, target, sourceName, s
 		}
 	}
 	return "", true, fmt.Errorf("collection parameter %q does not permit source operation %q", target, sourceOperation)
+}
+
+func collectionParameterDirect(mapping profile.Mapping, target, sourceName, sourceOperation string) bool {
+	parameter, ok := mapping.Native.CollectionParameters[target]
+	if !ok || (parameter.Type == "" && parameter.SchemaRef == "") {
+		return false
+	}
+	if sourceField := mapping.Native.CollectionParameterSourceMap[target]; sourceField == "" || sourceField != sourceName {
+		return false
+	}
+	// An absent operation profile is the schema mapping's explicit shape for a
+	// direct acquisition operand. Do not broaden that contract to non-equals
+	// source operations: those remain held until the mapping names them.
+	if len(mapping.Native.CollectionParameterSourceOperations[target]) != 0 {
+		return false
+	}
+	return normalizeSourceOperation(sourceOperation) == "equals"
 }
 
 func collectionParameterDirectVariable(mapping profile.Mapping, target, sourceName, sourceOperation string) bool {
@@ -2382,12 +2410,6 @@ func datatypeCompatibilityFacts(state *source.Node, mapping profile.Mapping, var
 	facts := make([]datatypeCompatibilityFact, 0, len(mapping.Native.DatatypeCompatibility))
 	for _, rule := range mapping.Native.DatatypeCompatibility {
 		fact := datatypeCompatibilityFact{rule: rule}
-		if !allowedFold(rule.StateOperators, sourceDefault(context.StateOperator, "and")) {
-			return nil, fmt.Errorf("datatype compatibility for field %q requires a profiled state_operator; got %q", rule.Field, sourceDefault(context.StateOperator, "and"))
-		}
-		if !allowedFold(rule.TestExistence, sourceDefault(context.TestExistence, "at_least_one_exists")) {
-			return nil, fmt.Errorf("datatype compatibility for field %q requires a profiled test check_existence; got %q", rule.Field, sourceDefault(context.TestExistence, "at_least_one_exists"))
-		}
 		for _, child := range state.Children {
 			if mappedStateField(mapping, child.Name) != rule.GuardField {
 				continue
@@ -2410,6 +2432,17 @@ func datatypeCompatibilityFacts(state *source.Node, mapping profile.Mapping, var
 			if err != nil {
 				return nil, err
 			}
+			// OVAL registry type entities use a schema-fixed string datatype
+			// and commonly omit the lexical datatype attribute. Infer that
+			// default only when the pinned native field contract has exactly
+			// one allowed datatype, string; never broaden this to mixed fields.
+			if !known && source.AttributeValue(child, "datatype") == "" {
+				target := mappedStateField(mapping, child.Name)
+				allowed := mapping.Native.FieldDatatypes[target]
+				if len(allowed) == 1 && strings.EqualFold(allowed[0], "string") {
+					value, datatype, known = source.LexicalNodeText(child), "string", true
+				}
+			}
 			if !known || !strings.EqualFold(datatype, "string") {
 				continue
 			}
@@ -2429,11 +2462,33 @@ func datatypeCompatibilityFacts(state *source.Node, mapping profile.Mapping, var
 				}
 			}
 		}
-		if !fact.present {
-			// A compatibility rule with no guard cannot prove the native type.
-			// Leave it absent; the target field will remain source-typed.
+		// A compatibility rule is conditional. Do not apply its Test/state
+		// cardinality contract to unrelated native-typed values or to a state
+		// whose guard is absent/nonmatching; doing so turned ordinary OVAL int
+		// values into false holds merely because a string-to-integer adapter was
+		// present in the capability profile.
+		valueApplicable := false
+		for _, child := range state.Children {
+			if mappedStateField(mapping, child.Name) != rule.Field {
+				continue
+			}
+			datatype := source.AttributeValue(child, "datatype")
+			if datatype == "" || containsFold(rule.SourceDatatypes, datatype) {
+				valueApplicable = true
+				break
+			}
+		}
+		if !fact.present || !valueApplicable || (fact.known && !fact.matched) {
+			// A compatibility rule with no applicable source value/guard cannot
+			// prove the native type. Leave it absent; normal source typing remains.
 			facts = append(facts, fact)
 			continue
+		}
+		if !allowedFold(rule.StateOperators, sourceDefault(context.StateOperator, "and")) {
+			return nil, fmt.Errorf("datatype compatibility for field %q requires a profiled state_operator; got %q", rule.Field, sourceDefault(context.StateOperator, "and"))
+		}
+		if !allowedFold(rule.TestExistence, sourceDefault(context.TestExistence, "at_least_one_exists")) {
+			return nil, fmt.Errorf("datatype compatibility for field %q requires a profiled test check_existence; got %q", rule.Field, sourceDefault(context.TestExistence, "at_least_one_exists"))
 		}
 		facts = append(facts, fact)
 	}

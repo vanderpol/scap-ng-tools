@@ -1260,6 +1260,73 @@ func TestNormalizeStateOperationUsesSourceDatatype(t *testing.T) {
 	}
 }
 
+func TestLowerCollectionParameterWithoutOperationProfileIsDirectOperand(t *testing.T) {
+	mapping := profile.Mapping{
+		Capability: "windows.wmi.query",
+		Native: profile.NativeMapping{
+			CollectionParameters: map[string]profile.Parameter{
+				"namespace": {Type: "string", Required: true},
+				"query":     {Type: "string", Required: true},
+			},
+			CollectionParameterSourceMap: map[string]string{
+				"namespace": "namespace",
+				"query":     "wql",
+			},
+		},
+		MigrationCrosswalk: profile.MigrationCrosswalk{Object: map[string]string{
+			"namespace": "object.namespace",
+			"wql":       "object.query",
+		}},
+	}
+	object := &source.Node{Name: "wmi57_object", Children: []*source.Node{
+		{Name: "namespace", Text: `root\\cimv2`},
+		{Name: "wql", Text: "SELECT Name FROM Win32_OperatingSystem"},
+	}}
+	got, err := lowerObjectWithResolver(object, mapping, source.OVALIndex{}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got["namespace"] != `root\\cimv2` || got["query"] != "SELECT Name FROM Win32_OperatingSystem" {
+		t.Fatalf("direct collection operands=%#v", got)
+	}
+	if _, ok := got["namespace"].(map[string]any); ok {
+		t.Fatalf("namespace was lowered as a comparison predicate: %#v", got)
+	}
+}
+
+func TestLowerCollectionParameterWithoutOperationProfileRejectsNonEquals(t *testing.T) {
+	mapping := profile.Mapping{
+		Capability: "windows.wmi.query",
+		Native: profile.NativeMapping{
+			CollectionParameters:         map[string]profile.Parameter{"namespace": {Type: "string"}},
+			CollectionParameterSourceMap: map[string]string{"namespace": "namespace"},
+		},
+		MigrationCrosswalk: profile.MigrationCrosswalk{Object: map[string]string{"namespace": "object.namespace"}},
+	}
+	object := &source.Node{Name: "wmi57_object", Children: []*source.Node{{
+		Name: "namespace", Text: `root\\.*`, Attributes: []source.Attribute{{Name: "operation", Value: "pattern match"}},
+	}}}
+	if _, err := lowerObjectWithResolver(object, mapping, source.OVALIndex{}, nil); err == nil || !strings.Contains(err.Error(), "no profiled source operations") {
+		t.Fatalf("err=%v", err)
+	}
+}
+
+func TestMaterializeFilesystemDefaultIgnoresHierarchyTraversal(t *testing.T) {
+	variables := &variableLowerer{sourceDefaults: &source.OVALSchemaDefaults{
+		UniqueAttributeDefaults: map[string]string{"recurse_file_system": "all"},
+	}}
+	out := map[string]any{}
+	mapping := profile.Mapping{Capability: "windows.registry", Native: profile.NativeMapping{
+		TraversalDefinition: "hierarchy_traversal",
+	}}
+	if err := materializeObjectSchemaDefaults(mapping, out, variables); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := out["filesystem"]; ok {
+		t.Fatalf("filesystem default invented for hierarchy capability: %#v", out)
+	}
+}
+
 func TestLowerCollectionParameterPatternUsesProfiledLiteralOperation(t *testing.T) {
 	mapping := profile.Mapping{
 		Capability: "independent.shellcommand",
@@ -1435,5 +1502,48 @@ func TestLowerObjectMaterializesPinnedOVALFilesystemDefault(t *testing.T) {
 	}
 	if got["filesystem"] != "all" {
 		t.Fatalf("filesystem default=%#v; want source-schema default", got["filesystem"])
+	}
+}
+
+func TestLowerNullableCollectionParameterPreservesNull(t *testing.T) {
+	mapping := profile.Mapping{
+		Capability: "windows.cmdlet",
+		Native: profile.NativeMapping{
+			CollectionParameters: map[string]profile.Parameter{
+				"module_id": {Type: "string", Required: true, Nullable: true},
+			},
+		},
+		MigrationCrosswalk: profile.MigrationCrosswalk{Object: map[string]string{
+			"module_id": "object.module_id",
+		}},
+	}
+	object := &source.Node{Name: "cmdlet_object", Children: []*source.Node{{
+		Name: "module_id", Attributes: []source.Attribute{{Name: "xsi:nil", Value: "true"}},
+	}}}
+	if !source.IsNil(object.Children[0]) {
+		t.Fatal("test node was not recognized as nil")
+	}
+	if !nullableSelector(mapping, "module_id", "module_id") {
+		t.Fatalf("mapping nullable parameter was not recognized: %#v", mapping.Native.CollectionParameters)
+	}
+	got, err := lowerObjectWithResolver(object, mapping, source.OVALIndex{}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if value, ok := got["module_id"]; !ok || value != nil {
+		t.Fatalf("nullable collection parameter=%#v", got)
+	}
+}
+
+func TestDatatypeCompatibilityDoesNotGateNativeTypedValue(t *testing.T) {
+	mapping := registryDwordTestMapping()
+	value := &source.Node{Name: "value", Text: "255", Attributes: []source.Attribute{{Name: "datatype", Value: "int"}, {Name: "operation", Value: "equals"}}}
+	state, variables := registryDwordTestState(value, nil)
+	got, err := lowerStateWithResolverModeContext(state, mapping, variables, false, compatibilityContext{StateOperator: "and", TestExistence: "all_exist"})
+	if err != nil {
+		t.Fatalf("native typed value was incorrectly gated by string adapter: %v", err)
+	}
+	if got["value"].(map[string]any)["equals"] != int64(255) {
+		t.Fatalf("native typed value=%#v", got)
 	}
 }
