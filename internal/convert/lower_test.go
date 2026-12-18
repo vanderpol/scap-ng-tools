@@ -1681,7 +1681,7 @@ func TestLowerObjectRecordSplitsCmdletSelectPropertyList(t *testing.T) {
 	node := &source.Node{Name: "select", Children: []*source.Node{{
 		Name: "field", Text: " FullName, LastWriteTime ", Attributes: []source.Attribute{{Name: "name", Value: "property"}},
 	}}}
-	got, err := lowerObjectRecord(node, "select")
+	got, err := lowerObjectRecord(node, "select", nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1700,7 +1700,34 @@ func TestLowerObjectRecordRejectsEmptyCmdletSelectProperty(t *testing.T) {
 	node := &source.Node{Name: "select", Children: []*source.Node{{
 		Name: "field", Text: "Name,,Enabled", Attributes: []source.Attribute{{Name: "name", Value: "property"}},
 	}}}
-	if _, err := lowerObjectRecord(node, "select"); err == nil || !strings.Contains(err.Error(), "empty or wildcard") {
+	if _, err := lowerObjectRecord(node, "select", nil); err == nil || !strings.Contains(err.Error(), "empty or wildcard") {
 		t.Fatalf("empty property list error=%v", err)
+	}
+}
+
+func TestLowerObjectRecordPreservesVariableDatatype(t *testing.T) {
+	const variableID = "oval:example:var:cmdlet-path"
+	root := &source.Node{Name: "oval_definitions", Children: []*source.Node{{
+		Name: "local_variable", Attributes: []source.Attribute{{Name: "id", Value: variableID}, {Name: "datatype", Value: "string"}},
+		Children: []*source.Node{{Name: "literal_component", Text: `C:\Windows\*.exe`}},
+	}}}
+	variables := &variableLowerer{
+		index:        source.IndexOVAL(source.Package{SourceTree: root}),
+		declarations: map[string]any{}, resolving: map[string]bool{},
+	}
+	node := &source.Node{Name: "parameters", Children: []*source.Node{{
+		Name: "field", Attributes: []source.Attribute{{Name: "name", Value: "path"}, {Name: "var_ref", Value: variableID}},
+	}}}
+	got, err := lowerObjectRecord(node, "parameters", variables)
+	if err != nil {
+		t.Fatal(err)
+	}
+	field := got["fields"].(map[string]any)["path"].(map[string]any)
+	if field["datatype"] != "string" {
+		t.Fatalf("variable datatype=%#v, want string", field["datatype"])
+	}
+	wantReference := map[string]any{"variable": variables.nativeName(variableID)}
+	if !reflect.DeepEqual(field["equals"], wantReference) {
+		t.Fatalf("variable reference=%#v, want %#v", field["equals"], wantReference)
 	}
 }

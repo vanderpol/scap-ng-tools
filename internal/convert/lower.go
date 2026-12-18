@@ -1801,7 +1801,7 @@ func lowerObjectSeen(object *source.Node, mapping profile.Mapping, index source.
 			}
 			value, err = variables.referenceFor(ref, mapping, name)
 		} else if parameter, isParameter := mapping.Native.CollectionParameters[target]; isParameter && parameter.SchemaRef != "" && source.AttributeValue(child, "datatype") == "record" {
-			value, err = lowerObjectRecord(child, target)
+			value, err = lowerObjectRecord(child, target, variables)
 		} else {
 			value, err = typedLiteral(source.LexicalNodeText(child), source.AttributeValue(child, "datatype"))
 			if err == nil {
@@ -2218,7 +2218,7 @@ func nullableSelector(mapping profile.Mapping, sourceName, target string) bool {
 	return false
 }
 
-func lowerObjectRecord(node *source.Node, target string) (map[string]any, error) {
+func lowerObjectRecord(node *source.Node, target string, variables *variableLowerer) (map[string]any, error) {
 	fields := map[string]any{}
 	for _, field := range node.Children {
 		if field.Name != "field" {
@@ -2231,14 +2231,27 @@ func lowerObjectRecord(node *source.Node, target string) (map[string]any, error)
 		if _, exists := fields[name]; exists {
 			return nil, fmt.Errorf("OVAL Object record field %q occurs more than once", name)
 		}
-		if source.IsNil(field) || source.AttributeValue(field, "var_ref") != "" {
-			return nil, fmt.Errorf("OVAL Object record field %q is nil or Variable-backed", name)
+		if source.IsNil(field) {
+			return nil, fmt.Errorf("OVAL Object record field %q is nil", name)
 		}
-		datatype := source.AttributeValue(field, "datatype")
-		if datatype == "" {
-			datatype = "string"
+		var value any
+		var err error
+		var variableDatatype string
+		if ref := source.AttributeValue(field, "var_ref"); ref != "" {
+			if variables == nil {
+				return nil, fmt.Errorf("OVAL Object record field %q uses Variable reference %q but no Variable resolver is available", name, ref)
+			}
+			value, err = variables.reference(ref)
+			if variable := variables.index.Variables[ref]; variable != nil {
+				variableDatatype = nativeVariableDatatype(source.AttributeValue(variable, "datatype"))
+			}
+		} else {
+			datatype := source.AttributeValue(field, "datatype")
+			if datatype == "" {
+				datatype = "string"
+			}
+			value, err = typedLiteral(source.LexicalNodeText(field), datatype)
 		}
-		value, err := typedLiteral(source.LexicalNodeText(field), datatype)
 		if err != nil {
 			return nil, fmt.Errorf("record field %q: %w", name, err)
 		}
@@ -2250,12 +2263,28 @@ func lowerObjectRecord(node *source.Node, target string) (map[string]any, error)
 			return nil, fmt.Errorf("OVAL Object record field %q has unsupported operation %q", name, operation)
 		}
 		field := map[string]any{"equals": value, "selection_match": "every"}
+		if variableDatatype != "" {
+			// Preserve the source Variable result type at the native selector
+			// boundary. A missing field datatype is common in OVAL record
+			// members, but the referenced local_variable datatype remains an
+			// explicit source contract and must not be silently inferred later.
+			field["datatype"] = variableDatatype
+		}
 		// OVAL models Select-Object's property list as one comma-delimited
 		// lexical field, while the native cmdlet boundary passes an explicit
 		// typed list to -Property. This adaptation is limited to the
 		// capability-owned select.property record field; commas remain data for
 		// ordinary cmdlet parameters.
 		if target == "select" && strings.EqualFold(name, "property") {
+			// A deferred Variable remains a deferred scalar at the native
+			// boundary. The Windows adapter splits its comma-delimited
+			// Select-Object property value only after resolving the Variable.
+			deferredValue, deferred := value.(map[string]any)
+			if deferred && deferredValue["variable"] != nil {
+				field["value_match"] = "every"
+				fields[name] = field
+				continue
+			}
 			raw, ok := value.(string)
 			if !ok {
 				return nil, fmt.Errorf("Select-Object property list must be a literal string")
