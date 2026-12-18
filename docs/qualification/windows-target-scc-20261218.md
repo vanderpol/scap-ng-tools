@@ -13,10 +13,12 @@ admission. Installed target-focused content:
 - IIS 10 Site V2R14
 - Windows Defender Firewall V2R3
 
-The scan used `cscc.exe --enableAll` followed by plain `cscc.exe`. This was an
-intentional broad corpus probe, not a normal applicability-only scan: enabling
-all content can force a benchmark such as Edge to run even when the application
-is absent. Do not treat forced Edge results as target qualification.
+The scan used `cscc.exe --enableAll` followed by plain `cscc.exe`. SCC's own
+help distinguishes `--enableAll` (enable all installed content) from
+`--applicableToAll` (override applicability), so `--enableAll` does **not**
+force a benchmark past its CPE applicability tests. The Edge benchmark ran
+because Edge is installed on this target; the earlier probe checked only the
+wrong native path and incorrectly concluded that Edge was absent.
 
 The scan completed and emitted eight XCCDF result files. The result-file
 SHA-256 values are:
@@ -43,9 +45,12 @@ Windows_Updates             3c0f5a52be43653cff5ad9c5400bfebe56f8272f6a3f798aebe7
 | Windows Server 2025 | 291 | 93 | 118 | 27 | 51 | 2 |
 | Windows Firewall | 21 | 5 | 15 | 1 | 0 | 0 |
 
-The target-specific scan facts independently show .NET and IIS present, Edge
-absent, DNS absent, and one started IIS site. The Edge row is therefore an
-applicability warning, not evidence that Edge is installed or qualified.
+The target-specific facts independently show .NET, Microsoft Edge, and IIS
+present, DNS absent, and one started IIS site. The Edge result is therefore a
+valid applicable-content comparison, not a forced absent-application result.
+The SCC log records the Edge CPE tests (`tst:100` false and `tst:101` true)
+and then evaluates the benchmark; its CPE definition is an OR of the negated
+“none_exist” tests, matching the installed Edge result.
 
 Notable SCC results for source holds:
 
@@ -63,6 +68,23 @@ Notable SCC results for source holds:
 - The four .NET deprecated-WMI held Rules were reported pass by SCC; this does
   not remove their accepted content-update disposition.
 
+Independent Edge proof collected over SSH as Administrator on
+`EC2AMAZ-RE7IHD5` (Windows Server 2025 build 26100):
+
+- `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe` exists,
+  version `159.0.4402.55`, SHA-256
+  `16A60FD58DC3AF1437ACD28130F0B14E5BDEFFB270AB2BEBF2BE5B40CDF7FF43`, and
+  `Get-AuthenticodeSignature` reports `Valid` for Microsoft Corporation.
+- The 32-bit-view uninstall key
+  `HKLM\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall`
+  contains `Microsoft Edge`, and the Edge Update client records the same
+  version and installation location.
+- `Get-Command msedge.exe` returned no result only because that x86 install
+  directory is not on the Administrator PowerShell PATH; it was not an
+  absence test.
+
+The signed SCC datastream copied for source inspection has SHA-256
+`6bcbc2fc88ec89698a7a3a173797e981b7ea46a2d44da7d82c94e86a822d5ebe`.
 The raw SCC session is retained on the target under
 `C:\Users\Administrator\SCC\Sessions\2026-12-18_132222`; the local copied
 XCCDF files and `scc-all-target.log` are the receipt inputs. SCC is an
