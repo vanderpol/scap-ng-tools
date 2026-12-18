@@ -607,6 +607,83 @@ func (v *variableLowerer) reference(sourceID string) (map[string]any, error) {
 	return map[string]any{"variable": name}, nil
 }
 
+// referenceFor applies a schema-owned enum crosswalk to a constant Variable
+// when it is used as a capability field operand. OVAL constants are source
+// vocabulary; native selectors/states may use a different canonical token
+// (for example SHA-224 -> sha224). Keeping this lowering at the field boundary
+// preserves the Variable reference while making the resolved population agree
+// with the native Item vocabulary. Nonconstant, unmapped, and already-native
+// Variables are left unchanged.
+func (v *variableLowerer) referenceFor(sourceID string, mapping profile.Mapping, field string) (map[string]any, error) {
+	name, err := v.lower(sourceID)
+	if err != nil {
+		return nil, err
+	}
+	mapName := mapping.Native.SelectorValueCrosswalk[field]
+	if mapName == "" {
+		mapName = mapping.Native.StateValueCrosswalk[field]
+	}
+	values := mapping.MigrationCrosswalk.ValueMaps[mapName]
+	if len(values) == 0 {
+		return map[string]any{"variable": name}, nil
+	}
+	declaration, ok := v.declarations[name].(map[string]any)
+	if !ok || declaration["kind"] != "constant" {
+		return map[string]any{"variable": name}, nil
+	}
+	expression, ok := declaration["expression"].(map[string]any)
+	if !ok {
+		return nil, fmt.Errorf("OVAL Variable %q has malformed constant expression", sourceID)
+	}
+	literal, ok := expression["literal"].(map[string]any)
+	if !ok {
+		return map[string]any{"variable": name}, nil
+	}
+	mapValue := func(raw any) (any, error) {
+		text, ok := raw.(string)
+		if !ok {
+			return raw, nil
+		}
+		mapped, ok := values[text]
+		if !ok {
+			enumField := mapping.Native.SelectorMap[field]
+			if enumField == "" {
+				enumField = mapping.Native.StateFieldMap[field]
+			}
+			for _, enum := range append(mapping.Native.SelectorValueEnums[enumField], mapping.Native.StateValueEnums[enumField]...) {
+				if enum == text {
+					mapped, ok = text, true
+					break
+				}
+			}
+		}
+		if !ok {
+			return nil, fmt.Errorf("source value %q for Variable %q is absent from pinned %s crosswalk", text, sourceID, mapName)
+		}
+		if strings.Contains(mapped, "variable_reference_artifact") {
+			return nil, fmt.Errorf("source value %q for Variable %q is a non-native variable-reference artifact", text, sourceID)
+		}
+		return mapped, nil
+	}
+	switch raw := literal["value"].(type) {
+	case []any:
+		mapped := make([]any, len(raw))
+		for i, item := range raw {
+			mapped[i], err = mapValue(item)
+			if err != nil {
+				return nil, err
+			}
+		}
+		literal["value"] = mapped
+	default:
+		literal["value"], err = mapValue(raw)
+		if err != nil {
+			return nil, err
+		}
+	}
+	return map[string]any{"variable": name}, nil
+}
+
 func (v *variableLowerer) lower(sourceID string) (string, error) {
 	name := v.nativeName(sourceID)
 	if _, ok := v.declarations[name]; ok {
@@ -1722,7 +1799,7 @@ func lowerObjectSeen(object *source.Node, mapping profile.Mapping, index source.
 			if variables == nil {
 				return nil, fmt.Errorf("OVAL Object field %q uses Variable reference %q but no Variable resolver is available", name, ref)
 			}
-			value, err = variables.reference(ref)
+			value, err = variables.referenceFor(ref, mapping, name)
 		} else if parameter, isParameter := mapping.Native.CollectionParameters[target]; isParameter && parameter.SchemaRef != "" && source.AttributeValue(child, "datatype") == "record" {
 			value, err = lowerObjectRecord(child)
 		} else {
@@ -2269,6 +2346,66 @@ func lowerStateWithResolverMode(state *source.Node, mapping profile.Mapping, var
 	return lowerStateWithResolverModeContext(state, mapping, variables, forFilter, compatibilityContext{})
 }
 
+func lowerStateRecord(node *source.Node, mapping profile.Mapping, variables *variableLowerer) (map[string]any, error) {
+	recordsFound := mappedExistence(mapping, source.AttributeValue(node, "check_existence"))
+	if recordsFound == "" {
+		recordsFound = "one_or_more"
+	}
+	recordsMatching := mappedCheck(mapping, source.AttributeValue(node, "entity_check"), "every")
+	fields := map[string]any{}
+	for _, field := range node.Children {
+		if field.Name != "field" {
+			return nil, fmt.Errorf("OVAL State record contains unsupported child %q", field.Name)
+		}
+		name := source.AttributeValue(field, "name")
+		if name == "" {
+			return nil, fmt.Errorf("OVAL State record field has no name")
+		}
+		if _, exists := fields[name]; exists {
+			return nil, fmt.Errorf("OVAL State record field %q occurs more than once", name)
+		}
+		if source.IsNil(field) {
+			return nil, fmt.Errorf("OVAL State record field %q is nil", name)
+		}
+		var value any
+		var err error
+		if ref := source.AttributeValue(field, "var_ref"); ref != "" {
+			if variables == nil {
+				return nil, fmt.Errorf("OVAL State record field %q uses Variable reference %q but no Variable resolver is available", name, ref)
+			}
+			value, err = variables.referenceFor(ref, mapping, name)
+		} else {
+			value, err = typedLiteral(source.LexicalNodeText(field), source.AttributeValue(field, "datatype"))
+		}
+		if err != nil {
+			return nil, fmt.Errorf("record field %q: %w", name, err)
+		}
+		operation := source.AttributeValue(field, "operation")
+		if operation == "" {
+			operation = "equals"
+		}
+		op := normalizeStateOperation(mapping, name, mappedOperation(mapping, operation), source.AttributeValue(field, "datatype"))
+		if op == "" {
+			return nil, fmt.Errorf("OVAL State record field %q has unsupported operation %q", name, operation)
+		}
+		valuesFound := mappedExistence(mapping, source.AttributeValue(field, "check_existence"))
+		if valuesFound == "" {
+			valuesFound = "one_or_more"
+		}
+		predicate := map[string]any{op: value, "values_found": valuesFound, "values_matching": mappedCheck(mapping, source.AttributeValue(field, "entity_check"), "every")}
+		if source.AttributeValue(field, "var_ref") != "" {
+			predicate["value_match"] = mappedCheck(mapping, source.AttributeValue(field, "var_check"), "every")
+		}
+		fields[name] = predicate
+	}
+	if len(fields) == 0 {
+		return nil, fmt.Errorf("OVAL State record has no fields")
+	}
+	return map[string]any{"record": map[string]any{
+		"records_found": recordsFound, "records_matching": recordsMatching, "fields": fields,
+	}}, nil
+}
+
 // compatibilityContext carries source Test-level cardinality into the
 // state lowering proof. It is deliberately not inferred from native output.
 type compatibilityContext struct {
@@ -2303,6 +2440,17 @@ func lowerStateWithResolverModeContext(state *source.Node, mapping profile.Mappi
 			if target == "" {
 				return nil, fmt.Errorf("OVAL State field %q is absent from the pinned capability mapping", child.Name)
 			}
+		}
+		if source.AttributeValue(child, "datatype") == "record" {
+			if forFilter {
+				return nil, fmt.Errorf("OVAL State record field %q is not supported in a Set filter", child.Name)
+			}
+			record, recordErr := lowerStateRecord(child, mapping, variables)
+			if recordErr != nil {
+				return nil, recordErr
+			}
+			out[target] = record
+			continue
 		}
 		var value any
 		var err error

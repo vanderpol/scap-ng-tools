@@ -1622,3 +1622,57 @@ func TestLowerCollectionParameterRecordRejectsDuplicateFields(t *testing.T) {
 		t.Fatalf("duplicate record field was accepted: %v", err)
 	}
 }
+
+func TestVariableReferenceForMapsCapabilityEnumValues(t *testing.T) {
+	const variableID = "oval:example:var:hashes"
+	root := &source.Node{Name: "oval_definitions", Children: []*source.Node{{
+		Name: "constant_variable", Attributes: []source.Attribute{{Name: "id", Value: variableID}, {Name: "datatype", Value: "string"}},
+		Children: []*source.Node{{Name: "value", Text: "SHA-224"}, {Name: "value", Text: "SHA-256"}},
+	}}}
+	v := &variableLowerer{index: source.IndexOVAL(source.Package{SourceTree: root}), declarations: map[string]any{}, resolving: map[string]bool{}}
+	mapping := profile.Mapping{Native: profile.NativeMapping{
+		SelectorMap:            map[string]string{"hash_type": "algorithm"},
+		SelectorValueCrosswalk: map[string]string{"hash_type": "hash_algorithm"},
+		SelectorValueEnums:     map[string][]string{"algorithm": {"sha224", "sha256"}},
+	}, MigrationCrosswalk: profile.MigrationCrosswalk{ValueMaps: map[string]map[string]string{
+		"hash_algorithm": {"SHA-224": "sha224", "SHA-256": "sha256"},
+	}}}
+	if _, err := v.referenceFor(variableID, mapping, "hash_type"); err != nil {
+		t.Fatal(err)
+	}
+	name := v.nativeName(variableID)
+	expression := v.declarations[name].(map[string]any)["expression"].(map[string]any)
+	literal := expression["literal"].(map[string]any)
+	got := literal["value"].([]any)
+	if len(got) != 2 || got[0] != "sha224" || got[1] != "sha256" {
+		t.Fatalf("mapped variable values = %#v", got)
+	}
+}
+
+func TestLowerStateRecordPreservesStructuredWMIFields(t *testing.T) {
+	state := &source.Node{Name: "wmi57_state", Children: []*source.Node{{
+		Name: "result", Attributes: []source.Attribute{{Name: "datatype", Value: "record"}, {Name: "entity_check", Value: "at least one"}}, Children: []*source.Node{
+			{Name: "field", Text: "0", Attributes: []source.Attribute{{Name: "name", Value: "processid"}, {Name: "datatype", Value: "int"}, {Name: "operation", Value: "greater than or equal"}}},
+			{Name: "field", Text: ".*", Attributes: []source.Attribute{{Name: "name", Value: "description"}, {Name: "operation", Value: "pattern match"}}},
+		},
+	}}}
+	mapping := profile.Mapping{Capability: "windows.wmi.query", Native: profile.NativeMapping{StateFieldMap: map[string]string{"result": "result"}}, MigrationCrosswalk: profile.MigrationCrosswalk{
+		Operation: map[string]string{"greater than or equal": "greater_than_or_equal", "pattern match": "matches_regex", "equals": "equals"},
+		Check:     map[string]string{"at least one": "one_or_more", "all": "every"},
+	}}
+	got, err := lowerStateWithResolverMode(state, mapping, nil, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	result := got["result"].(map[string]any)["record"].(map[string]any)
+	if result["records_matching"] != "one_or_more" {
+		t.Fatalf("record cardinality = %#v", result)
+	}
+	fields := result["fields"].(map[string]any)
+	if fields["processid"].(map[string]any)["greater_than_or_equal"] != int64(0) && fields["processid"].(map[string]any)["greater_than_or_equal"] != 0 {
+		t.Fatalf("processid predicate = %#v", fields["processid"])
+	}
+	if fields["description"].(map[string]any)["matches_regex"] != ".*" {
+		t.Fatalf("description predicate = %#v", fields["description"])
+	}
+}
