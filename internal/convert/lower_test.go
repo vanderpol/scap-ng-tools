@@ -1676,3 +1676,31 @@ func TestLowerStateRecordPreservesStructuredWMIFields(t *testing.T) {
 		t.Fatalf("description predicate = %#v", fields["description"])
 	}
 }
+
+func TestLowerObjectRecordSplitsCmdletSelectPropertyList(t *testing.T) {
+	node := &source.Node{Name: "select", Children: []*source.Node{{
+		Name: "field", Text: " FullName, LastWriteTime ", Attributes: []source.Attribute{{Name: "name", Value: "property"}},
+	}}}
+	got, err := lowerObjectRecord(node, "select")
+	if err != nil {
+		t.Fatal(err)
+	}
+	fields := got["fields"].(map[string]any)
+	property := fields["property"].(map[string]any)
+	want := []any{"FullName", "LastWriteTime"}
+	if !reflect.DeepEqual(property["equals"], want) {
+		t.Fatalf("property list=%#v, want %#v", property["equals"], want)
+	}
+	if property["value_match"] != "every" || property["selection_match"] != "every" {
+		t.Fatalf("property cardinality=%#v", property)
+	}
+}
+
+func TestLowerObjectRecordRejectsEmptyCmdletSelectProperty(t *testing.T) {
+	node := &source.Node{Name: "select", Children: []*source.Node{{
+		Name: "field", Text: "Name,,Enabled", Attributes: []source.Attribute{{Name: "name", Value: "property"}},
+	}}}
+	if _, err := lowerObjectRecord(node, "select"); err == nil || !strings.Contains(err.Error(), "empty or wildcard") {
+		t.Fatalf("empty property list error=%v", err)
+	}
+}

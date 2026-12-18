@@ -1801,7 +1801,7 @@ func lowerObjectSeen(object *source.Node, mapping profile.Mapping, index source.
 			}
 			value, err = variables.referenceFor(ref, mapping, name)
 		} else if parameter, isParameter := mapping.Native.CollectionParameters[target]; isParameter && parameter.SchemaRef != "" && source.AttributeValue(child, "datatype") == "record" {
-			value, err = lowerObjectRecord(child)
+			value, err = lowerObjectRecord(child, target)
 		} else {
 			value, err = typedLiteral(source.LexicalNodeText(child), source.AttributeValue(child, "datatype"))
 			if err == nil {
@@ -2218,7 +2218,7 @@ func nullableSelector(mapping profile.Mapping, sourceName, target string) bool {
 	return false
 }
 
-func lowerObjectRecord(node *source.Node) (map[string]any, error) {
+func lowerObjectRecord(node *source.Node, target string) (map[string]any, error) {
 	fields := map[string]any{}
 	for _, field := range node.Children {
 		if field.Name != "field" {
@@ -2249,7 +2249,33 @@ func lowerObjectRecord(node *source.Node) (map[string]any, error) {
 		if operation != "equals" {
 			return nil, fmt.Errorf("OVAL Object record field %q has unsupported operation %q", name, operation)
 		}
-		fields[name] = map[string]any{"equals": value, "selection_match": "every"}
+		field := map[string]any{"equals": value, "selection_match": "every"}
+		// OVAL models Select-Object's property list as one comma-delimited
+		// lexical field, while the native cmdlet boundary passes an explicit
+		// typed list to -Property. This adaptation is limited to the
+		// capability-owned select.property record field; commas remain data for
+		// ordinary cmdlet parameters.
+		if target == "select" && strings.EqualFold(name, "property") {
+			raw, ok := value.(string)
+			if !ok {
+				return nil, fmt.Errorf("Select-Object property list must be a literal string")
+			}
+			parts := strings.Split(raw, ",")
+			if len(parts) == 0 {
+				return nil, fmt.Errorf("Select-Object property list is empty")
+			}
+			properties := make([]any, len(parts))
+			for i, part := range parts {
+				part = strings.TrimSpace(part)
+				if part == "" || strings.Contains(part, "*") {
+					return nil, fmt.Errorf("Select-Object property list contains an empty or wildcard property")
+				}
+				properties[i] = part
+			}
+			field["equals"] = properties
+			field["value_match"] = "every"
+		}
+		fields[name] = field
 	}
 	return map[string]any{"fields": fields}, nil
 }
