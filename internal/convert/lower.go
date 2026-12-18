@@ -2151,6 +2151,9 @@ func lowerObjectRecord(node *source.Node) (map[string]any, error) {
 		if name == "" {
 			return nil, fmt.Errorf("OVAL Object record field has no name")
 		}
+		if _, exists := fields[name]; exists {
+			return nil, fmt.Errorf("OVAL Object record field %q occurs more than once", name)
+		}
 		if source.IsNil(field) || source.AttributeValue(field, "var_ref") != "" {
 			return nil, fmt.Errorf("OVAL Object record field %q is nil or Variable-backed", name)
 		}

@@ -1579,3 +1579,23 @@ func TestLowerCollectionParameterRecordPreservesFields(t *testing.T) {
 		t.Fatalf("record parameter=%#v, want %#v", got["parameters"], want)
 	}
 }
+
+func TestLowerCollectionParameterRecordRejectsDuplicateFields(t *testing.T) {
+	mapping := profile.Mapping{
+		Capability: "windows.cmdlet",
+		Native: profile.NativeMapping{
+			CollectionParameters:         map[string]profile.Parameter{"parameters": {SchemaRef: "object_record"}},
+			CollectionParameterSourceMap: map[string]string{"parameters": "parameters"},
+		},
+		MigrationCrosswalk: profile.MigrationCrosswalk{Object: map[string]string{"parameters": "object.parameters"}},
+	}
+	object := &source.Node{Name: "cmdlet_object", Children: []*source.Node{{
+		Name: "parameters", Attributes: []source.Attribute{{Name: "datatype", Value: "record"}}, Children: []*source.Node{
+			{Name: "field", Text: "one", Attributes: []source.Attribute{{Name: "name", Value: "x"}}},
+			{Name: "field", Text: "two", Attributes: []source.Attribute{{Name: "name", Value: "x"}}},
+		},
+	}}}
+	if _, err := lowerObjectWithResolver(object, mapping, source.OVALIndex{}, nil); err == nil || !strings.Contains(err.Error(), "occurs more than once") {
+		t.Fatalf("duplicate record field was accepted: %v", err)
+	}
+}
