@@ -5,7 +5,7 @@ The target was independently queried over SSH as `Microsoft Windows Server 2025
 Datacenter`, build `26100`. Observed target facts:
 
 - .NET Framework release registry value: `533509`.
-- Microsoft Edge installed in the x86 system location: `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`, version `159.0.4402.55`; the earlier absent result came from probing only the x64 path.
+- Microsoft Edge installed in the x86 system location: `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`, version `159.0.4402.55`; the earlier absent result came from an incomplete/invalid path probe that did not resolve the x86 installation.
 - IIS `Web-Server` role: installed; one started `Default Web Site` at
   `%SystemDrive%\inetpub\wwwroot`.
 - DNS role: absent.

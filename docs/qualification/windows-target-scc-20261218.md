@@ -17,8 +17,8 @@ The scan used `cscc.exe --enableAll` followed by plain `cscc.exe`. SCC's own
 help distinguishes `--enableAll` (enable all installed content) from
 `--applicableToAll` (override applicability), so `--enableAll` does **not**
 force a benchmark past its CPE applicability tests. The Edge benchmark ran
-because Edge is installed on this target; the earlier probe checked only the
-wrong native path and incorrectly concluded that Edge was absent.
+because Edge is installed on this target; the earlier probe did not establish absence because its path/query logic did
+not resolve the x86 installation.
 
 The scan completed and emitted eight XCCDF result files. The result-file
 SHA-256 values are:
