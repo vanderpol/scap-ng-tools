@@ -1723,6 +1723,8 @@ func lowerObjectSeen(object *source.Node, mapping profile.Mapping, index source.
 				return nil, fmt.Errorf("OVAL Object field %q uses Variable reference %q but no Variable resolver is available", name, ref)
 			}
 			value, err = variables.reference(ref)
+		} else if parameter, isParameter := mapping.Native.CollectionParameters[target]; isParameter && parameter.SchemaRef != "" && source.AttributeValue(child, "datatype") == "record" {
+			value, err = lowerObjectRecord(child)
 		} else {
 			value, err = typedLiteral(source.LexicalNodeText(child), source.AttributeValue(child, "datatype"))
 			if err == nil {
@@ -2137,6 +2139,39 @@ func nullableSelector(mapping profile.Mapping, sourceName, target string) bool {
 		return true
 	}
 	return false
+}
+
+func lowerObjectRecord(node *source.Node) (map[string]any, error) {
+	fields := map[string]any{}
+	for _, field := range node.Children {
+		if field.Name != "field" {
+			return nil, fmt.Errorf("OVAL Object record contains unsupported child %q", field.Name)
+		}
+		name := source.AttributeValue(field, "name")
+		if name == "" {
+			return nil, fmt.Errorf("OVAL Object record field has no name")
+		}
+		if source.IsNil(field) || source.AttributeValue(field, "var_ref") != "" {
+			return nil, fmt.Errorf("OVAL Object record field %q is nil or Variable-backed", name)
+		}
+		datatype := source.AttributeValue(field, "datatype")
+		if datatype == "" {
+			datatype = "string"
+		}
+		value, err := typedLiteral(source.LexicalNodeText(field), datatype)
+		if err != nil {
+			return nil, fmt.Errorf("record field %q: %w", name, err)
+		}
+		operation := source.AttributeValue(field, "operation")
+		if operation == "" {
+			operation = "equals"
+		}
+		if operation != "equals" {
+			return nil, fmt.Errorf("OVAL Object record field %q has unsupported operation %q", name, operation)
+		}
+		fields[name] = map[string]any{"equals": value, "selection_match": "every"}
+	}
+	return map[string]any{"fields": fields}, nil
 }
 
 // collectionParameterOperation lowers an OVAL Object collection parameter as

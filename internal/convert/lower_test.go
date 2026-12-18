@@ -1547,3 +1547,35 @@ func TestDatatypeCompatibilityDoesNotGateNativeTypedValue(t *testing.T) {
 		t.Fatalf("native typed value=%#v", got)
 	}
 }
+
+func TestLowerCollectionParameterRecordPreservesFields(t *testing.T) {
+	mapping := profile.Mapping{
+		Capability: "windows.cmdlet",
+		Native: profile.NativeMapping{
+			CollectionParameters: map[string]profile.Parameter{
+				"parameters": {SchemaRef: "object_record", Required: true},
+			},
+			CollectionParameterSourceMap: map[string]string{"parameters": "parameters"},
+		},
+		MigrationCrosswalk: profile.MigrationCrosswalk{Object: map[string]string{
+			"parameters": "object.parameters",
+		}},
+	}
+	object := &source.Node{Name: "cmdlet_object", Children: []*source.Node{{
+		Name: "parameters", Attributes: []source.Attribute{{Name: "datatype", Value: "record"}}, Children: []*source.Node{
+			{Name: "field", Text: "Win32_UserAccount", Attributes: []source.Attribute{{Name: "name", Value: "class"}}},
+			{Name: "field", Text: "PasswordRequired=False", Attributes: []source.Attribute{{Name: "name", Value: "filter"}}},
+		},
+	}}}
+	got, err := lowerObjectWithResolver(object, mapping, source.OVALIndex{}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]any{"fields": map[string]any{
+		"class":  map[string]any{"equals": "Win32_UserAccount", "selection_match": "every"},
+		"filter": map[string]any{"equals": "PasswordRequired=False", "selection_match": "every"},
+	}}
+	if !reflect.DeepEqual(got["parameters"], want) {
+		t.Fatalf("record parameter=%#v, want %#v", got["parameters"], want)
+	}
+}
