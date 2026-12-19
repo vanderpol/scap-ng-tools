@@ -1731,3 +1731,117 @@ func TestLowerObjectRecordPreservesVariableDatatype(t *testing.T) {
 		t.Fatalf("variable reference=%#v, want %#v", field["equals"], wantReference)
 	}
 }
+
+func TestLowerFixedResultObjectlessTestUsesCanonicalUnknownMapping(t *testing.T) {
+	const testID = "oval:example:tst:unknown"
+	mapping := profile.Mapping{
+		Capability: "independent.unknown",
+		Source:     profile.SourceMapping{Namespace: "http://oval.mitre.org/XMLSchema/oval-definitions-5#independent", Test: "unknown_test"},
+		Native: profile.NativeMapping{
+			FixedResult: "unknown",
+			TestSource:  &profile.TestSource{Kind: "none"},
+		},
+	}
+	root := &source.Node{Name: "oval_definitions", Children: []*source.Node{{
+		Name:       "unknown_test",
+		Namespace:  "http://oval.mitre.org/XMLSchema/oval-definitions-5#independent",
+		Attributes: []source.Attribute{{Name: "id", Value: testID}, {Name: "check_existence", Value: "at_least_one_exists"}},
+	}}}
+	index := source.IndexOVAL(source.Package{SourceTree: root})
+	lowered, err := lowerSourceTest(index.Tests[testID], index, map[string]profile.Mapping{mapping.Capability: mapping}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if lowered.Document["capability"] != mapping.Capability {
+		t.Fatalf("capability=%#v", lowered.Document)
+	}
+	if _, ok := lowered.Document["object"]; ok {
+		t.Fatalf("objectless source test emitted object=%#v", lowered.Document)
+	}
+	require, ok := lowered.Document["require"].(map[string]any)
+	if !ok || require["item_requirement"].(map[string]any)["items_found"] != "one_or_more" {
+		t.Fatalf("require=%#v", lowered.Document["require"])
+	}
+	if lowered.NativeIDs[testID] != lowered.ID {
+		t.Fatalf("native IDs=%#v", lowered.NativeIDs)
+	}
+}
+
+func TestLowerFixedResultMappingRejectsUnsupportedResult(t *testing.T) {
+	mapping := profile.Mapping{
+		Capability: "independent.synthetic",
+		Source:     profile.SourceMapping{Test: "synthetic_test"},
+		Native:     profile.NativeMapping{FixedResult: "true", TestSource: &profile.TestSource{Kind: "none"}},
+	}
+	root := &source.Node{Name: "oval_definitions", Children: []*source.Node{{
+		Name: "synthetic_test", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:tst:synthetic"}},
+	}}}
+	index := source.IndexOVAL(source.Package{SourceTree: root})
+	if _, err := lowerSourceTest(index.Tests["oval:example:tst:synthetic"], index, map[string]profile.Mapping{mapping.Capability: mapping}, nil); err == nil || !strings.Contains(err.Error(), "unsupported fixed result") {
+		t.Fatalf("err=%v", err)
+	}
+}
+
+func TestLowerFixedResultMappingRejectsUnexpectedObject(t *testing.T) {
+	mapping := profile.Mapping{
+		Capability: "independent.unknown",
+		Source:     profile.SourceMapping{Test: "unknown_test"},
+		Native:     profile.NativeMapping{FixedResult: "unknown", TestSource: &profile.TestSource{Kind: "none"}},
+	}
+	root := &source.Node{Name: "oval_definitions", Children: []*source.Node{{
+		Name: "unknown_test", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:tst:unknown"}}, Children: []*source.Node{{
+			Name: "object", Attributes: []source.Attribute{{Name: "object_ref", Value: "oval:example:obj:1"}},
+		}},
+	}}}
+	index := source.IndexOVAL(source.Package{SourceTree: root})
+	if _, err := lowerSourceTest(index.Tests["oval:example:tst:unknown"], index, map[string]profile.Mapping{mapping.Capability: mapping}, nil); err == nil || !strings.Contains(err.Error(), "conflicts with source Object/State") {
+		t.Fatalf("err=%v", err)
+	}
+}
+
+func TestLowerObjectComponentDirectVariableObjectUsesVariableReference(t *testing.T) {
+	const (
+		objectID   = "oval:example:obj:variable"
+		variableID = "oval:example:var:values"
+	)
+	root := &source.Node{Name: "oval_definitions", Children: []*source.Node{
+		{Name: "variable_object", Attributes: []source.Attribute{{Name: "id", Value: objectID}}, Children: []*source.Node{{Name: "var_ref", Text: variableID}}},
+		{Name: "constant_variable", Attributes: []source.Attribute{{Name: "id", Value: variableID}, {Name: "datatype", Value: "string"}}, Children: []*source.Node{{Name: "value", Text: "one"}, {Name: "value", Text: "two"}}},
+	}}
+	variables := &variableLowerer{index: source.IndexOVAL(source.Package{SourceTree: root}), mappings: map[string]profile.Mapping{}, declarations: map[string]any{}, resolving: map[string]bool{}}
+	expression, err := variables.objectComponentExpression(&source.Node{Name: "object_component", Attributes: []source.Attribute{{Name: "object_ref", Value: objectID}, {Name: "item_field", Value: "value"}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	name := stableNativeID("variable", variableID, "-variable")
+	if want := map[string]any{"variable": name}; !reflect.DeepEqual(expression, want) {
+		t.Fatalf("expression=%#v, want %#v", expression, want)
+	}
+	declaration, ok := variables.declarations[name].(map[string]any)
+	if !ok || declaration["kind"] != "constant" {
+		t.Fatalf("declaration=%#v", variables.declarations)
+	}
+}
+
+func TestLowerObjectComponentRejectsVariableObjectSetAndNonValueField(t *testing.T) {
+	const objectID = "oval:example:obj:variable"
+	cases := []struct {
+		name     string
+		field    string
+		children []*source.Node
+	}{
+		{name: "set", field: "value", children: []*source.Node{{Name: "set", Attributes: []source.Attribute{{Name: "set_operator", Value: "UNION"}}}}},
+		{name: "non-value field", field: "name", children: []*source.Node{{Name: "var_ref", Text: "oval:example:var:values"}}},
+		{name: "multiple var refs", field: "value", children: []*source.Node{{Name: "var_ref", Text: "oval:example:var:one"}, {Name: "var_ref", Text: "oval:example:var:two"}}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			root := &source.Node{Name: "oval_definitions", Children: []*source.Node{{Name: "variable_object", Attributes: []source.Attribute{{Name: "id", Value: objectID}}, Children: tc.children}}}
+			variables := &variableLowerer{index: source.IndexOVAL(source.Package{SourceTree: root}), mappings: map[string]profile.Mapping{}, declarations: map[string]any{}, resolving: map[string]bool{}}
+			_, err := variables.objectComponentExpression(&source.Node{Name: "object_component", Attributes: []source.Attribute{{Name: "object_ref", Value: objectID}, {Name: "item_field", Value: tc.field}}})
+			if err == nil {
+				t.Fatal("expected source shape to remain held")
+			}
+		})
+	}
+}
