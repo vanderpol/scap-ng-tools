@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"reflect"
 	"sort"
 	"strconv"
 	"strings"
@@ -595,6 +596,11 @@ type variableLowerer struct {
 	sourceDefaults *source.OVALSchemaDefaults
 }
 
+// maxStaticVariableObjectValues bounds compile-time materialization of an
+// OVAL Variable Object Set. A source Set may describe a finite constant
+// population, but conversion must not create an unbounded native declaration.
+const maxStaticVariableObjectValues = 4096
+
 func (v *variableLowerer) nativeName(sourceID string) string {
 	return stableNativeID("variable", sourceID, "-variable")
 }
@@ -847,7 +853,7 @@ func (v *variableLowerer) sourceExpressionNeedsIntegerConversion(node *source.No
 	case "unique":
 		// OVAL unique returns lexical strings even when its operand is typed.
 		return true
-	case "concat", "begin", "end", "split", "substring", "regex_capture", "merge":
+	case "concat", "begin", "end", "split", "substring", "regex_capture", "escape_regex", "glob_to_regex", "merge":
 		return true
 	case "count", "arithmetic", "time_difference":
 		return false
@@ -1030,11 +1036,254 @@ func (v *variableLowerer) expression(node *source.Node) (map[string]any, error) 
 			return nil, fmt.Errorf("OVAL arithmetic operation %q is unsupported", op)
 		}
 		return map[string]any{"arithmetic": map[string]any{"arithmetic_operation": op, "values": parts}}, nil
-	case "escape_regex", "glob_to_regex":
-		return nil, fmt.Errorf("OVAL Variable expression %q is not yet represented", node.Name)
+	case "escape_regex":
+		parts, err := v.componentExpressions(node)
+		if err != nil {
+			return nil, err
+		}
+		if len(parts) != 1 {
+			return nil, fmt.Errorf("OVAL escape_regex requires one component")
+		}
+		return map[string]any{"escape_regex": map[string]any{"value": parts[0]}}, nil
+	case "glob_to_regex":
+		parts, err := v.componentExpressions(node)
+		if err != nil {
+			return nil, err
+		}
+		if len(parts) != 1 {
+			return nil, fmt.Errorf("OVAL glob_to_regex requires one component")
+		}
+		payload := map[string]any{"value": parts[0]}
+		if raw := source.AttributeValue(node, "glob_noescape"); raw != "" {
+			value, parseErr := strconv.ParseBool(strings.TrimSpace(raw))
+			if parseErr != nil {
+				return nil, fmt.Errorf("invalid glob_noescape %q: %w", raw, parseErr)
+			}
+			payload["glob_noescape"] = value
+		}
+		return map[string]any{"glob_to_regex": payload}, nil
 	default:
 		return nil, fmt.Errorf("OVAL Variable expression %q is not yet represented", node.Name)
 	}
+}
+
+type staticVariablePopulation struct {
+	values   []any
+	datatype string
+}
+
+// lowerVariableObject resolves the exact finite constant Variable Object Set
+// shape used by OVAL 5.12.3. A direct var_ref remains a normal Variable
+// reference. An unfiltered Set over constant Variables is materialized as a
+// typed native constant Variable so OVAL Item population and existence
+// cardinality are preserved. Dynamic Variables, Filters, mixed datatypes,
+// cycles, and oversized populations remain held.
+func (v *variableLowerer) lowerVariableObject(object *source.Node) (string, error) {
+	if object == nil || !strings.EqualFold(object.Name, "variable_object") {
+		return "", fmt.Errorf("OVAL variable Object is missing")
+	}
+	objectID := source.AttributeValue(object, "id")
+	if objectID == "" {
+		return "", fmt.Errorf("OVAL variable Object has no id")
+	}
+	if len(object.Children) == 1 && object.Children[0].Name == "var_ref" {
+		variableID := source.NodeText(object.Children[0])
+		if variableID == "" {
+			return "", fmt.Errorf("OVAL variable Object %q has an empty var_ref", objectID)
+		}
+		return v.lower(variableID)
+	}
+	population, err := v.staticVariableObjectPopulation(object, map[string]bool{})
+	if err != nil {
+		return "", err
+	}
+	name := v.nativeName(objectID)
+	declaration := map[string]any{
+		"kind": "constant",
+		"expression": map[string]any{"literal": map[string]any{
+			"datatype": nativeVariableDatatype(population.datatype),
+			"value":    population.values,
+		}},
+	}
+	if existing, ok := v.declarations[name]; ok {
+		if !reflect.DeepEqual(existing, declaration) {
+			return "", fmt.Errorf("OVAL variable Object %q has conflicting native declaration", objectID)
+		}
+		return name, nil
+	}
+	v.declarations[name] = declaration
+	return name, nil
+}
+
+func (v *variableLowerer) staticVariableObjectPopulation(object *source.Node, active map[string]bool) (staticVariablePopulation, error) {
+	objectID := source.AttributeValue(object, "id")
+	if objectID == "" {
+		return staticVariablePopulation{}, fmt.Errorf("OVAL variable Object has no id")
+	}
+	if active[objectID] {
+		return staticVariablePopulation{}, fmt.Errorf("OVAL cyclic static Variable Object Set at %q", objectID)
+	}
+	active[objectID] = true
+	defer delete(active, objectID)
+
+	if len(object.Children) == 1 && object.Children[0].Name == "var_ref" {
+		variableID := source.NodeText(object.Children[0])
+		variable := v.index.Variables[variableID]
+		if variable == nil {
+			return staticVariablePopulation{}, fmt.Errorf("OVAL Variable %q not found", variableID)
+		}
+		if variable.Name != "constant_variable" {
+			return staticVariablePopulation{}, fmt.Errorf("OVAL variable Object Set uses nonconstant Variable %q", variableID)
+		}
+		values, datatype, err := constantVariableValues(variable)
+		if err != nil {
+			return staticVariablePopulation{}, err
+		}
+		return staticVariablePopulation{values: values, datatype: datatype}, nil
+	}
+	if len(object.Children) != 1 || object.Children[0].Name != "set" {
+		return staticVariablePopulation{}, fmt.Errorf("OVAL variable Object %q has unsupported shape", objectID)
+	}
+	return v.staticVariableSetPopulation(object.Children[0], active)
+}
+
+func (v *variableLowerer) staticVariableSetPopulation(set *source.Node, active map[string]bool) (staticVariablePopulation, error) {
+	operator := strings.ToUpper(source.AttributeValue(set, "set_operator"))
+	if operator == "" {
+		operator = "UNION"
+	}
+	if operator != "UNION" && operator != "INTERSECTION" && operator != "COMPLEMENT" {
+		return staticVariablePopulation{}, fmt.Errorf("OVAL Variable Object Set operator %q is unsupported", operator)
+	}
+	if len(set.Children) < 1 || len(set.Children) > 2 {
+		return staticVariablePopulation{}, fmt.Errorf("OVAL Variable Object Set operator %q requires one or two operands", operator)
+	}
+	if (operator == "INTERSECTION" || operator == "COMPLEMENT") && len(set.Children) != 2 {
+		return staticVariablePopulation{}, fmt.Errorf("OVAL Variable Object Set operator %q requires two operands", operator)
+	}
+	operands := make([]staticVariablePopulation, 0, len(set.Children))
+	for _, child := range set.Children {
+		switch child.Name {
+		case "object_reference":
+			if len(child.Children) != 0 {
+				return staticVariablePopulation{}, fmt.Errorf("OVAL Variable Object Set object_reference has children")
+			}
+			object, err := v.index.Object(source.NodeText(child))
+			if err != nil {
+				return staticVariablePopulation{}, err
+			}
+			population, err := v.staticVariableObjectPopulation(object, active)
+			if err != nil {
+				return staticVariablePopulation{}, err
+			}
+			operands = append(operands, population)
+		case "set":
+			population, err := v.staticVariableSetPopulation(child, active)
+			if err != nil {
+				return staticVariablePopulation{}, err
+			}
+			operands = append(operands, population)
+		case "filter":
+			return staticVariablePopulation{}, fmt.Errorf("OVAL Variable Object Set filters are not representable")
+		default:
+			return staticVariablePopulation{}, fmt.Errorf("OVAL Variable Object Set child %q is unsupported", child.Name)
+		}
+	}
+	if len(operands) == 0 {
+		return staticVariablePopulation{}, fmt.Errorf("OVAL Variable Object Set has no operands")
+	}
+	datatype := operands[0].datatype
+	for _, operand := range operands[1:] {
+		if operand.datatype != datatype {
+			return staticVariablePopulation{}, fmt.Errorf("OVAL Variable Object Set mixes datatypes %q and %q", datatype, operand.datatype)
+		}
+	}
+	values := operands[0].values
+	switch operator {
+	case "UNION":
+		for _, operand := range operands[1:] {
+			values = append(values, operand.values...)
+		}
+		values = uniqueStaticValues(values)
+	case "INTERSECTION":
+		values = intersectStaticValues(values, operands[1].values)
+	case "COMPLEMENT":
+		values = differenceStaticValues(values, operands[1].values)
+	}
+	if len(values) > maxStaticVariableObjectValues {
+		return staticVariablePopulation{}, fmt.Errorf("OVAL Variable Object Set population exceeds bound %d", maxStaticVariableObjectValues)
+	}
+	return staticVariablePopulation{values: values, datatype: datatype}, nil
+}
+
+func constantVariableValues(variable *source.Node) ([]any, string, error) {
+	if variable == nil || variable.Name != "constant_variable" {
+		return nil, "", fmt.Errorf("OVAL Variable is not a constant Variable")
+	}
+	datatype := source.AttributeValue(variable, "datatype")
+	if datatype == "" {
+		return nil, "", fmt.Errorf("OVAL constant Variable %q has no datatype", source.AttributeValue(variable, "id"))
+	}
+	values := make([]any, 0, len(source.Children(variable, "value")))
+	for _, value := range source.Children(variable, "value") {
+		literal, err := typedLiteral(source.LexicalNodeText(value), datatype)
+		if err != nil {
+			return nil, "", err
+		}
+		values = append(values, literal)
+	}
+	if len(values) == 0 {
+		return nil, "", fmt.Errorf("constant Variable %q has no value", source.AttributeValue(variable, "id"))
+	}
+	if len(values) > maxStaticVariableObjectValues {
+		return nil, "", fmt.Errorf("constant Variable %q population exceeds bound %d", source.AttributeValue(variable, "id"), maxStaticVariableObjectValues)
+	}
+	return values, datatype, nil
+}
+
+func uniqueStaticValues(values []any) []any {
+	result, seen := make([]any, 0, len(values)), map[string]bool{}
+	for _, value := range values {
+		encoded, _ := json.Marshal(value)
+		key := string(encoded)
+		if !seen[key] {
+			seen[key] = true
+			result = append(result, value)
+		}
+	}
+	return result
+}
+
+func intersectStaticValues(left, right []any) []any {
+	rightSet := map[string]bool{}
+	for _, value := range right {
+		encoded, _ := json.Marshal(value)
+		rightSet[string(encoded)] = true
+	}
+	result := make([]any, 0, len(left))
+	for _, value := range uniqueStaticValues(left) {
+		encoded, _ := json.Marshal(value)
+		if rightSet[string(encoded)] {
+			result = append(result, value)
+		}
+	}
+	return result
+}
+
+func differenceStaticValues(left, right []any) []any {
+	rightSet := map[string]bool{}
+	for _, value := range right {
+		encoded, _ := json.Marshal(value)
+		rightSet[string(encoded)] = true
+	}
+	result := make([]any, 0, len(left))
+	for _, value := range uniqueStaticValues(left) {
+		encoded, _ := json.Marshal(value)
+		if !rightSet[string(encoded)] {
+			result = append(result, value)
+		}
+	}
+	return result
 }
 
 func (v *variableLowerer) objectComponentExpression(node *source.Node) (map[string]any, error) {
@@ -1050,25 +1299,17 @@ func (v *variableLowerer) objectComponentExpression(node *source.Node) (map[stri
 	if err != nil {
 		return nil, err
 	}
-	// OVAL variable_object is a virtual Object whose single var_ref exposes
-	// the Variable's value population as the object's value Item.  The native
-	// language has no collection-backed virtual Object layer; for the exact
-	// source shape (item_field=value, one var_ref, no Set/Filter) the direct
-	// Variable reference is the source-faithful representation.  Do not apply
-	// this reduction to Set/Filter forms: those retain OVAL object-boundary
-	// semantics and must remain held until a reviewed native Set mapping exists.
+	// OVAL variable_object is a virtual Object whose value Item population is
+	// supplied by a Variable or a finite constant Set of Variables.
 	if strings.EqualFold(object.Name, "variable_object") {
 		if itemField != "value" {
 			return nil, fmt.Errorf("OVAL variable_object object_component item_field %q is not representable", itemField)
 		}
-		if len(object.Children) != 1 || object.Children[0].Name != "var_ref" {
-			return nil, fmt.Errorf("OVAL variable_object %q requires one direct var_ref for object_component lowering", objectRef)
+		name, err := v.lowerVariableObject(object)
+		if err != nil {
+			return nil, err
 		}
-		variableRef := source.NodeText(object.Children[0])
-		if variableRef == "" {
-			return nil, fmt.Errorf("OVAL variable_object %q has an empty var_ref", objectRef)
-		}
-		return v.reference(variableRef)
+		return map[string]any{"variable": name}, nil
 	}
 	mapping, ok := mappingForObject(object, v.mappings)
 	if !ok {
@@ -1647,15 +1888,14 @@ func lowerSourceTest(test *source.Node, index source.OVALIndex, mappings map[str
 	var objectValue map[string]any
 	testVariable := ""
 	if mapping.Native.TestSource != nil && mapping.Native.TestSource.Kind == "variable" {
-		variableRef := source.NodeText(source.Child(object, "var_ref"))
-		if variableRef == "" {
-			return result, fmt.Errorf("OVAL variable Object %q has no var_ref", objectRef)
+		if variables == nil {
+			return result, fmt.Errorf("OVAL variable Object %q has no Variable resolver", objectRef)
 		}
-		testVariable, err = variables.lower(variableRef)
+		testVariable, err = variables.lowerVariableObject(object)
 		if err != nil {
 			return result, err
 		}
-		result.NativeIDs[variableRef] = testVariable
+		result.NativeIDs[objectRef] = testVariable
 	} else {
 		objectValue, err = lowerObjectWithResolver(object, mapping, index, variables)
 		if err != nil {
@@ -1663,11 +1903,24 @@ func lowerSourceTest(test *source.Node, index source.OVALIndex, mappings map[str
 		}
 	}
 	stateFields := make([]map[string]any, 0, len(states))
+	stateContext := compatibilityContext{
+		StateOperator:    source.AttributeValue(test, "state_operator"),
+		TestExistence:    source.AttributeValue(test, "check_existence"),
+		ExpectedDatatype: "",
+	}
+	if testVariable != "" {
+		// The active 0.4.1 expression contract gives time_difference an
+		// integer result even when legacy OVAL declared the local variable as
+		// string. Preserve that typed result at the State comparison boundary;
+		// otherwise the converter emits a quoted lexical expectation that the
+		// strict RI correctly refuses to coerce.
+		varRef := source.NodeText(source.Child(object, "var_ref"))
+		if variable := variables.index.Variables[varRef]; variable != nil && len(variable.Children) == 1 && variable.Children[0].Name == "time_difference" {
+			stateContext.ExpectedDatatype = "integer"
+		}
+	}
 	for _, state := range states {
-		fields, stateErr := lowerStateWithResolverContext(state, mapping, variables, compatibilityContext{
-			StateOperator: source.AttributeValue(test, "state_operator"),
-			TestExistence: source.AttributeValue(test, "check_existence"),
-		})
+		fields, stateErr := lowerStateWithResolverContext(state, mapping, variables, stateContext)
 		if stateErr != nil {
 			return result, stateErr
 		}
@@ -1808,6 +2061,12 @@ func lowerObjectSeen(object *source.Node, mapping profile.Mapping, index source.
 			continue
 		}
 		name := child.Name
+		// OVAL notes are inherited descriptive metadata on Objects, not
+		// selectors or collection parameters. Retain them in the source graph
+		// and provenance, but never let author prose alter executable lowering.
+		if name == "notes" {
+			continue
+		}
 		if name == "behaviors" {
 			behaviorsSeen = true
 			if err := lowerObjectBehaviors(child, mapping, out); err != nil {
@@ -2517,8 +2776,9 @@ func lowerStateRecord(node *source.Node, mapping profile.Mapping, variables *var
 // compatibilityContext carries source Test-level cardinality into the
 // state lowering proof. It is deliberately not inferred from native output.
 type compatibilityContext struct {
-	StateOperator string
-	TestExistence string
+	StateOperator    string
+	TestExistence    string
+	ExpectedDatatype string
 }
 
 func lowerStateWithResolverContext(state *source.Node, mapping profile.Mapping, variables *variableLowerer, context compatibilityContext) (map[string]any, error) {
@@ -2576,7 +2836,11 @@ func lowerStateWithResolverModeContext(state *source.Node, mapping profile.Mappi
 				valueUsesVariable = true
 			}
 		} else {
-			value, err = typedLiteral(source.LexicalNodeText(child), source.AttributeValue(child, "datatype"))
+			datatype := source.AttributeValue(child, "datatype")
+			if datatype == "" && context.ExpectedDatatype != "" {
+				datatype = context.ExpectedDatatype
+			}
+			value, err = typedLiteral(source.LexicalNodeText(child), datatype)
 			if err == nil {
 				value, err = mappedStateValue(mapping, child.Name, value)
 				if err == nil {
