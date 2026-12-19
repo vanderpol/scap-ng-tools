@@ -1973,3 +1973,27 @@ func TestLowerObjectComponentRejectsVariableObjectSetAndNonValueField(t *testing
 		})
 	}
 }
+
+func TestLowerStatePreservesFieldNoneExistenceWithoutEmptyComparison(t *testing.T) {
+	mapping := profile.Mapping{
+		Capability: "independent.textfilecontent",
+		Native: profile.NativeMapping{
+			StateFieldMap: map[string]string{"text": "text"},
+		},
+		MigrationCrosswalk: profile.MigrationCrosswalk{},
+	}
+	state := &source.Node{Name: "textfilecontent54_state", Children: []*source.Node{{
+		Name: "text", Attributes: []source.Attribute{{Name: "check_existence", Value: "none_exist"}},
+	}}}
+	got, err := lowerStateWithResolverMode(state, mapping, nil, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	predicate, ok := got["text"].(map[string]any)
+	if !ok || predicate["values_found"] != "none" {
+		t.Fatalf("field absence was not preserved: %#v", got)
+	}
+	if _, exists := predicate["equals"]; exists {
+		t.Fatalf("field absence was incorrectly lowered as empty equality: %#v", predicate)
+	}
+}

@@ -2809,6 +2809,22 @@ func lowerStateWithResolverModeContext(state *source.Node, mapping profile.Mappi
 				return nil, fmt.Errorf("OVAL State field %q is absent from the pinned capability mapping", child.Name)
 			}
 		}
+		// OVAL field-level check_existence is distinct from the Test-level
+		// population cardinality.  In particular, none_exist is a
+		// comparator-free absence assertion; lowering an empty lexical value
+		// as equals: "" changes a missing field into a value comparison and
+		// makes a valid filepath_exists/textfilecontent witness UNKNOWN.
+		fieldExistence := source.AttributeValue(child, "check_existence")
+		if fieldExistence != "" {
+			mappedFieldExistence := mappedExistence(mapping, fieldExistence)
+			if mappedFieldExistence == "" {
+				return nil, fmt.Errorf("OVAL State field %q has unsupported check_existence %q", child.Name, fieldExistence)
+			}
+			if mappedFieldExistence == "none" {
+				out[target] = map[string]any{"values_found": "none"}
+				continue
+			}
+		}
 		if source.AttributeValue(child, "datatype") == "record" {
 			if forFilter {
 				return nil, fmt.Errorf("OVAL State record field %q is not supported in a Set filter", child.Name)
@@ -2867,6 +2883,12 @@ func lowerStateWithResolverModeContext(state *source.Node, mapping profile.Mappi
 			return nil, fmt.Errorf("OVAL State field %q has unsupported operation %q", child.Name, operation)
 		}
 		predicate := map[string]any{op: value}
+		if fieldExistence != "" {
+			mappedFieldExistence := mappedExistence(mapping, fieldExistence)
+			if mappedFieldExistence != "none" {
+				predicate["values_found"] = mappedFieldExistence
+			}
+		}
 		if valueUsesVariable {
 			predicate["value_match"] = mappedCheck(mapping, source.AttributeValue(child, "var_check"), "every")
 		}
