@@ -659,6 +659,27 @@ func TestLowerObjectUsesSchemaValueCrosswalkAndEnumOperation(t *testing.T) {
 	}
 }
 
+func TestLowerObjectIgnoresInheritedOVALNotesMetadata(t *testing.T) {
+	mapping := profile.Mapping{
+		Capability: "independent.environmentvariable",
+		Native:     profile.NativeMapping{SelectorMap: map[string]string{"name": "name"}},
+	}
+	object := &source.Node{Name: "environmentvariable58_object", Children: []*source.Node{
+		{Name: "notes", Children: []*source.Node{{Name: "note", Text: "descriptive source metadata"}}},
+		{Name: "name", Text: "PATH"},
+	}}
+	lowered, err := lowerObject(object, mapping)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if lowered["name"] == nil {
+		t.Fatalf("lowered object lost executable selector: %#v", lowered)
+	}
+	if _, exists := lowered["notes"]; exists {
+		t.Fatalf("metadata leaked into executable object: %#v", lowered)
+	}
+}
+
 func TestLowerVariableSourceUsesSchemaTestField(t *testing.T) {
 	mapping := profile.Mapping{
 		Capability: "variable.value",
@@ -1820,6 +1841,113 @@ func TestLowerObjectComponentDirectVariableObjectUsesVariableReference(t *testin
 	declaration, ok := variables.declarations[name].(map[string]any)
 	if !ok || declaration["kind"] != "constant" {
 		t.Fatalf("declaration=%#v", variables.declarations)
+	}
+}
+
+func TestLowerVariableExpressionFunctions(t *testing.T) {
+	v := &variableLowerer{}
+	escaped, err := v.expression(&source.Node{Name: "escape_regex", Children: []*source.Node{{
+		Name: "literal_component", Text: "a.b", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}},
+	}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantEscaped := map[string]any{"escape_regex": map[string]any{"value": map[string]any{
+		"literal": map[string]any{"datatype": "string", "value": "a.b"},
+	}}}
+	if !reflect.DeepEqual(escaped, wantEscaped) {
+		t.Fatalf("escape_regex=%#v, want %#v", escaped, wantEscaped)
+	}
+	globbed, err := v.expression(&source.Node{Name: "glob_to_regex", Attributes: []source.Attribute{{Name: "glob_noescape", Value: "true"}}, Children: []*source.Node{{
+		Name: "literal_component", Text: "*.txt", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}},
+	}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantGlobbed := map[string]any{"glob_to_regex": map[string]any{
+		"glob_noescape": true,
+		"value":         map[string]any{"literal": map[string]any{"datatype": "string", "value": "*.txt"}},
+	}}
+	if !reflect.DeepEqual(globbed, wantGlobbed) {
+		t.Fatalf("glob_to_regex=%#v, want %#v", globbed, wantGlobbed)
+	}
+	if _, err := v.expression(&source.Node{Name: "glob_to_regex", Attributes: []source.Attribute{{Name: "glob_noescape", Value: "invalid"}}, Children: []*source.Node{{Name: "literal_component", Text: "*"}}}); err == nil {
+		t.Fatal("invalid glob_noescape was accepted")
+	}
+}
+
+func TestLowerStaticVariableObjectSetsPreservePopulation(t *testing.T) {
+	const (
+		left         = "oval:example:obj:left"
+		right        = "oval:example:obj:right"
+		union        = "oval:example:obj:union"
+		intersection = "oval:example:obj:intersection"
+	)
+	root := &source.Node{Name: "oval_definitions", Children: []*source.Node{
+		{Name: "variable_object", Attributes: []source.Attribute{{Name: "id", Value: left}}, Children: []*source.Node{{Name: "var_ref", Text: "oval:example:var:left"}}},
+		{Name: "variable_object", Attributes: []source.Attribute{{Name: "id", Value: right}}, Children: []*source.Node{{Name: "var_ref", Text: "oval:example:var:right"}}},
+		{Name: "variable_object", Attributes: []source.Attribute{{Name: "id", Value: union}}, Children: []*source.Node{{Name: "set", Attributes: []source.Attribute{{Name: "set_operator", Value: "UNION"}}, Children: []*source.Node{
+			{Name: "object_reference", Text: left}, {Name: "object_reference", Text: right},
+		}}}},
+		{Name: "variable_object", Attributes: []source.Attribute{{Name: "id", Value: intersection}}, Children: []*source.Node{{Name: "set", Attributes: []source.Attribute{{Name: "set_operator", Value: "INTERSECTION"}}, Children: []*source.Node{
+			{Name: "object_reference", Text: left}, {Name: "object_reference", Text: right},
+		}}}},
+		{Name: "constant_variable", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:var:left"}, {Name: "datatype", Value: "int"}}, Children: []*source.Node{{Name: "value", Text: "1"}, {Name: "value", Text: "2"}}},
+		{Name: "constant_variable", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:var:right"}, {Name: "datatype", Value: "int"}}, Children: []*source.Node{{Name: "value", Text: "2"}, {Name: "value", Text: "3"}}},
+	}}
+	v := &variableLowerer{index: source.IndexOVAL(source.Package{SourceTree: root}), declarations: map[string]any{}, resolving: map[string]bool{}}
+	unionName, err := v.lowerVariableObject(v.index.Objects[union])
+	if err != nil {
+		t.Fatal(err)
+	}
+	intersectionName, err := v.lowerVariableObject(v.index.Objects[intersection])
+	if err != nil {
+		t.Fatal(err)
+	}
+	unionDecl := v.declarations[unionName].(map[string]any)["expression"].(map[string]any)["literal"].(map[string]any)
+	if !reflect.DeepEqual(unionDecl["value"], []any{int64(1), int64(2), int64(3)}) || unionDecl["datatype"] != "integer" {
+		t.Fatalf("union declaration=%#v", unionDecl)
+	}
+	intersectionDecl := v.declarations[intersectionName].(map[string]any)["expression"].(map[string]any)["literal"].(map[string]any)
+	if !reflect.DeepEqual(intersectionDecl["value"], []any{int64(2)}) || intersectionDecl["datatype"] != "integer" {
+		t.Fatalf("intersection declaration=%#v", intersectionDecl)
+	}
+}
+
+func TestLowerStaticVariableObjectSetRejectsDynamicAndFilteredShapes(t *testing.T) {
+	root := &source.Node{Name: "oval_definitions", Children: []*source.Node{
+		{Name: "variable_object", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:dynamic"}}, Children: []*source.Node{{Name: "set", Attributes: []source.Attribute{{Name: "set_operator", Value: "UNION"}}, Children: []*source.Node{{Name: "object_reference", Text: "oval:example:obj:left"}}}}},
+		{Name: "variable_object", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:left"}}, Children: []*source.Node{{Name: "var_ref", Text: "oval:example:var:local"}}},
+		{Name: "local_variable", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:var:local"}, {Name: "datatype", Value: "string"}}, Children: []*source.Node{{Name: "literal_component", Text: "dynamic"}}},
+	}}
+	v := &variableLowerer{index: source.IndexOVAL(source.Package{SourceTree: root}), declarations: map[string]any{}, resolving: map[string]bool{}}
+	if _, err := v.lowerVariableObject(v.index.Objects["oval:example:obj:dynamic"]); err == nil || !strings.Contains(err.Error(), "nonconstant") {
+		t.Fatalf("dynamic Variable Object Set err=%v", err)
+	}
+	filtered := &source.Node{Name: "variable_object", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:filtered"}}, Children: []*source.Node{{Name: "set", Attributes: []source.Attribute{{Name: "set_operator", Value: "UNION"}}, Children: []*source.Node{{Name: "filter", Text: "oval:example:ste:filter"}}}}}
+	v.index.Objects["oval:example:obj:filtered"] = filtered
+	if _, err := v.lowerVariableObject(filtered); err == nil || !strings.Contains(err.Error(), "filters") {
+		t.Fatalf("filtered Variable Object Set err=%v", err)
+	}
+}
+
+func TestLowerObjectComponentStaticVariableObjectSet(t *testing.T) {
+	root := &source.Node{Name: "oval_definitions", Children: []*source.Node{
+		{Name: "variable_object", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:union"}}, Children: []*source.Node{{Name: "set", Attributes: []source.Attribute{{Name: "set_operator", Value: "UNION"}}, Children: []*source.Node{
+			{Name: "object_reference", Text: "oval:example:obj:left"}, {Name: "object_reference", Text: "oval:example:obj:right"},
+		}}}},
+		{Name: "variable_object", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:left"}}, Children: []*source.Node{{Name: "var_ref", Text: "oval:example:var:left"}}},
+		{Name: "variable_object", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:right"}}, Children: []*source.Node{{Name: "var_ref", Text: "oval:example:var:right"}}},
+		{Name: "constant_variable", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:var:left"}, {Name: "datatype", Value: "string"}}, Children: []*source.Node{{Name: "value", Text: "left"}}},
+		{Name: "constant_variable", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:var:right"}, {Name: "datatype", Value: "string"}}, Children: []*source.Node{{Name: "value", Text: "right"}}},
+	}}
+	v := &variableLowerer{index: source.IndexOVAL(source.Package{SourceTree: root}), declarations: map[string]any{}, resolving: map[string]bool{}}
+	expression, err := v.objectComponentExpression(&source.Node{Name: "object_component", Attributes: []source.Attribute{{Name: "object_ref", Value: "oval:example:obj:union"}, {Name: "item_field", Value: "value"}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := expression["variable"]; !ok {
+		t.Fatalf("expression=%#v", expression)
 	}
 }
 
