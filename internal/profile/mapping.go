@@ -40,6 +40,7 @@ type NativeMapping struct {
 	TraversalDefinition                 string                  `json:"traversal_definition"`
 	PostAlignmentReady                  bool                    `json:"post_alignment_ready"`
 	TestSource                          *TestSource             `json:"test_source"`
+	FixedResult                         string                  `json:"fixed_result,omitempty"`
 	SelectorValueCrosswalk              map[string]string       `json:"selector_value_crosswalk"`
 	StateValueCrosswalk                 map[string]string       `json:"state_value_crosswalk"`
 	SelectorValueEnums                  map[string][]string     `json:"selector_value_enums"`

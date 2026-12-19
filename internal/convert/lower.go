@@ -1050,6 +1050,26 @@ func (v *variableLowerer) objectComponentExpression(node *source.Node) (map[stri
 	if err != nil {
 		return nil, err
 	}
+	// OVAL variable_object is a virtual Object whose single var_ref exposes
+	// the Variable's value population as the object's value Item.  The native
+	// language has no collection-backed virtual Object layer; for the exact
+	// source shape (item_field=value, one var_ref, no Set/Filter) the direct
+	// Variable reference is the source-faithful representation.  Do not apply
+	// this reduction to Set/Filter forms: those retain OVAL object-boundary
+	// semantics and must remain held until a reviewed native Set mapping exists.
+	if strings.EqualFold(object.Name, "variable_object") {
+		if itemField != "value" {
+			return nil, fmt.Errorf("OVAL variable_object object_component item_field %q is not representable", itemField)
+		}
+		if len(object.Children) != 1 || object.Children[0].Name != "var_ref" {
+			return nil, fmt.Errorf("OVAL variable_object %q requires one direct var_ref for object_component lowering", objectRef)
+		}
+		variableRef := source.NodeText(object.Children[0])
+		if variableRef == "" {
+			return nil, fmt.Errorf("OVAL variable_object %q has an empty var_ref", objectRef)
+		}
+		return v.reference(variableRef)
+	}
 	mapping, ok := mappingForObject(object, v.mappings)
 	if !ok {
 		return nil, fmt.Errorf("no pinned capability mapping for OVAL Object %q", object.Name)
@@ -1552,6 +1572,39 @@ func lowerSourceTest(test *source.Node, index source.OVALIndex, mappings map[str
 	}
 	if !strings.EqualFold(test.Name, mapping.Source.Test) {
 		return result, fmt.Errorf("OVAL Test %q does not match mapping %q", test.Name, mapping.Source.Test)
+	}
+	// Some source Test types are intentionally objectless.  The canonical
+	// independent.unknown mapping declares a fixed result and explicitly
+	// forbids introducing a meaningless Object, State, or runtime comparator.
+	// Handle that mapping before the ordinary capability path, whose one-Object
+	// invariant is correct for collection-backed Tests but not for this source
+	// construct.
+	if mapping.Native.FixedResult != "" {
+		if mapping.Native.FixedResult != "unknown" {
+			return result, fmt.Errorf("OVAL Test %q uses unsupported fixed result %q", source.AttributeValue(test, "id"), mapping.Native.FixedResult)
+		}
+		if mapping.Native.TestSource == nil || mapping.Native.TestSource.Kind != "none" {
+			return result, fmt.Errorf("OVAL Test %q fixed result has an invalid test_source mapping", source.AttributeValue(test, "id"))
+		}
+		if mapping.Source.Object != "" || mapping.Source.State != "" || len(source.Children(test, "object")) != 0 || len(source.Children(test, "state")) != 0 {
+			return result, fmt.Errorf("OVAL Test %q fixed-result mapping conflicts with source Object/State references", source.AttributeValue(test, "id"))
+		}
+		comment := source.AttributeValue(test, "comment")
+		if comment == "" {
+			comment = "Converted source Test " + source.AttributeValue(test, "id")
+		}
+		// The active Test schema requires a presence-only require envelope even
+		// for a fixed-result capability.  The independent.unknown evaluator
+		// owns the result; this structural envelope is not a source existence
+		// assertion and is never used to manufacture PASS/FAIL evidence.
+		document := map[string]any{
+			"test_title": comment,
+			"capability": mapping.Capability,
+			"require":    map[string]any{"item_requirement": map[string]any{"items_found": "one_or_more"}},
+		}
+		result.Document = document
+		result.NativeIDs[source.AttributeValue(test, "id")] = result.ID
+		return result, nil
 	}
 	objects := source.Children(test, "object")
 	if len(objects) != 1 {
