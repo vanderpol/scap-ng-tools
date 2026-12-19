@@ -1808,6 +1808,13 @@ func lowerObjectSeen(object *source.Node, mapping profile.Mapping, index source.
 			continue
 		}
 		name := child.Name
+		// OVAL notes are inherited descriptive metadata on Objects, not
+		// selectors or collection parameters. Keep them in the source graph
+		// and provenance, but never require a native field mapping or let
+		// author prose alter executable acquisition semantics.
+		if name == "notes" {
+			continue
+		}
 		if name == "behaviors" {
 			behaviorsSeen = true
 			if err := lowerObjectBehaviors(child, mapping, out); err != nil {

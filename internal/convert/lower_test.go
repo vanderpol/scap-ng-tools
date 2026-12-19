@@ -439,6 +439,27 @@ func unixFileTraversalMapping() profile.Mapping {
 	}
 }
 
+func TestLowerObjectIgnoresInheritedOVALNotesMetadata(t *testing.T) {
+	mapping := profile.Mapping{
+		Capability: "independent.environmentvariable",
+		Native:     profile.NativeMapping{SelectorMap: map[string]string{"name": "name"}},
+	}
+	object := &source.Node{Name: "environmentvariable58_object", Children: []*source.Node{
+		{Name: "notes", Children: []*source.Node{{Name: "note", Text: "descriptive source metadata"}}},
+		{Name: "name", Text: "PATH"},
+	}}
+	lowered, err := lowerObject(object, mapping)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if lowered["name"] == nil {
+		t.Fatalf("lowered object lost executable selector: %#v", lowered)
+	}
+	if _, exists := lowered["notes"]; exists {
+		t.Fatalf("metadata leaked into executable object: %#v", lowered)
+	}
+}
+
 func TestLowerObjectPreservesSourceTraversalDefaults(t *testing.T) {
 	mapping := unixFileTraversalMapping()
 	object := &source.Node{Name: "file_object", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:1"}}, Children: []*source.Node{
