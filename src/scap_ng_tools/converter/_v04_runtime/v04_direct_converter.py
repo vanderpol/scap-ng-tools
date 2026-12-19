@@ -1535,7 +1535,31 @@ class AssessmentConverter:
         if operation in ('escape_regex', 'glob_to_regex'):
             attributes(element, {'glob_noescape'} if operation == 'glob_to_regex' else set())
             ensure(len(element) == 1, operation + ' requires one component')
-            return self.literal_function_result(element, operation)
+            child = next(iter(element))
+            # Literal and constant-string cases are materialized with a bounded
+            # static proof for compatibility. Dynamic Components retain an
+            # active recursive expression and are qualified by RI, never
+            # universal-string-cast or silently dropped.
+            if local_name(child) == 'literal_component':
+                return self.literal_function_result(element, operation)
+            if local_name(child) == 'variable_component':
+                try:
+                    return self.literal_function_result(element, operation)
+                except ValueError:
+                    variable = self.source.node(self.component_id, child.get('var_ref'), 'variable')
+                    if local_name(variable) != 'external_variable' and local_name(variable) != 'local_variable':
+                        raise
+                    # Dynamic/non-constant Variables remain active expressions;
+                    # malformed constant literals still fail closed above.
+                    if local_name(variable) == 'constant_variable':
+                        raise
+            value = self.function(child)
+            payload = {'value': value}
+            if operation == 'glob_to_regex' and 'glob_noescape' in element.attrib:
+                raw = element.get('glob_noescape')
+                ensure(raw.lower() in ('true', 'false'), 'glob_noescape must be boolean')
+                payload['glob_noescape'] = raw.lower() == 'true'
+            return {operation: payload}
         if operation == 'literal_component':
             attributes(element, {'datatype'})
             ensure(not len(element), 'literal_component has children')
@@ -1558,7 +1582,7 @@ class AssessmentConverter:
             ensure(not len(element) and isinstance(value, dict), 'constant array function needs Cartesian proof')
             return value
         if operation == 'object_component':
-            attributes(element, {'object_ref', 'item_field'})
+            attributes(element, {'object_ref', 'item_field', 'record_field'})
             ensure(not len(element), 'object_component has children')
             identifier = element.get('object_ref')
             mapping = self.capability(self.source.node(self.component_id, identifier, 'object'), 'object')
@@ -1568,25 +1592,28 @@ class AssessmentConverter:
             ensure(mapping['native'].get('test_source', {}).get('kind') != 'none',
                    'singleton system source has no approved Variable Object acquisition')
             ensure(element.get('item_field') in mapping['native']['state_field_map'], 'unknown object_component field')
-            return {'values': {'object': self.reference(identifier, 'object'),
-                               'field': mapping['native']['state_field_map'][element.get('item_field')]}}
+            values = {'object': self.reference(identifier, 'object'),
+                      'field': mapping['native']['state_field_map'][element.get('item_field')]}
+            if element.get('record_field') is not None:
+                values['record_field'] = element.get('record_field')
+            return {'values': values}
         if operation == 'count' and not self.native_recovery:
             # Canonical 0.4.1 admits count as one nested expression. OVAL
             # permits multiple components, but that population cannot be
             # represented by the single canonical count operand without
             # changing cardinality; retain the explicit fail-closed boundary.
             attributes(element, set())
-            ensure(len(element) == 1,
-                   'multi-component OVAL count has no lossless native 0.4.1 mapping')
+            ensure(len(element) >= 1, 'count requires at least one component')
             self.conversion_warnings.append({
                 'code': 'oval_count_lowered',
                 'source_function': 'count',
                 'source_arity': len(element),
-                'semantic_basis': 'canonical count returns the number of values from one nested expression',
+                'semantic_basis': 'canonical count totals values across one or more ordered nested expressions',
                 'independent_static_proof': 'UNPROVED',
                 'scanner_evaluated': False,
             })
-            return {'count': self.function(element[0])}
+            values = [self.function(child) for child in element]
+            return {'count': values[0] if len(values) == 1 else values}
         if operation == 'time_difference':
             # OVAL 5.12.3 time_difference is a first-class active native
             # expression.  It is deliberately not lowered through the
@@ -1599,7 +1626,7 @@ class AssessmentConverter:
             ensure(1 <= len(element) <= 2, 'time_difference requires one or two components')
             formats = {key: element.get(key) for key in ('format_1', 'format_2') if key in element.attrib}
             allowed = {'year_month_day', 'month_day_year', 'day_month_year',
-                       'seconds_since_epoch', 'win_filetime'}
+                       'seconds_since_epoch', 'win_filetime', 'cim_datetime'}
             ensure(all(value in allowed for value in formats.values()),
                    'unsupported time_difference format')
             values = [self.function(child) for child in element]

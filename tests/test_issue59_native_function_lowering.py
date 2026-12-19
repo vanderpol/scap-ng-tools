@@ -1,9 +1,10 @@
 """SCAP-NG 0.4.1: recovered OVAL functions must use the active native grammar.
 
 These are syntax/provenance witnesses, not executable OVAL or RI equivalence.
-Multi-component count is deliberately blocked until a lossless mapping exists.
+Multi-component count is admitted as an ordered native population.
 """
 import unittest
+from copy import deepcopy
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from types import SimpleNamespace
@@ -161,13 +162,16 @@ class Active041FunctionLowering(unittest.TestCase):
         self.assertEqual(visitor.function(source), {
             'count': {'literal': {'datatype': 'string', 'value': 'one'}}})
 
-    def test_multi_component_count_remains_fail_closed_in_normal_mode(self):
+    def test_multi_component_count_is_lowered_without_losing_order(self):
         visitor = AssessmentConverter(None, None, [], native_recovery=False)
         source = oval(
             '<count xmlns="OVAL"><literal_component>one</literal_component>'
             '<literal_component>two</literal_component></count>')
-        with self.assertRaisesRegex(ValueError, 'multi-component OVAL count'):
-            visitor.function(source)
+        self.assertEqual(visitor.function(source), {
+            'count': [
+                {'literal': {'datatype': 'string', 'value': 'one'}},
+                {'literal': {'datatype': 'string', 'value': 'two'}},
+            ]})
 
     def test_time_difference_is_active_in_normal_converter_mode(self):
         visitor = AssessmentConverter(None, None, [], native_recovery=False)
@@ -382,12 +386,15 @@ class Active041FunctionLowering(unittest.TestCase):
             'format_1': 'seconds_since_epoch',
             'format_2': 'year_month_day',
         }})
-        with self.assertRaisesRegex(ValueError, 'time_difference has unsupported format'):
-            lower_expression({'time_difference': {
-                'values': [{'literal': '2009-02-04'}, {'literal': '2004-02-04'}],
-                'format_1': 'cim_datetime',
-                'format_2': 'year_month_day',
-            }})
+        self.assertEqual(lower_expression({'time_difference': {
+            'values': [{'literal': '2009-02-04'}, {'literal': '2004-02-04'}],
+            'format_1': 'cim_datetime',
+            'format_2': 'year_month_day',
+        }}), {'time_difference': {
+            'values': [{'literal': '2009-02-04'}, {'literal': '2004-02-04'}],
+            'format_1': 'cim_datetime',
+            'format_2': 'year_month_day',
+        }})
         with self.assertRaisesRegex(ValueError, 'one or two operands'):
             lower_expression({'time_difference': {
                 'values': [],
@@ -433,15 +440,18 @@ class Active041FunctionLowering(unittest.TestCase):
                 })
                 self.assertEqual(set(expression[operation]['value']), {'literal'})
 
-    def test_multi_component_count_fails_closed_without_losing_multiplicity(self):
+    def test_multi_component_count_preserves_duplicate_multiplicity(self):
         visitor = self.visitor()
         source = oval(
             '<count xmlns="OVAL">'
             '<literal_component datatype="string">a</literal_component>'
             '<literal_component datatype="string">a</literal_component>'
             '</count>')
-        with self.assertRaisesRegex(ValueError, 'multi-component OVAL count'):
-            lower_expression(visitor.function(source))
+        self.assertEqual(lower_expression(visitor.function(source)), {
+            'count': [
+                {'literal': {'datatype': 'string', 'value': 'a'}},
+                {'literal': {'datatype': 'string', 'value': 'a'}},
+            ]})
 
     def test_document_lowering_is_atomic_on_unrepresentable_source(self):
         source = {
@@ -462,8 +472,9 @@ class Active041FunctionLowering(unittest.TestCase):
             },
         }
         }
+        source['assessment']['variables']['blocked-variable']['expression']['function']['arguments'] = []
         before = repr(source)
-        with self.assertRaisesRegex(ValueError, 'multi-component OVAL count'):
+        with self.assertRaisesRegex(ValueError, 'count requires at least one'):
             lower_assessment_inplace(source)
         self.assertEqual(repr(source), before)
 
@@ -718,9 +729,10 @@ class StaticVariableObjectSetRecovery(unittest.TestCase):
                             '<object_component object_ref="obj" item_field="value"/>'
                             '</local_variable>')
         visitor = AssessmentConverter(Source(), 'component', [], native_recovery=True)
+        visitor.reference = lambda _identifier, _kind: {'variable': 'dynamic-variable'}
         source = oval('<glob_to_regex xmlns="OVAL"><variable_component var_ref="dynamic"/></glob_to_regex>')
-        with self.assertRaisesRegex(ValueError, 'constant string Variable'):
-            visitor.function(source)
+        self.assertEqual(visitor.function(source), {
+            'glob_to_regex': {'value': {'variable': 'dynamic-variable'}}})
         with self.assertRaisesRegex(ValueError, 'invalid glob_to_regex bracket'):
             from v04_direct_converter import glob_to_regex_literal
             glob_to_regex_literal('[unterminated')

@@ -135,7 +135,7 @@ def assessment_variable_expressions(assessment):
             # operand. format_1 selects that current-value lexical format;
             # format_2 selects the explicit component. Both are therefore
             # valid on one-operand expressions.
-            formats = {'year_month_day', 'month_day_year', 'day_month_year', 'seconds_since_epoch', 'win_filetime'}
+            formats = {'year_month_day', 'month_day_year', 'day_month_year', 'seconds_since_epoch', 'win_filetime', 'cim_datetime'}
             if any(value.get(key) not in formats for key in ('format_1', 'format_2') if key in value):
                 raise ValueError('time_difference has unsupported format')
             operand_domains = [expression(operand) for operand in operands]
@@ -166,8 +166,18 @@ def assessment_variable_expressions(assessment):
             field = value['field']
             if field not in fields:
                 raise ValueError('unknown collected-field projection: ' + field)
+            record_field = value.get('record_field')
+            if record_field is not None and (not isinstance(record_field, str) or not record_field):
+                raise ValueError('record_field must be a nonempty string')
             if field in records:
-                return {'record'}
+                if record_field is None:
+                    return {'record'}
+                # Record-member datatype is source/evidence dependent; retain a
+                # dynamic scalar boundary until the native collector contract
+                # supplies the member type. Never flatten a record implicitly.
+                return {DYNAMIC_COLLECTED}
+            if record_field is not None:
+                raise ValueError('record_field requires a record-valued collected field')
             # A values projection reads a collected Item, not a State
             # comparator.  OVAL 5.12.3 permits AnySimple comparison
             # datatypes on some State fields (notably shellcommand
@@ -184,9 +194,13 @@ def assessment_variable_expressions(assessment):
             # the requested comparison interpretation later.
             return set(item_types) if len(item_types) == 1 else {DYNAMIC_COLLECTED}
         if op == 'count':
-            expression(value)  # Any resolved typed collection, including empty.
+            components = value if isinstance(value, list) else [value]
+            if not components:
+                raise ValueError('count requires one or more components')
+            for component in components:
+                expression(component)  # Any resolved typed collection, including empty.
             return {'integer'}
-        if op in ('split', 'substring', 'begin', 'end'):
+        if op in ('split', 'substring', 'begin', 'end', 'escape_regex', 'glob_to_regex'):
             payload = value
             if not isinstance(payload, dict) or 'value' not in payload:
                 raise ValueError(op + ' requires a value expression')
