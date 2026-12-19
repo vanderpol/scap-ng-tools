@@ -1904,9 +1904,17 @@ func TestLowerStaticVariableObjectSetsPreservePopulation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	unionDecl := v.declarations[unionName].(map[string]any)["expression"].(map[string]any)["literal"].(map[string]any)
-	if !reflect.DeepEqual(unionDecl["value"], []any{int64(1), int64(2), int64(3)}) || unionDecl["datatype"] != "integer" {
-		t.Fatalf("union declaration=%#v", unionDecl)
+	unionDeclaration := v.declarations[unionName].(map[string]any)
+	if unionDeclaration["kind"] != "local" {
+		t.Fatalf("union declaration kind=%#v", unionDeclaration)
+	}
+	unionExpression := unionDeclaration["expression"].(map[string]any)
+	wantUnion := map[string]any{"unique": []any{
+		map[string]any{"variable": v.nativeName("oval:example:var:left")},
+		map[string]any{"variable": v.nativeName("oval:example:var:right")},
+	}}
+	if !reflect.DeepEqual(unionExpression, wantUnion) {
+		t.Fatalf("union declaration=%#v, want=%#v", unionExpression, wantUnion)
 	}
 	intersectionDecl := v.declarations[intersectionName].(map[string]any)["expression"].(map[string]any)["literal"].(map[string]any)
 	if !reflect.DeepEqual(intersectionDecl["value"], []any{int64(2)}) || intersectionDecl["datatype"] != "integer" {
@@ -1914,15 +1922,21 @@ func TestLowerStaticVariableObjectSetsPreservePopulation(t *testing.T) {
 	}
 }
 
-func TestLowerStaticVariableObjectSetRejectsDynamicAndFilteredShapes(t *testing.T) {
+func TestLowerVariableObjectSetPreservesDynamicUnionAndRejectsFilteredShapes(t *testing.T) {
 	root := &source.Node{Name: "oval_definitions", Children: []*source.Node{
 		{Name: "variable_object", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:dynamic"}}, Children: []*source.Node{{Name: "set", Attributes: []source.Attribute{{Name: "set_operator", Value: "UNION"}}, Children: []*source.Node{{Name: "object_reference", Text: "oval:example:obj:left"}}}}},
 		{Name: "variable_object", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:left"}}, Children: []*source.Node{{Name: "var_ref", Text: "oval:example:var:local"}}},
 		{Name: "local_variable", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:var:local"}, {Name: "datatype", Value: "string"}}, Children: []*source.Node{{Name: "literal_component", Text: "dynamic"}}},
 	}}
 	v := &variableLowerer{index: source.IndexOVAL(source.Package{SourceTree: root}), declarations: map[string]any{}, resolving: map[string]bool{}}
-	if _, err := v.lowerVariableObject(v.index.Objects["oval:example:obj:dynamic"]); err == nil || !strings.Contains(err.Error(), "nonconstant") {
+	dynamicName, err := v.lowerVariableObject(v.index.Objects["oval:example:obj:dynamic"])
+	if err != nil {
 		t.Fatalf("dynamic Variable Object Set err=%v", err)
+	}
+	dynamic := v.declarations[dynamicName].(map[string]any)
+	expression, ok := dynamic["expression"].(map[string]any)
+	if dynamic["kind"] != "local" || !ok || expression["unique"] == nil {
+		t.Fatalf("dynamic union declaration=%#v", dynamic)
 	}
 	filtered := &source.Node{Name: "variable_object", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:filtered"}}, Children: []*source.Node{{Name: "set", Attributes: []source.Attribute{{Name: "set_operator", Value: "UNION"}}, Children: []*source.Node{{Name: "filter", Text: "oval:example:ste:filter"}}}}}
 	v.index.Objects["oval:example:obj:filtered"] = filtered

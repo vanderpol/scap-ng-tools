@@ -1072,13 +1072,25 @@ type staticVariablePopulation struct {
 	datatype string
 }
 
-// lowerVariableObject resolves the exact finite constant Variable Object Set
-// shape used by OVAL 5.12.3. A direct var_ref remains a normal Variable
-// reference. An unfiltered Set over constant Variables is materialized as a
-// typed native constant Variable so OVAL Item population and existence
-// cardinality are preserved. Dynamic Variables, Filters, mixed datatypes,
-// cycles, and oversized populations remain held.
+// lowerVariableObject preserves direct Variable references and lowers an
+// unfiltered OVAL Variable Object UNION as a native runtime population
+// expression. Other finite static Set operators use the conservative typed
+// constant path; dynamic, filtered, mixed-datatype, cyclic, and oversized
+// shapes remain explicit conversion holds when that path cannot represent
+// them.
 func (v *variableLowerer) lowerVariableObject(object *source.Node) (string, error) {
+	return v.lowerVariableObjectActive(object, map[string]bool{})
+}
+
+// lowerVariableObjectActive lowers a Variable Object while preserving a
+// source UNION as a runtime population expression.  Materializing a UNION
+// into one constant literal is not lossless: it erases the source operand
+// populations and prevents the evaluator from applying its bounded,
+// source-ordered population semantics.  Only unfiltered UNIONs are directly
+// representable by the 0.4.1 variable expression contract; INTERSECTION,
+// COMPLEMENT, and filtered sets retain the existing finite-constant lowering
+// or fail closed when they are not statically representable.
+func (v *variableLowerer) lowerVariableObjectActive(object *source.Node, active map[string]bool) (string, error) {
 	if object == nil || !strings.EqualFold(object.Name, "variable_object") {
 		return "", fmt.Errorf("OVAL variable Object is missing")
 	}
@@ -1086,6 +1098,12 @@ func (v *variableLowerer) lowerVariableObject(object *source.Node) (string, erro
 	if objectID == "" {
 		return "", fmt.Errorf("OVAL variable Object has no id")
 	}
+	if active[objectID] {
+		return "", fmt.Errorf("OVAL cyclic Variable Object Set at %q", objectID)
+	}
+	active[objectID] = true
+	defer delete(active, objectID)
+
 	if len(object.Children) == 1 && object.Children[0].Name == "var_ref" {
 		variableID := source.NodeText(object.Children[0])
 		if variableID == "" {
@@ -1093,6 +1111,29 @@ func (v *variableLowerer) lowerVariableObject(object *source.Node) (string, erro
 		}
 		return v.lower(variableID)
 	}
+
+	if len(object.Children) == 1 && object.Children[0].Name == "set" {
+		set := object.Children[0]
+		if strings.EqualFold(source.AttributeValue(set, "set_operator"), "") ||
+			strings.EqualFold(source.AttributeValue(set, "set_operator"), "UNION") {
+			if expression, err := v.variableObjectUnionExpression(set, active); err == nil {
+				name := v.nativeName(objectID)
+				declaration := map[string]any{"kind": "local", "expression": expression}
+				if existing, ok := v.declarations[name]; ok {
+					if !reflect.DeepEqual(existing, declaration) {
+						return "", fmt.Errorf("OVAL variable Object %q has conflicting native declaration", objectID)
+					}
+					return name, nil
+				}
+				v.declarations[name] = declaration
+				return name, nil
+			}
+		}
+	}
+
+	// Keep the conservative finite-constant path for set operators that do not
+	// have a native population-expression equivalent.  Dynamic/filtered input
+	// remains an explicit conversion hold through this path.
 	population, err := v.staticVariableObjectPopulation(object, map[string]bool{})
 	if err != nil {
 		return "", err
@@ -1113,6 +1154,63 @@ func (v *variableLowerer) lowerVariableObject(object *source.Node) (string, erro
 	}
 	v.declarations[name] = declaration
 	return name, nil
+}
+
+// variableObjectUnionExpression maps each source Object population to a
+// named native Variable operand and lets the runtime unique expression
+// perform the OVAL UNION deduplication.  The expression retains operand
+// boundaries and values as Variables; it never snapshots host values during
+// conversion.
+func (v *variableLowerer) variableObjectUnionExpression(set *source.Node, active map[string]bool) (map[string]any, error) {
+	if set == nil {
+		return nil, fmt.Errorf("OVAL Variable Object UNION is missing")
+	}
+	operator := strings.ToUpper(source.AttributeValue(set, "set_operator"))
+	if operator == "" {
+		operator = "UNION"
+	}
+	if operator != "UNION" {
+		return nil, fmt.Errorf("OVAL Variable Object Set operator %q is not a native population expression", operator)
+	}
+	if len(set.Children) < 1 {
+		return nil, fmt.Errorf("OVAL Variable Object UNION has no operands")
+	}
+	if len(set.Children) > maxStaticVariableObjectValues {
+		return nil, fmt.Errorf("OVAL Variable Object UNION exceeds operand bound %d", maxStaticVariableObjectValues)
+	}
+	operands := make([]any, 0, len(set.Children))
+	for _, child := range set.Children {
+		switch child.Name {
+		case "object_reference":
+			if len(child.Children) != 0 {
+				return nil, fmt.Errorf("OVAL Variable Object UNION object_reference has children")
+			}
+			object, err := v.index.Object(source.NodeText(child))
+			if err != nil {
+				return nil, err
+			}
+			name, err := v.lowerVariableObjectActive(object, active)
+			if err != nil {
+				return nil, err
+			}
+			operands = append(operands, map[string]any{"variable": name})
+		case "set":
+			nested, err := v.variableObjectUnionExpression(child, active)
+			if err != nil {
+				return nil, err
+			}
+			operands = append(operands, nested)
+		case "filter":
+			return nil, fmt.Errorf("OVAL Variable Object UNION filters are not representable")
+		default:
+			return nil, fmt.Errorf("OVAL Variable Object UNION child %q is unsupported", child.Name)
+		}
+	}
+	var value any = operands[0]
+	if len(operands) > 1 {
+		value = operands
+	}
+	return map[string]any{"unique": value}, nil
 }
 
 func (v *variableLowerer) staticVariableObjectPopulation(object *source.Node, active map[string]bool) (staticVariablePopulation, error) {
