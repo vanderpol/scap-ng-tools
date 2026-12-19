@@ -78,3 +78,24 @@ func TestEffectiveCompatibilityProfileDigestIsDeterministic(t *testing.T) {
 		t.Fatalf("digest was not deterministic: %q %q err=%v", a, b, err)
 	}
 }
+
+func TestCollectionParameterContractRetainsSchemaRefAndNullable(t *testing.T) {
+	var mapping Mapping
+	if err := json.Unmarshal([]byte(`{
+		"capability":"windows.cmdlet",
+		"native":{"collection_parameters":{
+			"parameters":{"schema_ref":"object_record","required":true,"nullable":true},
+			"module_id":{"type":"string","required":true,"nullable":true}
+		}}
+	}`), &mapping); err != nil {
+		t.Fatal(err)
+	}
+	parameters := mapping.Native.CollectionParameters["parameters"]
+	if parameters.SchemaRef != "object_record" || !parameters.Required || !parameters.Nullable {
+		t.Fatalf("schema-ref parameter=%#v", parameters)
+	}
+	moduleID := mapping.Native.CollectionParameters["module_id"]
+	if moduleID.Type != "string" || !moduleID.Required || !moduleID.Nullable {
+		t.Fatalf("nullable parameter=%#v", moduleID)
+	}
+}

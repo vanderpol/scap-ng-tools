@@ -283,6 +283,29 @@ func TestLowerStateKeepsRegistryStringValueString(t *testing.T) {
 	}
 }
 
+func TestLowerStateMapsNoneSatisfyForNativeStringValue(t *testing.T) {
+	typeNode := &source.Node{Name: "type", Text: "reg_sz", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}}}
+	value := &source.Node{Name: "value", Text: `(^| *, *)RequireMutualAuthentication=(?!1( *, *|$))`, Attributes: []source.Attribute{{Name: "datatype", Value: "string"}, {Name: "operation", Value: "pattern match"}, {Name: "entity_check", Value: "none satisfy"}}}
+	state, variables := registryDwordTestState(value, typeNode)
+	got, err := lowerStateWithResolverMode(state, registryDwordTestMapping(), variables, false)
+	if err != nil {
+		t.Fatalf("none satisfy on ordinary registry string was held: %v", err)
+	}
+	predicate := got["value"].(map[string]any)
+	if predicate["matches_regex"] != value.Text || predicate["values_found"] != "one_or_more" || predicate["values_matching"] != "none" {
+		t.Fatalf("none satisfy was not preserved as native values_matching none: %#v", predicate)
+	}
+}
+
+func TestLowerStateNoneSatisfyDoesNotBypassNumericCompatibility(t *testing.T) {
+	typeNode := &source.Node{Name: "type", Text: "reg_dword", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}}}
+	value := &source.Node{Name: "value", Text: "7", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}, {Name: "operation", Value: "equals"}, {Name: "entity_check", Value: "none satisfy"}}}
+	state, variables := registryDwordTestState(value, typeNode)
+	if _, err := lowerStateWithResolverMode(state, registryDwordTestMapping(), variables, false); err == nil || !strings.Contains(err.Error(), "unsupported entity_check") {
+		t.Fatalf("numeric compatibility cardinality mutation was accepted: %v", err)
+	}
+}
+
 func TestLowerStatePreservesStringLexicalWhitespace(t *testing.T) {
 	typeNode := &source.Node{Name: "type", Text: "reg_sz", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}}}
 	value := &source.Node{Name: "value", Text: "  value with boundary whitespace  ", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}, {Name: "operation", Value: "equals"}}}
@@ -1260,6 +1283,73 @@ func TestNormalizeStateOperationUsesSourceDatatype(t *testing.T) {
 	}
 }
 
+func TestLowerCollectionParameterWithoutOperationProfileIsDirectOperand(t *testing.T) {
+	mapping := profile.Mapping{
+		Capability: "windows.wmi.query",
+		Native: profile.NativeMapping{
+			CollectionParameters: map[string]profile.Parameter{
+				"namespace": {Type: "string", Required: true},
+				"query":     {Type: "string", Required: true},
+			},
+			CollectionParameterSourceMap: map[string]string{
+				"namespace": "namespace",
+				"query":     "wql",
+			},
+		},
+		MigrationCrosswalk: profile.MigrationCrosswalk{Object: map[string]string{
+			"namespace": "object.namespace",
+			"wql":       "object.query",
+		}},
+	}
+	object := &source.Node{Name: "wmi57_object", Children: []*source.Node{
+		{Name: "namespace", Text: `root\\cimv2`},
+		{Name: "wql", Text: "SELECT Name FROM Win32_OperatingSystem"},
+	}}
+	got, err := lowerObjectWithResolver(object, mapping, source.OVALIndex{}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got["namespace"] != `root\\cimv2` || got["query"] != "SELECT Name FROM Win32_OperatingSystem" {
+		t.Fatalf("direct collection operands=%#v", got)
+	}
+	if _, ok := got["namespace"].(map[string]any); ok {
+		t.Fatalf("namespace was lowered as a comparison predicate: %#v", got)
+	}
+}
+
+func TestLowerCollectionParameterWithoutOperationProfileRejectsNonEquals(t *testing.T) {
+	mapping := profile.Mapping{
+		Capability: "windows.wmi.query",
+		Native: profile.NativeMapping{
+			CollectionParameters:         map[string]profile.Parameter{"namespace": {Type: "string"}},
+			CollectionParameterSourceMap: map[string]string{"namespace": "namespace"},
+		},
+		MigrationCrosswalk: profile.MigrationCrosswalk{Object: map[string]string{"namespace": "object.namespace"}},
+	}
+	object := &source.Node{Name: "wmi57_object", Children: []*source.Node{{
+		Name: "namespace", Text: `root\\.*`, Attributes: []source.Attribute{{Name: "operation", Value: "pattern match"}},
+	}}}
+	if _, err := lowerObjectWithResolver(object, mapping, source.OVALIndex{}, nil); err == nil || !strings.Contains(err.Error(), "no profiled source operations") {
+		t.Fatalf("err=%v", err)
+	}
+}
+
+func TestMaterializeFilesystemDefaultIgnoresHierarchyTraversal(t *testing.T) {
+	variables := &variableLowerer{sourceDefaults: &source.OVALSchemaDefaults{
+		UniqueAttributeDefaults: map[string]string{"recurse_file_system": "all"},
+	}}
+	out := map[string]any{}
+	mapping := profile.Mapping{Capability: "windows.registry", Native: profile.NativeMapping{
+		TraversalDefinition: "hierarchy_traversal",
+	}}
+	if err := materializeObjectSchemaDefaults(mapping, out, variables); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := out["filesystem"]; ok {
+		t.Fatalf("filesystem default invented for hierarchy capability: %#v", out)
+	}
+}
+
 func TestLowerCollectionParameterPatternUsesProfiledLiteralOperation(t *testing.T) {
 	mapping := profile.Mapping{
 		Capability: "independent.shellcommand",
@@ -1435,5 +1525,209 @@ func TestLowerObjectMaterializesPinnedOVALFilesystemDefault(t *testing.T) {
 	}
 	if got["filesystem"] != "all" {
 		t.Fatalf("filesystem default=%#v; want source-schema default", got["filesystem"])
+	}
+}
+
+func TestLowerNullableCollectionParameterPreservesNull(t *testing.T) {
+	mapping := profile.Mapping{
+		Capability: "windows.cmdlet",
+		Native: profile.NativeMapping{
+			CollectionParameters: map[string]profile.Parameter{
+				"module_id": {Type: "string", Required: true, Nullable: true},
+			},
+		},
+		MigrationCrosswalk: profile.MigrationCrosswalk{Object: map[string]string{
+			"module_id": "object.module_id",
+		}},
+	}
+	object := &source.Node{Name: "cmdlet_object", Children: []*source.Node{{
+		Name: "module_id", Attributes: []source.Attribute{{Name: "xsi:nil", Value: "true"}},
+	}}}
+	if !source.IsNil(object.Children[0]) {
+		t.Fatal("test node was not recognized as nil")
+	}
+	if !nullableSelector(mapping, "module_id", "module_id") {
+		t.Fatalf("mapping nullable parameter was not recognized: %#v", mapping.Native.CollectionParameters)
+	}
+	got, err := lowerObjectWithResolver(object, mapping, source.OVALIndex{}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if value, ok := got["module_id"]; !ok || value != nil {
+		t.Fatalf("nullable collection parameter=%#v", got)
+	}
+}
+
+func TestDatatypeCompatibilityDoesNotGateNativeTypedValue(t *testing.T) {
+	mapping := registryDwordTestMapping()
+	value := &source.Node{Name: "value", Text: "255", Attributes: []source.Attribute{{Name: "datatype", Value: "int"}, {Name: "operation", Value: "equals"}}}
+	state, variables := registryDwordTestState(value, nil)
+	got, err := lowerStateWithResolverModeContext(state, mapping, variables, false, compatibilityContext{StateOperator: "and", TestExistence: "all_exist"})
+	if err != nil {
+		t.Fatalf("native typed value was incorrectly gated by string adapter: %v", err)
+	}
+	if got["value"].(map[string]any)["equals"] != int64(255) {
+		t.Fatalf("native typed value=%#v", got)
+	}
+}
+
+func TestLowerCollectionParameterRecordPreservesFields(t *testing.T) {
+	mapping := profile.Mapping{
+		Capability: "windows.cmdlet",
+		Native: profile.NativeMapping{
+			CollectionParameters: map[string]profile.Parameter{
+				"parameters": {SchemaRef: "object_record", Required: true},
+			},
+			CollectionParameterSourceMap: map[string]string{"parameters": "parameters"},
+		},
+		MigrationCrosswalk: profile.MigrationCrosswalk{Object: map[string]string{
+			"parameters": "object.parameters",
+		}},
+	}
+	object := &source.Node{Name: "cmdlet_object", Children: []*source.Node{{
+		Name: "parameters", Attributes: []source.Attribute{{Name: "datatype", Value: "record"}}, Children: []*source.Node{
+			{Name: "field", Text: "Win32_UserAccount", Attributes: []source.Attribute{{Name: "name", Value: "class"}}},
+			{Name: "field", Text: "PasswordRequired=False", Attributes: []source.Attribute{{Name: "name", Value: "filter"}}},
+		},
+	}}}
+	got, err := lowerObjectWithResolver(object, mapping, source.OVALIndex{}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]any{"fields": map[string]any{
+		"class":  map[string]any{"equals": "Win32_UserAccount", "selection_match": "every"},
+		"filter": map[string]any{"equals": "PasswordRequired=False", "selection_match": "every"},
+	}}
+	if !reflect.DeepEqual(got["parameters"], want) {
+		t.Fatalf("record parameter=%#v, want %#v", got["parameters"], want)
+	}
+}
+
+func TestLowerCollectionParameterRecordRejectsDuplicateFields(t *testing.T) {
+	mapping := profile.Mapping{
+		Capability: "windows.cmdlet",
+		Native: profile.NativeMapping{
+			CollectionParameters:         map[string]profile.Parameter{"parameters": {SchemaRef: "object_record"}},
+			CollectionParameterSourceMap: map[string]string{"parameters": "parameters"},
+		},
+		MigrationCrosswalk: profile.MigrationCrosswalk{Object: map[string]string{"parameters": "object.parameters"}},
+	}
+	object := &source.Node{Name: "cmdlet_object", Children: []*source.Node{{
+		Name: "parameters", Attributes: []source.Attribute{{Name: "datatype", Value: "record"}}, Children: []*source.Node{
+			{Name: "field", Text: "one", Attributes: []source.Attribute{{Name: "name", Value: "x"}}},
+			{Name: "field", Text: "two", Attributes: []source.Attribute{{Name: "name", Value: "x"}}},
+		},
+	}}}
+	if _, err := lowerObjectWithResolver(object, mapping, source.OVALIndex{}, nil); err == nil || !strings.Contains(err.Error(), "occurs more than once") {
+		t.Fatalf("duplicate record field was accepted: %v", err)
+	}
+}
+
+func TestVariableReferenceForMapsCapabilityEnumValues(t *testing.T) {
+	const variableID = "oval:example:var:hashes"
+	root := &source.Node{Name: "oval_definitions", Children: []*source.Node{{
+		Name: "constant_variable", Attributes: []source.Attribute{{Name: "id", Value: variableID}, {Name: "datatype", Value: "string"}},
+		Children: []*source.Node{{Name: "value", Text: "SHA-224"}, {Name: "value", Text: "SHA-256"}},
+	}}}
+	v := &variableLowerer{index: source.IndexOVAL(source.Package{SourceTree: root}), declarations: map[string]any{}, resolving: map[string]bool{}}
+	mapping := profile.Mapping{Native: profile.NativeMapping{
+		SelectorMap:            map[string]string{"hash_type": "algorithm"},
+		SelectorValueCrosswalk: map[string]string{"hash_type": "hash_algorithm"},
+		SelectorValueEnums:     map[string][]string{"algorithm": {"sha224", "sha256"}},
+	}, MigrationCrosswalk: profile.MigrationCrosswalk{ValueMaps: map[string]map[string]string{
+		"hash_algorithm": {"SHA-224": "sha224", "SHA-256": "sha256"},
+	}}}
+	if _, err := v.referenceFor(variableID, mapping, "hash_type"); err != nil {
+		t.Fatal(err)
+	}
+	name := v.nativeName(variableID)
+	expression := v.declarations[name].(map[string]any)["expression"].(map[string]any)
+	literal := expression["literal"].(map[string]any)
+	got := literal["value"].([]any)
+	if len(got) != 2 || got[0] != "sha224" || got[1] != "sha256" {
+		t.Fatalf("mapped variable values = %#v", got)
+	}
+}
+
+func TestLowerStateRecordPreservesStructuredWMIFields(t *testing.T) {
+	state := &source.Node{Name: "wmi57_state", Children: []*source.Node{{
+		Name: "result", Attributes: []source.Attribute{{Name: "datatype", Value: "record"}, {Name: "entity_check", Value: "at least one"}}, Children: []*source.Node{
+			{Name: "field", Text: "0", Attributes: []source.Attribute{{Name: "name", Value: "processid"}, {Name: "datatype", Value: "int"}, {Name: "operation", Value: "greater than or equal"}}},
+			{Name: "field", Text: ".*", Attributes: []source.Attribute{{Name: "name", Value: "description"}, {Name: "operation", Value: "pattern match"}}},
+		},
+	}}}
+	mapping := profile.Mapping{Capability: "windows.wmi.query", Native: profile.NativeMapping{StateFieldMap: map[string]string{"result": "result"}}, MigrationCrosswalk: profile.MigrationCrosswalk{
+		Operation: map[string]string{"greater than or equal": "greater_than_or_equal", "pattern match": "matches_regex", "equals": "equals"},
+		Check:     map[string]string{"at least one": "one_or_more", "all": "every"},
+	}}
+	got, err := lowerStateWithResolverMode(state, mapping, nil, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	result := got["result"].(map[string]any)["record"].(map[string]any)
+	if result["records_matching"] != "one_or_more" {
+		t.Fatalf("record cardinality = %#v", result)
+	}
+	fields := result["fields"].(map[string]any)
+	if fields["processid"].(map[string]any)["greater_than_or_equal"] != int64(0) && fields["processid"].(map[string]any)["greater_than_or_equal"] != 0 {
+		t.Fatalf("processid predicate = %#v", fields["processid"])
+	}
+	if fields["description"].(map[string]any)["matches_regex"] != ".*" {
+		t.Fatalf("description predicate = %#v", fields["description"])
+	}
+}
+
+func TestLowerObjectRecordSplitsCmdletSelectPropertyList(t *testing.T) {
+	node := &source.Node{Name: "select", Children: []*source.Node{{
+		Name: "field", Text: " FullName, LastWriteTime ", Attributes: []source.Attribute{{Name: "name", Value: "property"}},
+	}}}
+	got, err := lowerObjectRecord(node, "select", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fields := got["fields"].(map[string]any)
+	property := fields["property"].(map[string]any)
+	want := []any{"FullName", "LastWriteTime"}
+	if !reflect.DeepEqual(property["equals"], want) {
+		t.Fatalf("property list=%#v, want %#v", property["equals"], want)
+	}
+	if property["value_match"] != "every" || property["selection_match"] != "every" {
+		t.Fatalf("property cardinality=%#v", property)
+	}
+}
+
+func TestLowerObjectRecordRejectsEmptyCmdletSelectProperty(t *testing.T) {
+	node := &source.Node{Name: "select", Children: []*source.Node{{
+		Name: "field", Text: "Name,,Enabled", Attributes: []source.Attribute{{Name: "name", Value: "property"}},
+	}}}
+	if _, err := lowerObjectRecord(node, "select", nil); err == nil || !strings.Contains(err.Error(), "empty or wildcard") {
+		t.Fatalf("empty property list error=%v", err)
+	}
+}
+
+func TestLowerObjectRecordPreservesVariableDatatype(t *testing.T) {
+	const variableID = "oval:example:var:cmdlet-path"
+	root := &source.Node{Name: "oval_definitions", Children: []*source.Node{{
+		Name: "local_variable", Attributes: []source.Attribute{{Name: "id", Value: variableID}, {Name: "datatype", Value: "string"}},
+		Children: []*source.Node{{Name: "literal_component", Text: `C:\Windows\*.exe`}},
+	}}}
+	variables := &variableLowerer{
+		index:        source.IndexOVAL(source.Package{SourceTree: root}),
+		declarations: map[string]any{}, resolving: map[string]bool{},
+	}
+	node := &source.Node{Name: "parameters", Children: []*source.Node{{
+		Name: "field", Attributes: []source.Attribute{{Name: "name", Value: "path"}, {Name: "var_ref", Value: variableID}},
+	}}}
+	got, err := lowerObjectRecord(node, "parameters", variables)
+	if err != nil {
+		t.Fatal(err)
+	}
+	field := got["fields"].(map[string]any)["path"].(map[string]any)
+	if field["datatype"] != "string" {
+		t.Fatalf("variable datatype=%#v, want string", field["datatype"])
+	}
+	wantReference := map[string]any{"variable": variables.nativeName(variableID)}
+	if !reflect.DeepEqual(field["equals"], wantReference) {
+		t.Fatalf("variable reference=%#v, want %#v", field["equals"], wantReference)
 	}
 }

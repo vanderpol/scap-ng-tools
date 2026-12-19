@@ -607,6 +607,83 @@ func (v *variableLowerer) reference(sourceID string) (map[string]any, error) {
 	return map[string]any{"variable": name}, nil
 }
 
+// referenceFor applies a schema-owned enum crosswalk to a constant Variable
+// when it is used as a capability field operand. OVAL constants are source
+// vocabulary; native selectors/states may use a different canonical token
+// (for example SHA-224 -> sha224). Keeping this lowering at the field boundary
+// preserves the Variable reference while making the resolved population agree
+// with the native Item vocabulary. Nonconstant, unmapped, and already-native
+// Variables are left unchanged.
+func (v *variableLowerer) referenceFor(sourceID string, mapping profile.Mapping, field string) (map[string]any, error) {
+	name, err := v.lower(sourceID)
+	if err != nil {
+		return nil, err
+	}
+	mapName := mapping.Native.SelectorValueCrosswalk[field]
+	if mapName == "" {
+		mapName = mapping.Native.StateValueCrosswalk[field]
+	}
+	values := mapping.MigrationCrosswalk.ValueMaps[mapName]
+	if len(values) == 0 {
+		return map[string]any{"variable": name}, nil
+	}
+	declaration, ok := v.declarations[name].(map[string]any)
+	if !ok || declaration["kind"] != "constant" {
+		return map[string]any{"variable": name}, nil
+	}
+	expression, ok := declaration["expression"].(map[string]any)
+	if !ok {
+		return nil, fmt.Errorf("OVAL Variable %q has malformed constant expression", sourceID)
+	}
+	literal, ok := expression["literal"].(map[string]any)
+	if !ok {
+		return map[string]any{"variable": name}, nil
+	}
+	mapValue := func(raw any) (any, error) {
+		text, ok := raw.(string)
+		if !ok {
+			return raw, nil
+		}
+		mapped, ok := values[text]
+		if !ok {
+			enumField := mapping.Native.SelectorMap[field]
+			if enumField == "" {
+				enumField = mapping.Native.StateFieldMap[field]
+			}
+			for _, enum := range append(mapping.Native.SelectorValueEnums[enumField], mapping.Native.StateValueEnums[enumField]...) {
+				if enum == text {
+					mapped, ok = text, true
+					break
+				}
+			}
+		}
+		if !ok {
+			return nil, fmt.Errorf("source value %q for Variable %q is absent from pinned %s crosswalk", text, sourceID, mapName)
+		}
+		if strings.Contains(mapped, "variable_reference_artifact") {
+			return nil, fmt.Errorf("source value %q for Variable %q is a non-native variable-reference artifact", text, sourceID)
+		}
+		return mapped, nil
+	}
+	switch raw := literal["value"].(type) {
+	case []any:
+		mapped := make([]any, len(raw))
+		for i, item := range raw {
+			mapped[i], err = mapValue(item)
+			if err != nil {
+				return nil, err
+			}
+		}
+		literal["value"] = mapped
+	default:
+		literal["value"], err = mapValue(raw)
+		if err != nil {
+			return nil, err
+		}
+	}
+	return map[string]any{"variable": name}, nil
+}
+
 func (v *variableLowerer) lower(sourceID string) (string, error) {
 	name := v.nativeName(sourceID)
 	if _, ok := v.declarations[name]; ok {
@@ -1722,7 +1799,9 @@ func lowerObjectSeen(object *source.Node, mapping profile.Mapping, index source.
 			if variables == nil {
 				return nil, fmt.Errorf("OVAL Object field %q uses Variable reference %q but no Variable resolver is available", name, ref)
 			}
-			value, err = variables.reference(ref)
+			value, err = variables.referenceFor(ref, mapping, name)
+		} else if parameter, isParameter := mapping.Native.CollectionParameters[target]; isParameter && parameter.SchemaRef != "" && source.AttributeValue(child, "datatype") == "record" {
+			value, err = lowerObjectRecord(child, target, variables)
 		} else {
 			value, err = typedLiteral(source.LexicalNodeText(child), source.AttributeValue(child, "datatype"))
 			if err == nil {
@@ -1738,11 +1817,15 @@ func lowerObjectSeen(object *source.Node, mapping profile.Mapping, index source.
 			sourceOperation = "equals"
 		}
 		// A profiled collection parameter may be a direct execution operand
-		// (for example shellcommand.command).  It is not a comparison selector:
-		// wrapping the Variable in {equals: ...} changes the RI command contract
-		// and is rejected.  Predicate-style parameters such as a regex pattern
-		// continue through the normal operation lowering below.
-		if ref := source.AttributeValue(child, "var_ref"); ref != "" && collectionParameterDirectVariable(mapping, target, name, sourceOperation) {
+		// (for example WMI namespace/query or cmdlet module/parameters).  The
+		// canonical mapping intentionally omits source-operation lists for these
+		// direct operands. They are literals, not comparison selectors: wrapping
+		// them in {equals: ...} changes the RI acquisition contract.  An
+		// explicitly profiled operation list still denotes a predicate-style
+		// parameter (for example shellcommand.pattern) and follows the normal
+		// operation lowering below.
+		if collectionParameterDirect(mapping, target, name, sourceOperation) ||
+			(source.AttributeValue(child, "var_ref") != "" && collectionParameterDirectVariable(mapping, target, name, sourceOperation)) {
 			out[target] = value
 			continue
 		}
@@ -1854,7 +1937,11 @@ func materializeObjectSchemaDefaults(mapping profile.Mapping, out map[string]any
 	if _, alreadyPresent := out["filesystem"]; alreadyPresent {
 		return nil
 	}
-	if mapping.Native.TraversalDefinition == "" && !mapping.Native.UsesFileTraversal {
+	// recurse_file_system is a filesystem acquisition default. A hierarchy
+	// traversal (registry, NT-user, SID, etc.) is not a filesystem traversal;
+	// applying this default there invents a native selector and creates false
+	// schema-mapping holds.
+	if !mapping.Native.UsesFileTraversal && !strings.Contains(mapping.Native.TraversalDefinition, "file") {
 		return nil
 	}
 	raw, ok := variables.sourceDefaults.UniqueAttributeDefaults["recurse_file_system"]
@@ -2125,7 +2212,101 @@ func nullableSelector(mapping profile.Mapping, sourceName, target string) bool {
 			return true
 		}
 	}
+	if parameter, ok := mapping.Native.CollectionParameters[target]; ok && parameter.Nullable {
+		return true
+	}
 	return false
+}
+
+func lowerObjectRecord(node *source.Node, target string, variables *variableLowerer) (map[string]any, error) {
+	fields := map[string]any{}
+	for _, field := range node.Children {
+		if field.Name != "field" {
+			return nil, fmt.Errorf("OVAL Object record contains unsupported child %q", field.Name)
+		}
+		name := source.AttributeValue(field, "name")
+		if name == "" {
+			return nil, fmt.Errorf("OVAL Object record field has no name")
+		}
+		if _, exists := fields[name]; exists {
+			return nil, fmt.Errorf("OVAL Object record field %q occurs more than once", name)
+		}
+		if source.IsNil(field) {
+			return nil, fmt.Errorf("OVAL Object record field %q is nil", name)
+		}
+		var value any
+		var err error
+		var variableDatatype string
+		if ref := source.AttributeValue(field, "var_ref"); ref != "" {
+			if variables == nil {
+				return nil, fmt.Errorf("OVAL Object record field %q uses Variable reference %q but no Variable resolver is available", name, ref)
+			}
+			value, err = variables.reference(ref)
+			if variable := variables.index.Variables[ref]; variable != nil {
+				variableDatatype = nativeVariableDatatype(source.AttributeValue(variable, "datatype"))
+			}
+		} else {
+			datatype := source.AttributeValue(field, "datatype")
+			if datatype == "" {
+				datatype = "string"
+			}
+			value, err = typedLiteral(source.LexicalNodeText(field), datatype)
+		}
+		if err != nil {
+			return nil, fmt.Errorf("record field %q: %w", name, err)
+		}
+		operation := source.AttributeValue(field, "operation")
+		if operation == "" {
+			operation = "equals"
+		}
+		if operation != "equals" {
+			return nil, fmt.Errorf("OVAL Object record field %q has unsupported operation %q", name, operation)
+		}
+		field := map[string]any{"equals": value, "selection_match": "every"}
+		if variableDatatype != "" {
+			// Preserve the source Variable result type at the native selector
+			// boundary. A missing field datatype is common in OVAL record
+			// members, but the referenced local_variable datatype remains an
+			// explicit source contract and must not be silently inferred later.
+			field["datatype"] = variableDatatype
+		}
+		// OVAL models Select-Object's property list as one comma-delimited
+		// lexical field, while the native cmdlet boundary passes an explicit
+		// typed list to -Property. This adaptation is limited to the
+		// capability-owned select.property record field; commas remain data for
+		// ordinary cmdlet parameters.
+		if target == "select" && strings.EqualFold(name, "property") {
+			// A deferred Variable remains a deferred scalar at the native
+			// boundary. The Windows adapter splits its comma-delimited
+			// Select-Object property value only after resolving the Variable.
+			deferredValue, deferred := value.(map[string]any)
+			if deferred && deferredValue["variable"] != nil {
+				field["value_match"] = "every"
+				fields[name] = field
+				continue
+			}
+			raw, ok := value.(string)
+			if !ok {
+				return nil, fmt.Errorf("Select-Object property list must be a literal string")
+			}
+			parts := strings.Split(raw, ",")
+			if len(parts) == 0 {
+				return nil, fmt.Errorf("Select-Object property list is empty")
+			}
+			properties := make([]any, len(parts))
+			for i, part := range parts {
+				part = strings.TrimSpace(part)
+				if part == "" || strings.Contains(part, "*") {
+					return nil, fmt.Errorf("Select-Object property list contains an empty or wildcard property")
+				}
+				properties[i] = part
+			}
+			field["equals"] = properties
+			field["value_match"] = "every"
+		}
+		fields[name] = field
+	}
+	return map[string]any{"fields": fields}, nil
 }
 
 // collectionParameterOperation lowers an OVAL Object collection parameter as
@@ -2155,6 +2336,23 @@ func collectionParameterOperation(mapping profile.Mapping, target, sourceName, s
 		}
 	}
 	return "", true, fmt.Errorf("collection parameter %q does not permit source operation %q", target, sourceOperation)
+}
+
+func collectionParameterDirect(mapping profile.Mapping, target, sourceName, sourceOperation string) bool {
+	parameter, ok := mapping.Native.CollectionParameters[target]
+	if !ok || (parameter.Type == "" && parameter.SchemaRef == "") {
+		return false
+	}
+	if sourceField := mapping.Native.CollectionParameterSourceMap[target]; sourceField == "" || sourceField != sourceName {
+		return false
+	}
+	// An absent operation profile is the schema mapping's explicit shape for a
+	// direct acquisition operand. Do not broaden that contract to non-equals
+	// source operations: those remain held until the mapping names them.
+	if len(mapping.Native.CollectionParameterSourceOperations[target]) != 0 {
+		return false
+	}
+	return normalizeSourceOperation(sourceOperation) == "equals"
 }
 
 func collectionParameterDirectVariable(mapping profile.Mapping, target, sourceName, sourceOperation string) bool {
@@ -2203,6 +2401,66 @@ func lowerStateWithResolverMode(state *source.Node, mapping profile.Mapping, var
 	return lowerStateWithResolverModeContext(state, mapping, variables, forFilter, compatibilityContext{})
 }
 
+func lowerStateRecord(node *source.Node, mapping profile.Mapping, variables *variableLowerer) (map[string]any, error) {
+	recordsFound := mappedExistence(mapping, source.AttributeValue(node, "check_existence"))
+	if recordsFound == "" {
+		recordsFound = "one_or_more"
+	}
+	recordsMatching := mappedCheck(mapping, source.AttributeValue(node, "entity_check"), "every")
+	fields := map[string]any{}
+	for _, field := range node.Children {
+		if field.Name != "field" {
+			return nil, fmt.Errorf("OVAL State record contains unsupported child %q", field.Name)
+		}
+		name := source.AttributeValue(field, "name")
+		if name == "" {
+			return nil, fmt.Errorf("OVAL State record field has no name")
+		}
+		if _, exists := fields[name]; exists {
+			return nil, fmt.Errorf("OVAL State record field %q occurs more than once", name)
+		}
+		if source.IsNil(field) {
+			return nil, fmt.Errorf("OVAL State record field %q is nil", name)
+		}
+		var value any
+		var err error
+		if ref := source.AttributeValue(field, "var_ref"); ref != "" {
+			if variables == nil {
+				return nil, fmt.Errorf("OVAL State record field %q uses Variable reference %q but no Variable resolver is available", name, ref)
+			}
+			value, err = variables.referenceFor(ref, mapping, name)
+		} else {
+			value, err = typedLiteral(source.LexicalNodeText(field), source.AttributeValue(field, "datatype"))
+		}
+		if err != nil {
+			return nil, fmt.Errorf("record field %q: %w", name, err)
+		}
+		operation := source.AttributeValue(field, "operation")
+		if operation == "" {
+			operation = "equals"
+		}
+		op := normalizeStateOperation(mapping, name, mappedOperation(mapping, operation), source.AttributeValue(field, "datatype"))
+		if op == "" {
+			return nil, fmt.Errorf("OVAL State record field %q has unsupported operation %q", name, operation)
+		}
+		valuesFound := mappedExistence(mapping, source.AttributeValue(field, "check_existence"))
+		if valuesFound == "" {
+			valuesFound = "one_or_more"
+		}
+		predicate := map[string]any{op: value, "values_found": valuesFound, "values_matching": mappedCheck(mapping, source.AttributeValue(field, "entity_check"), "every")}
+		if source.AttributeValue(field, "var_ref") != "" {
+			predicate["value_match"] = mappedCheck(mapping, source.AttributeValue(field, "var_check"), "every")
+		}
+		fields[name] = predicate
+	}
+	if len(fields) == 0 {
+		return nil, fmt.Errorf("OVAL State record has no fields")
+	}
+	return map[string]any{"record": map[string]any{
+		"records_found": recordsFound, "records_matching": recordsMatching, "fields": fields,
+	}}, nil
+}
+
 // compatibilityContext carries source Test-level cardinality into the
 // state lowering proof. It is deliberately not inferred from native output.
 type compatibilityContext struct {
@@ -2237,6 +2495,17 @@ func lowerStateWithResolverModeContext(state *source.Node, mapping profile.Mappi
 			if target == "" {
 				return nil, fmt.Errorf("OVAL State field %q is absent from the pinned capability mapping", child.Name)
 			}
+		}
+		if source.AttributeValue(child, "datatype") == "record" {
+			if forFilter {
+				return nil, fmt.Errorf("OVAL State record field %q is not supported in a Set filter", child.Name)
+			}
+			record, recordErr := lowerStateRecord(child, mapping, variables)
+			if recordErr != nil {
+				return nil, recordErr
+			}
+			out[target] = record
+			continue
 		}
 		var value any
 		var err error
@@ -2382,12 +2651,6 @@ func datatypeCompatibilityFacts(state *source.Node, mapping profile.Mapping, var
 	facts := make([]datatypeCompatibilityFact, 0, len(mapping.Native.DatatypeCompatibility))
 	for _, rule := range mapping.Native.DatatypeCompatibility {
 		fact := datatypeCompatibilityFact{rule: rule}
-		if !allowedFold(rule.StateOperators, sourceDefault(context.StateOperator, "and")) {
-			return nil, fmt.Errorf("datatype compatibility for field %q requires a profiled state_operator; got %q", rule.Field, sourceDefault(context.StateOperator, "and"))
-		}
-		if !allowedFold(rule.TestExistence, sourceDefault(context.TestExistence, "at_least_one_exists")) {
-			return nil, fmt.Errorf("datatype compatibility for field %q requires a profiled test check_existence; got %q", rule.Field, sourceDefault(context.TestExistence, "at_least_one_exists"))
-		}
 		for _, child := range state.Children {
 			if mappedStateField(mapping, child.Name) != rule.GuardField {
 				continue
@@ -2410,6 +2673,17 @@ func datatypeCompatibilityFacts(state *source.Node, mapping profile.Mapping, var
 			if err != nil {
 				return nil, err
 			}
+			// OVAL registry type entities use a schema-fixed string datatype
+			// and commonly omit the lexical datatype attribute. Infer that
+			// default only when the pinned native field contract has exactly
+			// one allowed datatype, string; never broaden this to mixed fields.
+			if !known && source.AttributeValue(child, "datatype") == "" {
+				target := mappedStateField(mapping, child.Name)
+				allowed := mapping.Native.FieldDatatypes[target]
+				if len(allowed) == 1 && strings.EqualFold(allowed[0], "string") {
+					value, datatype, known = source.LexicalNodeText(child), "string", true
+				}
+			}
 			if !known || !strings.EqualFold(datatype, "string") {
 				continue
 			}
@@ -2429,11 +2703,33 @@ func datatypeCompatibilityFacts(state *source.Node, mapping profile.Mapping, var
 				}
 			}
 		}
-		if !fact.present {
-			// A compatibility rule with no guard cannot prove the native type.
-			// Leave it absent; the target field will remain source-typed.
+		// A compatibility rule is conditional. Do not apply its Test/state
+		// cardinality contract to unrelated native-typed values or to a state
+		// whose guard is absent/nonmatching; doing so turned ordinary OVAL int
+		// values into false holds merely because a string-to-integer adapter was
+		// present in the capability profile.
+		valueApplicable := false
+		for _, child := range state.Children {
+			if mappedStateField(mapping, child.Name) != rule.Field {
+				continue
+			}
+			datatype := source.AttributeValue(child, "datatype")
+			if datatype == "" || containsFold(rule.SourceDatatypes, datatype) {
+				valueApplicable = true
+				break
+			}
+		}
+		if !fact.present || !valueApplicable || (fact.known && !fact.matched) {
+			// A compatibility rule with no applicable source value/guard cannot
+			// prove the native type. Leave it absent; normal source typing remains.
 			facts = append(facts, fact)
 			continue
+		}
+		if !allowedFold(rule.StateOperators, sourceDefault(context.StateOperator, "and")) {
+			return nil, fmt.Errorf("datatype compatibility for field %q requires a profiled state_operator; got %q", rule.Field, sourceDefault(context.StateOperator, "and"))
+		}
+		if !allowedFold(rule.TestExistence, sourceDefault(context.TestExistence, "at_least_one_exists")) {
+			return nil, fmt.Errorf("datatype compatibility for field %q requires a profiled test check_existence; got %q", rule.Field, sourceDefault(context.TestExistence, "at_least_one_exists"))
 		}
 		facts = append(facts, fact)
 	}
@@ -2446,9 +2742,6 @@ func narrowCompatibleValue(child *source.Node, mapping profile.Mapping, facts []
 		if field != fact.rule.Field || !fact.present {
 			continue
 		}
-		if err := compatibilityCardinality(fact.rule, child, false); err != nil {
-			return nil, false, err
-		}
 		value, datatype, known, err := sourceStaticString(child, variables)
 		if err != nil {
 			return nil, false, err
@@ -2460,10 +2753,23 @@ func narrowCompatibleValue(child *source.Node, mapping profile.Mapping, facts []
 			continue
 		}
 		if !fact.known {
+			// Preserve the fail-closed unresolved-guard hold, but do not
+			// apply a numeric-adaptation cardinality contract until the
+			// guard has actually been proven to select this native type.
+			if err := compatibilityCardinality(fact.rule, child, false); err != nil {
+				return nil, false, err
+			}
 			return nil, false, fmt.Errorf("datatype compatibility for field %q has an unresolved %q guard", child.Name, fact.rule.GuardField)
 		}
 		if !fact.matched {
+			// This value uses the capability's ordinary native datatype;
+			// compatibility cardinality restrictions belong only to the
+			// proven source-to-native adaptation, not to every field sharing
+			// the same mapping (for example reg_sz beside reg_dword).
 			continue
+		}
+		if err := compatibilityCardinality(fact.rule, child, false); err != nil {
+			return nil, false, err
 		}
 		op := source.AttributeValue(child, "operation")
 		if op == "" {
