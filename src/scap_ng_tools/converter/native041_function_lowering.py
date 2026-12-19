@@ -9,7 +9,7 @@ from copy import deepcopy
 
 LEAVES = {"literal", "variable", "values", "input"}
 UNARY = {"split", "substring", "begin", "end"}
-FUNCTION_NAMES = {"count", "arithmetic", *UNARY, "unique", "concat", "merge", "regex_capture"}
+FUNCTION_NAMES = {"count", "arithmetic", *UNARY, "unique", "concat", "merge", "regex_capture", "escape_regex", "glob_to_regex"}
 
 
 def _required(condition, diagnostic):
@@ -59,9 +59,9 @@ def lower_expression(node):
         children = [lower_expression(child) for child in args]
         if name == "count":
             _required(not options, "count has unsupported source options")
-            _required(len(children) == 1,
-                      "multi-component OVAL count has no lossless native 0.4.1 mapping")
-            return {"count": children[0]}
+            _required(len(children) >= 1,
+                      "count requires at least one component")
+            return {"count": children[0] if len(children) == 1 else children}
         if name == "arithmetic":
             _required(len(children) >= 2 and set(options) == {"arithmetic_operation"} and
                       options["arithmetic_operation"] in {"add", "multiply"},
@@ -99,6 +99,16 @@ def lower_expression(node):
             _required(len(children) == 1 and set(options) == {"pattern"},
                       "regex_capture source arity/options invalid")
             return {"regex_capture": {"pattern": options["pattern"], "value": children[0]}}
+        if name in {"escape_regex", "glob_to_regex"}:
+            required = set() if name == "escape_regex" else set(options) - {"glob_noescape"}
+            _required(len(children) == 1 and not required and
+                      (not options or set(options) == {"glob_noescape"}) and
+                      (name != "glob_to_regex" or options.get("glob_noescape", False) in {True, False}),
+                      name + " source arity/options invalid")
+            payload = {"value": children[0]}
+            if name == "glob_to_regex" and "glob_noescape" in options:
+                payload["glob_noescape"] = options["glob_noescape"]
+            return {name: payload}
         raise ValueError("unhandled source function: " + name)
 
     if operation == "time_difference":
@@ -112,7 +122,7 @@ def lower_expression(node):
         # implicit current-UTC operand; when omitted, each defaults to the
         # canonical year_month_day format at evaluation time.
         allowed = {"year_month_day", "month_day_year", "day_month_year",
-                   "seconds_since_epoch", "win_filetime"}
+                   "seconds_since_epoch", "win_filetime", "cim_datetime"}
         _required(all(value.get(key) in allowed for key in ("format_1", "format_2") if key in value),
                   "time_difference has unsupported format")
         options = {key: deepcopy(value[key]) for key in ("format_1", "format_2") if key in value}
@@ -125,7 +135,7 @@ def lower_expression(node):
     if operation == "concat":
         _required(isinstance(value, list) and len(value) >= 2, "concat requires ordered operands")
         return {"concat": [lower_expression(v) for v in value]}
-    if operation in UNARY | {"regex_capture"}:
+    if operation in UNARY | {"regex_capture", "escape_regex", "glob_to_regex"}:
         _required(isinstance(value, dict) and "value" in value, operation + " needs value")
         operand = lower_expression(value["value"])
         if operation in UNARY:
