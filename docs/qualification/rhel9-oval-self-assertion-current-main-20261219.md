@@ -47,6 +47,12 @@ SHA-256 was `3634c98c0f62107d38adffa456c5b2a1eb47c7add5753e258fd872b9a69c7736`.
 A full-corpus replay (143 XML files, 166 Definitions) produced 161 converted
 and the same five holds.
 
+An independent current-branch replay on `a47163212` (the converter implementation
+remains `db628f984`) used a newly staged copy of the 63-file RHEL scope and
+produced the same **70 converted / 5 held** result. Its exact `run.json`
+SHA-256 was `6fb15dde5b14ea1451d4030aea7533fa409a0bdb72d86e8e5ab2ee284635cc35`.
+The five hold IDs and reasons were unchanged.
+
 ## Generic correction
 
 The current Go lowering path now ignores inherited OVAL `notes` metadata while
@@ -86,3 +92,7 @@ Tools/RI changes; this receipt does not make that architectural decision.
   converter or evaluator.
 - No RI native execution, SCC item comparison, RHEL host scan, or compliance
   equivalence claim is made here.
+- Full local Python regression: `558` tests passed, `18` skipped under the
+  exact canonical schema pin. The Windows-file recursion regression assertion
+  was corrected on this branch to address the flat 0.4.1 Object shape; no
+  production conversion semantics changed.
