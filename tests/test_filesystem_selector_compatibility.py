@@ -144,7 +144,9 @@ class FilesystemSelectorCompatibilityTests(unittest.TestCase):
         converter = self.engine.AssessmentConverter(object(), "issue22-component", [mapping])
         converter.object_uses = {"issue22-pattern-path-object": 1}
         native = converter.convert_object(object_element)
-        self.assertEqual(native['acquisition']['filesystem'], 'all')
+        # 0.4.1 uses a flat capability Object; there is no legacy
+        # acquisition wrapper around native selector/behavior fields.
+        self.assertEqual(native['filesystem'], 'all')
         self.assertEqual(converter.conversion_warnings[0]['action'], 'ignored')
         self.assertEqual(converter.conversion_warnings[0]['path_kind'], 'pattern_path')
 
