@@ -11,8 +11,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
-SCHEMA_COMMIT = "2d983fcbd7b2367d567ca8ccc689a378d08905e4"
-SCHEMA_DIGEST = "dc650646a24e727e68de242027cca3058683accc531f07bf6ace217609755b24"
+SCHEMA_COMMIT = "68f030c4ae728604b9969175cfa62171dccc771e"
+SCHEMA_DIGEST = "04bffe4d5eefd7a2f6b01ae46ee999a0235621913437f7bb045f22bc8433c58a"
 OVAL_COMMIT = "2f140ee5c5dd1ed9606fcd5afc301f6baeb48706"
 
 def local(node): return node.tag.rsplit("}", 1)[-1]

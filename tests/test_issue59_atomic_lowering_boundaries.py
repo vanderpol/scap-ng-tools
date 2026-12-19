@@ -75,13 +75,13 @@ class AtomicLoweringBoundaries(unittest.TestCase):
                 collected(),
                 {"function": {
                     "name": "count",
-                    "arguments": [{"literal": 1}, {"literal": 2}],
+                    "arguments": [],
                     "options": {},
                 }},
             )},
         }}}
         before = deepcopy(document)
-        with self.assertRaisesRegex(ValueError, "multi-component OVAL count"):
+        with self.assertRaisesRegex(ValueError, "count requires at least one component"):
             lower_assessment_inplace(document)
         self.assertEqual(document, before)
 

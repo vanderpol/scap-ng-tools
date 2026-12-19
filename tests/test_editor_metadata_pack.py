@@ -13,8 +13,8 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 from build_v04_editor_metadata_pack import build  # noqa: E402
 
 
-SCHEMA_COMMIT = '2d983fcbd7b2367d567ca8ccc689a378d08905e4'
-EXPECTED_MANIFEST = '51a96cbe8e596be475804cbc1eeae85ccacaacef729c137c167973fc4b47939c'
+SCHEMA_COMMIT = '68f030c4ae728604b9969175cfa62171dccc771e'
+EXPECTED_MANIFEST = '5312ee135478ba56a8f46f4d63ca6319af411f07f8471239428324b75e3ab094'
 
 
 class EditorPackParity(unittest.TestCase):

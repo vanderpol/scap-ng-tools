@@ -8,7 +8,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 RUNTIME = ROOT / 'src/scap_ng_tools/converter/_v04_runtime'
 INITIAL_SOURCE_COPY_SHA256 = '893ca2bef18245d636b662d6d1536bfa1c2aa5643a62ab60d88dad986fb7c46d'
-CURRENT_RUNTIME_SHA256 = 'b8ed48722bb0266ec2acb808cc64a4532cb41efe7d50281aab643c82ea3b989e'
+CURRENT_RUNTIME_SHA256 = 'cbb5a5d17aa7044459e99863ca2002658406e4e07015391c44753f121bf22fe6'
 UNCHANGED_SOURCE_SHA256 = 'e50b51edb503793ca20c8046a04b15412eeda34e3fc3da537375fecbde1ca26e'
 AUDITED_ADAPTATIONS = {
     # Native 0.4 Item grouping, compiler-derived Input discovery, and
@@ -16,7 +16,7 @@ AUDITED_ADAPTATIONS = {
     'v04_direct_authoring_contract.py': '349185b825f1952d994baea05b1ee143a655e30c2e11dd2b6f601eae5b294a85',
     # Empty Windows user-right population lowering, bounded artifact filenames,
     # and source-faithful XCCDF Rule-role preservation are reviewed adaptations.
-    'v04_direct_converter.py': 'e45dcf5ee4ee90f1c290f6e39720b3f0f1099d9619351f644b308906ddec929f',
+    'v04_direct_converter.py': '6952be417d8ffaa3985443ca9e54a4174a64046061824d0b7aeff1d4c0ac0ee2',
     'v04_direct_datatypes.py': '8dacd7cc47a624c1a3cac31f87214aad43a3f32569d70b7ef0d2d718c9b09be3',
     'v04_direct_cmdlet_inputs.py': '86c6226c849dbf20747e9297bad5600b463727eaa43a97bd30abd365b855eca3',
     'v04_direct_file_behaviors.py': 'af2aa5a5e055ce0817c83c73e29ae38861a292dc39fe00fde70651c612b80059',
@@ -36,7 +36,7 @@ SEMANTIC_PORT = {
     'v04_comparison_types.py': 'edb810aa1508ef15b5538a7cf0efc15cff3125646a4144a823200e3a4cdef3aa',
     'v04_input_presence.py': '37f000f8bfa9cde0157667e61cfcf9704a0f404de8622a351facc8a322257669',
     'v04_object_contract.py': 'a63dfc5a3af0d77964853c2b1041a90361ae37881e1c82c7b01daa510d23994f',
-    'v04_variable_expressions.py': '4520fb224e4ecb347a338b2bf39ef4a2b7b9622b3e8e5f21081e17d0d163e32b',
+    'v04_variable_expressions.py': 'dd2ceccb5d30d600a560387db17550e91813615cb3e48a71514d2be69eeb41e3',
 }
 SOURCE_COMMIT = 'd12a644f4607cdc9c9ada50e3a96d4fd0060c6d9'
 PINNED_GENERATOR_HELPERS = {
@@ -84,7 +84,7 @@ class DirectConverterSourceCopyTests(unittest.TestCase):
         self.assertEqual(len(pack['behavior_attributes']), 8)
         self.assertEqual(pack['format'], 'scap-ng-portable-0.4.1-semantic-pack/1')
         self.assertEqual(pack['schema_version'], '0.4.1')
-        self.assertEqual(pack['frozen_schema_digest'], 'dc650646a24e727e68de242027cca3058683accc531f07bf6ace217609755b24')
+        self.assertEqual(pack['frozen_schema_digest'], '04bffe4d5eefd7a2f6b01ae46ee999a0235621913437f7bb045f22bc8433c58a')
         self.assertEqual(pack['oval_commit'], '2f140ee5c5dd1ed9606fcd5afc301f6baeb48706')
         self.assertEqual(pack['generator_helper_sha256']['v04_capability_source.py'], 'b2e4a1cb053acc574b7677ef7d94a38905ce9acdd8a418be613840b330ca44e5')
         self.assertFalse((directory / 'contracts-0.4.0.json').exists())

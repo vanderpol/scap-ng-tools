@@ -1,7 +1,7 @@
 {
   "assessment_execution": {
-    "closure_sha256": "56d6e0ace6032a505bdcf61f9140436a1f480d696f7441237c2864ada4ade7d6",
-    "family_sha256": "56d6e0ace6032a505bdcf61f9140436a1f480d696f7441237c2864ada4ade7d6",
+    "closure_sha256": "c1da5406d31da69f925a621a7d9c323951a7a1367fccc73a4a22fd14a61c0406",
+    "family_sha256": "c1da5406d31da69f925a621a7d9c323951a7a1367fccc73a4a22fd14a61c0406",
     "files": {
       "assessment-language.schema.json": {
         "bytes": 778230,
@@ -32,33 +32,46 @@
         "sha256": "2e4dae1ec6ba9a409622cd709a30cc906bab951c0413c67b940ad8f52a8cf421"
       },
       "variable-expression.schema.json": {
-        "bytes": 35811,
-        "sha256": "db22d3d216e44cac78015b2bc57869dec672e2f5682382ea90fede9bf092c7ce"
+        "bytes": 39498,
+        "sha256": "af530e3167c579937dd394778304235a04bedf766c7672e14abce63b7b4e4ab3"
       }
     },
-    "ri_commit": "51f56101d4454120f036001df093d91ab411e54d",
-    "ri_pin_sha256": "ecd96f3ed74a0fead8a2027a3cd9e493fcfaacd7dc8ca1bd3af3cb5c4ed0d762"
+    "ri_commit": "9706940248e0c049669db1e6a600e51550c964e7",
+    "ri_pin_sha256": "8d7eb90d61c7d647063c5dad2848970b5af70db47afb9c2e19ee81d448075900"
   },
   "canonical_repository": "vanderpol/scap-ng",
-  "canonical_sha": "2d983fcbd7b2367d567ca8ccc689a378d08905e4",
+  "canonical_sha": "68f030c4ae728604b9969175cfa62171dccc771e",
   "datatype_compatibility": {
     "windows.ntuser": [
       {
+        "bits": 32,
         "field": "value",
-        "source_datatypes": [
-          "string"
+        "guard_entity_checks": [
+          "all"
         ],
-        "native_datatype": "integer",
+        "guard_existence": [
+          "at_least_one_exists",
+          "one_or_more_exists"
+        ],
         "guard_field": "type",
         "guard_values": [
           "dword",
           "dword_big_endian"
         ],
+        "guard_var_checks": [
+          "all"
+        ],
+        "literal_variable_checks": [
+          "all"
+        ],
+        "native_datatype": "integer",
         "operations": [
           "equals"
         ],
         "parser": "canonical_unsigned_decimal",
-        "bits": 32,
+        "source_datatypes": [
+          "string"
+        ],
         "state_operators": [
           "and"
         ],
@@ -66,6 +79,17 @@
           "at_least_one_exists",
           "one_or_more_exists"
         ],
+        "value_entity_checks": [
+          "all"
+        ],
+        "value_existence": [
+          "at_least_one_exists",
+          "one_or_more_exists"
+        ]
+      },
+      {
+        "bits": 64,
+        "field": "value",
         "guard_entity_checks": [
           "all"
         ],
@@ -73,35 +97,24 @@
           "at_least_one_exists",
           "one_or_more_exists"
         ],
-        "guard_var_checks": [
-          "all"
-        ],
-        "value_entity_checks": [
-          "all"
-        ],
-        "value_existence": [
-          "at_least_one_exists",
-          "one_or_more_exists"
-        ],
-        "literal_variable_checks": [
-          "all"
-        ]
-      },
-      {
-        "field": "value",
-        "source_datatypes": [
-          "string"
-        ],
-        "native_datatype": "integer",
         "guard_field": "type",
         "guard_values": [
           "qword"
         ],
+        "guard_var_checks": [
+          "all"
+        ],
+        "literal_variable_checks": [
+          "all"
+        ],
+        "native_datatype": "integer",
         "operations": [
           "equals"
         ],
         "parser": "canonical_unsigned_decimal",
-        "bits": 64,
+        "source_datatypes": [
+          "string"
+        ],
         "state_operators": [
           "and"
         ],
@@ -109,45 +122,45 @@
           "at_least_one_exists",
           "one_or_more_exists"
         ],
-        "guard_entity_checks": [
-          "all"
-        ],
-        "guard_existence": [
-          "at_least_one_exists",
-          "one_or_more_exists"
-        ],
-        "guard_var_checks": [
-          "all"
-        ],
         "value_entity_checks": [
           "all"
         ],
         "value_existence": [
           "at_least_one_exists",
           "one_or_more_exists"
-        ],
-        "literal_variable_checks": [
-          "all"
         ]
       }
     ],
     "windows.registry": [
       {
+        "bits": 32,
         "field": "value",
-        "source_datatypes": [
-          "string"
+        "guard_entity_checks": [
+          "all"
         ],
-        "native_datatype": "integer",
+        "guard_existence": [
+          "at_least_one_exists",
+          "one_or_more_exists"
+        ],
         "guard_field": "type",
         "guard_values": [
           "dword",
           "dword_big_endian"
         ],
+        "guard_var_checks": [
+          "all"
+        ],
+        "literal_variable_checks": [
+          "all"
+        ],
+        "native_datatype": "integer",
         "operations": [
           "equals"
         ],
         "parser": "canonical_unsigned_decimal",
-        "bits": 32,
+        "source_datatypes": [
+          "string"
+        ],
         "state_operators": [
           "and"
         ],
@@ -155,6 +168,17 @@
           "at_least_one_exists",
           "one_or_more_exists"
         ],
+        "value_entity_checks": [
+          "all"
+        ],
+        "value_existence": [
+          "at_least_one_exists",
+          "one_or_more_exists"
+        ]
+      },
+      {
+        "bits": 64,
+        "field": "value",
         "guard_entity_checks": [
           "all"
         ],
@@ -162,35 +186,24 @@
           "at_least_one_exists",
           "one_or_more_exists"
         ],
-        "guard_var_checks": [
-          "all"
-        ],
-        "value_entity_checks": [
-          "all"
-        ],
-        "value_existence": [
-          "at_least_one_exists",
-          "one_or_more_exists"
-        ],
-        "literal_variable_checks": [
-          "all"
-        ]
-      },
-      {
-        "field": "value",
-        "source_datatypes": [
-          "string"
-        ],
-        "native_datatype": "integer",
         "guard_field": "type",
         "guard_values": [
           "qword"
         ],
+        "guard_var_checks": [
+          "all"
+        ],
+        "literal_variable_checks": [
+          "all"
+        ],
+        "native_datatype": "integer",
         "operations": [
           "equals"
         ],
         "parser": "canonical_unsigned_decimal",
-        "bits": 64,
+        "source_datatypes": [
+          "string"
+        ],
         "state_operators": [
           "and"
         ],
@@ -198,25 +211,12 @@
           "at_least_one_exists",
           "one_or_more_exists"
         ],
-        "guard_entity_checks": [
-          "all"
-        ],
-        "guard_existence": [
-          "at_least_one_exists",
-          "one_or_more_exists"
-        ],
-        "guard_var_checks": [
-          "all"
-        ],
         "value_entity_checks": [
           "all"
         ],
         "value_existence": [
           "at_least_one_exists",
           "one_or_more_exists"
-        ],
-        "literal_variable_checks": [
-          "all"
         ]
       }
     ]
@@ -799,8 +799,8 @@
       "sha256": "71ff43f0476b7ce325a9d7c83db7b77878974650faf3f079fdec5d5239b01683"
     },
     "variable-expression.schema.json": {
-      "bytes": 35811,
-      "sha256": "db22d3d216e44cac78015b2bc57869dec672e2f5682382ea90fede9bf092c7ce"
+      "bytes": 39498,
+      "sha256": "af530e3167c579937dd394778304235a04bedf766c7672e14abce63b7b4e4ab3"
     },
     "variable-function-expression.schema.json": {
       "bytes": 5105,
@@ -812,8 +812,8 @@
     }
   },
   "oval_commit": "2f140ee5c5dd1ed9606fcd5afc301f6baeb48706",
-  "schema_family_sha256": "dc650646a24e727e68de242027cca3058683accc531f07bf6ace217609755b24",
+  "schema_family_sha256": "04bffe4d5eefd7a2f6b01ae46ee999a0235621913437f7bb045f22bc8433c58a",
   "schema_version": "0.4.1",
-  "semantic_pack_sha256": "b6416656cf511d52b1badb174894fa86fb7836557ab802c038bacd74b7ec6b16",
+  "semantic_pack_sha256": "384b0c8ffdc7eadbeb88bc420aa621148d7bae17378a5c732bbb41001e09de63",
   "single_version": true
 }

@@ -1,0 +1,66 @@
+{
+  "artifacts": {
+    "differential_sha256": "790ecbccedc13f17a60c4db5b6254d5c86e669e5da84871256f2411a772f2424",
+    "package_manifest_sha256": "f86889c369dbea29b4bb388384c43133c4ffd37025d5e96d24db33c30d427c79",
+    "package_signer_sha256": "644ac3043e69efbec5c7b20825f43a600e1fffffe711d2c9f3773e4f4fc0f663",
+    "package_tar_sha256": "45297d099d88e36408fa06ddafe34cea503124a688fdaf8aa3854c519a837ecd",
+    "ri_binary_sha256": "576397a3d976eb4af21bba907c98cf6992862b4ccc09684fe426ee2be9e2f43e",
+    "ri_results_tar_sha256": "8d81e19e901a4d739aed974799cb1ed325d0dc3d1e6fdd606ae5ab3ef390f256",
+    "scc_cklb_sha256": "ddb938f3195d3bf6d1c4bdcfbf46260874262cec87674dd4b5d5c17d4a726562"
+  },
+  "date": "2026-12-19",
+  "differential": {
+    "agreements": 444,
+    "fail_fail": 239,
+    "not_applicable": 28,
+    "not_evaluated": 26,
+    "package_omissions": 0,
+    "pass_pass": 151,
+    "ri_rules": 445,
+    "scc_rules": 445,
+    "unresolved": [
+      {
+        "reason": "postmap/postconf unavailable; source acquisition failure semantics intentionally retained",
+        "ri": "error",
+        "scc": "open/fail",
+        "source_rule": "SV-258174"
+      }
+    ]
+  },
+  "format": "scap-ng-tools/rhel9-oval-recovery-qualification/1",
+  "holds": [
+    "SV-258174 SCC FAIL vs RI ERROR semantic hold",
+    "production CAC signing and release publication",
+    "standalone OVAL runtime equivalence and Windows/AD/application-specific lanes"
+  ],
+  "ri_summary": {
+    "acquisition_failures": 1,
+    "collections": 635,
+    "complete_collections": 634,
+    "error": 1,
+    "fail": 239,
+    "not_applicable": 28,
+    "not_evaluated": 26,
+    "pass": 151,
+    "rules": 445,
+    "unknown": 0,
+    "unsupported": 0
+  },
+  "security": {
+    "allow_unsigned_used": false,
+    "certificate_type": "development qualification; not production CAC",
+    "signature_required": true,
+    "trust_root_install": "root-owned /etc/scap-ng-ri/trust-roots"
+  },
+  "source": {
+    "converter_commit": "604078b2a165e93e84f6697068bbdd9e6cbb3359",
+    "flat_schema_family_sha256": "04bffe4d5eefd7a2f6b01ae46ee999a0235621913437f7bb045f22bc8433c58a",
+    "omitted_rules": 0,
+    "ri_commit": "9706940248e0c049669db1e6a600e51550c964e7",
+    "schema_commit": "68f030c4ae728604b9969175cfa62171dccc771e",
+    "selected_rules": 445,
+    "source_xml_sha256": "e7e6ac8f0aa159948974b76098ce2d8e2b03ca548113e4fb576cd506906d3020",
+    "source_zip_sha256": "dbd705aeed64cbec5ced4594da5a1a9dbd180f719018dd59e07fa2061c897c85"
+  },
+  "status": "development_qualification_complete_selected_rhel9_stig"
+}

@@ -67,11 +67,11 @@ class Active041Pins(unittest.TestCase):
 
     def test_p0_workflow_uses_current_source_and_assessment_closure_pins(self):
         workflow = (ROOT / '.github/workflows/p0-canonical-qualification.yml').read_text()
-        self.assertIn('ref: 2d983fcbd7b2367d567ca8ccc689a378d08905e4', workflow)
-        self.assertIn('ref: 51f56101d4454120f036001df093d91ab411e54d', workflow)
+        self.assertIn('ref: 68f030c4ae728604b9969175cfa62171dccc771e', workflow)
+        self.assertIn('ref: 9706940248e0c049669db1e6a600e51550c964e7', workflow)
         self.assertIn('ref: d91e6ba33841e3202dc27d3e0d469a7abd939b16', workflow)
         lane = (ROOT / 'scripts/qualify_p0_041.sh').read_text()
-        self.assertIn('51f56101d4454120f036001df093d91ab411e54d', lane)
+        self.assertIn('9706940248e0c049669db1e6a600e51550c964e7', lane)
 
     def test_generator_rebuilds_without_reading_previous_semantic_pack(self):
         schema = os.environ.get('SCAP_NG_SCHEMA_ROOT')

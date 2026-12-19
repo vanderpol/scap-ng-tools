@@ -155,7 +155,9 @@ def main():
                'oval_commit': OVAL_COMMIT,
                'files': {p.relative_to(root).as_posix(): {'sha256': sha256(p.read_bytes()).hexdigest(),
                                                        'bytes': p.stat().st_size} for p in paths}}
-        ri_pin_path = args.ri_root / 'internal/nativeschema/pin.json'
+        ri_pin_path = args.ri_root / 'src/sdk/nativeschema/pin.json'
+        if not ri_pin_path.is_file():
+            ri_pin_path = args.ri_root / 'internal/nativeschema/pin.json'
         ri_pin = json.loads(ri_pin_path.read_bytes())
         closure = snapshot.assessment_closure()
         expected = {name: {'sha256': sha256(raw).hexdigest(), 'bytes': len(raw)}
@@ -170,6 +172,15 @@ def main():
             'ri_pin_sha256': sha256(ri_pin_path.read_bytes()).hexdigest(),
             'files': expected,
         }
+        # The typed compatibility profile is an independently reviewed
+        # downstream conversion contract, not derivable from the schema bytes.
+        # Preserve it when regenerating the canonical pin so the reproducible
+        # pin lane does not silently discard RI/Tools numeric guards.
+        existing_pin = Path(__file__).resolve().parents[1] / 'canonical-schema-pin.json'
+        if existing_pin.is_file():
+            existing = json.loads(existing_pin.read_bytes())
+            if 'datatype_compatibility' in existing:
+                pin['datatype_compatibility'] = existing['datatype_compatibility']
         args.pin_output.write_text(json.dumps(pin, indent=2, sort_keys=True) + '\n')
     print(json.dumps({'capabilities': len(json.loads(raw)['capabilities']), 'bytes': len(raw.encode('utf-8')),
                       'source': 'official OVAL v5.12.3 + canonical flat 0.4.1'}))

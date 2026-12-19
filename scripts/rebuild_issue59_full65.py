@@ -19,8 +19,8 @@ from scap_ng_tools.source_rule_completeness import audit
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE_COMMIT = "8c8e5dff860af6b1290ee9273a282db24278f8d5"
-CANONICAL_SCHEMA_COMMIT = "2d983fcbd7b2367d567ca8ccc689a378d08905e4"
-CANONICAL_SCHEMA_DIGEST = "dc650646a24e727e68de242027cca3058683accc531f07bf6ace217609755b24"
+CANONICAL_SCHEMA_COMMIT = "68f030c4ae728604b9969175cfa62171dccc771e"
+CANONICAL_SCHEMA_DIGEST = "04bffe4d5eefd7a2f6b01ae46ee999a0235621913437f7bb045f22bc8433c58a"
 CROSSWALK = ROOT / "docs/evidence/issue59/full65-crosswalk.json"
 HISTORICAL_RULES = ROOT / "docs/evidence/issue28/ACTIVE-CANDIDATE-RULES.json.gz"
 SQL_POLICY = ROOT / "docs/evidence/issue28/SQL-EXCLUSIONS.json"
