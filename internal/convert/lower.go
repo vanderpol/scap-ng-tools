@@ -1988,7 +1988,17 @@ func lowerSourceTest(test *source.Node, index source.OVALIndex, mappings map[str
 		// but the comparison is still against that typed Variable result.
 		varRef := source.NodeText(source.Child(object, "var_ref"))
 		if variable := variables.index.Variables[varRef]; variable != nil {
-			stateContext.ExpectedDatatype = nativeVariableDatatype(source.AttributeValue(variable, "datatype"))
+			// OVAL 5.12.3 explicitly states that time_difference always
+			// returns an integer, even when its source Variable declaration
+			// is string (the declaration types the operands, not the function
+			// result). Preserve that normative result type at the State
+			// comparison boundary; otherwise a numeric source State is lowered
+			// as a quoted string and the strict RI correctly holds it.
+			if len(variable.Children) == 1 && variable.Children[0].Name == "time_difference" {
+				stateContext.ExpectedDatatype = "integer"
+			} else {
+				stateContext.ExpectedDatatype = nativeVariableDatatype(source.AttributeValue(variable, "datatype"))
+			}
 		}
 	}
 	for _, state := range states {
