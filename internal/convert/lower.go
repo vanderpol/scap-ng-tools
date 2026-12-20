@@ -2986,7 +2986,13 @@ func lowerStateWithResolverModeContext(state *source.Node, mapping profile.Mappi
 		if fieldExistence != "" {
 			mappedFieldExistence := mappedExistence(mapping, fieldExistence)
 			if mappedFieldExistence != "none" {
+				// A native field cardinality is a complete comparison
+				// envelope: the schema requires its matching cardinality
+				// alongside values_found. OVAL any_exist therefore lowers
+				// to zero_or_more/every, preserving an empty field population
+				// without producing a schema-invalid partial predicate.
 				predicate["values_found"] = mappedFieldExistence
+				predicate["values_matching"] = "every"
 			}
 		}
 		if valueUsesVariable {

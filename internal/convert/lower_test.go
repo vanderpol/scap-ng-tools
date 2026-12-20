@@ -909,6 +909,25 @@ func TestSingletonConstantVariableInliningRequiresProfiledVarCheck(t *testing.T)
 	}
 }
 
+func TestLowerStateAnyExistenceEmitsCompleteFieldCardinality(t *testing.T) {
+	mapping := profile.Mapping{
+		Capability:         "independent.shellcommand",
+		Native:             profile.NativeMapping{StateFieldMap: map[string]string{"subexpression": "subexpression"}},
+		MigrationCrosswalk: profile.MigrationCrosswalk{},
+	}
+	state := &source.Node{Name: "shellcommand_state", Children: []*source.Node{{
+		Name: "subexpression", Text: "2", Attributes: []source.Attribute{{Name: "datatype", Value: "int"}, {Name: "check_existence", Value: "any_exist"}, {Name: "operation", Value: "not equal"}},
+	}}}
+	got, err := lowerStateWithResolverMode(state, mapping, nil, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	predicate := got["subexpression"].(map[string]any)
+	if predicate["values_found"] != "zero_or_more" || predicate["values_matching"] != "every" {
+		t.Fatalf("incomplete any_exist cardinality: %#v", predicate)
+	}
+}
+
 func TestLowerSourceTestMapsOVALExistenceCardinality(t *testing.T) {
 	want := map[string]string{
 		"none_exist":          "none",
