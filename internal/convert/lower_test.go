@@ -2018,3 +2018,31 @@ func TestLowerObjectComponentRejectsVariableObjectSetAndNonValueField(t *testing
 		})
 	}
 }
+
+func TestLowerVariableObjectGroupsSupportsStaticIntersection(t *testing.T) {
+	root := &source.Node{Name: "oval_definitions", Children: []*source.Node{
+		{Name: "constant_variable", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:var:left"}, {Name: "datatype", Value: "integer"}}, Children: []*source.Node{{Name: "value", Text: "1"}, {Name: "value", Text: "2"}}},
+		{Name: "constant_variable", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:var:right"}, {Name: "datatype", Value: "integer"}}, Children: []*source.Node{{Name: "value", Text: "2"}, {Name: "value", Text: "3"}}},
+		{Name: "variable_object", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:left"}}, Children: []*source.Node{{Name: "var_ref", Text: "oval:example:var:left"}}},
+		{Name: "variable_object", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:right"}}, Children: []*source.Node{{Name: "var_ref", Text: "oval:example:var:right"}}},
+		{Name: "variable_object", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:intersection"}}, Children: []*source.Node{{Name: "set", Attributes: []source.Attribute{{Name: "set_operator", Value: "INTERSECTION"}}, Children: []*source.Node{{Name: "object_reference", Text: "oval:example:obj:left"}, {Name: "object_reference", Text: "oval:example:obj:right"}}}}},
+	}}
+	v := &variableLowerer{index: source.IndexOVAL(source.Package{SourceTree: root}), declarations: map[string]any{}, resolving: map[string]bool{}}
+	groups, err := v.lowerVariableObjectGroups(root.Children[4])
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(groups) != 1 {
+		t.Fatalf("intersection groups=%#v, want one flattened finite population", groups)
+	}
+	decl, ok := v.declarations[groups[0]].(map[string]any)
+	if !ok {
+		t.Fatalf("declaration=%#v", v.declarations)
+	}
+	expression := decl["expression"].(map[string]any)
+	literal := expression["literal"].(map[string]any)
+	values := literal["value"].([]any)
+	if len(values) != 1 || values[0] != int64(2) {
+		t.Fatalf("intersection values=%#v, want [2]", values)
+	}
+}

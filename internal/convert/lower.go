@@ -1142,8 +1142,17 @@ func (v *variableLowerer) lowerVariableObjectGroups(object *source.Node) ([]stri
 		return nil, fmt.Errorf("OVAL variable Object %q has unsupported grouping shape", source.AttributeValue(object, "id"))
 	}
 	set := object.Children[0]
-	if strings.ToUpper(source.AttributeValue(set, "set_operator")) != "UNION" {
-		return nil, fmt.Errorf("OVAL variable Object %q grouping requires UNION", source.AttributeValue(object, "id"))
+	operator := strings.ToUpper(source.AttributeValue(set, "set_operator"))
+	if operator != "UNION" {
+		// INTERSECTION and COMPLEMENT have set-valued semantics, not source
+		// Item grouping semantics.  The static population lowering below
+		// already computes these finite sets exactly; retain one flattened
+		// variable declaration rather than rejecting a valid OVAL object.
+		name, err := v.lowerVariableObject(object)
+		if err != nil {
+			return nil, err
+		}
+		return []string{name}, nil
 	}
 	groups := make([]string, 0, len(set.Children))
 	for _, child := range set.Children {
@@ -2082,7 +2091,15 @@ func lowerSourceTest(test *source.Node, index source.OVALIndex, mappings map[str
 					for key, value := range rawItems {
 						childItems[key] = value
 					}
-					childItems["items_satisfying"] = "every"
+					if fields == nil {
+						// A presence-only source Test's check is represented by
+						// the parent logical expression. A child must therefore
+						// use the schema's item-presence form, not invent an
+						// items_satisfying predicate without field conditions.
+						delete(childItems, "items_satisfying")
+					} else {
+						childItems["items_satisfying"] = "every"
+					}
 					childRequire["item_requirement"] = childItems
 				}
 				component["require"] = childRequire
@@ -2949,6 +2966,21 @@ func lowerStateWithResolverModeContext(state *source.Node, mapping profile.Mappi
 			}
 			if target == "" {
 				return nil, fmt.Errorf("OVAL State field %q is absent from the pinned capability mapping", child.Name)
+			}
+		}
+		// OVAL's field-level check_existence=none_exist is a presence
+		// predicate, not an empty-string comparison.  It is valid on a
+		// non-nil State entity (for example textfilecontent54 text) and the
+		// native schema represents it as the field-local values_found:none
+		// form.  Lower it before reading a lexical value or operation.
+		if found := source.AttributeValue(child, "check_existence"); found != "" {
+			mappedFound := mappedExistence(mapping, found)
+			if mappedFound == "" {
+				return nil, fmt.Errorf("OVAL State field %q has unsupported check_existence %q", child.Name, found)
+			}
+			if mappedFound == "none" {
+				out[target] = map[string]any{"values_found": "none"}
+				continue
 			}
 		}
 		if source.AttributeValue(child, "datatype") == "record" {
