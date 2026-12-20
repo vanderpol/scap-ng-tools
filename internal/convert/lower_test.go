@@ -2151,3 +2151,36 @@ func TestLowerStateAnyExistenceEmitsCompleteFieldCardinality(t *testing.T) {
 		t.Fatalf("incomplete any_exist cardinality: %#v", predicate)
 	}
 }
+
+func TestLowerCriteriaPreservesExtendDefinitionNegate(t *testing.T) {
+	mapping := profile.Mapping{
+		Capability: "independent.unknown",
+		Source:     profile.SourceMapping{Test: "unknown_test"},
+		Native: profile.NativeMapping{
+			FixedResult: "unknown",
+			TestSource:  &profile.TestSource{Kind: "none"},
+		},
+	}
+	root := &source.Node{Name: "oval_definitions", Children: []*source.Node{
+		{Name: "definition", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:def:base"}}, Children: []*source.Node{
+			{Name: "criteria", Attributes: []source.Attribute{{Name: "operator", Value: "AND"}}, Children: []*source.Node{{Name: "criterion", Attributes: []source.Attribute{{Name: "test_ref", Value: "oval:example:tst:unknown"}}}}},
+		}},
+		{Name: "definition", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:def:derived"}}, Children: []*source.Node{
+			{Name: "criteria", Attributes: []source.Attribute{{Name: "operator", Value: "AND"}}, Children: []*source.Node{{Name: "extend_definition", Attributes: []source.Attribute{{Name: "definition_ref", Value: "oval:example:def:base"}, {Name: "negate", Value: "true"}}}}},
+		}},
+		{Name: "unknown_test", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:tst:unknown"}}},
+	}}
+	index := source.IndexOVAL(source.Package{SourceTree: root})
+	lowerer := &definitionLowerer{
+		index: index, mappings: map[string]profile.Mapping{"independent.unknown": mapping},
+		assessmentID: "assessment-test", tests: map[string]loweredTest{}, nativeIDs: map[string]string{}, definitions: map[string]bool{},
+		variables: &variableLowerer{index: index, mappings: map[string]profile.Mapping{"independent.unknown": mapping}, declarations: map[string]any{}, resolving: map[string]bool{}},
+	}
+	expression, err := lowerer.lowerDefinition("oval:example:def:derived")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := expression["not"]; !ok {
+		t.Fatalf("extend_definition negate was dropped: %#v", expression)
+	}
+}
