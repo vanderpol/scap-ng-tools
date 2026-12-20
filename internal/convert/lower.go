@@ -1820,6 +1820,13 @@ func (l *definitionLowerer) lowerCriteria(criteria *source.Node) (map[string]any
 			if err != nil {
 				return nil, err
 			}
+			// OVAL permits negate on extend_definition itself. The
+			// inherited Definition expression must be reduced first, then
+			// negated at this edge; dropping this attribute collapses the
+			// canonical true/false inheritance witnesses into the wrong result.
+			if strings.EqualFold(source.AttributeValue(child, "negate"), "true") {
+				expression = map[string]any{"not": expression}
+			}
 			expressions = append(expressions, expression)
 		case "criteria":
 			expression, err := l.lowerCriteria(child)
