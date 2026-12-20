@@ -1983,14 +1983,12 @@ func lowerSourceTest(test *source.Node, index source.OVALIndex, mappings map[str
 		ExpectedDatatype: "",
 	}
 	if testVariable != "" {
-		// The active 0.4.1 expression contract gives time_difference an
-		// integer result even when legacy OVAL declared the local variable as
-		// string. Preserve that typed result at the State comparison boundary;
-		// otherwise the converter emits a quoted lexical expectation that the
-		// strict RI correctly refuses to coerce.
+		// A variable Object carries the source Variable's declared datatype.
+		// OVAL variable_state values commonly omit their lexical datatype,
+		// but the comparison is still against that typed Variable result.
 		varRef := source.NodeText(source.Child(object, "var_ref"))
-		if variable := variables.index.Variables[varRef]; variable != nil && len(variable.Children) == 1 && variable.Children[0].Name == "time_difference" {
-			stateContext.ExpectedDatatype = "integer"
+		if variable := variables.index.Variables[varRef]; variable != nil {
+			stateContext.ExpectedDatatype = nativeVariableDatatype(source.AttributeValue(variable, "datatype"))
 		}
 	}
 	for _, state := range states {
@@ -3041,6 +3039,16 @@ func lowerStateWithResolverModeContext(state *source.Node, mapping profile.Mappi
 			return nil, fmt.Errorf("OVAL State field %q has unsupported operation %q", child.Name, operation)
 		}
 		predicate := map[string]any{op: value}
+		if fieldExistence := source.AttributeValue(child, "check_existence"); fieldExistence != "" {
+			mappedFieldExistence := mappedExistence(mapping, fieldExistence)
+			if mappedFieldExistence == "" {
+				return nil, fmt.Errorf("OVAL State field %q has unsupported check_existence %q", child.Name, fieldExistence)
+			}
+			if mappedFieldExistence != "none" {
+				predicate["values_found"] = mappedFieldExistence
+				predicate["values_matching"] = "every"
+			}
+		}
 		if valueUsesVariable {
 			predicate["value_match"] = mappedCheck(mapping, source.AttributeValue(child, "var_check"), "every")
 		}
