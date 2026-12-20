@@ -2017,6 +2017,15 @@ func lowerSourceTest(test *source.Node, index source.OVALIndex, mappings map[str
 		if itemsSatisfying == "" {
 			return result, fmt.Errorf("OVAL Test %q has unsupported check %q", source.AttributeValue(test, "id"), source.AttributeValue(test, "check"))
 		}
+		// The RI linux.systemdunitdependency collector exposes each dependency
+		// as a separate Item, while OVAL's dependency State applies
+		// entity_check=at least one across the dependency values of one source
+		// Item. Preserve that source cardinality at the native Test boundary;
+		// otherwise a valid system.slice witness is incorrectly rejected by an
+		// unrelated -.slice Item.
+		if mapping.Capability == "linux.systemdunitdependency" && itemsSatisfying == "every" && systemdDependencyStateHasAtLeastOne(states) {
+			itemsSatisfying = "one_or_more"
+		}
 		require["item_requirement"].(map[string]any)["items_satisfying"] = itemsSatisfying
 		require["field_requirement"] = map[string]any{"values_found": "one_or_more", "values_matching": "every"}
 		if grouped, ok := fields.(map[string]any); ok && len(stateFields) > 1 {
@@ -2105,6 +2114,17 @@ func lowerSourceTest(test *source.Node, index source.OVALIndex, mappings map[str
 	}
 	result.Document = document
 	return result, nil
+}
+
+func systemdDependencyStateHasAtLeastOne(states []*source.Node) bool {
+	for _, state := range states {
+		for _, child := range state.Children {
+			if child.Name == "dependency" && strings.EqualFold(strings.TrimSpace(source.AttributeValue(child, "entity_check")), "at least one") {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func held(result Lowered, reason string) Lowered {
