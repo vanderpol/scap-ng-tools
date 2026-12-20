@@ -713,6 +713,38 @@ func TestLowerVariableSourceUsesSchemaTestField(t *testing.T) {
 	}
 }
 
+func TestLowerVariableSourceUsesDeclaredIntegerDatatype(t *testing.T) {
+	mapping := profile.Mapping{
+		Capability: "variable.value",
+		Source:     profile.SourceMapping{Namespace: "", Test: "variable_test", Object: "variable_object", State: "variable_state"},
+		Native: profile.NativeMapping{
+			TestSource:    &profile.TestSource{Kind: "variable", Field: "variable"},
+			StateFieldMap: map[string]string{"value": "value"},
+		},
+	}
+	root := &source.Node{Name: "oval_definitions", Children: []*source.Node{
+		{Name: "variable_test", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:tst:variable"}, {Name: "check_existence", Value: "at_least_one_exists"}}, Children: []*source.Node{
+			{Name: "object", Attributes: []source.Attribute{{Name: "object_ref", Value: "oval:example:obj:variable"}}},
+			{Name: "state", Attributes: []source.Attribute{{Name: "state_ref", Value: "oval:example:ste:variable"}}},
+		}},
+		{Name: "variable_object", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:variable"}}, Children: []*source.Node{{Name: "var_ref", Text: "oval:example:var:variable"}}},
+		{Name: "variable_state", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:ste:variable"}}, Children: []*source.Node{{Name: "value", Text: "0", Attributes: []source.Attribute{{Name: "operation", Value: "equals"}}}}},
+		{Name: "local_variable", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:var:variable"}, {Name: "datatype", Value: "int"}}, Children: []*source.Node{{Name: "literal_component", Text: "0"}}},
+	}}
+	index := source.IndexOVAL(source.Package{SourceTree: root})
+	variables := &variableLowerer{index: index, mappings: map[string]profile.Mapping{"variable.value": mapping}, declarations: map[string]any{}, resolving: map[string]bool{}}
+	lowered, err := lowerSourceTest(index.Tests["oval:example:tst:variable"], index, variables.mappings, variables)
+	if err != nil {
+		t.Fatal(err)
+	}
+	require := lowered.Document["require"].(map[string]any)
+	fields := require["fields"].(map[string]any)
+	value := fields["value"].(map[string]any)["equals"]
+	if value != int64(0) {
+		t.Fatalf("variable state comparison=%#v (%T), want typed integer 0", value, value)
+	}
+}
+
 func TestLowerObjectMaterializesPinnedOVALAttributeDefault(t *testing.T) {
 	pkg, _, _ := rpminfoFixture()
 	mapping := rpminfoMapping()["linux.rpminfo"]
