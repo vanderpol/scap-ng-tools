@@ -713,35 +713,48 @@ func TestLowerVariableSourceUsesSchemaTestField(t *testing.T) {
 	}
 }
 
-func TestLowerVariableSourceUsesDeclaredIntegerDatatype(t *testing.T) {
+func TestLowerVariableObjectUnionPreservesItemGroups(t *testing.T) {
 	mapping := profile.Mapping{
 		Capability: "variable.value",
-		Source:     profile.SourceMapping{Namespace: "", Test: "variable_test", Object: "variable_object", State: "variable_state"},
+		Source:     profile.SourceMapping{Test: "variable_test", Object: "variable_object", State: "variable_state"},
 		Native: profile.NativeMapping{
 			TestSource:    &profile.TestSource{Kind: "variable", Field: "variable"},
 			StateFieldMap: map[string]string{"value": "value"},
 		},
+		MigrationCrosswalk: profile.MigrationCrosswalk{Check: map[string]string{"at least one": "one_or_more"}, Existence: map[string]string{"at_least_one_exists": "one_or_more"}},
 	}
 	root := &source.Node{Name: "oval_definitions", Children: []*source.Node{
-		{Name: "variable_test", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:tst:variable"}, {Name: "check_existence", Value: "at_least_one_exists"}}, Children: []*source.Node{
-			{Name: "object", Attributes: []source.Attribute{{Name: "object_ref", Value: "oval:example:obj:variable"}}},
-			{Name: "state", Attributes: []source.Attribute{{Name: "state_ref", Value: "oval:example:ste:variable"}}},
+		{Name: "variable_test", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:tst:union"}, {Name: "check_existence", Value: "at_least_one_exists"}, {Name: "check", Value: "at least one"}}, Children: []*source.Node{
+			{Name: "object", Attributes: []source.Attribute{{Name: "object_ref", Value: "oval:example:obj:union"}}},
+			{Name: "state", Attributes: []source.Attribute{{Name: "state_ref", Value: "oval:example:ste:union"}}},
 		}},
-		{Name: "variable_object", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:variable"}}, Children: []*source.Node{{Name: "var_ref", Text: "oval:example:var:variable"}}},
-		{Name: "variable_state", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:ste:variable"}}, Children: []*source.Node{{Name: "value", Text: "0", Attributes: []source.Attribute{{Name: "operation", Value: "equals"}}}}},
-		{Name: "local_variable", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:var:variable"}, {Name: "datatype", Value: "int"}}, Children: []*source.Node{{Name: "literal_component", Text: "0"}}},
+		{Name: "variable_object", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:union"}}, Children: []*source.Node{{Name: "set", Attributes: []source.Attribute{{Name: "set_operator", Value: "UNION"}}, Children: []*source.Node{
+			{Name: "object_reference", Text: "oval:example:obj:left"}, {Name: "object_reference", Text: "oval:example:obj:right"},
+		}}}},
+		{Name: "variable_object", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:left"}}, Children: []*source.Node{{Name: "var_ref", Text: "oval:example:var:left"}}},
+		{Name: "variable_object", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:right"}}, Children: []*source.Node{{Name: "var_ref", Text: "oval:example:var:right"}}},
+		{Name: "variable_state", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:ste:union"}}, Children: []*source.Node{{Name: "value", Text: "0", Attributes: []source.Attribute{{Name: "datatype", Value: "int"}, {Name: "operation", Value: "greater than"}}}}},
+		{Name: "constant_variable", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:var:left"}, {Name: "datatype", Value: "int"}}, Children: []*source.Node{{Name: "value", Text: "0"}}},
+		{Name: "constant_variable", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:var:right"}, {Name: "datatype", Value: "int"}}, Children: []*source.Node{{Name: "value", Text: "1"}, {Name: "value", Text: "2"}}},
 	}}
 	index := source.IndexOVAL(source.Package{SourceTree: root})
 	variables := &variableLowerer{index: index, mappings: map[string]profile.Mapping{"variable.value": mapping}, declarations: map[string]any{}, resolving: map[string]bool{}}
-	lowered, err := lowerSourceTest(index.Tests["oval:example:tst:variable"], index, variables.mappings, variables)
+	lowered, err := lowerSourceTest(index.Tests["oval:example:tst:union"], index, variables.mappings, variables)
 	if err != nil {
 		t.Fatal(err)
 	}
-	require := lowered.Document["require"].(map[string]any)
-	fields := require["fields"].(map[string]any)
-	value := fields["value"].(map[string]any)["equals"]
-	if value != int64(0) {
-		t.Fatalf("variable state comparison=%#v (%T), want typed integer 0", value, value)
+	if len(lowered.Components) != 2 || lowered.Expression == nil {
+		t.Fatalf("grouped lowering lost source Items: %#v", lowered)
+	}
+	if _, ok := lowered.Expression["or"]; !ok {
+		t.Fatalf("source at-least-one check was not lowered as OR: %#v", lowered.Expression)
+	}
+	for _, component := range lowered.Components {
+		require := component.Document["require"].(map[string]any)
+		items := require["item_requirement"].(map[string]any)
+		if items["items_satisfying"] != "every" {
+			t.Fatalf("child Test retained parent cardinality: %#v", items)
+		}
 	}
 }
 
@@ -906,25 +919,6 @@ func TestSingletonConstantVariableInliningRequiresProfiledVarCheck(t *testing.T)
 				t.Fatalf("var_check %q was not held: %v", check, err)
 			}
 		})
-	}
-}
-
-func TestLowerStateAnyExistenceEmitsCompleteFieldCardinality(t *testing.T) {
-	mapping := profile.Mapping{
-		Capability:         "independent.shellcommand",
-		Native:             profile.NativeMapping{StateFieldMap: map[string]string{"subexpression": "subexpression"}},
-		MigrationCrosswalk: profile.MigrationCrosswalk{},
-	}
-	state := &source.Node{Name: "shellcommand_state", Children: []*source.Node{{
-		Name: "subexpression", Text: "2", Attributes: []source.Attribute{{Name: "datatype", Value: "int"}, {Name: "check_existence", Value: "any_exist"}, {Name: "operation", Value: "not equal"}},
-	}}}
-	got, err := lowerStateWithResolverMode(state, mapping, nil, false)
-	if err != nil {
-		t.Fatal(err)
-	}
-	predicate := got["subexpression"].(map[string]any)
-	if predicate["values_found"] != "zero_or_more" || predicate["values_matching"] != "every" {
-		t.Fatalf("incomplete any_exist cardinality: %#v", predicate)
 	}
 }
 
@@ -1955,17 +1949,9 @@ func TestLowerStaticVariableObjectSetsPreservePopulation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	unionDeclaration := v.declarations[unionName].(map[string]any)
-	if unionDeclaration["kind"] != "local" {
-		t.Fatalf("union declaration kind=%#v", unionDeclaration)
-	}
-	unionExpression := unionDeclaration["expression"].(map[string]any)
-	wantUnion := map[string]any{"unique": []any{
-		map[string]any{"variable": v.nativeName("oval:example:var:left")},
-		map[string]any{"variable": v.nativeName("oval:example:var:right")},
-	}}
-	if !reflect.DeepEqual(unionExpression, wantUnion) {
-		t.Fatalf("union declaration=%#v, want=%#v", unionExpression, wantUnion)
+	unionDecl := v.declarations[unionName].(map[string]any)["expression"].(map[string]any)["literal"].(map[string]any)
+	if !reflect.DeepEqual(unionDecl["value"], []any{int64(1), int64(2), int64(3)}) || unionDecl["datatype"] != "integer" {
+		t.Fatalf("union declaration=%#v", unionDecl)
 	}
 	intersectionDecl := v.declarations[intersectionName].(map[string]any)["expression"].(map[string]any)["literal"].(map[string]any)
 	if !reflect.DeepEqual(intersectionDecl["value"], []any{int64(2)}) || intersectionDecl["datatype"] != "integer" {
@@ -1973,21 +1959,15 @@ func TestLowerStaticVariableObjectSetsPreservePopulation(t *testing.T) {
 	}
 }
 
-func TestLowerVariableObjectSetPreservesDynamicUnionAndRejectsFilteredShapes(t *testing.T) {
+func TestLowerStaticVariableObjectSetRejectsDynamicAndFilteredShapes(t *testing.T) {
 	root := &source.Node{Name: "oval_definitions", Children: []*source.Node{
 		{Name: "variable_object", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:dynamic"}}, Children: []*source.Node{{Name: "set", Attributes: []source.Attribute{{Name: "set_operator", Value: "UNION"}}, Children: []*source.Node{{Name: "object_reference", Text: "oval:example:obj:left"}}}}},
 		{Name: "variable_object", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:left"}}, Children: []*source.Node{{Name: "var_ref", Text: "oval:example:var:local"}}},
 		{Name: "local_variable", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:var:local"}, {Name: "datatype", Value: "string"}}, Children: []*source.Node{{Name: "literal_component", Text: "dynamic"}}},
 	}}
 	v := &variableLowerer{index: source.IndexOVAL(source.Package{SourceTree: root}), declarations: map[string]any{}, resolving: map[string]bool{}}
-	dynamicName, err := v.lowerVariableObject(v.index.Objects["oval:example:obj:dynamic"])
-	if err != nil {
+	if _, err := v.lowerVariableObject(v.index.Objects["oval:example:obj:dynamic"]); err == nil || !strings.Contains(err.Error(), "nonconstant") {
 		t.Fatalf("dynamic Variable Object Set err=%v", err)
-	}
-	dynamic := v.declarations[dynamicName].(map[string]any)
-	expression, ok := dynamic["expression"].(map[string]any)
-	if dynamic["kind"] != "local" || !ok || expression["unique"] == nil {
-		t.Fatalf("dynamic union declaration=%#v", dynamic)
 	}
 	filtered := &source.Node{Name: "variable_object", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:filtered"}}, Children: []*source.Node{{Name: "set", Attributes: []source.Attribute{{Name: "set_operator", Value: "UNION"}}, Children: []*source.Node{{Name: "filter", Text: "oval:example:ste:filter"}}}}}
 	v.index.Objects["oval:example:obj:filtered"] = filtered
@@ -2039,6 +2019,34 @@ func TestLowerObjectComponentRejectsVariableObjectSetAndNonValueField(t *testing
 	}
 }
 
+func TestLowerVariableObjectGroupsSupportsStaticIntersection(t *testing.T) {
+	root := &source.Node{Name: "oval_definitions", Children: []*source.Node{
+		{Name: "constant_variable", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:var:left"}, {Name: "datatype", Value: "integer"}}, Children: []*source.Node{{Name: "value", Text: "1"}, {Name: "value", Text: "2"}}},
+		{Name: "constant_variable", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:var:right"}, {Name: "datatype", Value: "integer"}}, Children: []*source.Node{{Name: "value", Text: "2"}, {Name: "value", Text: "3"}}},
+		{Name: "variable_object", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:left"}}, Children: []*source.Node{{Name: "var_ref", Text: "oval:example:var:left"}}},
+		{Name: "variable_object", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:right"}}, Children: []*source.Node{{Name: "var_ref", Text: "oval:example:var:right"}}},
+		{Name: "variable_object", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:intersection"}}, Children: []*source.Node{{Name: "set", Attributes: []source.Attribute{{Name: "set_operator", Value: "INTERSECTION"}}, Children: []*source.Node{{Name: "object_reference", Text: "oval:example:obj:left"}, {Name: "object_reference", Text: "oval:example:obj:right"}}}}},
+	}}
+	v := &variableLowerer{index: source.IndexOVAL(source.Package{SourceTree: root}), declarations: map[string]any{}, resolving: map[string]bool{}}
+	groups, err := v.lowerVariableObjectGroups(root.Children[4])
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(groups) != 1 {
+		t.Fatalf("intersection groups=%#v, want one flattened finite population", groups)
+	}
+	decl, ok := v.declarations[groups[0]].(map[string]any)
+	if !ok {
+		t.Fatalf("declaration=%#v", v.declarations)
+	}
+	expression := decl["expression"].(map[string]any)
+	literal := expression["literal"].(map[string]any)
+	values := literal["value"].([]any)
+	if len(values) != 1 || values[0] != int64(2) {
+		t.Fatalf("intersection values=%#v, want [2]", values)
+	}
+}
+
 func TestLowerStatePreservesFieldNoneExistenceWithoutEmptyComparison(t *testing.T) {
 	mapping := profile.Mapping{
 		Capability: "independent.textfilecontent",
@@ -2060,5 +2068,56 @@ func TestLowerStatePreservesFieldNoneExistenceWithoutEmptyComparison(t *testing.
 	}
 	if _, exists := predicate["equals"]; exists {
 		t.Fatalf("field absence was incorrectly lowered as empty equality: %#v", predicate)
+	}
+}
+
+func TestLowerVariableSourceUsesDeclaredIntegerDatatype(t *testing.T) {
+	mapping := profile.Mapping{
+		Capability: "variable.value",
+		Source:     profile.SourceMapping{Namespace: "", Test: "variable_test", Object: "variable_object", State: "variable_state"},
+		Native: profile.NativeMapping{
+			TestSource:    &profile.TestSource{Kind: "variable", Field: "variable"},
+			StateFieldMap: map[string]string{"value": "value"},
+		},
+	}
+	root := &source.Node{Name: "oval_definitions", Children: []*source.Node{
+		{Name: "variable_test", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:tst:variable"}, {Name: "check_existence", Value: "at_least_one_exists"}}, Children: []*source.Node{
+			{Name: "object", Attributes: []source.Attribute{{Name: "object_ref", Value: "oval:example:obj:variable"}}},
+			{Name: "state", Attributes: []source.Attribute{{Name: "state_ref", Value: "oval:example:ste:variable"}}},
+		}},
+		{Name: "variable_object", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:variable"}}, Children: []*source.Node{{Name: "var_ref", Text: "oval:example:var:variable"}}},
+		{Name: "variable_state", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:ste:variable"}}, Children: []*source.Node{{Name: "value", Text: "0", Attributes: []source.Attribute{{Name: "operation", Value: "equals"}}}}},
+		{Name: "local_variable", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:var:variable"}, {Name: "datatype", Value: "int"}}, Children: []*source.Node{{Name: "literal_component", Text: "0"}}},
+	}}
+	index := source.IndexOVAL(source.Package{SourceTree: root})
+	variables := &variableLowerer{index: index, mappings: map[string]profile.Mapping{"variable.value": mapping}, declarations: map[string]any{}, resolving: map[string]bool{}}
+	lowered, err := lowerSourceTest(index.Tests["oval:example:tst:variable"], index, variables.mappings, variables)
+	if err != nil {
+		t.Fatal(err)
+	}
+	require := lowered.Document["require"].(map[string]any)
+	fields := require["fields"].(map[string]any)
+	value := fields["value"].(map[string]any)["equals"]
+	if value != int64(0) {
+		t.Fatalf("variable state comparison=%#v (%T), want typed integer 0", value, value)
+	}
+}
+
+func TestLowerStateAnyExistenceEmitsCompleteFieldCardinality(t *testing.T) {
+	mapping := profile.Mapping{
+		Capability:         "independent.shellcommand",
+		Native:             profile.NativeMapping{StateFieldMap: map[string]string{"subexpression": "subexpression"}},
+		MigrationCrosswalk: profile.MigrationCrosswalk{},
+	}
+	state := &source.Node{Name: "shellcommand_state", Children: []*source.Node{{
+		Name: "subexpression", Text: "2", Attributes: []source.Attribute{{Name: "datatype", Value: "int"}, {Name: "check_existence", Value: "any_exist"}, {Name: "operation", Value: "not equal"}},
+	}}}
+	got, err := lowerStateWithResolverMode(state, mapping, nil, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	predicate := got["subexpression"].(map[string]any)
+	if predicate["values_found"] != "zero_or_more" || predicate["values_matching"] != "every" {
+		t.Fatalf("incomplete any_exist cardinality: %#v", predicate)
 	}
 }
