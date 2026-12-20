@@ -39,6 +39,13 @@ type loweredTest struct {
 	ID        string
 	Document  map[string]any
 	NativeIDs map[string]string
+	// Components contains the concrete native Tests used when one source
+	// OVAL Test addresses a finite Variable Object Set.  OVAL keeps each
+	// Object operand as one Item (including its own multi-valued Variable),
+	// whereas a flat native literal would lose that Item grouping.
+	Components []loweredTest
+	// Expression is the source Test cardinality over Components.
+	Expression map[string]any
 }
 
 func lowerManualRule(pkg source.Package, benchmark source.Benchmark, rule source.Rule) Lowered {
@@ -1115,6 +1122,53 @@ func (v *variableLowerer) lowerVariableObject(object *source.Node) (string, erro
 	return name, nil
 }
 
+// lowerVariableObjectGroups preserves the source Item grouping for the finite
+// unfiltered UNION shape used by OVAL variable_object self-assertions. Each
+// direct var_ref is one source Object Item, even when that Variable contains
+// multiple values. A flat literal population would change all/one/none
+// cardinalities, so callers use these groups to emit child native Tests.
+func (v *variableLowerer) lowerVariableObjectGroups(object *source.Node) ([]string, error) {
+	if object == nil || !strings.EqualFold(object.Name, "variable_object") {
+		return nil, fmt.Errorf("OVAL variable Object is missing")
+	}
+	if len(object.Children) == 1 && object.Children[0].Name == "var_ref" {
+		name, err := v.lowerVariableObject(object)
+		if err != nil {
+			return nil, err
+		}
+		return []string{name}, nil
+	}
+	if len(object.Children) != 1 || object.Children[0].Name != "set" {
+		return nil, fmt.Errorf("OVAL variable Object %q has unsupported grouping shape", source.AttributeValue(object, "id"))
+	}
+	set := object.Children[0]
+	if strings.ToUpper(source.AttributeValue(set, "set_operator")) != "UNION" {
+		return nil, fmt.Errorf("OVAL variable Object %q grouping requires UNION", source.AttributeValue(object, "id"))
+	}
+	groups := make([]string, 0, len(set.Children))
+	for _, child := range set.Children {
+		if child.Name != "object_reference" || len(child.Children) != 0 {
+			return nil, fmt.Errorf("OVAL variable Object %q grouping contains unsupported operand", source.AttributeValue(object, "id"))
+		}
+		operand, err := v.index.Object(source.NodeText(child))
+		if err != nil {
+			return nil, err
+		}
+		if len(operand.Children) != 1 || operand.Children[0].Name != "var_ref" {
+			return nil, fmt.Errorf("OVAL variable Object %q grouping operand is not a direct var_ref", source.AttributeValue(object, "id"))
+		}
+		name, err := v.lowerVariableObject(operand)
+		if err != nil {
+			return nil, err
+		}
+		groups = append(groups, name)
+	}
+	if len(groups) < 2 {
+		return nil, fmt.Errorf("OVAL variable Object %q grouping requires at least two operands", source.AttributeValue(object, "id"))
+	}
+	return groups, nil
+}
+
 func (v *variableLowerer) staticVariableObjectPopulation(object *source.Node, active map[string]bool) (staticVariablePopulation, error) {
 	objectID := source.AttributeValue(object, "id")
 	if objectID == "" {
@@ -1788,6 +1842,9 @@ func (l *definitionLowerer) lowerCriteria(criteria *source.Node) (map[string]any
 
 func (l *definitionLowerer) lowerTestRef(id string) (map[string]any, error) {
 	if existing, ok := l.tests[id]; ok {
+		if existing.Expression != nil {
+			return existing.Expression, nil
+		}
 		return map[string]any{"test": existing.ID}, nil
 	}
 	test, err := l.index.Test(id)
@@ -1798,10 +1855,16 @@ func (l *definitionLowerer) lowerTestRef(id string) (map[string]any, error) {
 	if err != nil {
 		return nil, err
 	}
-	l.tests[id] = lowered
 	for sourceID, nativeID := range lowered.NativeIDs {
 		l.nativeIDs[sourceID] = nativeID
 	}
+	if len(lowered.Components) > 0 {
+		for _, component := range lowered.Components {
+			l.tests[component.ID] = component
+		}
+		return lowered.Expression, nil
+	}
+	l.tests[id] = lowered
 	return map[string]any{"test": lowered.ID}, nil
 }
 
@@ -1887,14 +1950,16 @@ func lowerSourceTest(test *source.Node, index source.OVALIndex, mappings map[str
 	}
 	var objectValue map[string]any
 	testVariable := ""
+	var groupedVariables []string
 	if mapping.Native.TestSource != nil && mapping.Native.TestSource.Kind == "variable" {
 		if variables == nil {
 			return result, fmt.Errorf("OVAL variable Object %q has no Variable resolver", objectRef)
 		}
-		testVariable, err = variables.lowerVariableObject(object)
+		groupedVariables, err = variables.lowerVariableObjectGroups(object)
 		if err != nil {
 			return result, err
 		}
+		testVariable = groupedVariables[0]
 		result.NativeIDs[objectRef] = testVariable
 	} else {
 		objectValue, err = lowerObjectWithResolver(object, mapping, index, variables)
@@ -1978,10 +2043,67 @@ func lowerSourceTest(test *source.Node, index source.OVALIndex, mappings map[str
 		document["object"] = objectValue
 		result.NativeIDs[objectRef] = result.ID + ":object"
 	}
-	result.Document = document
 	for i, stateRef := range stateRefs {
 		result.NativeIDs[stateRef] = fmt.Sprintf("%s:state:%d", result.ID, i)
 	}
+	if len(groupedVariables) > 1 {
+		// A finite OVAL Variable Object UNION is a population of source Items,
+		// not a flat scalar list. Emit one native variable.value Test per
+		// operand, then apply the source Test check over those child outcomes.
+		// This keeps multi-valued direct Variables grouped within their source
+		// Item and preserves all/at-least-one/only-one/none-satisfy semantics.
+		components := make([]loweredTest, 0, len(groupedVariables))
+		branches := make([]any, 0, len(groupedVariables))
+		for i, variable := range groupedVariables {
+			componentID := stableNativeID("test", source.AttributeValue(test, "id")+fmt.Sprintf("\x00group:%d", i), "-test")
+			component := make(map[string]any, len(document))
+			for key, value := range document {
+				component[key] = value
+			}
+			// The source Test cardinality is now represented by the parent
+			// logical expression; each child only answers whether its one
+			// source Object Item satisfies the State.
+			if rawRequire, ok := component["require"].(map[string]any); ok {
+				childRequire := make(map[string]any, len(rawRequire))
+				for key, value := range rawRequire {
+					childRequire[key] = value
+				}
+				if rawItems, ok := rawRequire["item_requirement"].(map[string]any); ok {
+					childItems := make(map[string]any, len(rawItems))
+					for key, value := range rawItems {
+						childItems[key] = value
+					}
+					childItems["items_satisfying"] = "every"
+					childRequire["item_requirement"] = childItems
+				}
+				component["require"] = childRequire
+			}
+			field := "variable"
+			if mapping.Native.TestSource != nil && mapping.Native.TestSource.Field != "" {
+				field = mapping.Native.TestSource.Field
+			}
+			component[field] = variable
+			components = append(components, loweredTest{ID: componentID, Document: component, NativeIDs: map[string]string{objectRef: variable}})
+			branches = append(branches, map[string]any{"test": componentID})
+		}
+		check := mappedCheck(mapping, source.AttributeValue(test, "check"), "every")
+		switch check {
+		case "every":
+			result.Expression = map[string]any{"and": branches}
+		case "one_or_more":
+			result.Expression = map[string]any{"or": branches}
+		case "exactly_one":
+			result.Expression = map[string]any{"one": branches}
+		case "none":
+			result.Expression = map[string]any{"not": map[string]any{"or": branches}}
+		default:
+			return result, fmt.Errorf("OVAL Test %q has unsupported grouped check %q", source.AttributeValue(test, "id"), source.AttributeValue(test, "check"))
+		}
+		result.Components = components
+		result.Document = nil
+		return result, nil
+	}
+	result.Document = document
 	return result, nil
 }
 

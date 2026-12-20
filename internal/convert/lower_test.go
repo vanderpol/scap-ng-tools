@@ -713,6 +713,51 @@ func TestLowerVariableSourceUsesSchemaTestField(t *testing.T) {
 	}
 }
 
+func TestLowerVariableObjectUnionPreservesItemGroups(t *testing.T) {
+	mapping := profile.Mapping{
+		Capability: "variable.value",
+		Source:     profile.SourceMapping{Test: "variable_test", Object: "variable_object", State: "variable_state"},
+		Native: profile.NativeMapping{
+			TestSource:    &profile.TestSource{Kind: "variable", Field: "variable"},
+			StateFieldMap: map[string]string{"value": "value"},
+		},
+		MigrationCrosswalk: profile.MigrationCrosswalk{Check: map[string]string{"at least one": "one_or_more"}, Existence: map[string]string{"at_least_one_exists": "one_or_more"}},
+	}
+	root := &source.Node{Name: "oval_definitions", Children: []*source.Node{
+		{Name: "variable_test", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:tst:union"}, {Name: "check_existence", Value: "at_least_one_exists"}, {Name: "check", Value: "at least one"}}, Children: []*source.Node{
+			{Name: "object", Attributes: []source.Attribute{{Name: "object_ref", Value: "oval:example:obj:union"}}},
+			{Name: "state", Attributes: []source.Attribute{{Name: "state_ref", Value: "oval:example:ste:union"}}},
+		}},
+		{Name: "variable_object", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:union"}}, Children: []*source.Node{{Name: "set", Attributes: []source.Attribute{{Name: "set_operator", Value: "UNION"}}, Children: []*source.Node{
+			{Name: "object_reference", Text: "oval:example:obj:left"}, {Name: "object_reference", Text: "oval:example:obj:right"},
+		}}}},
+		{Name: "variable_object", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:left"}}, Children: []*source.Node{{Name: "var_ref", Text: "oval:example:var:left"}}},
+		{Name: "variable_object", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:right"}}, Children: []*source.Node{{Name: "var_ref", Text: "oval:example:var:right"}}},
+		{Name: "variable_state", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:ste:union"}}, Children: []*source.Node{{Name: "value", Text: "0", Attributes: []source.Attribute{{Name: "datatype", Value: "int"}, {Name: "operation", Value: "greater than"}}}}},
+		{Name: "constant_variable", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:var:left"}, {Name: "datatype", Value: "int"}}, Children: []*source.Node{{Name: "value", Text: "0"}}},
+		{Name: "constant_variable", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:var:right"}, {Name: "datatype", Value: "int"}}, Children: []*source.Node{{Name: "value", Text: "1"}, {Name: "value", Text: "2"}}},
+	}}
+	index := source.IndexOVAL(source.Package{SourceTree: root})
+	variables := &variableLowerer{index: index, mappings: map[string]profile.Mapping{"variable.value": mapping}, declarations: map[string]any{}, resolving: map[string]bool{}}
+	lowered, err := lowerSourceTest(index.Tests["oval:example:tst:union"], index, variables.mappings, variables)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(lowered.Components) != 2 || lowered.Expression == nil {
+		t.Fatalf("grouped lowering lost source Items: %#v", lowered)
+	}
+	if _, ok := lowered.Expression["or"]; !ok {
+		t.Fatalf("source at-least-one check was not lowered as OR: %#v", lowered.Expression)
+	}
+	for _, component := range lowered.Components {
+		require := component.Document["require"].(map[string]any)
+		items := require["item_requirement"].(map[string]any)
+		if items["items_satisfying"] != "every" {
+			t.Fatalf("child Test retained parent cardinality: %#v", items)
+		}
+	}
+}
+
 func TestLowerObjectMaterializesPinnedOVALAttributeDefault(t *testing.T) {
 	pkg, _, _ := rpminfoFixture()
 	mapping := rpminfoMapping()["linux.rpminfo"]
