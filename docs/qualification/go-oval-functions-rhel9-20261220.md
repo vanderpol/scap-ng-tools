@@ -6,7 +6,7 @@ rebuilding signed Compass packages.
 
 ## Pins and conversion
 
-- Converter: `95fdd8c6074c0c69abda85e54b091736e44c17c3`
+- Converter: `ce5ab349c7839de230cd7732357e90e05f56b192`
 - SCAP-NG schema: `219abd88de7578239d17059fb2e89d1624c67d29`, schema family
   `c1da5406d31da69f925a621a7d9c323951a7a1367fccc73a4a22fd14a61c0406`
 - OVAL schema: `2f140ee5c5dd1ed9606fcd5afc301f6baeb48706`
