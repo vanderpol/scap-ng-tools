@@ -2103,6 +2103,36 @@ func TestLowerVariableSourceUsesDeclaredIntegerDatatype(t *testing.T) {
 	}
 }
 
+func TestLowerVariableTimeDifferenceUsesIntegerResultDatatype(t *testing.T) {
+	mapping := profile.Mapping{
+		Capability: "variable.value",
+		Source:     profile.SourceMapping{Namespace: "", Test: "variable_test", Object: "variable_object", State: "variable_state"},
+		Native: profile.NativeMapping{
+			TestSource:    &profile.TestSource{Kind: "variable", Field: "variable"},
+			StateFieldMap: map[string]string{"value": "value"},
+		},
+	}
+	root := &source.Node{Name: "oval_definitions", Children: []*source.Node{
+		{Name: "variable_test", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:tst:time"}, {Name: "check_existence", Value: "at_least_one_exists"}}, Children: []*source.Node{
+			{Name: "object", Attributes: []source.Attribute{{Name: "object_ref", Value: "oval:example:obj:time"}}},
+			{Name: "state", Attributes: []source.Attribute{{Name: "state_ref", Value: "oval:example:ste:time"}}},
+		}},
+		{Name: "variable_object", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:time"}}, Children: []*source.Node{{Name: "var_ref", Text: "oval:example:var:time"}}},
+		{Name: "variable_state", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:ste:time"}}, Children: []*source.Node{{Name: "value", Text: "157852800", Attributes: []source.Attribute{{Name: "operation", Value: "equals"}}}}},
+		{Name: "local_variable", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:var:time"}, {Name: "datatype", Value: "string"}}, Children: []*source.Node{{Name: "time_difference", Children: []*source.Node{{Name: "literal_component", Text: "2009-02-04"}, {Name: "literal_component", Text: "2004-02-04"}}}}},
+	}}
+	index := source.IndexOVAL(source.Package{SourceTree: root})
+	variables := &variableLowerer{index: index, mappings: map[string]profile.Mapping{"variable.value": mapping}, declarations: map[string]any{}, resolving: map[string]bool{}}
+	lowered, err := lowerSourceTest(index.Tests["oval:example:tst:time"], index, variables.mappings, variables)
+	if err != nil {
+		t.Fatal(err)
+	}
+	value := lowered.Document["require"].(map[string]any)["fields"].(map[string]any)["value"].(map[string]any)["equals"]
+	if value != int64(157852800) {
+		t.Fatalf("time_difference comparison=%#v (%T), want integer 157852800", value, value)
+	}
+}
+
 func TestLowerStateAnyExistenceEmitsCompleteFieldCardinality(t *testing.T) {
 	mapping := profile.Mapping{
 		Capability:         "independent.shellcommand",
