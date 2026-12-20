@@ -39,6 +39,13 @@ type loweredTest struct {
 	ID        string
 	Document  map[string]any
 	NativeIDs map[string]string
+	// Components contains the concrete native Tests used when one source
+	// OVAL Test addresses a finite Variable Object Set.  OVAL keeps each
+	// Object operand as one Item (including its own multi-valued Variable),
+	// whereas a flat native literal would lose that Item grouping.
+	Components []loweredTest
+	// Expression is the source Test cardinality over Components.
+	Expression map[string]any
 }
 
 func lowerManualRule(pkg source.Package, benchmark source.Benchmark, rule source.Rule) Lowered {
@@ -1072,25 +1079,13 @@ type staticVariablePopulation struct {
 	datatype string
 }
 
-// lowerVariableObject preserves direct Variable references and lowers an
-// unfiltered OVAL Variable Object UNION as a native runtime population
-// expression. Other finite static Set operators use the conservative typed
-// constant path; dynamic, filtered, mixed-datatype, cyclic, and oversized
-// shapes remain explicit conversion holds when that path cannot represent
-// them.
+// lowerVariableObject resolves the exact finite constant Variable Object Set
+// shape used by OVAL 5.12.3. A direct var_ref remains a normal Variable
+// reference. An unfiltered Set over constant Variables is materialized as a
+// typed native constant Variable so OVAL Item population and existence
+// cardinality are preserved. Dynamic Variables, Filters, mixed datatypes,
+// cycles, and oversized populations remain held.
 func (v *variableLowerer) lowerVariableObject(object *source.Node) (string, error) {
-	return v.lowerVariableObjectActive(object, map[string]bool{})
-}
-
-// lowerVariableObjectActive lowers a Variable Object while preserving a
-// source UNION as a runtime population expression.  Materializing a UNION
-// into one constant literal is not lossless: it erases the source operand
-// populations and prevents the evaluator from applying its bounded,
-// source-ordered population semantics.  Only unfiltered UNIONs are directly
-// representable by the 0.4.1 variable expression contract; INTERSECTION,
-// COMPLEMENT, and filtered sets retain the existing finite-constant lowering
-// or fail closed when they are not statically representable.
-func (v *variableLowerer) lowerVariableObjectActive(object *source.Node, active map[string]bool) (string, error) {
 	if object == nil || !strings.EqualFold(object.Name, "variable_object") {
 		return "", fmt.Errorf("OVAL variable Object is missing")
 	}
@@ -1098,12 +1093,6 @@ func (v *variableLowerer) lowerVariableObjectActive(object *source.Node, active 
 	if objectID == "" {
 		return "", fmt.Errorf("OVAL variable Object has no id")
 	}
-	if active[objectID] {
-		return "", fmt.Errorf("OVAL cyclic Variable Object Set at %q", objectID)
-	}
-	active[objectID] = true
-	defer delete(active, objectID)
-
 	if len(object.Children) == 1 && object.Children[0].Name == "var_ref" {
 		variableID := source.NodeText(object.Children[0])
 		if variableID == "" {
@@ -1111,29 +1100,6 @@ func (v *variableLowerer) lowerVariableObjectActive(object *source.Node, active 
 		}
 		return v.lower(variableID)
 	}
-
-	if len(object.Children) == 1 && object.Children[0].Name == "set" {
-		set := object.Children[0]
-		if strings.EqualFold(source.AttributeValue(set, "set_operator"), "") ||
-			strings.EqualFold(source.AttributeValue(set, "set_operator"), "UNION") {
-			if expression, err := v.variableObjectUnionExpression(set, active); err == nil {
-				name := v.nativeName(objectID)
-				declaration := map[string]any{"kind": "local", "expression": expression}
-				if existing, ok := v.declarations[name]; ok {
-					if !reflect.DeepEqual(existing, declaration) {
-						return "", fmt.Errorf("OVAL variable Object %q has conflicting native declaration", objectID)
-					}
-					return name, nil
-				}
-				v.declarations[name] = declaration
-				return name, nil
-			}
-		}
-	}
-
-	// Keep the conservative finite-constant path for set operators that do not
-	// have a native population-expression equivalent.  Dynamic/filtered input
-	// remains an explicit conversion hold through this path.
 	population, err := v.staticVariableObjectPopulation(object, map[string]bool{})
 	if err != nil {
 		return "", err
@@ -1156,61 +1122,60 @@ func (v *variableLowerer) lowerVariableObjectActive(object *source.Node, active 
 	return name, nil
 }
 
-// variableObjectUnionExpression maps each source Object population to a
-// named native Variable operand and lets the runtime unique expression
-// perform the OVAL UNION deduplication.  The expression retains operand
-// boundaries and values as Variables; it never snapshots host values during
-// conversion.
-func (v *variableLowerer) variableObjectUnionExpression(set *source.Node, active map[string]bool) (map[string]any, error) {
-	if set == nil {
-		return nil, fmt.Errorf("OVAL Variable Object UNION is missing")
+// lowerVariableObjectGroups preserves the source Item grouping for the finite
+// unfiltered UNION shape used by OVAL variable_object self-assertions. Each
+// direct var_ref is one source Object Item, even when that Variable contains
+// multiple values. A flat literal population would change all/one/none
+// cardinalities, so callers use these groups to emit child native Tests.
+func (v *variableLowerer) lowerVariableObjectGroups(object *source.Node) ([]string, error) {
+	if object == nil || !strings.EqualFold(object.Name, "variable_object") {
+		return nil, fmt.Errorf("OVAL variable Object is missing")
 	}
-	operator := strings.ToUpper(source.AttributeValue(set, "set_operator"))
-	if operator == "" {
-		operator = "UNION"
-	}
-	if operator != "UNION" {
-		return nil, fmt.Errorf("OVAL Variable Object Set operator %q is not a native population expression", operator)
-	}
-	if len(set.Children) < 1 {
-		return nil, fmt.Errorf("OVAL Variable Object UNION has no operands")
-	}
-	if len(set.Children) > maxStaticVariableObjectValues {
-		return nil, fmt.Errorf("OVAL Variable Object UNION exceeds operand bound %d", maxStaticVariableObjectValues)
-	}
-	operands := make([]any, 0, len(set.Children))
-	for _, child := range set.Children {
-		switch child.Name {
-		case "object_reference":
-			if len(child.Children) != 0 {
-				return nil, fmt.Errorf("OVAL Variable Object UNION object_reference has children")
-			}
-			object, err := v.index.Object(source.NodeText(child))
-			if err != nil {
-				return nil, err
-			}
-			name, err := v.lowerVariableObjectActive(object, active)
-			if err != nil {
-				return nil, err
-			}
-			operands = append(operands, map[string]any{"variable": name})
-		case "set":
-			nested, err := v.variableObjectUnionExpression(child, active)
-			if err != nil {
-				return nil, err
-			}
-			operands = append(operands, nested)
-		case "filter":
-			return nil, fmt.Errorf("OVAL Variable Object UNION filters are not representable")
-		default:
-			return nil, fmt.Errorf("OVAL Variable Object UNION child %q is unsupported", child.Name)
+	if len(object.Children) == 1 && object.Children[0].Name == "var_ref" {
+		name, err := v.lowerVariableObject(object)
+		if err != nil {
+			return nil, err
 		}
+		return []string{name}, nil
 	}
-	var value any = operands[0]
-	if len(operands) > 1 {
-		value = operands
+	if len(object.Children) != 1 || object.Children[0].Name != "set" {
+		return nil, fmt.Errorf("OVAL variable Object %q has unsupported grouping shape", source.AttributeValue(object, "id"))
 	}
-	return map[string]any{"unique": value}, nil
+	set := object.Children[0]
+	operator := strings.ToUpper(source.AttributeValue(set, "set_operator"))
+	if operator != "UNION" {
+		// INTERSECTION and COMPLEMENT have set-valued semantics, not source
+		// Item grouping semantics.  The static population lowering below
+		// already computes these finite sets exactly; retain one flattened
+		// variable declaration rather than rejecting a valid OVAL object.
+		name, err := v.lowerVariableObject(object)
+		if err != nil {
+			return nil, err
+		}
+		return []string{name}, nil
+	}
+	groups := make([]string, 0, len(set.Children))
+	for _, child := range set.Children {
+		if child.Name != "object_reference" || len(child.Children) != 0 {
+			return nil, fmt.Errorf("OVAL variable Object %q grouping contains unsupported operand", source.AttributeValue(object, "id"))
+		}
+		operand, err := v.index.Object(source.NodeText(child))
+		if err != nil {
+			return nil, err
+		}
+		if len(operand.Children) != 1 || operand.Children[0].Name != "var_ref" {
+			return nil, fmt.Errorf("OVAL variable Object %q grouping operand is not a direct var_ref", source.AttributeValue(object, "id"))
+		}
+		name, err := v.lowerVariableObject(operand)
+		if err != nil {
+			return nil, err
+		}
+		groups = append(groups, name)
+	}
+	if len(groups) < 2 {
+		return nil, fmt.Errorf("OVAL variable Object %q grouping requires at least two operands", source.AttributeValue(object, "id"))
+	}
+	return groups, nil
 }
 
 func (v *variableLowerer) staticVariableObjectPopulation(object *source.Node, active map[string]bool) (staticVariablePopulation, error) {
@@ -1886,6 +1851,9 @@ func (l *definitionLowerer) lowerCriteria(criteria *source.Node) (map[string]any
 
 func (l *definitionLowerer) lowerTestRef(id string) (map[string]any, error) {
 	if existing, ok := l.tests[id]; ok {
+		if existing.Expression != nil {
+			return existing.Expression, nil
+		}
 		return map[string]any{"test": existing.ID}, nil
 	}
 	test, err := l.index.Test(id)
@@ -1896,10 +1864,16 @@ func (l *definitionLowerer) lowerTestRef(id string) (map[string]any, error) {
 	if err != nil {
 		return nil, err
 	}
-	l.tests[id] = lowered
 	for sourceID, nativeID := range lowered.NativeIDs {
 		l.nativeIDs[sourceID] = nativeID
 	}
+	if len(lowered.Components) > 0 {
+		for _, component := range lowered.Components {
+			l.tests[component.ID] = component
+		}
+		return lowered.Expression, nil
+	}
+	l.tests[id] = lowered
 	return map[string]any{"test": lowered.ID}, nil
 }
 
@@ -1985,14 +1959,16 @@ func lowerSourceTest(test *source.Node, index source.OVALIndex, mappings map[str
 	}
 	var objectValue map[string]any
 	testVariable := ""
+	var groupedVariables []string
 	if mapping.Native.TestSource != nil && mapping.Native.TestSource.Kind == "variable" {
 		if variables == nil {
 			return result, fmt.Errorf("OVAL variable Object %q has no Variable resolver", objectRef)
 		}
-		testVariable, err = variables.lowerVariableObject(object)
+		groupedVariables, err = variables.lowerVariableObjectGroups(object)
 		if err != nil {
 			return result, err
 		}
+		testVariable = groupedVariables[0]
 		result.NativeIDs[objectRef] = testVariable
 	} else {
 		objectValue, err = lowerObjectWithResolver(object, mapping, index, variables)
@@ -2050,6 +2026,15 @@ func lowerSourceTest(test *source.Node, index source.OVALIndex, mappings map[str
 		if itemsSatisfying == "" {
 			return result, fmt.Errorf("OVAL Test %q has unsupported check %q", source.AttributeValue(test, "id"), source.AttributeValue(test, "check"))
 		}
+		// The RI linux.systemdunitdependency collector exposes each dependency
+		// as a separate Item, while OVAL's dependency State applies
+		// entity_check=at least one across the dependency values of one source
+		// Item. Preserve that source cardinality at the native Test boundary;
+		// otherwise a valid system.slice witness is incorrectly rejected by an
+		// unrelated -.slice Item.
+		if mapping.Capability == "linux.systemdunitdependency" && itemsSatisfying == "every" && systemdDependencyStateHasAtLeastOne(states) {
+			itemsSatisfying = "one_or_more"
+		}
 		require["item_requirement"].(map[string]any)["items_satisfying"] = itemsSatisfying
 		require["field_requirement"] = map[string]any{"values_found": "one_or_more", "values_matching": "every"}
 		if grouped, ok := fields.(map[string]any); ok && len(stateFields) > 1 {
@@ -2076,11 +2061,87 @@ func lowerSourceTest(test *source.Node, index source.OVALIndex, mappings map[str
 		document["object"] = objectValue
 		result.NativeIDs[objectRef] = result.ID + ":object"
 	}
-	result.Document = document
 	for i, stateRef := range stateRefs {
 		result.NativeIDs[stateRef] = fmt.Sprintf("%s:state:%d", result.ID, i)
 	}
+	if len(groupedVariables) > 1 {
+		// A finite OVAL Variable Object UNION is a population of source Items,
+		// not a flat scalar list. Emit one native variable.value Test per
+		// operand, then apply the source Test check over those child outcomes.
+		// This keeps multi-valued direct Variables grouped within their source
+		// Item and preserves all/at-least-one/only-one/none-satisfy semantics.
+		components := make([]loweredTest, 0, len(groupedVariables))
+		branches := make([]any, 0, len(groupedVariables))
+		for i, variable := range groupedVariables {
+			componentID := stableNativeID("test", source.AttributeValue(test, "id")+fmt.Sprintf("\x00group:%d", i), "-test")
+			component := make(map[string]any, len(document))
+			for key, value := range document {
+				component[key] = value
+			}
+			// The source Test cardinality is now represented by the parent
+			// logical expression; each child only answers whether its one
+			// source Object Item satisfies the State.
+			if rawRequire, ok := component["require"].(map[string]any); ok {
+				childRequire := make(map[string]any, len(rawRequire))
+				for key, value := range rawRequire {
+					childRequire[key] = value
+				}
+				if rawItems, ok := rawRequire["item_requirement"].(map[string]any); ok {
+					childItems := make(map[string]any, len(rawItems))
+					for key, value := range rawItems {
+						childItems[key] = value
+					}
+					if fields == nil {
+						// A presence-only source Test's check is represented by
+						// the parent logical expression. A child must therefore
+						// use the schema's item-presence form, not invent an
+						// items_satisfying predicate without field conditions.
+						delete(childItems, "items_satisfying")
+					} else {
+						childItems["items_satisfying"] = "every"
+					}
+					childRequire["item_requirement"] = childItems
+				}
+				component["require"] = childRequire
+			}
+			field := "variable"
+			if mapping.Native.TestSource != nil && mapping.Native.TestSource.Field != "" {
+				field = mapping.Native.TestSource.Field
+			}
+			component[field] = variable
+			components = append(components, loweredTest{ID: componentID, Document: component, NativeIDs: map[string]string{objectRef: variable}})
+			branches = append(branches, map[string]any{"test": componentID})
+		}
+		check := mappedCheck(mapping, source.AttributeValue(test, "check"), "every")
+		switch check {
+		case "every":
+			result.Expression = map[string]any{"and": branches}
+		case "one_or_more":
+			result.Expression = map[string]any{"or": branches}
+		case "exactly_one":
+			result.Expression = map[string]any{"one": branches}
+		case "none":
+			result.Expression = map[string]any{"not": map[string]any{"or": branches}}
+		default:
+			return result, fmt.Errorf("OVAL Test %q has unsupported grouped check %q", source.AttributeValue(test, "id"), source.AttributeValue(test, "check"))
+		}
+		result.Components = components
+		result.Document = nil
+		return result, nil
+	}
+	result.Document = document
 	return result, nil
+}
+
+func systemdDependencyStateHasAtLeastOne(states []*source.Node) bool {
+	for _, state := range states {
+		for _, child := range state.Children {
+			if child.Name == "dependency" && strings.EqualFold(strings.TrimSpace(source.AttributeValue(child, "entity_check")), "at least one") {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func held(result Lowered, reason string) Lowered {
@@ -2907,18 +2968,17 @@ func lowerStateWithResolverModeContext(state *source.Node, mapping profile.Mappi
 				return nil, fmt.Errorf("OVAL State field %q is absent from the pinned capability mapping", child.Name)
 			}
 		}
-		// OVAL field-level check_existence is distinct from the Test-level
-		// population cardinality.  In particular, none_exist is a
-		// comparator-free absence assertion; lowering an empty lexical value
-		// as equals: "" changes a missing field into a value comparison and
-		// makes a valid filepath_exists/textfilecontent witness UNKNOWN.
-		fieldExistence := source.AttributeValue(child, "check_existence")
-		if fieldExistence != "" {
-			mappedFieldExistence := mappedExistence(mapping, fieldExistence)
-			if mappedFieldExistence == "" {
-				return nil, fmt.Errorf("OVAL State field %q has unsupported check_existence %q", child.Name, fieldExistence)
+		// OVAL's field-level check_existence=none_exist is a presence
+		// predicate, not an empty-string comparison.  It is valid on a
+		// non-nil State entity (for example textfilecontent54 text) and the
+		// native schema represents it as the field-local values_found:none
+		// form.  Lower it before reading a lexical value or operation.
+		if found := source.AttributeValue(child, "check_existence"); found != "" {
+			mappedFound := mappedExistence(mapping, found)
+			if mappedFound == "" {
+				return nil, fmt.Errorf("OVAL State field %q has unsupported check_existence %q", child.Name, found)
 			}
-			if mappedFieldExistence == "none" {
+			if mappedFound == "none" {
 				out[target] = map[string]any{"values_found": "none"}
 				continue
 			}
@@ -2981,12 +3041,6 @@ func lowerStateWithResolverModeContext(state *source.Node, mapping profile.Mappi
 			return nil, fmt.Errorf("OVAL State field %q has unsupported operation %q", child.Name, operation)
 		}
 		predicate := map[string]any{op: value}
-		if fieldExistence != "" {
-			mappedFieldExistence := mappedExistence(mapping, fieldExistence)
-			if mappedFieldExistence != "none" {
-				predicate["values_found"] = mappedFieldExistence
-			}
-		}
 		if valueUsesVariable {
 			predicate["value_match"] = mappedCheck(mapping, source.AttributeValue(child, "var_check"), "every")
 		}
