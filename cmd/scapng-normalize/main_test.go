@@ -168,6 +168,30 @@ func TestMarshalYAMLPreservesIntegerLexemes(t *testing.T) {
 	}
 }
 
+func TestMarshalNativeDocumentPreservesTabsInStringContent(t *testing.T) {
+	document := map[string]any{"assessment": map[string]any{
+		"id":   "assessment-tabs",
+		"text": "first\n\t\n  \tvalue\nlast",
+	}}
+	data, err := marshalNativeDocument(document, "assessment-tabs.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	parsed, err := parseNativeDocument(data, "assessment-tabs.yaml")
+	if err != nil {
+		t.Fatalf("generated YAML must parse: %v\n%s", err, data)
+	}
+	got := parsed["assessment"].(map[string]any)["text"]
+	if got != document["assessment"].(map[string]any)["text"] {
+		t.Fatalf("generated YAML changed tab-containing text: got=%q", got)
+	}
+	for _, line := range strings.Split(string(data), "\n") {
+		if strings.HasPrefix(line, "\t") {
+			t.Fatalf("generated YAML contains a tab in indentation: %q", line)
+		}
+	}
+}
+
 func TestSharedAssessmentPathIsRecognizedOnlyForAuthoringDiscovery(t *testing.T) {
 	if got, err := kindForPath("shared/assessments/file-check-a1b2c3d4.assessment.yaml"); err != nil || got != "assessment" {
 		t.Fatalf("shared Assessment kind=%q err=%v", got, err)
