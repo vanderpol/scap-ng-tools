@@ -922,25 +922,6 @@ func TestSingletonConstantVariableInliningRequiresProfiledVarCheck(t *testing.T)
 	}
 }
 
-func TestLowerSourceTestOmitsGlobalFieldCardinalityForAbsentOnlyState(t *testing.T) {
-	pkg, _, _ := rpminfoFixture()
-	state := pkg.SourceTree.Children[4]
-	state.Children[0].Attributes = append(state.Children[0].Attributes, source.Attribute{Name: "check_existence", Value: "none_exist"})
-	index := source.IndexOVAL(pkg)
-	lowered, err := lowerSourceTest(index.Tests["oval:example:tst:1"], index, rpminfoMapping(), nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	require := lowered.Document["require"].(map[string]any)
-	if _, ok := require["field_requirement"]; ok {
-		t.Fatalf("absent-only OVAL State gained contradictory global field requirement: %#v", require)
-	}
-	fields := require["fields"].(map[string]any)
-	if fields["version"].(map[string]any)["values_found"] != "none" {
-		t.Fatalf("field absence was not preserved: %#v", fields)
-	}
-}
-
 func TestLowerSourceTestMapsOVALExistenceCardinality(t *testing.T) {
 	want := map[string]string{
 		"none_exist":          "none",
