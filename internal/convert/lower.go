@@ -2034,7 +2034,14 @@ func lowerSourceTest(test *source.Node, index source.OVALIndex, mappings map[str
 			itemsSatisfying = "one_or_more"
 		}
 		require["item_requirement"].(map[string]any)["items_satisfying"] = itemsSatisfying
-		require["field_requirement"] = map[string]any{"values_found": "one_or_more", "values_matching": "every"}
+		// A State containing only field-level check_existence=none_exist is a
+		// negative presence assertion. OVAL permits the matching Item to have
+		// zero values for that field; adding a global values_found=one_or_more
+		// requirement would contradict the field predicate and turn a valid
+		// absence into a failure. Keep the field-local values_found:none only.
+		if fieldsRequireObservedValue(fields) {
+			require["field_requirement"] = map[string]any{"values_found": "one_or_more", "values_matching": "every"}
+		}
 		if grouped, ok := fields.(map[string]any); ok && len(stateFields) > 1 {
 			for operator, branches := range grouped {
 				require[operator] = branches
@@ -2856,6 +2863,38 @@ func parameterDatatype(mapping profile.Mapping, target string) string {
 		return parameter.Type
 	}
 	return ""
+}
+
+// fieldsRequireObservedValue reports whether the lowered State contains at
+// least one positive field predicate. A field-local values_found=none is a
+// complete assertion by itself and must not be made impossible by the
+// Test-level field_requirement cardinality.
+func fieldsRequireObservedValue(value any) bool {
+	switch current := value.(type) {
+	case map[string]any:
+		if found, ok := current["values_found"].(string); ok {
+			return found != "none"
+		}
+		for _, child := range current {
+			switch child.(type) {
+			case map[string]any, []any:
+				if fieldsRequireObservedValue(child) {
+					return true
+				}
+			default:
+				// A scalar child is an operation value (for example equals)
+				// rather than a field container, so it requires a value.
+				return true
+			}
+		}
+	case []any:
+		for _, child := range current {
+			if fieldsRequireObservedValue(child) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func lowerState(state *source.Node, mapping profile.Mapping) (map[string]any, error) {
