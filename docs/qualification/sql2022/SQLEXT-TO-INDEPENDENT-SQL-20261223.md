@@ -78,3 +78,13 @@ source hashes, output inventory hashes, SCC hashes and hold counts are captured
 in `SQLEXT-TO-INDEPENDENT-SQL-20261223.json`. Do not use the obsolete Python
 converter, alter signed XML, or treat `--applicableToAll` as SQL version
 applicability.
+
+## Adversarial before/after check
+
+The exact current `origin/main` converter (`be36ed0ae`) was run before the
+alias change. It held 44/79 Instance Rules and 16/23 Database Rules on the
+first SQLEXT mapping lookup (`no pinned capability mapping for OVAL Test
+"sqlext_test"`). The focused change reduced those to 17/79 and 15/23 held,
+while preserving explicit holds for source-binding and unsupported constructs.
+The before/after counts are recorded in the JSON receipt; the reduction is not
+being treated as proof of semantic or runtime equivalence.

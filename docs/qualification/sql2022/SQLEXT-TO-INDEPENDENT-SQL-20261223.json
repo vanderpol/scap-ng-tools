@@ -8,6 +8,18 @@
     "scc_item_level": "not_comparable_on_this_target"
   },
   "conversion": {
+    "before_alias_baseline": {
+      "database_rule_statuses": {
+        "converted_with_hold": 7,
+        "held": 16
+      },
+      "instance_rule_statuses": {
+        "converted_with_hold": 35,
+        "held": 44
+      },
+      "primary_hold": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
+      "tools_main_commit": "be36ed0aec79076c6eb1fdc4072475269c9f7c1a"
+    },
     "database": {
       "emitted_independent_sql": {
         "assessment_documents": 1,
