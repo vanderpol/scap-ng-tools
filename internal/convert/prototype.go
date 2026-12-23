@@ -558,11 +558,6 @@ func holdClass(status, reason string, deprecatedConstructs map[string]bool) stri
 		return ""
 	}
 	reason = strings.ToLower(reason)
-	// Keep owner dispositions ahead of generic mapping diagnostics: the
-	// excluded SQLEXT family is intentionally absent from the active mapping.
-	if strings.Contains(reason, "sqlext") {
-		return "owner-excluded"
-	}
 	// Deprecation names come from the pinned OVAL XSD annotations and the
 	// schema-owned mapping crosswalk. Match quoted source tokens so a generic
 	// alias such as "wmi" cannot accidentally classify unrelated prose.
@@ -601,7 +596,8 @@ func holdClass(status, reason string, deprecatedConstructs map[string]bool) stri
 	}
 	if strings.Contains(reason, "type guard") ||
 		strings.Contains(reason, "numeric lowering") ||
-		strings.Contains(reason, "canonical decimal literal") {
+		strings.Contains(reason, "canonical decimal literal") ||
+		strings.Contains(reason, "context=") {
 		return "unsupported-source-construct"
 	}
 	if strings.Contains(reason, "unsupported") ||

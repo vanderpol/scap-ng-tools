@@ -55,7 +55,7 @@ func TestCountHeldRecordsIsAnExplicitStrictGate(t *testing.T) {
 
 func TestHoldClassIsConservativeAndExplicit(t *testing.T) {
 	cases := map[string]string{
-		"sqlext_test is owner-excluded":                                                                     "owner-excluded",
+		"independent.sql source Object context=\"instance\" conflicts with database selector":               "unsupported-source-construct",
 		"no pinned capability mapping for OVAL Test \"accesstoken_test\"":                                   "deprecated-source-construct",
 		"no pinned capability mapping for OVAL Test \"wmi_test\"":                                           "deprecated-source-construct",
 		"no pinned capability mapping for OVAL Test \"user_test\"":                                          "deprecated-source-construct",

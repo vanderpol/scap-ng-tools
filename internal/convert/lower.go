@@ -1396,6 +1396,28 @@ func (v *variableLowerer) objectComponentExpression(node *source.Node) (map[stri
 	return map[string]any{"values": map[string]any{"object": objectValue, "field": field}}, nil
 }
 
+// sqlSourceMapping aliases the pre-5.12.3 SQLEXT names used by the NIWC
+// SQL Server STIGs to the canonical sql512 capability.  SQLEXT and sql512
+// carry the same five selectors and result State shape in these signed
+// benchmarks; the alias is deliberately limited to the independent namespace
+// and this capability.  It is a migration alias, not a second native
+// capability or a relaxed mapping lookup.
+func sqlSourceMapping(mapping profile.Mapping, sourceName string) profile.Mapping {
+	if mapping.Capability != "independent.sql" || mapping.Source.Namespace != "http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" {
+		return mapping
+	}
+	// The three SQLEXT declarations form one source family.  Once any
+	// member selects the alias, use the complete family so Test validation
+	// remains internally consistent while lowering its Object and State.
+	switch sourceName {
+	case "sqlext_test", "sqlext_object", "sqlext_state":
+		mapping.Source.Test = "sqlext_test"
+		mapping.Source.Object = "sqlext_object"
+		mapping.Source.State = "sqlext_state"
+	}
+	return mapping
+}
+
 func mappingForObject(object *source.Node, mappings map[string]profile.Mapping) (profile.Mapping, bool) {
 	if object == nil {
 		return profile.Mapping{}, false
@@ -1407,6 +1429,7 @@ func mappingForObject(object *source.Node, mappings map[string]profile.Mapping) 
 	sort.Strings(capabilities)
 	for _, capability := range capabilities {
 		mapping := mappings[capability]
+		mapping = sqlSourceMapping(mapping, object.Name)
 		if strings.EqualFold(mapping.Source.Object, object.Name) && (mapping.Source.Namespace == "" || mapping.Source.Namespace == object.Namespace) {
 			return mapping, true
 		}
@@ -2175,6 +2198,7 @@ func mappingForTest(test *source.Node, mappings map[string]profile.Mapping) (pro
 	sort.Strings(capabilities)
 	for _, capability := range capabilities {
 		mapping := mappings[capability]
+		mapping = sqlSourceMapping(mapping, test.Name)
 		if strings.EqualFold(mapping.Source.Test, test.Name) && (mapping.Source.Namespace == "" || mapping.Source.Namespace == test.Namespace) {
 			return mapping, true
 		}
@@ -2243,6 +2267,9 @@ func lowerObjectSeen(object *source.Node, mapping profile.Mapping, index source.
 		}
 		if name == "behaviors" {
 			behaviorsSeen = true
+			if err := validateSQLSourceContext(object, child, mapping); err != nil {
+				return nil, err
+			}
 			if err := lowerObjectBehaviors(child, mapping, out); err != nil {
 				return nil, err
 			}
@@ -2477,6 +2504,28 @@ func collectionParameterDefault(mapping profile.Mapping, target string, paramete
 	return literal, true, nil
 }
 
+func validateSQLSourceContext(object, behaviors *source.Node, mapping profile.Mapping) error {
+	if mapping.Capability != "independent.sql" {
+		return nil
+	}
+	context := source.AttributeValue(behaviors, "context")
+	if context == "" {
+		return nil
+	}
+	if context != "instance" && context != "database" {
+		return fmt.Errorf("independent.sql behavior %q has unsupported value %q", "context", context)
+	}
+	database := source.Child(object, "database")
+	if database == nil {
+		return fmt.Errorf("independent.sql source Object has context=%q but no database selector", context)
+	}
+	isDatabase := !source.IsNil(database)
+	if (context == "instance") == isDatabase {
+		return fmt.Errorf("independent.sql source Object context=%q conflicts with database selector", context)
+	}
+	return nil
+}
+
 func lowerObjectBehaviors(behaviors *source.Node, mapping profile.Mapping, out map[string]any) error {
 	traversal := map[string]any{}
 	traversalSeen := false
@@ -2514,6 +2563,14 @@ func lowerObjectBehaviors(behaviors *source.Node, mapping profile.Mapping, out m
 				}
 				traversal["recurse"] = target
 				traversalSeen = true
+			}
+		case "context":
+			// SQLEXT used context=instance/database to document the same
+			// scope now expressed by sql512's nullable database selector.
+			// validateSQLSourceContext performed the source consistency check;
+			// context is not an executable native selector.
+			if mapping.Capability != "independent.sql" || (behavior.Value != "instance" && behavior.Value != "database") {
+				return fmt.Errorf("%s behavior %q has unsupported value %q", mapping.Capability, behavior.Name, behavior.Value)
 			}
 		case "recurse_file_system":
 			target, ok := mapping.MigrationCrosswalk.Traversal["recurse_file_system."+behavior.Value]
@@ -2998,7 +3055,13 @@ func lowerStateWithResolverModeContext(state *source.Node, mapping profile.Mappi
 				continue
 			}
 		}
-		if source.AttributeValue(child, "datatype") == "record" {
+		// The SCC SQLEXT schema declares result as EntityStateRecordType;
+		// several signed SQL STIGs omit the lexical datatype="record" even
+		// though the schema type and child field structure make the record
+		// shape unambiguous.  Use the pinned capability field contract plus
+		// the required field children, never a generic string heuristic.
+		isSQLRecord := mapping.Capability == "independent.sql" && child.Name == "result" && len(source.Children(child, "field")) > 0
+		if source.AttributeValue(child, "datatype") == "record" || isSQLRecord {
 			if forFilter {
 				return nil, fmt.Errorf("OVAL State record field %q is not supported in a Set filter", child.Name)
 			}

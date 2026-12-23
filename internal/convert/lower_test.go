@@ -2184,3 +2184,68 @@ func TestLowerCriteriaPreservesExtendDefinitionNegate(t *testing.T) {
 		t.Fatalf("extend_definition negate was dropped: %#v", expression)
 	}
 }
+
+func sqlSQLEXTMapping() map[string]profile.Mapping {
+	return map[string]profile.Mapping{"independent.sql": {
+		Capability: "independent.sql",
+		Source: profile.SourceMapping{
+			Namespace: "http://oval.mitre.org/XMLSchema/oval-definitions-5#independent",
+			Test:      "sql512_test", Object: "sql512_object", State: "sql512_state",
+		},
+		Native: profile.NativeMapping{
+			StateFieldMap:  map[string]string{"engine": "engine", "version": "version", "instance": "instance", "database": "database", "sql": "sql", "result": "result"},
+			FieldDatatypes: map[string][]string{"result": {"record"}},
+		},
+		MigrationCrosswalk: profile.MigrationCrosswalk{Object: map[string]string{
+			"engine": "object.engine", "version": "object.version", "instance": "object.instance", "database": "object.database", "sql": "object.sql",
+		}},
+	}}
+}
+
+func sqlextSQLFixture(context string, database *source.Node) (source.OVALIndex, *source.Node) {
+	objectChildren := []*source.Node{
+		{Name: "behaviors", Attributes: []source.Attribute{{Name: "context", Value: context}}},
+		{Name: "engine", Text: "sqlserver"},
+		{Name: "version", Text: "2022", Attributes: []source.Attribute{{Name: "operation", Value: "pattern match"}}},
+		{Name: "instance", Text: ".*", Attributes: []source.Attribute{{Name: "operation", Value: "pattern match"}}},
+		database,
+		{Name: "sql", Text: "SELECT name FROM sys.databases"},
+	}
+	state := &source.Node{Name: "sqlext_state", Namespace: "http://oval.mitre.org/XMLSchema/oval-definitions-5#independent", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:ste:1"}}, Children: []*source.Node{
+		{Name: "result", Children: []*source.Node{{Name: "field", Text: "CompassSql512", Attributes: []source.Attribute{{Name: "name", Value: "name"}}}}},
+	}}
+	object := &source.Node{Name: "sqlext_object", Namespace: "http://oval.mitre.org/XMLSchema/oval-definitions-5#independent", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:1"}}, Children: objectChildren}
+	test := &source.Node{Name: "sqlext_test", Namespace: "http://oval.mitre.org/XMLSchema/oval-definitions-5#independent", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:tst:1"}, {Name: "check", Value: "all"}}, Children: []*source.Node{
+		{Name: "object", Attributes: []source.Attribute{{Name: "object_ref", Value: "oval:example:obj:1"}}},
+		{Name: "state", Attributes: []source.Attribute{{Name: "state_ref", Value: "oval:example:ste:1"}}},
+	}}
+	root := &source.Node{Name: "oval_definitions", Children: []*source.Node{test, object, state}}
+	return source.IndexOVAL(source.Package{SourceTree: root}), test
+}
+
+func TestSQLEXTMapsToCanonicalSQLAndInfersSchemaRecord(t *testing.T) {
+	index, test := sqlextSQLFixture("database", &source.Node{Name: "database", Text: ".*", Attributes: []source.Attribute{{Name: "operation", Value: "pattern match"}}})
+	lowered, err := lowerSourceTest(test, index, sqlSQLEXTMapping(), nil)
+	if err != nil {
+		t.Fatalf("lowerSourceTest: %v", err)
+	}
+	if lowered.Document == nil || lowered.Document["capability"] != "independent.sql" {
+		t.Fatalf("lowered=%#v", lowered)
+	}
+	object := lowered.Document["object"].(map[string]any)
+	if _, ok := object["database"].(map[string]any)["matches_regex"]; !ok {
+		t.Fatalf("database selector=%#v", object["database"])
+	}
+	fields := lowered.Document["require"].(map[string]any)["fields"].(map[string]any)
+	result := fields["result"].(map[string]any)["record"].(map[string]any)
+	if result["fields"].(map[string]any)["name"].(map[string]any)["equals"] != "CompassSql512" {
+		t.Fatalf("result record=%#v", result)
+	}
+}
+
+func TestSQLEXTContextConflictIsHeldRatherThanDropped(t *testing.T) {
+	index, test := sqlextSQLFixture("instance", &source.Node{Name: "database", Text: "CompassSql512"})
+	if _, err := lowerSourceTest(test, index, sqlSQLEXTMapping(), nil); err == nil || !strings.Contains(err.Error(), "context=\"instance\" conflicts") {
+		t.Fatalf("expected explicit SQLEXT context hold, got %v", err)
+	}
+}
