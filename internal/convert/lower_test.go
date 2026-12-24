@@ -2,6 +2,7 @@ package convert
 
 import (
 	"reflect"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -2304,5 +2305,125 @@ func TestSQLEXTContextAndDatabaseSelectorAreBothPreserved(t *testing.T) {
 	object := lowered.Document["object"].(map[string]any)
 	if object["database"] == nil {
 		t.Fatalf("database selector was dropped: %#v", object)
+	}
+}
+
+func TestSQLServerVersionSelectorTranslation(t *testing.T) {
+	tests := []struct {
+		name      string
+		raw       string
+		operation string
+		want      string
+		changed   bool
+	}{
+		{name: "single equals", raw: "2022", operation: "equals", want: `^16\.`, changed: true},
+		{name: "signed corpus alternatives", raw: "2016|2017|2019|2022", operation: "equals", want: `^(?:13\.|14\.|15\.|16\.)`, changed: true},
+		{name: "pattern alternatives", raw: "2016|2022", operation: "pattern match", want: `^(?:13\.|16\.)`, changed: true},
+		{name: "native wildcard", raw: ".*", operation: "pattern match", want: ".*", changed: false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, op, changed, err := translateSQLServerVersionSelector(tt.raw, tt.operation)
+			if err != nil {
+				t.Fatalf("translate: %v", err)
+			}
+			if got != tt.want || changed != tt.changed || (changed && op != "pattern match") {
+				t.Fatalf("got value=%q operation=%q changed=%v", got, op, changed)
+			}
+			if changed {
+				if _, err := regexp.Compile(got); err != nil {
+					t.Fatalf("translated regex does not compile: %v", err)
+				}
+			}
+		})
+	}
+	for _, tt := range []struct {
+		name, raw, operation string
+	}{
+		{name: "unsupported year", raw: "2025", operation: "equals"},
+		{name: "not equal has no native inverse regex", raw: "2022", operation: "not equal"},
+		{name: "empty alternative", raw: "2016|", operation: "pattern match"},
+		{name: "anchored source is ambiguous", raw: "^(2022)$", operation: "pattern match"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			if _, _, _, err := translateSQLServerVersionSelector(tt.raw, tt.operation); err == nil {
+				t.Fatalf("accepted unsupported selector %q/%q", tt.raw, tt.operation)
+			}
+		})
+	}
+}
+
+func TestSQLServerVersionVariableTranslationRequiresSQLServerAndVersionOnlyUse(t *testing.T) {
+	engineID := "oval:example:engine"
+	versionID := "oval:example:version"
+	object := &source.Node{Name: "sqlext_object", Namespace: "http://oval.mitre.org/XMLSchema/oval-definitions-5#independent", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj"}}, Children: []*source.Node{
+		{Name: "engine", Attributes: []source.Attribute{{Name: "var_ref", Value: engineID}}},
+		{Name: "version", Attributes: []source.Attribute{{Name: "var_ref", Value: versionID}, {Name: "operation", Value: "pattern match"}}},
+		{Name: "instance", Text: ".*", Attributes: []source.Attribute{{Name: "operation", Value: "pattern match"}}},
+		{Name: "database", Text: ".*", Attributes: []source.Attribute{{Name: "operation", Value: "pattern match"}}},
+		{Name: "sql", Text: "SELECT 1"},
+	}}
+	index := source.IndexOVAL(source.Package{SourceTree: &source.Node{Name: "oval_definitions", Children: []*source.Node{
+		object,
+		{Name: "constant_variable", Attributes: []source.Attribute{{Name: "id", Value: engineID}, {Name: "datatype", Value: "string"}}, Children: []*source.Node{{Name: "value", Text: "sqlserver"}}},
+		{Name: "constant_variable", Attributes: []source.Attribute{{Name: "id", Value: versionID}, {Name: "datatype", Value: "string"}}, Children: []*source.Node{{Name: "value", Text: "2016|2017|2019|2022"}}},
+	}}})
+	legacyMapping := sqlSQLEXTMapping()["independent.sql"]
+	legacyMapping.Source.Test = "sqlext_test"
+	legacyMapping.Source.Object = "sqlext_object"
+	legacyMapping.Source.State = "sqlext_state"
+	legacyMappings := map[string]profile.Mapping{"independent.sql": legacyMapping}
+	variables := &variableLowerer{index: index, mappings: legacyMappings, external: map[string]externalBinding{}, inputs: map[string]any{}, inputBindings: map[string]string{}, declarations: map[string]any{}, resolving: map[string]bool{}}
+	got, err := lowerObjectWithResolver(object, legacyMapping, index, variables)
+	if err != nil {
+		t.Fatalf("lower SQL variable object: %v", err)
+	}
+	version := got["version"].(map[string]any)
+	if version["matches_regex"] == nil {
+		t.Fatalf("version predicate=%#v", version)
+	}
+	declaration := variables.declarations[variables.nativeName(versionID)].(map[string]any)
+	value := declaration["expression"].(map[string]any)["literal"].(map[string]any)["value"]
+	if value != `^(?:13\.|14\.|15\.|16\.)` {
+		t.Fatalf("translated Variable value=%#v", value)
+	}
+
+	badEngine := *object
+	badChildren := append([]*source.Node(nil), object.Children...)
+	badChildren[0] = &source.Node{Name: "engine", Text: "oracle"}
+	badEngine.Children = badChildren
+	badIndex := source.IndexOVAL(source.Package{SourceTree: &source.Node{Name: "oval_definitions", Children: []*source.Node{&badEngine, index.Variables[engineID], index.Variables[versionID]}}})
+	if _, err := lowerObjectWithResolver(&badEngine, legacyMapping, badIndex, variables); err == nil {
+		t.Fatal("accepted version translation without proven SQL Server engine")
+	}
+}
+
+func TestCanonicalSQL512VersionSelectorIsNotTranslated(t *testing.T) {
+	mapping := sqlSQLEXTMapping()["independent.sql"]
+	mapping.Source.Test = "sql512_test"
+	mapping.Source.Object = "sql512_object"
+	mapping.Source.State = "sql512_state"
+	object := &source.Node{
+		Name:      "sql512_object",
+		Namespace: "http://oval.mitre.org/XMLSchema/oval-definitions-5#independent",
+		Children: []*source.Node{
+			{Name: "engine", Text: "sqlserver"},
+			{Name: "version", Text: "2022", Attributes: []source.Attribute{{Name: "operation", Value: "equals"}}},
+			{Name: "instance", Text: "SQLEXPRESS22", Attributes: []source.Attribute{{Name: "operation", Value: "equals"}}},
+			{Name: "database", Text: "master", Attributes: []source.Attribute{{Name: "operation", Value: "equals"}}},
+			{Name: "sql", Text: "SELECT 1 AS one"},
+		},
+	}
+	index := source.IndexOVAL(source.Package{SourceTree: &source.Node{Name: "oval_definitions", Children: []*source.Node{object}}})
+	got, err := lowerObjectWithResolver(object, mapping, index, nil)
+	if err != nil {
+		t.Fatalf("lower canonical sql512 object: %v", err)
+	}
+	version, ok := got["version"].(map[string]any)
+	if !ok {
+		t.Fatalf("version selector=%#v", got["version"])
+	}
+	if version["equals"] != "2022" || version["matches_regex"] != nil {
+		t.Fatalf("canonical sql512 version selector was translated: %#v", version)
 	}
 }

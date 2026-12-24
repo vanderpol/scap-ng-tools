@@ -26,14 +26,25 @@ type NativeDocument struct {
 	Document       map[string]any `json:"document"`
 }
 
+type SelectorTranslation struct {
+	SourceObjectID   string `json:"source_object_id"`
+	SourceVariableID string `json:"source_variable_id,omitempty"`
+	SourceField      string `json:"source_field"`
+	SourceOperation  string `json:"source_operation"`
+	SourceValue      string `json:"source_value"`
+	NativeOperation  string `json:"native_operation"`
+	NativeValue      string `json:"native_value"`
+}
+
 type Lowered struct {
-	Document        *NativeDocument
-	Documents       []NativeDocument
-	NativeIDs       map[string]string
-	AssessmentIDs   map[string]string
-	InputParameters map[string]map[string]any
-	Status          string
-	Reason          string
+	Document             *NativeDocument
+	Documents            []NativeDocument
+	NativeIDs            map[string]string
+	AssessmentIDs        map[string]string
+	InputParameters      map[string]map[string]any
+	SelectorTranslations []SelectorTranslation
+	Status               string
+	Reason               string
 }
 
 type loweredTest struct {
@@ -614,15 +625,16 @@ type externalBinding struct {
 }
 
 type variableLowerer struct {
-	index           source.OVALIndex
-	mappings        map[string]profile.Mapping
-	external        map[string]externalBinding
-	inputs          map[string]any
-	inputBindings   map[string]string
-	inputParameters map[string]map[string]any
-	declarations    map[string]any
-	resolving       map[string]bool
-	sourceDefaults  *source.OVALSchemaDefaults
+	index                source.OVALIndex
+	mappings             map[string]profile.Mapping
+	external             map[string]externalBinding
+	inputs               map[string]any
+	inputBindings        map[string]string
+	inputParameters      map[string]map[string]any
+	selectorTranslations []SelectorTranslation
+	declarations         map[string]any
+	resolving            map[string]bool
+	sourceDefaults       *source.OVALSchemaDefaults
 }
 
 // maxStaticVariableObjectValues bounds compile-time materialization of an
@@ -1446,6 +1458,214 @@ func (v *variableLowerer) objectComponentExpression(node *source.Node) (map[stri
 	return map[string]any{"values": values}, nil
 }
 
+var sqlServerCompatibilityVersions = map[string]string{
+	"2016": "13\\.",
+	"2017": "14\\.",
+	"2019": "15\\.",
+	"2022": "16\\.",
+}
+
+// translateSQLServerVersionSelector translates only the compatibility-year
+// selector syntax used by the signed NIWC SQL Server SQLEXT corpus.  It does
+// not guess how arbitrary SQL Server version expressions should map to a
+// product-version string.  The returned value is a RE2-compatible prefix
+// expression and the operation is always matches_regex when a translation is
+// made.  A wildcard is already a valid product-version selector and is left
+// unchanged.
+func translateSQLServerVersionSelector(raw, operation string) (value, nativeOp string, changed bool, err error) {
+	nativeOp = operation
+	if nativeOp == "" {
+		nativeOp = "equals"
+	}
+	if strings.TrimSpace(raw) != raw || raw == "" {
+		return "", "", false, fmt.Errorf("empty or whitespace-padded compatibility selector %q", raw)
+	}
+	if raw == ".*" {
+		return raw, nativeOperation(nativeOp), false, nil
+	}
+	// A shared constant Variable may be lowered by several Objects. Once the
+	// in-memory declaration has been translated, subsequent references must be
+	// idempotent rather than attempting to parse the generated regex as a
+	// compatibility-year source selector.
+	for _, translated := range []string{
+		"^13\\.", "^14\\.", "^15\\.", "^16\\.",
+		"^(?:13\\.|14\\.|15\\.|16\\.)",
+	} {
+		if raw == translated {
+			return raw, "pattern match", false, nil
+		}
+	}
+	normalized := strings.ToLower(strings.ReplaceAll(strings.ReplaceAll(strings.TrimSpace(nativeOp), "-", "_"), " ", "_"))
+	switch normalized {
+	case "equals", "pattern_match", "case_insensitive_equals":
+		// supported
+	default:
+		return "", "", false, fmt.Errorf("operation %q cannot be represented after SQL Server version translation", operation)
+	}
+	parts := strings.Split(raw, "|")
+	patterns := make([]string, 0, len(parts))
+	seen := map[string]bool{}
+	for _, part := range parts {
+		if part == "" || seen[part] {
+			return "", "", false, fmt.Errorf("ambiguous compatibility selector %q", raw)
+		}
+		prefix, ok := sqlServerCompatibilityVersions[part]
+		if !ok {
+			return "", "", false, fmt.Errorf("unsupported SQL Server compatibility year %q", part)
+		}
+		seen[part] = true
+		patterns = append(patterns, prefix)
+	}
+	value = "^" + patterns[0]
+	if len(patterns) > 1 {
+		value = "^(?:" + strings.Join(patterns, "|") + ")"
+	}
+	return value, "pattern match", true, nil
+}
+
+func sqlServerEngineProven(object *source.Node, index source.OVALIndex) bool {
+	engine := source.Child(object, "engine")
+	if engine == nil || source.IsNil(engine) {
+		return false
+	}
+	if ref := source.AttributeValue(engine, "var_ref"); ref != "" {
+		variable := index.Variables[ref]
+		if variable == nil || variable.Name != "constant_variable" {
+			return false
+		}
+		values := source.Children(variable, "value")
+		return len(values) == 1 && source.LexicalNodeText(values[0]) == "sqlserver"
+	}
+	operation := source.AttributeValue(engine, "operation")
+	if operation != "" && strings.ToLower(strings.ReplaceAll(strings.ReplaceAll(strings.TrimSpace(operation), "-", "_"), " ", "_")) != "equals" {
+		return false
+	}
+	return source.LexicalNodeText(engine) == "sqlserver"
+}
+
+func sourceVariableUsedOnlyAsSQLVersion(index source.OVALIndex, sourceID string) bool {
+	found := false
+	invalidUse := false
+	var inspect func(*source.Node)
+	inspect = func(node *source.Node) {
+		if node == nil || invalidUse {
+			return
+		}
+		if source.AttributeValue(node, "var_ref") == sourceID {
+			if node.Name != "version" {
+				invalidUse = true
+				return
+			}
+			found = true
+		}
+		for _, child := range node.Children {
+			inspect(child)
+		}
+	}
+	for _, object := range index.Objects {
+		inspect(object)
+	}
+	for _, variable := range index.Variables {
+		inspect(variable)
+	}
+	return found && !invalidUse
+}
+
+// prepareSQLServerVersionVariable proves and rewrites a constant version
+// Variable before its native declaration is referenced.  The source Variable
+// remains intact in the compatibility sidecar; the mutation is limited to the
+// in-memory native declaration and only occurs for a version-only constant.
+func prepareSQLServerVersionVariable(object, field *source.Node, index source.OVALIndex, variables *variableLowerer, legacySQLEXT bool) (string, error) {
+	// Compatibility-year values belong only to the legacy NIWC SQLEXT
+	// vocabulary. Canonical OVAL sql512 carries the DBMS product-version
+	// string and must remain source-faithful; translating its literal would
+	// silently change ordinary SQL512 semantics.
+	if !legacySQLEXT {
+		return "", nil
+	}
+	ref := source.AttributeValue(field, "var_ref")
+	engineProven := sqlServerEngineProven(object, index)
+	if !engineProven {
+		// independent.sql is intentionally DBMS-neutral. Do not reject an
+		// Oracle/MySQL/etc. version selector merely because it is not a SQL
+		// Server compatibility year. If the source does look like the signed
+		// SQL Server year family, however, fail closed rather than emit a known
+		// false selector without proof of the engine.
+		raw := source.LexicalNodeText(field)
+		if ref != "" && variables != nil {
+			if variable := index.Variables[ref]; variable != nil && variable.Name == "constant_variable" {
+				values := source.Children(variable, "value")
+				if len(values) == 1 {
+					raw = source.LexicalNodeText(values[0])
+				}
+			}
+		}
+		if sqlServerCompatibilityYearSelector(raw) {
+			return "", fmt.Errorf("engine is not statically proven to be sqlserver")
+		}
+		return "", nil
+	}
+	if ref == "" {
+		return "", nil
+	}
+	variable := index.Variables[ref]
+	if variable == nil || variable.Name != "constant_variable" {
+		return "", fmt.Errorf("version Variable %q is not a constant", ref)
+	}
+	if !sourceVariableUsedOnlyAsSQLVersion(index, ref) {
+		return "", fmt.Errorf("version Variable %q is reused outside SQL version selectors", ref)
+	}
+	if variables == nil {
+		return "", fmt.Errorf("version Variable %q has no resolver", ref)
+	}
+	name, err := variables.lower(ref)
+	if err != nil {
+		return "", err
+	}
+	declaration, ok := variables.declarations[name].(map[string]any)
+	if !ok {
+		return "", fmt.Errorf("version Variable %q has no native declaration", ref)
+	}
+	expression, ok := declaration["expression"].(map[string]any)
+	if !ok {
+		return "", fmt.Errorf("version Variable %q has malformed native expression", ref)
+	}
+	literal, ok := expression["literal"].(map[string]any)
+	if !ok {
+		return "", fmt.Errorf("version Variable %q is not a literal", ref)
+	}
+	raw, ok := literal["value"].(string)
+	if !ok {
+		return "", fmt.Errorf("version Variable %q has a non-string literal", ref)
+	}
+	translated, _, changed, err := translateSQLServerVersionSelector(raw, source.AttributeValue(field, "operation"))
+	if err != nil {
+		return "", err
+	}
+	if changed {
+		literal["value"] = translated
+		variables.selectorTranslations = append(variables.selectorTranslations, SelectorTranslation{
+			SourceObjectID: source.AttributeValue(object, "id"), SourceVariableID: ref, SourceField: "version",
+			SourceOperation: source.AttributeValue(field, "operation"), SourceValue: raw,
+			NativeOperation: "matches_regex", NativeValue: translated,
+		})
+		return "pattern match", nil
+	}
+	return "", nil
+}
+
+func sqlServerCompatibilityYearSelector(raw string) bool {
+	if raw == "" || raw == ".*" {
+		return false
+	}
+	for _, part := range strings.Split(raw, "|") {
+		if _, ok := sqlServerCompatibilityVersions[part]; !ok {
+			return false
+		}
+	}
+	return true
+}
+
 // sqlSourceMapping aliases the pre-5.12.3 SQLEXT names used by the NIWC
 // SQL Server STIGs to the canonical sql512 capability.  SQLEXT and sql512
 // carry the same five selectors and result State shape in these signed
@@ -1777,6 +1997,7 @@ func LowerRuleWithDefaults(pkg source.Package, benchmark source.Benchmark, rule 
 	if err != nil {
 		return held(result, err.Error())
 	}
+	result.SelectorTranslations = append(result.SelectorTranslations, variables.selectorTranslations...)
 	if len(lowerer.tests) == 0 {
 		return held(result, "OVAL Definition contains no lowerable Test")
 	}
@@ -2398,6 +2619,41 @@ func lowerObjectSeen(object *source.Node, mapping profile.Mapping, index source.
 		if err != nil {
 			return nil, fmt.Errorf("OVAL Object field %q: %w", name, err)
 		}
+		sourceOperation := source.AttributeValue(child, "operation")
+		// The NIWC SQL Server SQLEXT content uses compatibility years (for
+		// example 2022) while sql512 Items expose the DBMS product version
+		// returned by the server (for example 16.0.1000.6).  Translate only
+		// the narrowly verified SQL Server selector family.  Never apply this
+		// to another engine, an unresolved Variable, or an arbitrary version
+		// expression: those cases must remain a conversion hold rather than
+		// silently changing meaning.
+		if mapping.Capability == "independent.sql" && target == "version" && mapping.Source.Test == "sqlext_test" {
+			translatedOperation, prepareErr := prepareSQLServerVersionVariable(object, child, index, variables, true)
+			if prepareErr != nil {
+				return nil, fmt.Errorf("independent.sql version selector: %w", prepareErr)
+			}
+			if translatedOperation != "" {
+				sourceOperation = translatedOperation
+			}
+			if ref := source.AttributeValue(child, "var_ref"); ref == "" {
+				translated, translatedOp, changed, translateErr := translateSQLServerVersionSelector(source.LexicalNodeText(child), sourceOperation)
+				if translateErr != nil {
+					return nil, fmt.Errorf("independent.sql version selector: %w", translateErr)
+				}
+				if changed {
+					value = translated
+					// The translated value is a native product-version regex.
+					sourceOperation = translatedOp
+					if variables != nil {
+						variables.selectorTranslations = append(variables.selectorTranslations, SelectorTranslation{
+							SourceObjectID: source.AttributeValue(object, "id"), SourceField: name,
+							SourceOperation: source.AttributeValue(child, "operation"), SourceValue: source.LexicalNodeText(child),
+							NativeOperation: "matches_regex", NativeValue: translated,
+						})
+					}
+				}
+			}
+		}
 		if mapping.Capability == "independent.sql" && target == "sql" && source.AttributeValue(child, "var_ref") == "" {
 			if query, ok := value.(string); ok {
 				normalized, normalizeErr := normalizeSQLRecordAliases(query)
@@ -2408,7 +2664,6 @@ func lowerObjectSeen(object *source.Node, mapping profile.Mapping, index source.
 			}
 		}
 		directFieldSeen = true
-		sourceOperation := source.AttributeValue(child, "operation")
 		if sourceOperation == "" {
 			sourceOperation = "equals"
 		}
