@@ -17,22 +17,23 @@ import (
 )
 
 type Record struct {
-	SourceRuleID        string   `json:"source_rule_id"`
-	SourceRuleASTSHA256 string   `json:"source_rule_ast_sha256,omitempty"`
-	SourceRulePath      string   `json:"source_rule_path,omitempty"`
-	SourceBenchmarkID   string   `json:"source_benchmark_id"`
-	Status              string   `json:"status"`
-	NativeID            *string  `json:"native_id"`
-	AssessmentID        *string  `json:"assessment_id,omitempty"`
-	NativeSHA256        string   `json:"native_sha256,omitempty"`
-	Reason              string   `json:"reason"`
-	HoldClass           string   `json:"hold_class,omitempty"`
-	SourceCheckIDs      []string `json:"source_check_ids,omitempty"`
-	SourceDefinitionIDs []string `json:"source_definition_ids,omitempty"`
-	SourceTestIDs       []string `json:"source_test_ids,omitempty"`
-	SourceObjectIDs     []string `json:"source_object_ids,omitempty"`
-	SourceStateIDs      []string `json:"source_state_ids,omitempty"`
-	SourceVariableIDs   []string `json:"source_variable_ids,omitempty"`
+	SourceRuleID         string                `json:"source_rule_id"`
+	SourceRuleASTSHA256  string                `json:"source_rule_ast_sha256,omitempty"`
+	SourceRulePath       string                `json:"source_rule_path,omitempty"`
+	SourceBenchmarkID    string                `json:"source_benchmark_id"`
+	Status               string                `json:"status"`
+	NativeID             *string               `json:"native_id"`
+	AssessmentID         *string               `json:"assessment_id,omitempty"`
+	NativeSHA256         string                `json:"native_sha256,omitempty"`
+	Reason               string                `json:"reason"`
+	HoldClass            string                `json:"hold_class,omitempty"`
+	SourceCheckIDs       []string              `json:"source_check_ids,omitempty"`
+	SourceDefinitionIDs  []string              `json:"source_definition_ids,omitempty"`
+	SourceTestIDs        []string              `json:"source_test_ids,omitempty"`
+	SourceObjectIDs      []string              `json:"source_object_ids,omitempty"`
+	SourceStateIDs       []string              `json:"source_state_ids,omitempty"`
+	SourceVariableIDs    []string              `json:"source_variable_ids,omitempty"`
+	SelectorTranslations []SelectorTranslation `json:"selector_translations,omitempty"`
 }
 type Sidecar struct {
 	Format         string                `json:"format"`
@@ -306,6 +307,11 @@ func RunWithOptions(paths []string, schema profile.Loaded, out string, workers i
 									lowered.Reason = "atomic Rule/Assessment emission failed: " + validationErr.Error()
 								} else {
 									nativeDocuments = append(nativeDocuments, candidate...)
+									// Input parameters belong to the Benchmark only after the
+									// complete Rule/Assessment closure has passed validation.
+									// The previous path left this flag false unconditionally,
+									// silently dropping required SQL organizational Inputs.
+									acceptedNative = true
 								}
 							}
 						}
@@ -336,7 +342,7 @@ func RunWithOptions(paths []string, schema profile.Loaded, out string, workers i
 							nativeID = &id
 						}
 						refs := sourceRuleRefs(r, oval)
-						record := Record{SourceRuleID: r.ID, SourceRuleASTSHA256: source.CanonicalNodeSHA256(r.SourceTree), SourceRulePath: r.SourcePath, SourceBenchmarkID: b.ID, Status: lowered.Status, NativeID: nativeID, AssessmentID: assessmentID, NativeSHA256: nativeHash, Reason: lowered.Reason, HoldClass: holdClass(lowered.Status, lowered.Reason, deprecatedConstructs), SourceCheckIDs: refs.CheckIDs, SourceDefinitionIDs: refs.DefinitionIDs, SourceTestIDs: refs.TestIDs, SourceObjectIDs: refs.ObjectIDs, SourceStateIDs: refs.StateIDs, SourceVariableIDs: refs.VariableIDs}
+						record := Record{SourceRuleID: r.ID, SourceRuleASTSHA256: source.CanonicalNodeSHA256(r.SourceTree), SourceRulePath: r.SourcePath, SourceBenchmarkID: b.ID, Status: lowered.Status, NativeID: nativeID, AssessmentID: assessmentID, NativeSHA256: nativeHash, Reason: lowered.Reason, HoldClass: holdClass(lowered.Status, lowered.Reason, deprecatedConstructs), SourceCheckIDs: refs.CheckIDs, SourceDefinitionIDs: refs.DefinitionIDs, SourceTestIDs: refs.TestIDs, SourceObjectIDs: refs.ObjectIDs, SourceStateIDs: refs.StateIDs, SourceVariableIDs: refs.VariableIDs, SelectorTranslations: append([]SelectorTranslation(nil), lowered.SelectorTranslations...)}
 						benchmarkRecords = append(benchmarkRecords, record)
 						recs = append(recs, record)
 					}
