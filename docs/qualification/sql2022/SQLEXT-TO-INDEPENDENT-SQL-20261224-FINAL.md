@@ -6,9 +6,9 @@ runtime parity by itself.
 
 ## Pins and exact artifacts
 
-- Qualified converter implementation commit: `12e8c3c797f36535346cf7928d3d0fd5f28c5c32`; subsequent branch commits contain receipt-only corrections and do not alter the qualified converter code.
+- Qualified converter implementation commit: `624d7605485f3267d740d783d61236d33ae8f305` (SQLEXT-only version translation).
 - Converter binary SHA-256:
-  `261b4255d1d1f09c8d9b7893d505f6904016e2a0b4860706c59cffae13466745`.
+  `799108368085cffb66ea9cf9f2e23adfd83ffc9f4664cdda1fb10f6672c6952b`.
 - Canonical SCAP-NG 0.4.1: `c97a477d4f12214e1f0bc290ed6a5573edde4913`;
   Tools semantic-pack SHA-256 `934e5e560bb2ab70561732924a0138620280956340a63b6bb719fc632c86a5c4`
   (RI embedded flat-schema family SHA-256: `60b4dd33aa402f42a3247721efff30c11c1dfe675bb025f6258821ae7f0c412a`).
@@ -31,6 +31,7 @@ The converter translates only statically proven SQL Server compatibility-year
 selectors: `2016|2017|2019|2022` becomes the product-version regex
 `^(?:13\\.|14\\.|15\\.|16\\.)`. It rejects ambiguous, unsupported, reused,
 negated, or unproven selectors instead of guessing.
+Canonical OVAL `sql512_test`/`sql512_object` inputs are explicitly excluded from this translation and retain their authored product-version selector and operation. A fresh conversion of the signed Instance and Database XMLs after this correction reproduced 79/23 Rules, 262/100 native documents, and the same single deprecated `user_test` hold.
 
 The prior `acceptedNative` defect was corrected: generated Benchmark Inputs
 are retained after complete Rule/Assessment validation. Fresh output contains

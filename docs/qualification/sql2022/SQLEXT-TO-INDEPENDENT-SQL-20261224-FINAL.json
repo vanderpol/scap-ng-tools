@@ -2,8 +2,8 @@
   "format": "scap-ng-tools/sql512-0.4.1-final-conversion/1",
   "date": "2026-12-24",
   "branch": "codex/sql512-041-version-translation-20261224",
-  "commit": "12e8c3c797f36535346cf7928d3d0fd5f28c5c32",
-  "converter_sha256": "261b4255d1d1f09c8d9b7893d505f6904016e2a0b4860706c59cffae13466745",
+  "commit": "624d7605485f3267d740d783d61236d33ae8f305",
+  "converter_sha256": "799108368085cffb66ea9cf9f2e23adfd83ffc9f4664cdda1fb10f6672c6952b",
   "schema_commit": "c97a477d4f12214e1f0bc290ed6a5573edde4913",
   "schema_family_sha256": "934e5e560bb2ab70561732924a0138620280956340a63b6bb719fc632c86a5c4",
   "ri_flat_schema_family_sha256": "60b4dd33aa402f42a3247721efff30c11c1dfe675bb025f6258821ae7f0c412a",
@@ -15,6 +15,12 @@
   "results": {
     "instance": {"rules": 79, "native_documents": 262, "rule_holds": 1, "hold": "deprecated user_test SV-271349", "inputs": 11},
     "database": {"rules": 23, "native_documents": 100, "rule_holds": 0, "inputs": 14}
+  },
+  "reconversion": {
+    "instance": {"rules": 79, "native_documents": 262, "rule_holds": 1, "hold": "deprecated user_test SV-271349"},
+    "database": {"rules": 23, "native_documents": 100, "rule_holds": 0},
+    "canonical_sql512_version_translation": "not applied",
+    "source_xml_sha256": {"instance": "b5f406bc17c71ca769ebb2711110709f2ae5050d6d0404af5c2e3306c8a50820", "database": "aca6d6b765435bcb021db6d2809112227a6fa7ad955b0931182df7aedafc840d"}
   },
   "tests": {"go_test": "passed", "go_vet": "passed", "python_converter_used": false},
   "merged": false
