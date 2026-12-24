@@ -1,0 +1,41 @@
+{
+  "format": "scap-ng-tools/sql512-cac-signing-preparation/1",
+  "date": "2026-12-24",
+  "status": "prepared_not_signed",
+  "qualified_converter_commit": "624d7605485f3267d740d783d61236d33ae8f305",
+  "converter_sha256": "799108368085cffb66ea9cf9f2e23adfd83ffc9f4664cdda1fb10f6672c6952b",
+  "schema_commit": "c97a477d4f12214e1f0bc290ed6a5573edde4913",
+  "schema_semantic_pack_sha256": "934e5e560bb2ab70561732924a0138620280956340a63b6bb719fc632c86a5c4",
+  "oval_schema_commit": "2f140ee5c5dd1ed9606fcd5afc301f6baeb48706",
+  "source_signed_zip_sha256": {
+    "instance": "f806d9bc6b64e19c8587605918a1be413249259d1f99cfee5b512f0031e6bd64",
+    "database": "005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c"
+  },
+  "unsigned_native_artifacts": {
+    "instance_archive": {
+      "path": "/tmp/sql512-0.4.1-instance-native-20261224.tar.gz",
+      "sha256": "f344f6e673dedb448db791053472f407d88b3f3f9bb4e374fe21b6fba70ee865"
+    },
+    "database_archive": {
+      "path": "/tmp/sql512-0.4.1-database-native-20261224.tar.gz",
+      "sha256": "ca88f4a94602fc25bc0698272dce11d2efbf33412c1e2a70d0f758f49283f357"
+    }
+  },
+  "bundle_gate": {
+    "status": "blocked",
+    "reason": "scapng-bundle correctly rejects the converter run status prototype_partial_native; no qualified .scapng bundle was fabricated"
+  },
+  "cac_signing_procedure": {
+    "bundle_sign_command": "SCAPNG_PKCS11_PIN=<not-stored> scapng-sign --bundle <qualified>.scapng --pkcs11-module <CAC-provider-module> --pkcs11-slot <slot> --pkcs11-key-label <label> --cert <signer-chain.pem> --output <qualified>.scapng.sig.json",
+    "verify_math_command": "scapng-verify --bundle <qualified>.scapng --signature <qualified>.scapng.sig.json",
+    "verify_trust_command": "scapng-verify --bundle <qualified>.scapng --signature <qualified>.scapng.sig.json --trust-root <published-trust-root.pem>",
+    "private_key": "CAC hardware token only; never export or copy",
+    "pin": "provided through environment at signing time only; never recorded"
+  },
+  "security": {
+    "acl_changes": false,
+    "trust_root_changes": false,
+    "software_private_key_created": false,
+    "unsigned_output_admitted": false
+  }
+}
