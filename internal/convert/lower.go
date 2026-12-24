@@ -1575,7 +1575,14 @@ func sourceVariableUsedOnlyAsSQLVersion(index source.OVALIndex, sourceID string)
 // Variable before its native declaration is referenced.  The source Variable
 // remains intact in the compatibility sidecar; the mutation is limited to the
 // in-memory native declaration and only occurs for a version-only constant.
-func prepareSQLServerVersionVariable(object, field *source.Node, index source.OVALIndex, variables *variableLowerer) (string, error) {
+func prepareSQLServerVersionVariable(object, field *source.Node, index source.OVALIndex, variables *variableLowerer, legacySQLEXT bool) (string, error) {
+	// Compatibility-year values belong only to the legacy NIWC SQLEXT
+	// vocabulary. Canonical OVAL sql512 carries the DBMS product-version
+	// string and must remain source-faithful; translating its literal would
+	// silently change ordinary SQL512 semantics.
+	if !legacySQLEXT {
+		return "", nil
+	}
 	ref := source.AttributeValue(field, "var_ref")
 	engineProven := sqlServerEngineProven(object, index)
 	if !engineProven {
@@ -2620,8 +2627,8 @@ func lowerObjectSeen(object *source.Node, mapping profile.Mapping, index source.
 		// to another engine, an unresolved Variable, or an arbitrary version
 		// expression: those cases must remain a conversion hold rather than
 		// silently changing meaning.
-		if mapping.Capability == "independent.sql" && target == "version" {
-			translatedOperation, prepareErr := prepareSQLServerVersionVariable(object, child, index, variables)
+		if mapping.Capability == "independent.sql" && target == "version" && mapping.Source.Test == "sqlext_test" {
+			translatedOperation, prepareErr := prepareSQLServerVersionVariable(object, child, index, variables, true)
 			if prepareErr != nil {
 				return nil, fmt.Errorf("independent.sql version selector: %w", prepareErr)
 			}
