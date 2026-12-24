@@ -2,7 +2,7 @@
   "format": "scap-ng-tools/sql512-conversion-receipt/1",
   "date": "2026-12-24",
   "converter_branch": "codex/sql512-sqlext-conversion-20261223",
-  "converter_commit": "0c568ca9b",
+  "converter_commit": "0c568ca9b29913a1679a4e26a4830466ab25cda0",
   "converter_binary_sha256": "d8f6f5ea65fe3c6fa33862dc08ce2872e1d81e17085f5eb3931a53ff48a69fc6",
   "canonical_schema_commit": "c97a477d4f12214e1f0bc290ed6a5573edde4913",
   "schema_family_sha256": "934e5e560bb2ab70561732924a0138620280956340a63b6bb719fc632c86a5c4",
