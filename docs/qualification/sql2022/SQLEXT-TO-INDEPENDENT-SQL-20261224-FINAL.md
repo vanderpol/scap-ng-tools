@@ -7,11 +7,13 @@ runtime parity by itself.
 ## Pins and exact artifacts
 
 - Branch/commit: `codex/sql512-041-version-translation-20261224` at
-  `12e8c3c797f36535346cf7928d3d0fd5f28c5c32`.
+  `411fce17261cdd6a4a9add4bf18924414988ad52` (implementation commit:
+  `12e8c3c797f36535346cf7928d3d0fd5f28c5c32`).
 - Converter binary SHA-256:
   `261b4255d1d1f09c8d9b7893d505f6904016e2a0b4860706c59cffae13466745`.
-- Canonical SCAP-NG 0.4.1: `c97a477d4f12214e1f0bc290ed6a5573edde4913`,
-  family SHA-256 `934e5e560bb2ab70561732924a0138620280956340a63b6bb719fc632c86a5c4`.
+- Canonical SCAP-NG 0.4.1: `c97a477d4f12214e1f0bc290ed6a5573edde4913`;
+  Tools semantic-pack SHA-256 `934e5e560bb2ab70561732924a0138620280956340a63b6bb719fc632c86a5c4`
+  (RI embedded flat-schema family SHA-256: `60b4dd33aa402f42a3247721efff30c11c1dfe675bb025f6258821ae7f0c412a`).
 - OVAL 5.12.3: `2f140ee5c5dd1ed9606fcd5afc301f6baeb48706`.
 - Signed source ZIP SHA-256: Instance
   `f806d9bc6b64e19c8587605918a1be413249259d1f99cfee5b512f0031e6bd64`;
