@@ -30,7 +30,7 @@ class OfflineBundleTests(unittest.TestCase):
             self.assertEqual(manifest['format'], 'scap-ng-tools/offline-bundle/1')
             self.assertFalse(manifest['self_contained_runtime'])
             self.assertEqual(manifest['schema']['flat_schema_family_sha256'],
-                             '04bffe4d5eefd7a2f6b01ae46ee999a0235621913437f7bb045f22bc8433c58a')
+                             '934e5e560bb2ab70561732924a0138620280956340a63b6bb719fc632c86a5c4')
             self.assertTrue((bundle / manifest['entrypoint']).is_file())
             verify = subprocess.run([
                 sys.executable, 'scripts/build_offline_bundle.py',

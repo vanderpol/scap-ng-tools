@@ -101,7 +101,8 @@
     "iosxe.snmpcommunity",
     "iosxe.snmpgroup",
     "iosxe.snmphost",
-    "iosxe.snmpuser"
+    "iosxe.snmpuser",
+    "independent.sql"
   ],
   "admission": "Only source-proved constructs; unproved/unsupported closures are not accepted packages.",
   "deprecated_source_tests": [

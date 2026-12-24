@@ -411,10 +411,11 @@ func TestLowerRuleHoldsOnUnsupportedVariableObjectComponent(t *testing.T) {
 	pkg, benchmark, rule := rpminfoFixture()
 	pkg.SourceTree.Children[3].Children[0].Attributes = []source.Attribute{{Name: "var_ref", Value: "oval:example:var:1"}}
 	pkg.SourceTree.Children = append(pkg.SourceTree.Children,
-		&source.Node{Name: "local_variable", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:var:1"}}, Children: []*source.Node{{Name: "object_component", Attributes: []source.Attribute{{Name: "object_ref", Value: "oval:example:obj:1"}, {Name: "item_field", Value: "name"}, {Name: "record_field", Value: "field"}}}}},
+		&source.Node{Name: "rpminfo_object", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:record"}}, Children: []*source.Node{{Name: "name", Text: "example-package"}}},
+		&source.Node{Name: "local_variable", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:var:1"}}, Children: []*source.Node{{Name: "object_component", Attributes: []source.Attribute{{Name: "object_ref", Value: "oval:example:obj:record"}, {Name: "item_field", Value: "name"}, {Name: "record_field", Value: "field"}}}}},
 	)
 	lowered := LowerRule(pkg, benchmark, rule, source.IndexOVAL(pkg), rpminfoMapping())
-	if lowered.Document != nil || lowered.Status != "held" || !strings.Contains(lowered.Reason, `record_field "field" is not represented`) {
+	if lowered.Document != nil || lowered.Status != "held" || !strings.Contains(lowered.Reason, `record_field "field" requires record-valued item field "name"`) {
 		t.Fatalf("lowered=%#v", lowered)
 	}
 }
@@ -573,6 +574,43 @@ func TestLowerRuleBindsExternalVariableToNativeInput(t *testing.T) {
 	choice := ruleDoc["assessment_choices"].(map[string]any)["source"].(map[string]any)
 	if _, ok := choice["inputs"]; !ok {
 		t.Fatalf("choice=%#v", choice)
+	}
+}
+
+func TestLowerRuleMaterializesUnboundExternalVariableAsRequiredInput(t *testing.T) {
+	pkg, benchmark, rule := rpminfoFixture()
+	variableID := "oval:example:var:unbound"
+	pkg.SourceTree.Children[3].Children[0].Attributes = []source.Attribute{{Name: "var_ref", Value: variableID}}
+	pkg.SourceTree.Children = append(pkg.SourceTree.Children, &source.Node{Name: "external_variable", Attributes: []source.Attribute{{Name: "id", Value: variableID}, {Name: "datatype", Value: "string"}, {Name: "comment", Value: "End user supplied package name"}}})
+	lowered := LowerRule(pkg, benchmark, rule, source.IndexOVAL(pkg), rpminfoMapping())
+	if lowered.Document == nil || len(lowered.InputParameters) != 1 {
+		t.Fatalf("lowered=%#v", lowered)
+	}
+	assessment := lowered.Document.Document["assessment"].(map[string]any)
+	inputs := assessment["inputs"].(map[string]any)
+	inputName := stableNativeID("input", variableID, "-input")
+	contract := inputs[inputName].(map[string]any)
+	if contract["required"] != true || contract["cardinality"] != "exactly_one" || contract["datatype"] != "string" {
+		t.Fatalf("contract=%#v", contract)
+	}
+	if _, exists := contract["default"]; exists {
+		t.Fatalf("unbound input received an invented default: %#v", contract)
+	}
+	parameter := lowered.InputParameters[inputName]
+	if parameter["source_id"] != variableID || parameter["datatype"] != "string" {
+		t.Fatalf("parameter=%#v", parameter)
+	}
+	ruleDoc := lowered.Documents[1].Document["rule"].(map[string]any)
+	choice := ruleDoc["assessment_choices"].(map[string]any)["source"].(map[string]any)
+	if choiceInputs := choice["inputs"].(map[string]any); choiceInputs[inputName] == nil {
+		t.Fatalf("Rule input binding=%#v", choiceInputs)
+	}
+}
+
+func TestUnboundExternalVariableRejectsUnsupportedDatatype(t *testing.T) {
+	_, err := makeUnboundExternalBinding("oval:example:var:bad", &source.Node{Name: "external_variable", Attributes: []source.Attribute{{Name: "datatype", Value: "record"}}})
+	if err == nil || !strings.Contains(err.Error(), "not representable") {
+		t.Fatalf("err=%v", err)
 	}
 }
 
@@ -805,7 +843,7 @@ func TestNativeRulePreservesXCCDFRequiresAndConflicts(t *testing.T) {
 
 func TestNativeBenchmarkHoldsUnrepresentedGroupRelationships(t *testing.T) {
 	benchmark := source.Benchmark{ID: "xccdf.example.benchmark", Groups: []source.Group{{ID: "xccdf.example.group", Requires: []string{"xccdf.example.other"}}}}
-	if _, err := makeNativeBenchmark(benchmark, "source-sha", map[string]string{}, false); err == nil || !strings.Contains(err.Error(), "Group") {
+	if _, err := makeNativeBenchmark(benchmark, "source-sha", map[string]string{}, false, nil); err == nil || !strings.Contains(err.Error(), "Group") {
 		t.Fatalf("err=%v", err)
 	}
 }
@@ -2243,9 +2281,28 @@ func TestSQLEXTMapsToCanonicalSQLAndInfersSchemaRecord(t *testing.T) {
 	}
 }
 
-func TestSQLEXTContextConflictIsHeldRatherThanDropped(t *testing.T) {
+func TestSQLRecordFieldProjectionIsPreserved(t *testing.T) {
+	index, _ := sqlextSQLFixture("database", &source.Node{Name: "database", Text: "CompassSql512"})
+	variables := &variableLowerer{index: index, mappings: sqlSQLEXTMapping(), external: map[string]externalBinding{}, inputs: map[string]any{}, inputBindings: map[string]string{}, declarations: map[string]any{}, resolving: map[string]bool{}}
+	node := &source.Node{Name: "object_component", Attributes: []source.Attribute{{Name: "object_ref", Value: "oval:example:obj:1"}, {Name: "item_field", Value: "result"}, {Name: "record_field", Value: "name"}}}
+	got, err := variables.objectComponentExpression(node)
+	if err != nil {
+		t.Fatalf("record projection: %v", err)
+	}
+	values := got["values"].(map[string]any)
+	if values["field"] != "result" || values["record_field"] != "name" {
+		t.Fatalf("projection=%#v", values)
+	}
+}
+
+func TestSQLEXTContextAndDatabaseSelectorAreBothPreserved(t *testing.T) {
 	index, test := sqlextSQLFixture("instance", &source.Node{Name: "database", Text: "CompassSql512"})
-	if _, err := lowerSourceTest(test, index, sqlSQLEXTMapping(), nil); err == nil || !strings.Contains(err.Error(), "context=\"instance\" conflicts") {
-		t.Fatalf("expected explicit SQLEXT context hold, got %v", err)
+	lowered, err := lowerSourceTest(test, index, sqlSQLEXTMapping(), nil)
+	if err != nil {
+		t.Fatalf("context metadata must not reject the authored database selector: %v", err)
+	}
+	object := lowered.Document["object"].(map[string]any)
+	if object["database"] == nil {
+		t.Fatalf("database selector was dropped: %#v", object)
 	}
 }

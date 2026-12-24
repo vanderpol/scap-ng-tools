@@ -14,8 +14,8 @@ from pathlib import Path
 
 from scap_ng_tools.contracts.schema_snapshot_v041 import CANONICAL_COMMIT, Pinned041SchemaSnapshot
 
-PACK_HASH = '773781f6754aae7f354d55ff4f37960c401cd26df18d5f14d3286fc60dd3112d'
-SCHEMA_HASH = '04bffe4d5eefd7a2f6b01ae46ee999a0235621913437f7bb045f22bc8433c58a'
+PACK_HASH = 'b68c22bfb406e784973754bee96d54d2eceed15c8937e0799064ece944881165'
+SCHEMA_HASH = '934e5e560bb2ab70561732924a0138620280956340a63b6bb719fc632c86a5c4'
 RESEARCH_COMMIT = 'd12a644f4607cdc9c9ada50e3a96d4fd0060c6d9'
 OVAL_COMMIT = '2f140ee5c5dd1ed9606fcd5afc301f6baeb48706'
 GENERATOR_HELPER_SHA256 = {
@@ -60,7 +60,7 @@ def contracts():
             value.get('generator_helper_sha256') != GENERATOR_HELPER_SHA256 or
             value.get('frozen_schema_digest') != SCHEMA_HASH or
             value.get('research_generator_commit') != RESEARCH_COMMIT or
-            len(value.get('capabilities', {})) != 100 or
+            len(value.get('capabilities', {})) != 101 or
             not value.get('behavior_attributes')):
         raise ValueError('0.4.1 semantic pack identity mismatch')
     return value

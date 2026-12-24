@@ -18,7 +18,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: vanderpol/scap-ng
-          ref: 219abd88de7578239d17059fb2e89d1624c67d29
+          ref: c97a477d4f12214e1f0bc290ed6a5573edde4913
           path: canonical-schema
           persist-credentials: false
       - uses: actions/setup-python@v5
@@ -42,6 +42,6 @@ jobs:
           SCAP_NG_SCHEMA_ROOT: canonical-schema/schema
         run: |
           set -euo pipefail
-          test "$(git -C canonical-schema rev-parse HEAD)" = 219abd88de7578239d17059fb2e89d1624c67d29
+          test "$(git -C canonical-schema rev-parse HEAD)" = c97a477d4f12214e1f0bc290ed6a5573edde4913
           python3 -m unittest discover -s tests -p 'test_variable_inference_candidate.py' -v
           python3 -m unittest discover -s tests -p 'test_converter_provenance.py' -v

@@ -233,6 +233,7 @@ func RunWithOptions(paths []string, schema profile.Loaded, out string, workers i
 				oval := source.IndexOVAL(p)
 				for _, b := range p.Benchmarks {
 					nativeBefore := len(nativeDocuments)
+					benchmarkInputParameters := map[string]map[string]any{}
 					benchmarkRecords := make([]Record, 0, len(b.Rules))
 					nativeIDs := map[string]string{}
 					var applicability *applicabilityLowering
@@ -277,6 +278,7 @@ func RunWithOptions(paths []string, schema profile.Loaded, out string, workers i
 							continue
 						}
 						lowered := LowerRuleWithDefaults(p, b, r, oval, schema.Mappings, ovalDefaults)
+						acceptedNative := false
 						if len(lowered.Documents) > 0 {
 							candidate := append([]NativeDocument(nil), lowered.Documents...)
 							if expression := applicabilityRuleExpression(applicability, r.ID); expression != nil {
@@ -325,6 +327,11 @@ func RunWithOptions(paths []string, schema profile.Loaded, out string, workers i
 						for sourceID, id := range lowered.NativeIDs {
 							nativeIDs[sourceID] = id
 						}
+						if acceptedNative {
+							for parameterID, parameter := range lowered.InputParameters {
+								benchmarkInputParameters[parameterID] = parameter
+							}
+						}
 						if id := lowered.NativeIDs[r.ID]; id != "" {
 							nativeID = &id
 						}
@@ -345,7 +352,7 @@ func RunWithOptions(paths []string, schema profile.Loaded, out string, workers i
 						}
 					}
 
-					benchmarkNative, benchmarkErr := makeNativeBenchmark(b, p.SourceSHA256, nativeIDs, hasAutomatedAssessments)
+					benchmarkNative, benchmarkErr := makeNativeBenchmark(b, p.SourceSHA256, nativeIDs, hasAutomatedAssessments, benchmarkInputParameters)
 					if benchmarkErr != nil {
 						benchmarkHolds = append(benchmarkHolds, "Benchmark "+b.ID+": "+benchmarkErr.Error())
 					} else if err := validator.ValidateKind(benchmarkNative.Kind, benchmarkNative.Document); err != nil {
