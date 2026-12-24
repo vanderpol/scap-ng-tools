@@ -1,0 +1,45 @@
+{
+  "format": "scap-ng-tools/sql512-conversion-receipt/1",
+  "date": "2026-12-24",
+  "converter_branch": "codex/sql512-sqlext-conversion-20261223",
+  "converter_commit": "0c568ca9b29913a1679a4e26a4830466ab25cda0",
+  "converter_binary_sha256": "d8f6f5ea65fe3c6fa33862dc08ce2872e1d81e17085f5eb3931a53ff48a69fc6",
+  "canonical_schema_commit": "c97a477d4f12214e1f0bc290ed6a5573edde4913",
+  "schema_family_sha256": "934e5e560bb2ab70561732924a0138620280956340a63b6bb719fc632c86a5c4",
+  "oval_schema_commit": "2f140ee5c5dd1ed9606fcd5afc301f6baeb48706",
+  "source": {
+    "instance": {
+      "path": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip",
+      "zip_sha256": "f806d9bc6b64e19c8587605918a1be413249259d1f99cfee5b512f0031e6bd64",
+      "xml_sha256": "b5f406bc17c71ca769ebb2711110709f2ae5050d6d0404af5c2e3306c8a50820",
+      "source_inventory_sha256": "1da2af09de96aa1be71ff278787f949fcdb312c996c495dd29fa3378c00badbd",
+      "rules": 79,
+      "converted_with_hold": 78,
+      "held": 1,
+      "unbound_external_inputs": 11,
+      "executable_sqlext_tests": 64,
+      "remaining_holds": [
+        "deprecated OVAL user_test: SV-271349"
+      ]
+    },
+    "database": {
+      "path": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip",
+      "zip_sha256": "005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c",
+      "xml_sha256": "aca6d6b765435bcb021db6d2809112227a6fa7ad955b0931182df7aedafc840d",
+      "source_inventory_sha256": "9284f9c3244dcb84bc4401674406a82b4f20f3b4813c5e33d1dfc5bdf7b48905",
+      "rules": 23,
+      "converted_with_hold": 23,
+      "held": 0,
+      "unbound_external_inputs": 14,
+      "executable_sqlext_tests": 33,
+      "remaining_holds": []
+    }
+  },
+  "qualification": {
+    "converter_execution": "passed",
+    "go_tests": "passed",
+    "runtime_compass_scc_equivalence": "not_run",
+    "ri_downstream_schema_repin": "pending",
+    "content_signed_admission": "source ZIP signatures preserved; converted output not signed"
+  }
+}

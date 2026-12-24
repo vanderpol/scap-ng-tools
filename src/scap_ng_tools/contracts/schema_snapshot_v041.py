@@ -34,15 +34,15 @@ def load_json(path):
     return json.loads(path.read_bytes(), object_pairs_hook=unique,
                       parse_constant=nonfinite)
 
-CANONICAL_COMMIT = "219abd88de7578239d17059fb2e89d1624c67d29"
+CANONICAL_COMMIT = "c97a477d4f12214e1f0bc290ed6a5573edde4913"
 VERSION = "0.4.1"
 PREFIX = "https://scap-ng.dev/schema/v0.4.1/"
-FLAT_SCHEMA_SHA256 = "04bffe4d5eefd7a2f6b01ae46ee999a0235621913437f7bb045f22bc8433c58a"
+FLAT_SCHEMA_SHA256 = "934e5e560bb2ab70561732924a0138620280956340a63b6bb719fc632c86a5c4"
 # RI's execution identity covers its frozen Assessment validator closure.
 # It is distinct from the production flat-family identity above. The current
 # canonical closure must match before this execution identity may be emitted.
-ASSESSMENT_EXECUTION_FAMILY_SHA256 = "c1da5406d31da69f925a621a7d9c323951a7a1367fccc73a4a22fd14a61c0406"
-ASSESSMENT_CLOSURE_SHA256 = "c1da5406d31da69f925a621a7d9c323951a7a1367fccc73a4a22fd14a61c0406"
+ASSESSMENT_EXECUTION_FAMILY_SHA256 = "60b4dd33aa402f42a3247721efff30c11c1dfe675bb025f6258821ae7f0c412a"
+ASSESSMENT_CLOSURE_SHA256 = "60b4dd33aa402f42a3247721efff30c11c1dfe675bb025f6258821ae7f0c412a"
 RESOURCE_COUNT = 147
 ROOT_SCHEMA_COUNT = 36
 SUPPORTED_COUNT = 101

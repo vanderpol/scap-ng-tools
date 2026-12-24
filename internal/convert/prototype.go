@@ -233,6 +233,7 @@ func RunWithOptions(paths []string, schema profile.Loaded, out string, workers i
 				oval := source.IndexOVAL(p)
 				for _, b := range p.Benchmarks {
 					nativeBefore := len(nativeDocuments)
+					benchmarkInputParameters := map[string]map[string]any{}
 					benchmarkRecords := make([]Record, 0, len(b.Rules))
 					nativeIDs := map[string]string{}
 					var applicability *applicabilityLowering
@@ -277,6 +278,7 @@ func RunWithOptions(paths []string, schema profile.Loaded, out string, workers i
 							continue
 						}
 						lowered := LowerRuleWithDefaults(p, b, r, oval, schema.Mappings, ovalDefaults)
+						acceptedNative := false
 						if len(lowered.Documents) > 0 {
 							candidate := append([]NativeDocument(nil), lowered.Documents...)
 							if expression := applicabilityRuleExpression(applicability, r.ID); expression != nil {
@@ -325,6 +327,11 @@ func RunWithOptions(paths []string, schema profile.Loaded, out string, workers i
 						for sourceID, id := range lowered.NativeIDs {
 							nativeIDs[sourceID] = id
 						}
+						if acceptedNative {
+							for parameterID, parameter := range lowered.InputParameters {
+								benchmarkInputParameters[parameterID] = parameter
+							}
+						}
 						if id := lowered.NativeIDs[r.ID]; id != "" {
 							nativeID = &id
 						}
@@ -345,7 +352,7 @@ func RunWithOptions(paths []string, schema profile.Loaded, out string, workers i
 						}
 					}
 
-					benchmarkNative, benchmarkErr := makeNativeBenchmark(b, p.SourceSHA256, nativeIDs, hasAutomatedAssessments)
+					benchmarkNative, benchmarkErr := makeNativeBenchmark(b, p.SourceSHA256, nativeIDs, hasAutomatedAssessments, benchmarkInputParameters)
 					if benchmarkErr != nil {
 						benchmarkHolds = append(benchmarkHolds, "Benchmark "+b.ID+": "+benchmarkErr.Error())
 					} else if err := validator.ValidateKind(benchmarkNative.Kind, benchmarkNative.Document); err != nil {
@@ -558,11 +565,6 @@ func holdClass(status, reason string, deprecatedConstructs map[string]bool) stri
 		return ""
 	}
 	reason = strings.ToLower(reason)
-	// Keep owner dispositions ahead of generic mapping diagnostics: the
-	// excluded SQLEXT family is intentionally absent from the active mapping.
-	if strings.Contains(reason, "sqlext") {
-		return "owner-excluded"
-	}
 	// Deprecation names come from the pinned OVAL XSD annotations and the
 	// schema-owned mapping crosswalk. Match quoted source tokens so a generic
 	// alias such as "wmi" cannot accidentally classify unrelated prose.
@@ -601,7 +603,8 @@ func holdClass(status, reason string, deprecatedConstructs map[string]bool) stri
 	}
 	if strings.Contains(reason, "type guard") ||
 		strings.Contains(reason, "numeric lowering") ||
-		strings.Contains(reason, "canonical decimal literal") {
+		strings.Contains(reason, "canonical decimal literal") ||
+		strings.Contains(reason, "context=") {
 		return "unsupported-source-construct"
 	}
 	if strings.Contains(reason, "unsupported") ||

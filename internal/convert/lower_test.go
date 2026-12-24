@@ -411,10 +411,11 @@ func TestLowerRuleHoldsOnUnsupportedVariableObjectComponent(t *testing.T) {
 	pkg, benchmark, rule := rpminfoFixture()
 	pkg.SourceTree.Children[3].Children[0].Attributes = []source.Attribute{{Name: "var_ref", Value: "oval:example:var:1"}}
 	pkg.SourceTree.Children = append(pkg.SourceTree.Children,
-		&source.Node{Name: "local_variable", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:var:1"}}, Children: []*source.Node{{Name: "object_component", Attributes: []source.Attribute{{Name: "object_ref", Value: "oval:example:obj:1"}, {Name: "item_field", Value: "name"}, {Name: "record_field", Value: "field"}}}}},
+		&source.Node{Name: "rpminfo_object", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:record"}}, Children: []*source.Node{{Name: "name", Text: "example-package"}}},
+		&source.Node{Name: "local_variable", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:var:1"}}, Children: []*source.Node{{Name: "object_component", Attributes: []source.Attribute{{Name: "object_ref", Value: "oval:example:obj:record"}, {Name: "item_field", Value: "name"}, {Name: "record_field", Value: "field"}}}}},
 	)
 	lowered := LowerRule(pkg, benchmark, rule, source.IndexOVAL(pkg), rpminfoMapping())
-	if lowered.Document != nil || lowered.Status != "held" || !strings.Contains(lowered.Reason, `record_field "field" is not represented`) {
+	if lowered.Document != nil || lowered.Status != "held" || !strings.Contains(lowered.Reason, `record_field "field" requires record-valued item field "name"`) {
 		t.Fatalf("lowered=%#v", lowered)
 	}
 }
@@ -573,6 +574,43 @@ func TestLowerRuleBindsExternalVariableToNativeInput(t *testing.T) {
 	choice := ruleDoc["assessment_choices"].(map[string]any)["source"].(map[string]any)
 	if _, ok := choice["inputs"]; !ok {
 		t.Fatalf("choice=%#v", choice)
+	}
+}
+
+func TestLowerRuleMaterializesUnboundExternalVariableAsRequiredInput(t *testing.T) {
+	pkg, benchmark, rule := rpminfoFixture()
+	variableID := "oval:example:var:unbound"
+	pkg.SourceTree.Children[3].Children[0].Attributes = []source.Attribute{{Name: "var_ref", Value: variableID}}
+	pkg.SourceTree.Children = append(pkg.SourceTree.Children, &source.Node{Name: "external_variable", Attributes: []source.Attribute{{Name: "id", Value: variableID}, {Name: "datatype", Value: "string"}, {Name: "comment", Value: "End user supplied package name"}}})
+	lowered := LowerRule(pkg, benchmark, rule, source.IndexOVAL(pkg), rpminfoMapping())
+	if lowered.Document == nil || len(lowered.InputParameters) != 1 {
+		t.Fatalf("lowered=%#v", lowered)
+	}
+	assessment := lowered.Document.Document["assessment"].(map[string]any)
+	inputs := assessment["inputs"].(map[string]any)
+	inputName := stableNativeID("input", variableID, "-input")
+	contract := inputs[inputName].(map[string]any)
+	if contract["required"] != true || contract["cardinality"] != "exactly_one" || contract["datatype"] != "string" {
+		t.Fatalf("contract=%#v", contract)
+	}
+	if _, exists := contract["default"]; exists {
+		t.Fatalf("unbound input received an invented default: %#v", contract)
+	}
+	parameter := lowered.InputParameters[inputName]
+	if parameter["source_id"] != variableID || parameter["datatype"] != "string" {
+		t.Fatalf("parameter=%#v", parameter)
+	}
+	ruleDoc := lowered.Documents[1].Document["rule"].(map[string]any)
+	choice := ruleDoc["assessment_choices"].(map[string]any)["source"].(map[string]any)
+	if choiceInputs := choice["inputs"].(map[string]any); choiceInputs[inputName] == nil {
+		t.Fatalf("Rule input binding=%#v", choiceInputs)
+	}
+}
+
+func TestUnboundExternalVariableRejectsUnsupportedDatatype(t *testing.T) {
+	_, err := makeUnboundExternalBinding("oval:example:var:bad", &source.Node{Name: "external_variable", Attributes: []source.Attribute{{Name: "datatype", Value: "record"}}})
+	if err == nil || !strings.Contains(err.Error(), "not representable") {
+		t.Fatalf("err=%v", err)
 	}
 }
 
@@ -805,7 +843,7 @@ func TestNativeRulePreservesXCCDFRequiresAndConflicts(t *testing.T) {
 
 func TestNativeBenchmarkHoldsUnrepresentedGroupRelationships(t *testing.T) {
 	benchmark := source.Benchmark{ID: "xccdf.example.benchmark", Groups: []source.Group{{ID: "xccdf.example.group", Requires: []string{"xccdf.example.other"}}}}
-	if _, err := makeNativeBenchmark(benchmark, "source-sha", map[string]string{}, false); err == nil || !strings.Contains(err.Error(), "Group") {
+	if _, err := makeNativeBenchmark(benchmark, "source-sha", map[string]string{}, false, nil); err == nil || !strings.Contains(err.Error(), "Group") {
 		t.Fatalf("err=%v", err)
 	}
 }
@@ -2182,5 +2220,89 @@ func TestLowerCriteriaPreservesExtendDefinitionNegate(t *testing.T) {
 	}
 	if _, ok := expression["not"]; !ok {
 		t.Fatalf("extend_definition negate was dropped: %#v", expression)
+	}
+}
+
+func sqlSQLEXTMapping() map[string]profile.Mapping {
+	return map[string]profile.Mapping{"independent.sql": {
+		Capability: "independent.sql",
+		Source: profile.SourceMapping{
+			Namespace: "http://oval.mitre.org/XMLSchema/oval-definitions-5#independent",
+			Test:      "sql512_test", Object: "sql512_object", State: "sql512_state",
+		},
+		Native: profile.NativeMapping{
+			StateFieldMap:  map[string]string{"engine": "engine", "version": "version", "instance": "instance", "database": "database", "sql": "sql", "result": "result"},
+			FieldDatatypes: map[string][]string{"result": {"record"}},
+		},
+		MigrationCrosswalk: profile.MigrationCrosswalk{Object: map[string]string{
+			"engine": "object.engine", "version": "object.version", "instance": "object.instance", "database": "object.database", "sql": "object.sql",
+		}},
+	}}
+}
+
+func sqlextSQLFixture(context string, database *source.Node) (source.OVALIndex, *source.Node) {
+	objectChildren := []*source.Node{
+		{Name: "behaviors", Attributes: []source.Attribute{{Name: "context", Value: context}}},
+		{Name: "engine", Text: "sqlserver"},
+		{Name: "version", Text: "2022", Attributes: []source.Attribute{{Name: "operation", Value: "pattern match"}}},
+		{Name: "instance", Text: ".*", Attributes: []source.Attribute{{Name: "operation", Value: "pattern match"}}},
+		database,
+		{Name: "sql", Text: "SELECT name FROM sys.databases"},
+	}
+	state := &source.Node{Name: "sqlext_state", Namespace: "http://oval.mitre.org/XMLSchema/oval-definitions-5#independent", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:ste:1"}}, Children: []*source.Node{
+		{Name: "result", Children: []*source.Node{{Name: "field", Text: "CompassSql512", Attributes: []source.Attribute{{Name: "name", Value: "name"}}}}},
+	}}
+	object := &source.Node{Name: "sqlext_object", Namespace: "http://oval.mitre.org/XMLSchema/oval-definitions-5#independent", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:1"}}, Children: objectChildren}
+	test := &source.Node{Name: "sqlext_test", Namespace: "http://oval.mitre.org/XMLSchema/oval-definitions-5#independent", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:tst:1"}, {Name: "check", Value: "all"}}, Children: []*source.Node{
+		{Name: "object", Attributes: []source.Attribute{{Name: "object_ref", Value: "oval:example:obj:1"}}},
+		{Name: "state", Attributes: []source.Attribute{{Name: "state_ref", Value: "oval:example:ste:1"}}},
+	}}
+	root := &source.Node{Name: "oval_definitions", Children: []*source.Node{test, object, state}}
+	return source.IndexOVAL(source.Package{SourceTree: root}), test
+}
+
+func TestSQLEXTMapsToCanonicalSQLAndInfersSchemaRecord(t *testing.T) {
+	index, test := sqlextSQLFixture("database", &source.Node{Name: "database", Text: ".*", Attributes: []source.Attribute{{Name: "operation", Value: "pattern match"}}})
+	lowered, err := lowerSourceTest(test, index, sqlSQLEXTMapping(), nil)
+	if err != nil {
+		t.Fatalf("lowerSourceTest: %v", err)
+	}
+	if lowered.Document == nil || lowered.Document["capability"] != "independent.sql" {
+		t.Fatalf("lowered=%#v", lowered)
+	}
+	object := lowered.Document["object"].(map[string]any)
+	if _, ok := object["database"].(map[string]any)["matches_regex"]; !ok {
+		t.Fatalf("database selector=%#v", object["database"])
+	}
+	fields := lowered.Document["require"].(map[string]any)["fields"].(map[string]any)
+	result := fields["result"].(map[string]any)["record"].(map[string]any)
+	if result["fields"].(map[string]any)["name"].(map[string]any)["equals"] != "CompassSql512" {
+		t.Fatalf("result record=%#v", result)
+	}
+}
+
+func TestSQLRecordFieldProjectionIsPreserved(t *testing.T) {
+	index, _ := sqlextSQLFixture("database", &source.Node{Name: "database", Text: "CompassSql512"})
+	variables := &variableLowerer{index: index, mappings: sqlSQLEXTMapping(), external: map[string]externalBinding{}, inputs: map[string]any{}, inputBindings: map[string]string{}, declarations: map[string]any{}, resolving: map[string]bool{}}
+	node := &source.Node{Name: "object_component", Attributes: []source.Attribute{{Name: "object_ref", Value: "oval:example:obj:1"}, {Name: "item_field", Value: "result"}, {Name: "record_field", Value: "name"}}}
+	got, err := variables.objectComponentExpression(node)
+	if err != nil {
+		t.Fatalf("record projection: %v", err)
+	}
+	values := got["values"].(map[string]any)
+	if values["field"] != "result" || values["record_field"] != "name" {
+		t.Fatalf("projection=%#v", values)
+	}
+}
+
+func TestSQLEXTContextAndDatabaseSelectorAreBothPreserved(t *testing.T) {
+	index, test := sqlextSQLFixture("instance", &source.Node{Name: "database", Text: "CompassSql512"})
+	lowered, err := lowerSourceTest(test, index, sqlSQLEXTMapping(), nil)
+	if err != nil {
+		t.Fatalf("context metadata must not reject the authored database selector: %v", err)
+	}
+	object := lowered.Document["object"].(map[string]any)
+	if object["database"] == nil {
+		t.Fatalf("database selector was dropped: %#v", object)
 	}
 }

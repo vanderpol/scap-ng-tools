@@ -1,0 +1,1077 @@
+{
+  "canonical_schema_commit": "219abd88de7578239d17059fb2e89d1624c67d29",
+  "canonical_schema_pin_file_sha256": "95355a461ffab256bd934ec192f5d22dd62a993e6b280674738bc65936610081",
+  "comparison": {
+    "compass_ri": "not_run",
+    "reason": "SQL Server 2025 reports product version 17.0.1000.7, while the SQL2022 STIG SQLEXT version selectors are 2016|2017|2019|2022. Forced benchmark applicability did not bypass those OVAL version predicates; SCC emitted no collected SQL SQLEXT items for this target.",
+    "scc_aggregation": "SCC results retain per-context/per-instance/per-database detail in the signed XCCDF/messages; no SQL row population was available here to aggregate.",
+    "scc_item_level": "not_comparable_on_this_target"
+  },
+  "conversion": {
+    "before_alias_baseline": {
+      "database_rule_statuses": {
+        "converted_with_hold": 7,
+        "held": 16
+      },
+      "instance_rule_statuses": {
+        "converted_with_hold": 35,
+        "held": 44
+      },
+      "primary_hold": "no pinned capability mapping for OVAL Test \"sqlext_test\"",
+      "tools_main_commit": "be36ed0aec79076c6eb1fdc4072475269c9f7c1a"
+    },
+    "database": {
+      "emitted_independent_sql": {
+        "assessment_documents": 1,
+        "tests": 2
+      },
+      "inventory_sha256": "b372b05b363e3cfb34314f3b6990cd4f6147020bff1d87ec5d5cd3e868e7c813",
+      "summary": {
+        "format": "scap-ng-tools/schema-first-go-converter/inventory/1",
+        "hold_classes": {
+          "source-binding-gap": 14,
+          "unsupported-source-construct": 1
+        },
+        "reason": "one schema-directed native lowering slice emitted; unresolved source constructs remain held and native/runtime equivalence is not qualified",
+        "record_statuses": {
+          "converted_with_hold": 8,
+          "held": 15
+        },
+        "records": 23,
+        "rule_count": 23,
+        "source_path": "scap-content-library-q4/Current/U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip",
+        "source_sha256": "005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c",
+        "status": "prototype_partial_native",
+        "xml_sha256": "aca6d6b765435bcb021db6d2809112227a6fa7ad955b0931182df7aedafc840d"
+      }
+    },
+    "instance": {
+      "emitted_independent_sql": {
+        "assessment_documents": 27,
+        "tests": 39
+      },
+      "inventory_sha256": "0913e28753c82492d83fdddf54d67551daabd856709a3ba40005ac3d71bb6825",
+      "summary": {
+        "format": "scap-ng-tools/schema-first-go-converter/inventory/1",
+        "hold_classes": {
+          "deprecated-source-construct": 1,
+          "source-binding-gap": 12,
+          "unsupported-source-construct": 4
+        },
+        "reason": "one schema-directed native lowering slice emitted; unresolved source constructs remain held and native/runtime equivalence is not qualified",
+        "record_statuses": {
+          "converted_with_hold": 62,
+          "held": 17
+        },
+        "records": 79,
+        "rule_count": 79,
+        "source_path": "scap-content-library-q4/Current/U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip",
+        "source_sha256": "f806d9bc6b64e19c8587605918a1be413249259d1f99cfee5b512f0031e6bd64",
+        "status": "prototype_partial_native",
+        "xml_sha256": "b5f406bc17c71ca769ebb2711110709f2ae5050d6d0404af5c2e3306c8a50820"
+      }
+    }
+  },
+  "converter_binary_sha256": "f791f73f6d793feff3455b81c3ab45a2e7c0e8403b317c35a88918716eae46d7",
+  "oval_schema_commit": "2f140ee5c5dd1ed9606fcd5afc301f6baeb48706",
+  "receipt_version": "scap-ng-sql2022-sqlext-conversion/1",
+  "scc": {
+    "applicable_to_all_forced": true,
+    "content_signature_status": "VALID",
+    "database": {
+      "all_settings_html_sha256": "db97a37fa353e647042ea63619806e4ea7b0a585a7499729faa83e484499d47c",
+      "rule_count": 23,
+      "rule_statuses": {
+        "fail": 4,
+        "notapplicable": 11,
+        "notchecked": 7,
+        "pass": 1
+      },
+      "rules": [
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271118",
+            "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271118"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271118r1107970_rule",
+          "status": "notapplicable",
+          "version": "SQLD-22-000100"
+        },
+        {
+          "oval_or_other_refs": [
+            "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:301"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271119r1137654_rule",
+          "status": "notchecked",
+          "version": "SQLD-22-000300"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271121",
+            "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271121"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271121r1109177_rule",
+          "status": "fail",
+          "version": "SQLD-22-000500"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271122",
+            "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271122"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271122r1109180_rule",
+          "status": "notapplicable",
+          "version": "SQLD-22-000600"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271124",
+            "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271124"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271124r1109215_rule",
+          "status": "notapplicable",
+          "version": "SQLD-22-000700"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271143",
+            "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271143"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271143r1167490_rule",
+          "status": "notapplicable",
+          "version": "SQLD-22-001200"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271146",
+            "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271146"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271146r1109183_rule",
+          "status": "notapplicable",
+          "version": "SQLD-22-001300"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271147",
+            "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271147"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271147r1111078_rule",
+          "status": "notapplicable",
+          "version": "SQLD-22-001400"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271168",
+            "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.16.db.hybrid:questionnaire:271168"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271168r1109218_rule",
+          "status": "notapplicable",
+          "version": "SQLD-22-001500"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271169"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271169r1109188_rule",
+          "status": "fail",
+          "version": "SQLD-22-001600"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271170",
+            "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271170"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271170r1109190_rule",
+          "status": "notapplicable",
+          "version": "SQLD-22-001700"
+        },
+        {
+          "oval_or_other_refs": [
+            "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:2301"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271171r1109192_rule",
+          "status": "notchecked",
+          "version": "SQLD-22-001800"
+        },
+        {
+          "oval_or_other_refs": [
+            "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:2501"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271172r1109195_rule",
+          "status": "notchecked",
+          "version": "SQLD-22-001900"
+        },
+        {
+          "oval_or_other_refs": [
+            "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:2701"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271173r1137656_rule",
+          "status": "notchecked",
+          "version": "SQLD-22-002000"
+        },
+        {
+          "oval_or_other_refs": [
+            "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:2901"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271176r1109200_rule",
+          "status": "notchecked",
+          "version": "SQLD-22-002100"
+        },
+        {
+          "oval_or_other_refs": [
+            "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:3101"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271179r1108921_rule",
+          "status": "notchecked",
+          "version": "SQLD-22-002400"
+        },
+        {
+          "oval_or_other_refs": [
+            "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:3301"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271184r1138541_rule",
+          "status": "notchecked",
+          "version": "SQLD-22-002600"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271186",
+            "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271186"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271186r1109206_rule",
+          "status": "notapplicable",
+          "version": "SQLD-22-002800"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271188",
+            "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271188"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271188r1167492_rule",
+          "status": "notapplicable",
+          "version": "SQLD-22-002900"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271195",
+            "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271195"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271195r1109208_rule",
+          "status": "notapplicable",
+          "version": "SQLD-22-003100"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271199",
+            "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271199"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271199r1117186_rule",
+          "status": "fail",
+          "version": "SQLD-22-003200"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271201",
+            "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271201"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271201r1192914_rule",
+          "status": "fail",
+          "version": "SQLD-22-003300"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.2016.db:def:283667"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-283667r1192917_rule",
+          "status": "pass",
+          "version": "SQLD-22-004250"
+        }
+      ],
+      "sqlext_test_count": 33,
+      "sqlext_test_ids": [
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27111801",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27111802",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27111803",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27111804",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27111805",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27111806",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27111807",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27111808",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27111809",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27112101",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27112201",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27112202",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27112203",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27112401",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27112402",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27114301",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27114602",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27114702",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27114703",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27116801",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27116802",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27116901",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27116902",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27117002",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27118601",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27118602",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27118603",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27118802",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27119502",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27119903",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27120102",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27120103",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27120104"
+      ],
+      "sqlext_test_results": {
+        "not applicable": 33
+      },
+      "xml_sha256": "e50290585dbe98b43310466eb219d367d83df6912f73abe15eb3d5dd30c9f0d9"
+    },
+    "instance": {
+      "all_settings_html_sha256": "043ce87b1f1d5e523c5c8f08aa754563766d44447444bd5f0078cfc9dc1d4b3b",
+      "rule_count": 79,
+      "rule_statuses": {
+        "fail": 11,
+        "notapplicable": 34,
+        "notchecked": 31,
+        "pass": 3
+      },
+      "rules": [
+        {
+          "oval_or_other_refs": [
+            "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:101"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271263r1108405_rule",
+          "status": "notchecked",
+          "version": "SQLI-22-003600"
+        },
+        {
+          "oval_or_other_refs": [
+            "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:301"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271264r1111061_rule",
+          "status": "notchecked",
+          "version": "SQLI-22-003800"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271265",
+            "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:271265"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271265r1108933_rule",
+          "status": "notapplicable",
+          "version": "SQLI-22-003700"
+        },
+        {
+          "oval_or_other_refs": [
+            "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:701"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271266r1137654_rule",
+          "status": "notchecked",
+          "version": "SQLI-22-003900"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271267"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271267r1108417_rule",
+          "status": "pass",
+          "version": "SQLI-22-004200"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271268"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271268r1136917_rule",
+          "status": "notapplicable",
+          "version": "SQLI-22-004100"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271269",
+            "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:271269"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271269r1108423_rule",
+          "status": "pass",
+          "version": "SQLI-22-004000"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271270",
+            "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:271270"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271270r1108426_rule",
+          "status": "fail",
+          "version": "SQLI-22-004300"
+        },
+        {
+          "oval_or_other_refs": [
+            "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1701"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271271r1108429_rule",
+          "status": "notchecked",
+          "version": "SQLI-22-004400"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271272"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271272r1109110_rule",
+          "status": "notapplicable",
+          "version": "SQLI-22-004600"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271273"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271273r1109234_rule",
+          "status": "notapplicable",
+          "version": "SQLI-22-004700"
+        },
+        {
+          "oval_or_other_refs": [
+            "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:2301"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271280r1108456_rule",
+          "status": "notchecked",
+          "version": "SQLI-22-005500"
+        },
+        {
+          "oval_or_other_refs": [
+            "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:2501"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271282r1109273_rule",
+          "status": "notchecked",
+          "version": "SQLI-22-005900"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271283",
+            "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:271283"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271283r1108465_rule",
+          "status": "notapplicable",
+          "version": "SQLI-22-006300"
+        },
+        {
+          "oval_or_other_refs": [
+            "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:2901"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271284r1109111_rule",
+          "status": "notchecked",
+          "version": "SQLI-22-006600"
+        },
+        {
+          "oval_or_other_refs": [
+            "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:3101"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271285r1109236_rule",
+          "status": "notchecked",
+          "version": "SQLI-22-006500"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271286",
+            "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:271286"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271286r1108474_rule",
+          "status": "fail",
+          "version": "SQLI-22-006700"
+        },
+        {
+          "oval_or_other_refs": [
+            "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:3501"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271287r1108843_rule",
+          "status": "notchecked",
+          "version": "SQLI-22-006800"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271290"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271290r1109112_rule",
+          "status": "notapplicable",
+          "version": "SQLI-22-006900"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271291",
+            "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:271291"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271291r1108899_rule",
+          "status": "fail",
+          "version": "SQLI-22-007000"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271292"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271292r1111143_rule",
+          "status": "notapplicable",
+          "version": "SQLI-22-017900"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271293"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271293r1111138_rule",
+          "status": "notapplicable",
+          "version": "SQLI-22-017700"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271295"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271295r1111135_rule",
+          "status": "notapplicable",
+          "version": "SQLI-22-017600"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271296"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271296r1111132_rule",
+          "status": "notapplicable",
+          "version": "SQLI-22-017500"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271297"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271297r1111129_rule",
+          "status": "notapplicable",
+          "version": "SQLI-22-017400"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271298"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271298r1111126_rule",
+          "status": "notapplicable",
+          "version": "SQLI-22-017200"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271299",
+            "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:271299"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271299r1108513_rule",
+          "status": "notapplicable",
+          "version": "SQLI-22-007500"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271300"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271300r1109264_rule",
+          "status": "notapplicable",
+          "version": "SQLI-22-007400"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271301"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271301r1109114_rule",
+          "status": "notapplicable",
+          "version": "SQLI-22-007300"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271302"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271302r1109113_rule",
+          "status": "notapplicable",
+          "version": "SQLI-22-007200"
+        },
+        {
+          "oval_or_other_refs": [
+            "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:6101"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271303r1109116_rule",
+          "status": "notchecked",
+          "version": "SQLI-22-007700"
+        },
+        {
+          "oval_or_other_refs": [
+            "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:6301"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271304r1109265_rule",
+          "status": "notchecked",
+          "version": "SQLI-22-007600"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271269",
+            "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:271269"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271305r1109239_rule",
+          "status": "pass",
+          "version": "SQLI-22-007800"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271306"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271306r1109119_rule",
+          "status": "notapplicable",
+          "version": "SQLI-22-008000"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271307"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271307r1109241_rule",
+          "status": "fail",
+          "version": "SQLI-22-007900"
+        },
+        {
+          "oval_or_other_refs": [],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271309r1109243_rule",
+          "status": "notapplicable",
+          "version": "SQLI-22-008200"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271310"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271310r1111062_rule",
+          "status": "fail",
+          "version": "SQLI-22-008300"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271313"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271313r1111146_rule",
+          "status": "notapplicable",
+          "version": "SQLI-22-018100"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271314"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271314r1109121_rule",
+          "status": "fail",
+          "version": "SQLI-22-008700"
+        },
+        {
+          "oval_or_other_refs": [
+            "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:7901"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271322r1108582_rule",
+          "status": "notchecked",
+          "version": "SQLI-22-009700"
+        },
+        {
+          "oval_or_other_refs": [
+            "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:8101"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271323r1108585_rule",
+          "status": "notchecked",
+          "version": "SQLI-22-009600"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271324",
+            "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:271324"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271324r1192911_rule",
+          "status": "fail",
+          "version": "SQLI-22-009500"
+        },
+        {
+          "oval_or_other_refs": [
+            "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:8501"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271327r1137657_rule",
+          "status": "notchecked",
+          "version": "SQLI-22-009900"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271328"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271328r1137657_rule",
+          "status": "notapplicable",
+          "version": "SQLI-22-009800"
+        },
+        {
+          "oval_or_other_refs": [
+            "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:8901"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271329r1137658_rule",
+          "status": "notchecked",
+          "version": "SQLI-22-010000"
+        },
+        {
+          "oval_or_other_refs": [
+            "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:9101"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271331r1108609_rule",
+          "status": "notchecked",
+          "version": "SQLI-22-010010"
+        },
+        {
+          "oval_or_other_refs": [
+            "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:9301"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271332r1108612_rule",
+          "status": "notchecked",
+          "version": "SQLI-22-010020"
+        },
+        {
+          "oval_or_other_refs": [
+            "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:9501"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271334r1109125_rule",
+          "status": "notchecked",
+          "version": "SQLI-22-010100"
+        },
+        {
+          "oval_or_other_refs": [
+            "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:9701"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271341r1111081_rule",
+          "status": "notchecked",
+          "version": "SQLI-22-010400"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271342",
+            "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:271342"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271342r1108642_rule",
+          "status": "notapplicable",
+          "version": "SQLI-22-010500"
+        },
+        {
+          "oval_or_other_refs": [
+            "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:10101"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271343r1108645_rule",
+          "status": "notchecked",
+          "version": "SQLI-22-010900"
+        },
+        {
+          "oval_or_other_refs": [
+            "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:10301"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271344r1111082_rule",
+          "status": "notchecked",
+          "version": "SQLI-22-011000"
+        },
+        {
+          "oval_or_other_refs": [
+            "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:10501"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271345r1109254_rule",
+          "status": "notchecked",
+          "version": "SQLI-22-011100"
+        },
+        {
+          "oval_or_other_refs": [
+            "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:10701"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271346r1109256_rule",
+          "status": "notchecked",
+          "version": "SQLI-22-011200"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271349",
+            "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:271349"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271349r1108938_rule",
+          "status": "fail",
+          "version": "SQLI-22-011500"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271350",
+            "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:271350"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271350r1111084_rule",
+          "status": "notapplicable",
+          "version": "SQLI-22-011400"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271351"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271351r1167494_rule",
+          "status": "notapplicable",
+          "version": "SQLI-22-011800"
+        },
+        {
+          "oval_or_other_refs": [
+            "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:11501"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271358r1137659_rule",
+          "status": "notchecked",
+          "version": "SQLI-22-012400"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271359"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271359r1137659_rule",
+          "status": "notapplicable",
+          "version": "SQLI-22-012300"
+        },
+        {
+          "oval_or_other_refs": [
+            "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:11901"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271362r1108702_rule",
+          "status": "notchecked",
+          "version": "SQLI-22-012600"
+        },
+        {
+          "oval_or_other_refs": [
+            "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:12101"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271364r1137667_rule",
+          "status": "notchecked",
+          "version": "SQLI-22-012800"
+        },
+        {
+          "oval_or_other_refs": [
+            "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:12301"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271365r1138543_rule",
+          "status": "notchecked",
+          "version": "SQLI-22-018300"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271370"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271370r1111091_rule",
+          "status": "notapplicable",
+          "version": "SQLI-22-013800"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271375"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271375r1111093_rule",
+          "status": "fail",
+          "version": "SQLI-22-014800"
+        },
+        {
+          "oval_or_other_refs": [
+            "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:12901"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271381r1111095_rule",
+          "status": "notchecked",
+          "version": "SQLI-22-015500"
+        },
+        {
+          "oval_or_other_refs": [
+            "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:13101"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271385r1108771_rule",
+          "status": "notchecked",
+          "version": "SQLI-22-015900"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271387"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271387r1111140_rule",
+          "status": "fail",
+          "version": "SQLI-22-017800"
+        },
+        {
+          "oval_or_other_refs": [
+            "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:13501"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271388r1111098_rule",
+          "status": "notchecked",
+          "version": "SQLI-22-016100"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:271389"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271389r1109133_rule",
+          "status": "fail",
+          "version": "SQLI-22-016000"
+        },
+        {
+          "oval_or_other_refs": [
+            "ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:13901"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271400r1167497_rule",
+          "status": "notchecked",
+          "version": "SQLI-22-019500"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:274444"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-274444r1137654_rule",
+          "status": "notapplicable",
+          "version": "SQLI-22-016200"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:274445"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-274445r1111103_rule",
+          "status": "notapplicable",
+          "version": "SQLI-22-016300"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:274446",
+            "ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.inst.hybrid:questionnaire:274446"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-274446r1111106_rule",
+          "status": "notapplicable",
+          "version": "SQLI-22-016400"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:274447"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-274447r1111109_rule",
+          "status": "notapplicable",
+          "version": "SQLI-22-016500"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:274448"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-274448r1111112_rule",
+          "status": "notapplicable",
+          "version": "SQLI-22-016600"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:274449"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-274449r1111115_rule",
+          "status": "notapplicable",
+          "version": "SQLI-22-016700"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:274450"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-274450r1111117_rule",
+          "status": "notapplicable",
+          "version": "SQLI-22-016800"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:274451"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-274451r1111120_rule",
+          "status": "notapplicable",
+          "version": "SQLI-22-017000"
+        },
+        {
+          "oval_or_other_refs": [
+            "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:def:274452"
+          ],
+          "rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-274452r1111123_rule",
+          "status": "notapplicable",
+          "version": "SQLI-22-017100"
+        }
+      ],
+      "sqlext_test_count": 64,
+      "sqlext_test_ids": [
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27126501",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27126502",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27126806",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27126809",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27126810",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27126811",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27126812",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27126813",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27126814",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27126901",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27127001",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27127201",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27127202",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27127301",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27128301",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27128602",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27128604",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27128606",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27128608",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27129001",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27129112",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27129201",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27129301",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27129501",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27129601",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27129701",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27129801",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27129901",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27129902",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27130001",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27130101",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27130201",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27130601",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27130602",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27130701",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27130702",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27130704",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27131301",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27132402",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27132403",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27132801",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27134201",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27134202",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27135001",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27135002",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27135101",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27135102",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27135901",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27137001",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27137002",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27137501",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27137502",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27137503",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27444401",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27444501",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27444602",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27444701",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27444801",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27444901",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27445001",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27445002",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27445101",
+        "oval:navy.navwar.niwcatlantic.scc.ms.sql.server.inst:tst:27445201"
+      ],
+      "sqlext_test_results": {
+        "not applicable": 64
+      },
+      "xml_sha256": "1884c622d2e521f7325859a2c7933cc292d8d4c92b6481af2311f20988d6a5d0"
+    },
+    "session": "2026-12-23_211252",
+    "target": {
+      "hostname": "EC2AMAZ-RE7IHD5",
+      "os": "Windows Server 2025 Datacenter",
+      "sql_server_product_version": "17.0.1000.7"
+    },
+    "version": "5.16"
+  },
+  "source_archives": {
+    "database_zip": {
+      "path": "scap-content-library-q4/Current/U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip",
+      "sha256": "005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c",
+      "xml_sha256": "aca6d6b765435bcb021db6d2809112227a6fa7ad955b0931182df7aedafc840d"
+    },
+    "instance_zip": {
+      "path": "scap-content-library-q4/Current/U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip",
+      "sha256": "f806d9bc6b64e19c8587605918a1be413249259d1f99cfee5b512f0031e6bd64",
+      "xml_sha256": "b5f406bc17c71ca769ebb2711110709f2ae5050d6d0404af5c2e3306c8a50820"
+    }
+  },
+  "tools_commit": "73470bbdc9333ff1ab88246ba668cc6ead5f46c3"
+}

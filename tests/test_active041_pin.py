@@ -67,7 +67,7 @@ class Active041Pins(unittest.TestCase):
 
     def test_p0_workflow_uses_current_source_and_assessment_closure_pins(self):
         workflow = (ROOT / '.github/workflows/p0-canonical-qualification.yml').read_text()
-        self.assertIn('ref: 219abd88de7578239d17059fb2e89d1624c67d29', workflow)
+        self.assertIn('ref: c97a477d4f12214e1f0bc290ed6a5573edde4913', workflow)
         self.assertIn('ref: 51f56101d4454120f036001df093d91ab411e54d', workflow)
         self.assertIn('ref: d91e6ba33841e3202dc27d3e0d469a7abd939b16', workflow)
         lane = (ROOT / 'scripts/qualify_p0_041.sh').read_text()

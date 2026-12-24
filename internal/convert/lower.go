@@ -27,12 +27,13 @@ type NativeDocument struct {
 }
 
 type Lowered struct {
-	Document      *NativeDocument
-	Documents     []NativeDocument
-	NativeIDs     map[string]string
-	AssessmentIDs map[string]string
-	Status        string
-	Reason        string
+	Document        *NativeDocument
+	Documents       []NativeDocument
+	NativeIDs       map[string]string
+	AssessmentIDs   map[string]string
+	InputParameters map[string]map[string]any
+	Status          string
+	Reason          string
 }
 
 type loweredTest struct {
@@ -267,7 +268,7 @@ func makeNativeRule(rule source.Rule, ruleID, assessmentID, sourceHash string, i
 	return &NativeDocument{Kind: "rule", Path: "rules/" + ruleID + ".json", SourceRule: rule.ID, SourceHash: sourceHash, DocumentSHA256: hex.EncodeToString(sum[:]), Document: document}, nil
 }
 
-func makeNativeBenchmark(benchmark source.Benchmark, sourceHash string, nativeIDs map[string]string, hasAutomatedAssessments bool) (*NativeDocument, error) {
+func makeNativeBenchmark(benchmark source.Benchmark, sourceHash string, nativeIDs map[string]string, hasAutomatedAssessments bool, inputParameters map[string]map[string]any) (*NativeDocument, error) {
 	benchmarkID := benchmark.ID
 	if benchmarkID == "" {
 		return nil, fmt.Errorf("source Benchmark has no id")
@@ -289,7 +290,7 @@ func makeNativeBenchmark(benchmark source.Benchmark, sourceHash string, nativeID
 	if err != nil {
 		return nil, err
 	}
-	parameters := nativeBenchmarkParameters(benchmark, nativeIDs)
+	parameters := nativeBenchmarkParameters(benchmark, nativeIDs, inputParameters)
 	platform, applicability, err := nativeBenchmarkPlatform(benchmark, sourceHash)
 	if err != nil {
 		return nil, err
@@ -464,22 +465,41 @@ func nullableNodeText(node *source.Node) any {
 	return deepNodeText(node)
 }
 
-func nativeBenchmarkParameters(benchmark source.Benchmark, nativeIDs map[string]string) []any {
+func nativeBenchmarkParameters(benchmark source.Benchmark, nativeIDs map[string]string, inputParameters map[string]map[string]any) []any {
+	parameters := make([]any, 0)
+	seen := map[string]bool{}
 	if benchmark.SourceTree != nil {
 		rawValues := source.Children(benchmark.SourceTree, "Value")
-		if len(rawValues) > 0 {
-			parameters := make([]any, 0, len(rawValues))
-			for _, value := range rawValues {
-				parameters = append(parameters, nativeBenchmarkParameter(value, nativeIDs))
+		for _, value := range rawValues {
+			parameter := nativeBenchmarkParameter(value, nativeIDs)
+			parameters = append(parameters, parameter)
+			if id, ok := parameter["id"].(string); ok {
+				seen[id] = true
 			}
-			return parameters
+		}
+	} else {
+		for _, value := range benchmark.Values {
+			id := stableNativeID("input", value.ID, "-input")
+			nativeIDs[value.ID] = id
+			parameters = append(parameters, map[string]any{"id": id, "source_id": value.ID, "version": value.Version, "type": value.Type, "title": value.Title})
+			seen[id] = true
 		}
 	}
-	parameters := make([]any, 0, len(benchmark.Values))
-	for _, value := range benchmark.Values {
-		id := stableNativeID("input", value.ID, "-input")
-		nativeIDs[value.ID] = id
-		parameters = append(parameters, map[string]any{"id": id, "source_id": value.ID, "version": value.Version, "type": value.Type, "title": value.Title})
+	// Unbound OVAL external Variables have no XCCDF Value declaration, but
+	// they still require a policy-layer parameter in native SCAP-NG. Add only
+	// variables actually reached by a converted Assessment; never invent a
+	// value or a default for unrelated source variables.
+	ids := make([]string, 0, len(inputParameters))
+	for id := range inputParameters {
+		ids = append(ids, id)
+	}
+	sort.Strings(ids)
+	for _, id := range ids {
+		if seen[id] {
+			continue
+		}
+		parameters = append(parameters, inputParameters[id])
+		seen[id] = true
 	}
 	return parameters
 }
@@ -590,17 +610,19 @@ type externalBinding struct {
 	inputName   string
 	parameterID string
 	contract    map[string]any
+	parameter   map[string]any
 }
 
 type variableLowerer struct {
-	index          source.OVALIndex
-	mappings       map[string]profile.Mapping
-	external       map[string]externalBinding
-	inputs         map[string]any
-	inputBindings  map[string]string
-	declarations   map[string]any
-	resolving      map[string]bool
-	sourceDefaults *source.OVALSchemaDefaults
+	index           source.OVALIndex
+	mappings        map[string]profile.Mapping
+	external        map[string]externalBinding
+	inputs          map[string]any
+	inputBindings   map[string]string
+	inputParameters map[string]map[string]any
+	declarations    map[string]any
+	resolving       map[string]bool
+	sourceDefaults  *source.OVALSchemaDefaults
 }
 
 // maxStaticVariableObjectValues bounds compile-time materialization of an
@@ -721,10 +743,21 @@ func (v *variableLowerer) lower(sourceID string) (string, error) {
 	case "external_variable":
 		binding, ok := v.external[sourceID]
 		if !ok {
-			return "", fmt.Errorf("OVAL external Variable %q has no XCCDF check-export/Input binding", sourceID)
+			var err error
+			binding, err = makeUnboundExternalBinding(sourceID, node)
+			if err != nil {
+				return "", err
+			}
+			v.external[sourceID] = binding
 		}
 		v.inputs[binding.inputName] = binding.contract
 		v.inputBindings[binding.inputName] = binding.parameterID
+		if binding.parameter != nil {
+			if v.inputParameters == nil {
+				v.inputParameters = map[string]map[string]any{}
+			}
+			v.inputParameters[binding.parameterID] = binding.parameter
+		}
 		expression = map[string]any{"input": binding.inputName}
 	default:
 		expression, err = v.localExpression(node)
@@ -1355,9 +1388,7 @@ func (v *variableLowerer) objectComponentExpression(node *source.Node) (map[stri
 	if objectRef == "" || itemField == "" {
 		return nil, fmt.Errorf("OVAL object_component requires object_ref and item_field")
 	}
-	if recordField := source.AttributeValue(node, "record_field"); recordField != "" {
-		return nil, fmt.Errorf("OVAL object_component record_field %q is not represented by the native values expression", recordField)
-	}
+	recordField := source.AttributeValue(node, "record_field")
 	object, err := v.index.Object(objectRef)
 	if err != nil {
 		return nil, err
@@ -1393,7 +1424,48 @@ func (v *variableLowerer) objectComponentExpression(node *source.Node) (map[stri
 	if field == "" || strings.Contains(field, ".") {
 		return nil, fmt.Errorf("OVAL object_component item_field %q is absent from the pinned capability mapping", itemField)
 	}
-	return map[string]any{"values": map[string]any{"object": objectValue, "field": field}}, nil
+	if recordField != "" {
+		record := false
+		for _, datatype := range mapping.Native.FieldDatatypes[field] {
+			if datatype == "record" {
+				record = true
+				break
+			}
+		}
+		if !record {
+			return nil, fmt.Errorf("OVAL object_component record_field %q requires record-valued item field %q", recordField, itemField)
+		}
+	}
+	values := map[string]any{"object": objectValue, "field": field}
+	if recordField != "" {
+		// OVAL record-valued SQL results are projected by member name. Keep
+		// this as an explicit native selector; flattening the record or
+		// treating the member as a top-level Item field changes source meaning.
+		values["record_field"] = recordField
+	}
+	return map[string]any{"values": values}, nil
+}
+
+// sqlSourceMapping aliases the pre-5.12.3 SQLEXT names used by the NIWC
+// SQL Server STIGs to the canonical sql512 capability.  SQLEXT and sql512
+// carry the same five selectors and result State shape in these signed
+// benchmarks; the alias is deliberately limited to the independent namespace
+// and this capability.  It is a migration alias, not a second native
+// capability or a relaxed mapping lookup.
+func sqlSourceMapping(mapping profile.Mapping, sourceName string) profile.Mapping {
+	if mapping.Capability != "independent.sql" || mapping.Source.Namespace != "http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" {
+		return mapping
+	}
+	// The three SQLEXT declarations form one source family.  Once any
+	// member selects the alias, use the complete family so Test validation
+	// remains internally consistent while lowering its Object and State.
+	switch sourceName {
+	case "sqlext_test", "sqlext_object", "sqlext_state":
+		mapping.Source.Test = "sqlext_test"
+		mapping.Source.Object = "sqlext_object"
+		mapping.Source.State = "sqlext_state"
+	}
+	return mapping
 }
 
 func mappingForObject(object *source.Node, mappings map[string]profile.Mapping) (profile.Mapping, bool) {
@@ -1407,6 +1479,7 @@ func mappingForObject(object *source.Node, mappings map[string]profile.Mapping) 
 	sort.Strings(capabilities)
 	for _, capability := range capabilities {
 		mapping := mappings[capability]
+		mapping = sqlSourceMapping(mapping, object.Name)
 		if strings.EqualFold(mapping.Source.Object, object.Name) && (mapping.Source.Namespace == "" || mapping.Source.Namespace == object.Namespace) {
 			return mapping, true
 		}
@@ -1504,6 +1577,29 @@ func collectExternalBindings(rule source.Rule, benchmark source.Benchmark, index
 		bindings[exportName] = binding
 	}
 	return bindings, nil
+}
+
+func makeUnboundExternalBinding(sourceID string, variable *source.Node) (externalBinding, error) {
+	sourceDatatype := source.AttributeValue(variable, "datatype")
+	nativeDatatype, ok := nativeInputDatatype(sourceDatatype)
+	if !ok {
+		return externalBinding{}, fmt.Errorf("OVAL external Variable %q datatype %q is not representable as a native Input", sourceID, sourceDatatype)
+	}
+	for range source.Children(variable, "possible_restriction") {
+		return externalBinding{}, fmt.Errorf("OVAL external Variable %q possible_restriction is not yet represented", sourceID)
+	}
+	inputName := stableNativeID("input", sourceID, "-input")
+	parameterID := inputName
+	contract := map[string]any{"datatype": nativeDatatype, "cardinality": "exactly_one", "required": true}
+	comment := source.AttributeValue(variable, "comment")
+	if comment != "" {
+		contract["description"] = comment
+	}
+	parameter := map[string]any{
+		"id": parameterID, "source_id": sourceID, "datatype": nativeDatatype,
+		"title": comment, "source_node": nodeValue(variable),
+	}
+	return externalBinding{inputName: inputName, parameterID: parameterID, contract: contract, parameter: parameter}, nil
 }
 
 func makeExternalBinding(sourceID string, variable *source.Node, value source.Value) (externalBinding, error) {
@@ -1672,7 +1768,7 @@ func LowerRuleWithDefaults(pkg source.Package, benchmark source.Benchmark, rule 
 	if err != nil {
 		return held(result, err.Error())
 	}
-	variables := &variableLowerer{index: index, mappings: mappings, external: external, inputs: map[string]any{}, inputBindings: map[string]string{}, declarations: map[string]any{}, resolving: map[string]bool{}, sourceDefaults: sourceDefaults}
+	variables := &variableLowerer{index: index, mappings: mappings, external: external, inputs: map[string]any{}, inputBindings: map[string]string{}, inputParameters: map[string]map[string]any{}, declarations: map[string]any{}, resolving: map[string]bool{}, sourceDefaults: sourceDefaults}
 	lowerer := &definitionLowerer{
 		index: index, mappings: mappings, assessmentID: assessmentID, variables: variables,
 		tests: map[string]loweredTest{}, nativeIDs: map[string]string{}, definitions: map[string]bool{},
@@ -1704,6 +1800,7 @@ func LowerRuleWithDefaults(pkg source.Package, benchmark source.Benchmark, rule 
 	if len(variables.inputs) > 0 {
 		document["assessment"].(map[string]any)["inputs"] = variables.inputs
 	}
+	result.InputParameters = variables.inputParameters
 	result.Document = &NativeDocument{Kind: "assessment", Path: "assessments/" + assessmentID + ".json", SourceRule: rule.ID, SourceHash: pkg.SourceSHA256, Document: document}
 	canonical, err := json.Marshal(document)
 	if err != nil {
@@ -2175,6 +2272,7 @@ func mappingForTest(test *source.Node, mappings map[string]profile.Mapping) (pro
 	sort.Strings(capabilities)
 	for _, capability := range capabilities {
 		mapping := mappings[capability]
+		mapping = sqlSourceMapping(mapping, test.Name)
 		if strings.EqualFold(mapping.Source.Test, test.Name) && (mapping.Source.Namespace == "" || mapping.Source.Namespace == test.Namespace) {
 			return mapping, true
 		}
@@ -2243,6 +2341,9 @@ func lowerObjectSeen(object *source.Node, mapping profile.Mapping, index source.
 		}
 		if name == "behaviors" {
 			behaviorsSeen = true
+			if err := validateSQLSourceContext(object, child, mapping); err != nil {
+				return nil, err
+			}
 			if err := lowerObjectBehaviors(child, mapping, out); err != nil {
 				return nil, err
 			}
@@ -2296,6 +2397,15 @@ func lowerObjectSeen(object *source.Node, mapping profile.Mapping, index source.
 		}
 		if err != nil {
 			return nil, fmt.Errorf("OVAL Object field %q: %w", name, err)
+		}
+		if mapping.Capability == "independent.sql" && target == "sql" && source.AttributeValue(child, "var_ref") == "" {
+			if query, ok := value.(string); ok {
+				normalized, normalizeErr := normalizeSQLRecordAliases(query)
+				if normalizeErr != nil {
+					return nil, fmt.Errorf("independent.sql SQL result aliases: %w", normalizeErr)
+				}
+				value = normalized
+			}
 		}
 		directFieldSeen = true
 		sourceOperation := source.AttributeValue(child, "operation")
@@ -2477,6 +2587,25 @@ func collectionParameterDefault(mapping profile.Mapping, target string, paramete
 	return literal, true, nil
 }
 
+func validateSQLSourceContext(object, behaviors *source.Node, mapping profile.Mapping) error {
+	if mapping.Capability != "independent.sql" {
+		return nil
+	}
+	context := source.AttributeValue(behaviors, "context")
+	if context == "" {
+		return nil
+	}
+	if context != "instance" && context != "database" {
+		return fmt.Errorf("independent.sql behavior %q has unsupported value %q", "context", context)
+	}
+	// SQLEXT context is source provenance, not an executable selector. SCC
+	// accepts declarations that combine context=instance with a database
+	// selector (notably source Test 27130602); native sql512 preserves the
+	// actual selector and the compatibility sidecar retains the authored
+	// context. Reject only values outside the source vocabulary.
+	return nil
+}
+
 func lowerObjectBehaviors(behaviors *source.Node, mapping profile.Mapping, out map[string]any) error {
 	traversal := map[string]any{}
 	traversalSeen := false
@@ -2514,6 +2643,14 @@ func lowerObjectBehaviors(behaviors *source.Node, mapping profile.Mapping, out m
 				}
 				traversal["recurse"] = target
 				traversalSeen = true
+			}
+		case "context":
+			// SQLEXT used context=instance/database to document the same
+			// scope now expressed by sql512's nullable database selector.
+			// validateSQLSourceContext performed the source consistency check;
+			// context is not an executable native selector.
+			if mapping.Capability != "independent.sql" || (behavior.Value != "instance" && behavior.Value != "database") {
+				return fmt.Errorf("%s behavior %q has unsupported value %q", mapping.Capability, behavior.Name, behavior.Value)
 			}
 		case "recurse_file_system":
 			target, ok := mapping.MigrationCrosswalk.Traversal["recurse_file_system."+behavior.Value]
@@ -2998,7 +3135,13 @@ func lowerStateWithResolverModeContext(state *source.Node, mapping profile.Mappi
 				continue
 			}
 		}
-		if source.AttributeValue(child, "datatype") == "record" {
+		// The SCC SQLEXT schema declares result as EntityStateRecordType;
+		// several signed SQL STIGs omit the lexical datatype="record" even
+		// though the schema type and child field structure make the record
+		// shape unambiguous.  Use the pinned capability field contract plus
+		// the required field children, never a generic string heuristic.
+		isSQLRecord := mapping.Capability == "independent.sql" && child.Name == "result" && len(source.Children(child, "field")) > 0
+		if source.AttributeValue(child, "datatype") == "record" || isSQLRecord {
 			if forFilter {
 				return nil, fmt.Errorf("OVAL State record field %q is not supported in a Set filter", child.Name)
 			}

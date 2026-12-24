@@ -17,7 +17,7 @@ class Issue118OperationCoverage(unittest.TestCase):
         # its JSON Schema directly.
         contracts = json.loads((ROOT / "src/scap_ng_tools/converter/_v04_semantic/contracts-0.4.1.json").read_text())
         self.assertEqual(contracts["canonical_commit"], json.loads((ROOT / "canonical-schema-pin.json").read_text())["canonical_sha"])
-        self.assertEqual(contracts["canonical_commit"], "219abd88de7578239d17059fb2e89d1624c67d29")
+        self.assertEqual(contracts["canonical_commit"], "c97a477d4f12214e1f0bc290ed6a5573edde4913")
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             schema = {
