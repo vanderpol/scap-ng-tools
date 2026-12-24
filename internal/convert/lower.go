@@ -2324,6 +2324,15 @@ func lowerObjectSeen(object *source.Node, mapping profile.Mapping, index source.
 		if err != nil {
 			return nil, fmt.Errorf("OVAL Object field %q: %w", name, err)
 		}
+		if mapping.Capability == "independent.sql" && target == "sql" && source.AttributeValue(child, "var_ref") == "" {
+			if query, ok := value.(string); ok {
+				normalized, normalizeErr := normalizeSQLRecordAliases(query)
+				if normalizeErr != nil {
+					return nil, fmt.Errorf("independent.sql SQL result aliases: %w", normalizeErr)
+				}
+				value = normalized
+			}
+		}
 		directFieldSeen = true
 		sourceOperation := source.AttributeValue(child, "operation")
 		if sourceOperation == "" {
