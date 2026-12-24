@@ -6,9 +6,7 @@ runtime parity by itself.
 
 ## Pins and exact artifacts
 
-- Branch/commit: `codex/sql512-041-version-translation-20261224` at
-  `411fce17261cdd6a4a9add4bf18924414988ad52` (implementation commit:
-  `12e8c3c797f36535346cf7928d3d0fd5f28c5c32`).
+- Qualified converter implementation commit: `12e8c3c797f36535346cf7928d3d0fd5f28c5c32`; subsequent branch commits contain receipt-only corrections and do not alter the qualified converter code.
 - Converter binary SHA-256:
   `261b4255d1d1f09c8d9b7893d505f6904016e2a0b4860706c59cffae13466745`.
 - Canonical SCAP-NG 0.4.1: `c97a477d4f12214e1f0bc290ed6a5573edde4913`;
