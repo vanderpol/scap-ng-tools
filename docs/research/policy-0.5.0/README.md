@@ -106,3 +106,12 @@ titles, NIST IDs, and Policy Element IDs. It yielded 3,659 candidate components
 (5,598 candidate links; 60.47%), but this is a sensitivity analysis only. It is
 not semantic equivalence, a reuse rate, or a maintenance-savings estimate. See
 `reports/INDEPENDENT-METRICS-VALIDATION-20261225.md`.
+
+## Independent adjudication receipt
+
+`reports/INDEPENDENT-ADJUDICATION-20261225.md` and its JSON receipt add a
+Codex-assisted source comparison for all 470 pending review pairs. The opinion
+classified 55 identical implementations, 8 equivalent implementations, 77
+parameterized equivalents, 104 related controls, 202 incorrect matches, and 24
+insufficient-information cases. These are provisional research opinions, not
+human/DISA labels or a precision estimate.
