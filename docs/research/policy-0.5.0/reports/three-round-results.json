@@ -1,0 +1,217 @@
+{
+  "format": "scap-ng-0.5-policy-research/three-rounds/1",
+  "holds": [
+    "No human/DISA adjudication labels; 99% accuracy is not established.",
+    "No RI/scanner runtime-equivalence result.",
+    "Fuzzy Rule concepts, parameterized Assessments, and manual-procedure candidates remain unadmitted.",
+    "NIST draft anomalies require NIST/DISA owner confirmation."
+  ],
+  "rounds": [
+    {
+      "adjudication_dispositions": {
+        "assessment_reuse_only": 122,
+        "semantic_review_hold": 315,
+        "split_or_hold": 91
+      },
+      "ai_fixture_provisional_labels": {
+        "assessment_reuse_accept": 80,
+        "concept_accept_implementation_review": 50,
+        "parameterized_candidate": 9,
+        "reject": 96,
+        "review": 102,
+        "same_concept_different_assessment": 133
+      },
+      "ai_fixture_rows": 470,
+      "fuzzy_elements_examined": 2235,
+      "fuzzy_elements_with_title_signals": 528,
+      "fuzzy_elements_without_title_signal": 1707,
+      "interpretation": "Only exact Assessment implementation reuse is admitted as an edge. No fuzzy Rule concept is silently merged.",
+      "name": "semantic adjudication overlay",
+      "shared_exact_assessment_ids_across_source_rules": 761,
+      "status": "exact-implementation-reuse-admitted-fuzzy-concepts-held"
+    },
+    {
+      "interpretation": "Numeric structured conflicts are evidence for DISA review, not proof of error. Manual procedure signals are deliberately unapproved.",
+      "manual_assessments": 8975,
+      "manual_assessments_with_explicit_setting_literals": 335,
+      "manual_procedure_candidate_groups": 0,
+      "manual_procedure_candidates_sample": [],
+      "name": "source reconciliation and setting consistency",
+      "nist": {
+        "duplicate_rule_ids": {
+          "auth_local_revocation_cache": [
+            "auth/auth_local_revocation_cache.yaml",
+            "auth/auth_pkcs11_mapping.yaml"
+          ]
+        },
+        "status": "corroboration-only",
+        "unique_rule_ids": 204,
+        "yaml_files": 205
+      },
+      "status": "corrected-structured-detector-passed-manual-procedure-signals-held",
+      "structured_conflict_groups": 76,
+      "structured_conflict_source_rule_count": 353,
+      "structured_high_confidence_conflict_groups": 3,
+      "structured_setting_groups": 4724
+    },
+    {
+      "dangling_benchmark_refs": [],
+      "dangling_rule_assessment_refs": [],
+      "dangling_rule_policy_refs": [],
+      "holdout_disagreement_sample": [
+        {
+          "independent": "review",
+          "provisional": "reject",
+          "review_id": "review-0a3a131ca0e4e6da35a2d065"
+        },
+        {
+          "independent": "review",
+          "provisional": "same_concept_different_assessment",
+          "review_id": "review-98af73aa74e715c98ac1ac1b"
+        },
+        {
+          "independent": "review",
+          "provisional": "parameterized_candidate",
+          "review_id": "review-ef37ca91fcec4d2db0102ebc"
+        },
+        {
+          "independent": "review",
+          "provisional": "same_concept_different_assessment",
+          "review_id": "review-3db275f6cfcfffc244e3b62b"
+        },
+        {
+          "independent": "review",
+          "provisional": "same_concept_different_assessment",
+          "review_id": "review-acd335bac95b8b0cde47c874"
+        },
+        {
+          "independent": "review",
+          "provisional": "same_concept_different_assessment",
+          "review_id": "review-b3d44f46d2ad011659b75f51"
+        },
+        {
+          "independent": "review",
+          "provisional": "same_concept_different_assessment",
+          "review_id": "review-ade7d378133e120b3120df34"
+        },
+        {
+          "independent": "review",
+          "provisional": "same_concept_different_assessment",
+          "review_id": "review-bb099d44a71e479aeb373746"
+        },
+        {
+          "independent": "review",
+          "provisional": "same_concept_different_assessment",
+          "review_id": "review-e076de7a4d5f1f25e5dfd434"
+        },
+        {
+          "independent": "review",
+          "provisional": "same_concept_different_assessment",
+          "review_id": "review-ad61f1d7968db0b6352ca0e0"
+        },
+        {
+          "independent": "review",
+          "provisional": "same_concept_different_assessment",
+          "review_id": "review-e637e9bab8c0c772ad0d755f"
+        },
+        {
+          "independent": "review",
+          "provisional": "same_concept_different_assessment",
+          "review_id": "review-df637804063d782d5210c05e"
+        },
+        {
+          "independent": "review",
+          "provisional": "same_concept_different_assessment",
+          "review_id": "review-338fa77140130f3e147cf2f0"
+        },
+        {
+          "independent": "review",
+          "provisional": "same_concept_different_assessment",
+          "review_id": "review-8950273b0092f75aad54a5cd"
+        },
+        {
+          "independent": "review",
+          "provisional": "same_concept_different_assessment",
+          "review_id": "review-89a7318a6e7f50723f02bd5c"
+        },
+        {
+          "independent": "review",
+          "provisional": "same_concept_different_assessment",
+          "review_id": "review-eb12f305813dfaa11f7898b9"
+        },
+        {
+          "independent": "review",
+          "provisional": "same_concept_different_assessment",
+          "review_id": "review-e6b3511c870ff710cf210e64"
+        },
+        {
+          "independent": "review",
+          "provisional": "same_concept_different_assessment",
+          "review_id": "review-55a20e69336d84fe2e29ca8a"
+        },
+        {
+          "independent": "review",
+          "provisional": "same_concept_different_assessment",
+          "review_id": "review-36aa58f8ad1885f12584cd1d"
+        },
+        {
+          "independent": "review",
+          "provisional": "reject",
+          "review_id": "review-0532b520e61cbcc111ae28ef"
+        },
+        {
+          "independent": "review",
+          "provisional": "reject",
+          "review_id": "review-c7b771bad332b380e370b314"
+        },
+        {
+          "independent": "review",
+          "provisional": "reject",
+          "review_id": "review-69d331cde145a3a576b7cb4f"
+        },
+        {
+          "independent": "review",
+          "provisional": "reject",
+          "review_id": "review-138cb62ae525768c95196561"
+        },
+        {
+          "independent": "review",
+          "provisional": "same_concept_different_assessment",
+          "review_id": "review-ef8a148c3b8b03155b45f38d"
+        },
+        {
+          "independent": "reject",
+          "provisional": "review",
+          "review_id": "review-6184f8942a34ce1b27c4c105"
+        }
+      ],
+      "holdout_internal_heuristic_agreement": 47,
+      "holdout_internal_heuristic_agreement_pct": 55.95,
+      "holdout_rows": 84,
+      "interpretation": "Agreement is not precision/recall. No human or DISA gold labels and no RI execution proof are available.",
+      "mutation_checks": {
+        "body_mutation_changes_implementation_fingerprint": true,
+        "negative_dangling_reference_probe_detected": true,
+        "title_mutation_preserves_implementation_fingerprint": true
+      },
+      "name": "independent final QA",
+      "source_manifest_sha256": "f2ec04ce40dce2ebe17ef1adb849025258e374bd3afe0ff3d94c61fad8239011",
+      "status": "structural-and-metamorphic-checks-passed-semantic-gold-holdout-pending",
+      "unique_assessment_ids": 15601,
+      "unique_policy_element_ids": 10945,
+      "unique_rule_ids": 7793,
+      "v2_v3_policy_element_id_sets_equal": true,
+      "v3_assessments": 15601,
+      "v3_benchmarks": 65,
+      "v3_policy_elements": 10945,
+      "v3_rules": 7793,
+      "v3_tree_sha256": "fd20f100145abc7c95822db1df02d548b77c5c39c6f9b692e2f2265aa38b87a0"
+    }
+  ],
+  "source_pins": {
+    "converter_schema_pin": "2d983fcbd7b2367d567ca8ccc689a378d08905e4",
+    "nist_commit": "e998f7646a757b8f77050728a09e2c1bc725d7be",
+    "source_commit": "543f06048a7a6b418649f45d8d3e9b6dc1d551b1",
+    "tools_commit": "fc857c96bbb850168cc730e55d03e18d4ea895c7"
+  }
+}

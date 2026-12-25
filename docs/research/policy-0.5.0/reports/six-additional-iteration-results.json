@@ -1,0 +1,510 @@
+{
+  "baseline_five_iterations": {
+    "format": "scap-ng-0.5-policy-research/five-iteration-verdict/1",
+    "holds": [
+      "Iterations 1-5 are candidate detectors, not human-labeled semantic truth.",
+      "Combined union components must be manually reviewed for transitive over-merging.",
+      "NIST Rule IDs are positive semantic candidates, not proof that Assessment implementations are interchangeable.",
+      "No RI/scanner equivalence was tested."
+    ],
+    "iterations": [
+      {
+        "iteration": 1,
+        "method": "group by XCCDF Rule/version",
+        "metrics": {
+          "candidate_representatives": 8583,
+          "cross_coverage_pct": 13.83,
+          "cross_groups": 606,
+          "cross_occurrences": 1280,
+          "cross_savings": 674,
+          "nodes": 9257
+        },
+        "name": "exact source Rule version identity",
+        "scope": "all 65 STIGs"
+      },
+      {
+        "iteration": 2,
+        "method": "lowercase, remove OS/release/control wording and punctuation; exact normalized title key",
+        "metrics": {
+          "candidate_representatives": 7210,
+          "cross_coverage_pct": 38.72,
+          "cross_groups": 1537,
+          "cross_occurrences": 3584,
+          "cross_savings": 2047,
+          "nodes": 9257
+        },
+        "name": "OS-neutral normalized title",
+        "scope": "all 65 STIGs"
+      },
+      {
+        "iteration": 3,
+        "method": "exact normalized title + source description/discussion; OS/revision noise removed",
+        "metrics": {
+          "candidate_representatives": 7700,
+          "cross_coverage_pct": 30.27,
+          "cross_groups": 1245,
+          "cross_occurrences": 2802,
+          "cross_savings": 1557,
+          "nodes": 9257
+        },
+        "name": "OS-neutral normalized Rule text",
+        "scope": "all 65 STIGs"
+      },
+      {
+        "iteration": 4,
+        "method": "Rule is covered when any assessment_strict is shared across STIGs; components are Assessment-linked candidates",
+        "metrics": {
+          "assessment_linked_components": 759,
+          "component_savings_lower_bound": 895,
+          "coverage_pct": 17.87,
+          "cross_assessment_groups": 759,
+          "nodes": 9257,
+          "rules_with_shared_implementation": 1654
+        },
+        "name": "exact Assessment implementation",
+        "scope": "all 65 STIGs"
+      },
+      {
+        "iteration": 4,
+        "method": "Rule is covered when any assessment_tech is shared across STIGs; components are Assessment-linked candidates",
+        "metrics": {
+          "assessment_linked_components": 1694,
+          "component_savings_lower_bound": 4259,
+          "coverage_pct": 64.31,
+          "cross_assessment_groups": 2606,
+          "nodes": 9257,
+          "rules_with_shared_implementation": 5953
+        },
+        "name": "structural Assessment implementation",
+        "scope": "all 65 STIGs"
+      },
+      {
+        "iteration": 5,
+        "method": "union only on cross-STIG normalized title/text, source version, NIST Rule ID, or structural Assessment; CCI alone is not enough",
+        "metrics": {
+          "candidate_representatives": 4050,
+          "cross_components": 2064,
+          "cross_coverage_pct": 78.55,
+          "cross_occurrences": 7271,
+          "cross_savings": 5207,
+          "nodes": 9257,
+          "singleton_or_unlinked": 1986
+        },
+        "name": "combined evidence candidate concepts",
+        "scope": "all 65 STIGs"
+      },
+      {
+        "iteration": 5,
+        "method": "same combined evidence union as global iteration 5",
+        "metrics": {
+          "candidate_representatives": 2452,
+          "cross_components": 1559,
+          "cross_coverage_pct": 86.82,
+          "cross_occurrences": 5881,
+          "cross_savings": 4322,
+          "nodes": 6774,
+          "singleton_or_unlinked": 893
+        },
+        "name": "Linux/Windows-named combined candidate sub-scope",
+        "scope": "Linux/Windows-named"
+      },
+      {
+        "iteration": 5,
+        "method": "same combined evidence union as global iteration 5",
+        "metrics": {
+          "candidate_representatives": 1582,
+          "cross_components": 966,
+          "cross_coverage_pct": 85.46,
+          "cross_occurrences": 3620,
+          "cross_savings": 2654,
+          "nodes": 4236,
+          "singleton_or_unlinked": 616
+        },
+        "name": "Linux-family combined candidate sub-scope",
+        "scope": "Linux-family"
+      },
+      {
+        "iteration": 5,
+        "method": "same combined evidence union as global iteration 5",
+        "metrics": {
+          "candidate_representatives": 940,
+          "cross_components": 535,
+          "cross_coverage_pct": 84.04,
+          "cross_occurrences": 2133,
+          "cross_savings": 1598,
+          "nodes": 2538,
+          "singleton_or_unlinked": 405
+        },
+        "name": "Windows-family combined candidate sub-scope",
+        "scope": "Windows-family"
+      },
+      {
+        "iteration": 5,
+        "method": "same combined evidence union as global iteration 5",
+        "metrics": {
+          "candidate_representatives": 880,
+          "cross_components": 398,
+          "cross_coverage_pct": 67.72,
+          "cross_occurrences": 1011,
+          "cross_savings": 613,
+          "nodes": 1493,
+          "singleton_or_unlinked": 482
+        },
+        "name": "RHEL-family combined candidate sub-scope",
+        "scope": "RHEL-family"
+      }
+    ],
+    "source_rule_count": 9257,
+    "source_stig_count": 65
+  },
+  "format": "scap-ng-0.5-policy-research/six-additional-iterations/1",
+  "holds": [
+    "No reviewer labels are present; precision, recall and false-merge rate remain unmeasured.",
+    "Structural integrity is not RI/scanner execution equivalence.",
+    "Cross-family candidate groups require independent adjudication before DISA publication."
+  ],
+  "iterations": [
+    {
+      "interpretation": "A shared concept may retain multiple platform Assessments; split implementation is not a false match.",
+      "mode_consistent_relations": 104,
+      "name": "concept/implementation separation",
+      "platform_specific_split_relations": 243,
+      "same_nist_rule_id_pairs": 388,
+      "status": "candidate-review-required"
+    },
+    {
+      "cross_family_sample": [
+        {
+          "families": [
+            "linux",
+            "windows"
+          ],
+          "id": 1037181446,
+          "source_count": 2
+        },
+        {
+          "families": [
+            "linux",
+            "windows"
+          ],
+          "id": 1166054283,
+          "source_count": 2
+        },
+        {
+          "families": [
+            "linux",
+            "windows"
+          ],
+          "id": 1169133046,
+          "source_count": 2
+        },
+        {
+          "families": [
+            "linux",
+            "windows"
+          ],
+          "id": 1255891475,
+          "source_count": 2
+        },
+        {
+          "families": [
+            "linux",
+            "windows"
+          ],
+          "id": 1513284403,
+          "source_count": 2
+        },
+        {
+          "families": [
+            "linux",
+            "windows"
+          ],
+          "id": 1518804485,
+          "source_count": 2
+        },
+        {
+          "families": [
+            "linux",
+            "windows"
+          ],
+          "id": 1718876535,
+          "source_count": 2
+        },
+        {
+          "families": [
+            "linux",
+            "windows"
+          ],
+          "id": 2023047987,
+          "source_count": 2
+        },
+        {
+          "families": [
+            "linux",
+            "windows"
+          ],
+          "id": 2119113720,
+          "source_count": 2
+        },
+        {
+          "families": [
+            "linux",
+            "windows"
+          ],
+          "id": 2219436575,
+          "source_count": 2
+        },
+        {
+          "families": [
+            "linux",
+            "windows"
+          ],
+          "id": 2372023445,
+          "source_count": 2
+        },
+        {
+          "families": [
+            "linux",
+            "windows"
+          ],
+          "id": 2597212033,
+          "source_count": 2
+        },
+        {
+          "families": [
+            "linux",
+            "windows"
+          ],
+          "id": 2725730492,
+          "source_count": 2
+        },
+        {
+          "families": [
+            "linux",
+            "windows"
+          ],
+          "id": 2787134456,
+          "source_count": 2
+        },
+        {
+          "families": [
+            "linux",
+            "windows"
+          ],
+          "id": 2934755999,
+          "source_count": 2
+        },
+        {
+          "families": [
+            "linux",
+            "windows"
+          ],
+          "id": 3234449036,
+          "source_count": 2
+        },
+        {
+          "families": [
+            "linux",
+            "windows"
+          ],
+          "id": 3395757868,
+          "source_count": 2
+        },
+        {
+          "families": [
+            "linux",
+            "windows"
+          ],
+          "id": 3573342810,
+          "source_count": 2
+        },
+        {
+          "families": [
+            "linux",
+            "windows"
+          ],
+          "id": 3640072875,
+          "source_count": 2
+        },
+        {
+          "families": [
+            "linux",
+            "windows"
+          ],
+          "id": 3666225590,
+          "source_count": 2
+        },
+        {
+          "families": [
+            "linux",
+            "windows"
+          ],
+          "id": 3683721097,
+          "source_count": 2
+        },
+        {
+          "families": [
+            "linux",
+            "windows"
+          ],
+          "id": 374570077,
+          "source_count": 2
+        },
+        {
+          "families": [
+            "linux",
+            "windows"
+          ],
+          "id": 3903979967,
+          "source_count": 2
+        },
+        {
+          "families": [
+            "linux",
+            "windows"
+          ],
+          "id": 3921449080,
+          "source_count": 2
+        },
+        {
+          "families": [
+            "linux",
+            "windows"
+          ],
+          "id": 3923127138,
+          "source_count": 2
+        },
+        {
+          "families": [
+            "linux",
+            "windows"
+          ],
+          "id": 4330705227,
+          "source_count": 2
+        },
+        {
+          "families": [
+            "linux",
+            "windows"
+          ],
+          "id": 51530014,
+          "source_count": 2
+        },
+        {
+          "families": [
+            "linux",
+            "windows"
+          ],
+          "id": 689359569,
+          "source_count": 2
+        },
+        {
+          "families": [
+            "linux",
+            "windows"
+          ],
+          "id": 859029890,
+          "source_count": 2
+        },
+        {
+          "families": [
+            "linux",
+            "windows"
+          ],
+          "id": 918392781,
+          "source_count": 2
+        }
+      ],
+      "cross_platform_family_elements": 30,
+      "fuzzy_or_structural_elements": 2235,
+      "interpretation": "These are review strata; multi-family membership is not itself proof of an over-merge.",
+      "multi_policy_elements": 2093,
+      "multi_stig_elements": 2606,
+      "name": "transitive-overmerge audit",
+      "policy_element_count": 10945,
+      "status": "candidate-review-required"
+    },
+    {
+      "candidate_groups": 2168,
+      "candidate_members": 8811,
+      "interpretation": "Parameterized groups remain separate from accepted exact/structural Assessment identity.",
+      "largest_group": 622,
+      "member_size_histogram": {
+        "10": 16,
+        "11": 7,
+        "12": 7,
+        "13": 8,
+        "131": 1,
+        "14": 3,
+        "15": 3,
+        "16": 7,
+        "185": 1,
+        "19": 3,
+        "2": 1319,
+        "20": 1,
+        "21": 2,
+        "23": 1,
+        "24": 1,
+        "25": 2,
+        "26": 1,
+        "27": 2,
+        "28": 1,
+        "3": 343,
+        "30": 1,
+        "32": 1,
+        "33": 1,
+        "35": 1,
+        "39": 1,
+        "4": 152,
+        "40": 1,
+        "441": 1,
+        "5": 98,
+        "52": 1,
+        "6": 87,
+        "60": 1,
+        "622": 1,
+        "7": 39,
+        "8": 34,
+        "86": 1,
+        "9": 17,
+        "92": 1
+      },
+      "name": "parameterized Assessment review",
+      "status": "not-approved"
+    },
+    {
+      "assessment_body_mutation_changes_content_identity": true,
+      "deliberate_near_title_negative_pairs": 30,
+      "human_labels": "pending",
+      "interpretation": "This catches identity-key regressions; it does not establish semantic precision.",
+      "name": "adversarial negative and mutation audit",
+      "status": "metamorphic-checks-passed-semantic-labels-pending",
+      "title_or_discussion_mutation_does_not_change_assessment_body": true
+    },
+    {
+      "all_source_pairs_unique": true,
+      "blocked_rows_with_policy_elements": 0,
+      "blocked_source_rows": 282,
+      "interpretation": "No source row is silently dropped; blocked rows remain source-only.",
+      "name": "blind-holdout and provenance audit",
+      "source_rows": 9257,
+      "status": "integrity-passed-semantic-holdout-pending",
+      "unique_source_pairs": 9257,
+      "unique_source_stigs": 65
+    },
+    {
+      "benchmark_count": 65,
+      "dangling_policy_references": [],
+      "interpretation": "Generated Benchmark views are structurally linked; RI/scanner equivalence was not tested.",
+      "mapping_rows": 9257,
+      "name": "lossless Benchmark reconstruction/provenance audit",
+      "policy_element_file_count": 10945,
+      "policy_references": 13068,
+      "status": "structural-integrity-passed-runtime-equivalence-unproved",
+      "unique_policy_element_ids": 10945,
+      "unique_policy_references": 10945,
+      "unresolved_assessment_references": 0
+    }
+  ],
+  "source_root": "/tmp/scap-ng-research-run-20261201-c/policy-normalized-0.5-fuzzy-research-v2"
+}

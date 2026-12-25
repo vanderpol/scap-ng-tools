@@ -1,0 +1,821 @@
+{
+  "format": "scap-ng-0.5-policy-research/accuracy-iterations/1",
+  "holds": [
+    "No human or DISA adjudication labels have been added; precision, recall and false-merge rate remain unmeasured.",
+    "Risk strata and NIST anomalies require independent review.",
+    "No RI/scanner execution equivalence was tested."
+  ],
+  "iterations": [
+    {
+      "conflict_sample": [],
+      "cross_family_exact_assessments": 0,
+      "exact_assessment_conflict_groups": 0,
+      "interpretation": "Same normalized Assessment is a strong reuse seed, but conflicting concept context requires review.",
+      "iteration": 12,
+      "name": "exact Assessment shared-implementation safety audit",
+      "shared_exact_assessment_ids_across_source_rules": 761,
+      "status": "review-required"
+    },
+    {
+      "cross_family_or_multi_implementation": 972,
+      "high_risk_score_2_or_more": 972,
+      "interpretation": "Risk ranking prioritizes review; it is not a semantic rejection rule.",
+      "iteration": 13,
+      "name": "structural candidate risk stratification",
+      "risk_sample": [
+        {
+          "assessment_match_id": "assessment-match-122b8487f77d55ce25f05586870e9e38",
+          "policy_element_id": 51530014,
+          "score": 4,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-0710fce9d87e0ff174fbd8e63b78c7a3",
+          "policy_element_id": 374570077,
+          "score": 4,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-0e8a404f5759ab0ab875230dc473f6b8",
+          "policy_element_id": 689359569,
+          "score": 4,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-d5e30cc7da395b4e1ec174393f6e1bb6",
+          "policy_element_id": 859029890,
+          "score": 4,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-e05719f2d97f5729ae3460361631eb0f",
+          "policy_element_id": 918392781,
+          "score": 4,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-56f1e79ab9d39d3869549f786667c5e7",
+          "policy_element_id": 1037181446,
+          "score": 4,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-f9e9e9dfd77b43ce47dbcd8fe2a54502",
+          "policy_element_id": 1166054283,
+          "score": 4,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-b1561cc83f13650d5b33cecae2ea5a40",
+          "policy_element_id": 1169133046,
+          "score": 4,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-f3d60f167f76754b3bd75d307e9da1c5",
+          "policy_element_id": 1255891475,
+          "score": 4,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-9c1a13cf75b46ea3bd6840c488bb93e9",
+          "policy_element_id": 1513284403,
+          "score": 4,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-cf5209804d12d0bee550a73d8e3b95fc",
+          "policy_element_id": 1518804485,
+          "score": 4,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-681f4303c0e778a40f0d5fc0f33eaa08",
+          "policy_element_id": 1718876535,
+          "score": 4,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-1cc0a359c6d294e068921be6d079ef6e",
+          "policy_element_id": 2023047987,
+          "score": 4,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-00bcda6708eaa07fd7542090aa0403c6",
+          "policy_element_id": 2119113720,
+          "score": 4,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-61b8eeac43144150e2fdebae5b35ba97",
+          "policy_element_id": 2219436575,
+          "score": 4,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-2ff38558f5d5ebfd5ac24db650f76ec1",
+          "policy_element_id": 2372023445,
+          "score": 4,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-146080d3f94a81f430bb4a44bcc6e967",
+          "policy_element_id": 2597212033,
+          "score": 4,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-c4cf83710ff177307b150dd2d1dfae2b",
+          "policy_element_id": 2725730492,
+          "score": 4,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-bd146bf4bca5d62e071da8b7fc8fb149",
+          "policy_element_id": 2787134456,
+          "score": 4,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-d9a632ffd52eee8d41d0ae7c202abdbb",
+          "policy_element_id": 2934755999,
+          "score": 4,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-d53c1fc921abefdcab9a5e9a6c193dc4",
+          "policy_element_id": 3234449036,
+          "score": 4,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-a3ea42f9a86d50b179a8cfddd91a5694",
+          "policy_element_id": 3395757868,
+          "score": 4,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-47f9898448405b757ad07533ec18f2d4",
+          "policy_element_id": 3573342810,
+          "score": 4,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-37aeb18f2d286281dcae26f656bb384b",
+          "policy_element_id": 3640072875,
+          "score": 4,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-498576cacbc0ca1856c351a046638a0b",
+          "policy_element_id": 3666225590,
+          "score": 4,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-9c55e1adad237f9d17bdeedec22ff615",
+          "policy_element_id": 3683721097,
+          "score": 4,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-ae77f475cbfa58d910a687a0284ebf67",
+          "policy_element_id": 3903979967,
+          "score": 4,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-652f8784af9f6da7d3cde41cc43aaef0",
+          "policy_element_id": 3921449080,
+          "score": 4,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-bc95e48dda57659dfcdea387ec71ecbf",
+          "policy_element_id": 3923127138,
+          "score": 4,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-c1ee48f4179f36c3b69f34b5d22af0fe",
+          "policy_element_id": 4330705227,
+          "score": 4,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-ad57a4923ab3d008ffdf4a03a9427aa0",
+          "policy_element_id": 56608896,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-aa32efd25517f6819f36135b2645375f",
+          "policy_element_id": 58339582,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-69a8141dcbca9727ec4b0ae601f4cff2",
+          "policy_element_id": 64645555,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-ba3ccf48731229b39cefe63ff9501f95",
+          "policy_element_id": 88277056,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-ad02c2c281847c7d1f9900d114659db1",
+          "policy_element_id": 91759340,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-c175e8495cfee60814e2cb5647ba1cc7",
+          "policy_element_id": 92918706,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-72577bf1156ed8660151accc950ff3e4",
+          "policy_element_id": 94190833,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-4e9fc39a97d27157084a643946f67ea3",
+          "policy_element_id": 100165416,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-4d76c7a568e7229c85075a0c582e3e12",
+          "policy_element_id": 103537670,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-489ddde9b5020a54011488d52082c32f",
+          "policy_element_id": 107029071,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-2a6f943ae291ffb866b9573b728d3555",
+          "policy_element_id": 109942266,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-12aac31ce4032990cd34fdc70090ca61",
+          "policy_element_id": 112135648,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-3f152006f066cd62c349b76c7941eaa7",
+          "policy_element_id": 119612926,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-3130297ec5586cb32be1c747d4f6bb8f",
+          "policy_element_id": 124091009,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-966f086c6fa963caaaccfb18b67bb653",
+          "policy_element_id": 127161158,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-302517059692c029fafd4251e2e0ce77",
+          "policy_element_id": 127486450,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-9ff68fc0f49d1021dc106a5e1d2afaaa",
+          "policy_element_id": 128180379,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-ddef5e05a0a8bf666189b8a108187724",
+          "policy_element_id": 131549355,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-c4e3a17e8a73f604e6f0a7320dbcb7c9",
+          "policy_element_id": 132066003,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-330cbfbfdc0f13c6e535168ad4893627",
+          "policy_element_id": 144214149,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-275b961d119454b23fd8d94725565aae",
+          "policy_element_id": 148676522,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-243d1464d35a9cd5ef88ef7e9bce5e44",
+          "policy_element_id": 151193757,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-916348a1b1e4e8ea1d1cd6faf21b4413",
+          "policy_element_id": 155891810,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-4a815b19fc0b87c78c51dd59e1226cc6",
+          "policy_element_id": 165222295,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-c31682ffd0db9768d9f4652dacf46f46",
+          "policy_element_id": 171812338,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-9caf014ee85a4206aaf3773199992662",
+          "policy_element_id": 172861876,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-1bc6eef41ddeca6acaeac990323447dd",
+          "policy_element_id": 174907044,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-dd58717a2fe16a3d9cedac538d9527ad",
+          "policy_element_id": 190051864,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-a593c72efc626be4ac03ff1948d2d10e",
+          "policy_element_id": 191213434,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-1fb7c1b63ee438c7005e94039c7566ff",
+          "policy_element_id": 193416062,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-d0b4e27f0ba96ebb37f2956b2a0aed88",
+          "policy_element_id": 196513584,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-d57b937d1b7db407f73c81973c02f09a",
+          "policy_element_id": 196990367,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-6aad9a08847a649a213d760b988daa30",
+          "policy_element_id": 213540163,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-4455034aee5eca27b5a3613f627d827d",
+          "policy_element_id": 229011401,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-8e30a7787f47d64f48f0769cff293e3e",
+          "policy_element_id": 235817204,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-5b60bdcde5f1974656b82918605aa95b",
+          "policy_element_id": 237135530,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-996779583f0081d6d1496fa5bd4e0f7b",
+          "policy_element_id": 238696511,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-d1d0e7fc48aa2b7478ed6aa9326cd6fc",
+          "policy_element_id": 238730689,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-a28d9b53c2bdd00455b082ce8bb8daf6",
+          "policy_element_id": 245811692,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-558abc65393b4ce4cf79cc25f4665797",
+          "policy_element_id": 251320346,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-90a7442e570ab5f25ce8133961610b37",
+          "policy_element_id": 262505502,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-97c4a7983b3353b40fb459c6d2b55f33",
+          "policy_element_id": 275611813,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-aa7d1d685b76204dd1d9a39088b23c0e",
+          "policy_element_id": 278846243,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-67d0ba095970848f9379295657575070",
+          "policy_element_id": 283989525,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-4e8036bb5ad6c692291a5a9c5df424d8",
+          "policy_element_id": 285860453,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-668990a795ff7f701fc09e35c9f4dfe3",
+          "policy_element_id": 289109477,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-e78125d105201e5bddcfff0e58919869",
+          "policy_element_id": 289466622,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-89ab01c84d96cfc229f64e4d327bca3e",
+          "policy_element_id": 291049284,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-e52d4b72bc1f9a5a953b4d18e8c93502",
+          "policy_element_id": 292422420,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-19c774b6e7e603da13d2cf6f1a76b470",
+          "policy_element_id": 292749469,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-be1b07524132d830ee12cbc1922870f9",
+          "policy_element_id": 299866712,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-27e3153ba477506c55b467f5c3365bda",
+          "policy_element_id": 300714072,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-db976a603c1eab3b8fe1448348a88716",
+          "policy_element_id": 304589439,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-b67e6733fc9e3e8cdd66769677de2c12",
+          "policy_element_id": 314140887,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-04b11a67520ab88cce47fc8f17137b19",
+          "policy_element_id": 327182285,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-9aaa8394e42078b77ab959109893fb88",
+          "policy_element_id": 334385991,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-1fd783452597a6ff8e609ccf1d11a2a7",
+          "policy_element_id": 338828082,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-68a6e681a9a7b9f9138a1dcf4cc96c1b",
+          "policy_element_id": 339017990,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-185672a112f9315fa0399ce355747329",
+          "policy_element_id": 339979771,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-62f7614ec445ba4e12891cc5a8092f72",
+          "policy_element_id": 341112738,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-ba5c232a1e11382d2d506a41cf5097f8",
+          "policy_element_id": 354699230,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-8b638bb924f8aab3bc1b2a0e9f21cb96",
+          "policy_element_id": 355834477,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-7220a999b772af18a1b6979ab032043e",
+          "policy_element_id": 361255230,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-98cb761117a2ac29c30a624c80f13863",
+          "policy_element_id": 364194465,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-999c587ca112a2ed218a87543f71c7ae",
+          "policy_element_id": 364961386,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-fce09e28cb65669f70355971c73b58bd",
+          "policy_element_id": 365850733,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-ce1a2681d757fba7a9ff9f2a3e3bb3a7",
+          "policy_element_id": 374546042,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-77adda01c7a10ab9b2deb09073541f06",
+          "policy_element_id": 374626870,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-e09db34b387ae47ef5872ad47049dba7",
+          "policy_element_id": 375060195,
+          "score": 2,
+          "status": "candidate_review_required"
+        },
+        {
+          "assessment_match_id": "assessment-match-893f5742b3b88879a75e7fed404a60c5",
+          "policy_element_id": 377848630,
+          "score": 2,
+          "status": "candidate_review_required"
+        }
+      ],
+      "status": "review-required",
+      "structural_or_fuzzy_elements": 2235
+    },
+    {
+      "candidate_groups": 2168,
+      "candidate_members": 8811,
+      "groups_with_ten_or_more_members": 79,
+      "interpretation": "Parameterization is not admitted until values, scope, operators and evidence are independently compared.",
+      "iteration": 14,
+      "largest_groups": [
+        {
+          "candidate_id": "parameter-candidate-9c961b1d34de72ae8fe8a0186567b6a3",
+          "members": 622,
+          "packages": 17
+        },
+        {
+          "candidate_id": "parameter-candidate-325a45a53bf52a5691067c05809297f9",
+          "members": 441,
+          "packages": 4
+        },
+        {
+          "candidate_id": "parameter-candidate-04ce6cba9d66bb30b7a9e84f8d6ebbae",
+          "members": 185,
+          "packages": 9
+        },
+        {
+          "candidate_id": "parameter-candidate-887dab6a567b4e87fd138bbb566b0162",
+          "members": 131,
+          "packages": 11
+        },
+        {
+          "candidate_id": "parameter-candidate-6c9f38f3a606035598e3e03f3200c731",
+          "members": 92,
+          "packages": 4
+        },
+        {
+          "candidate_id": "parameter-candidate-83ffeae4fe521db2e380ba3e74cd4db3",
+          "members": 86,
+          "packages": 1
+        },
+        {
+          "candidate_id": "parameter-candidate-0def57b345d0a80ae4323f43b17842ba",
+          "members": 60,
+          "packages": 4
+        },
+        {
+          "candidate_id": "parameter-candidate-de90864bf5cb1f297f8ca5a35023a174",
+          "members": 52,
+          "packages": 11
+        },
+        {
+          "candidate_id": "parameter-candidate-6388e96c16fc8f87f1b7e168ef4d5570",
+          "members": 40,
+          "packages": 6
+        },
+        {
+          "candidate_id": "parameter-candidate-1aaab4ccbb220f9c13752f09035c4087",
+          "members": 39,
+          "packages": 8
+        },
+        {
+          "candidate_id": "parameter-candidate-6afc8039aff529fa49191ba6964b8ec3",
+          "members": 35,
+          "packages": 4
+        },
+        {
+          "candidate_id": "parameter-candidate-14df4b86547583e512c3f68aa4b71c99",
+          "members": 33,
+          "packages": 8
+        },
+        {
+          "candidate_id": "parameter-candidate-f8a17b39155df4547dc3b92f69510caa",
+          "members": 32,
+          "packages": 8
+        },
+        {
+          "candidate_id": "parameter-candidate-ad7e2b664895e4847755413546805b44",
+          "members": 30,
+          "packages": 8
+        },
+        {
+          "candidate_id": "parameter-candidate-017dce6d32a67059d8d61a03aed437ce",
+          "members": 28,
+          "packages": 4
+        },
+        {
+          "candidate_id": "parameter-candidate-d05ccd853b546dc98e9f1a5f1cd459a9",
+          "members": 27,
+          "packages": 5
+        },
+        {
+          "candidate_id": "parameter-candidate-adff94d4b1dc2d5f47b5ebf142d26c6f",
+          "members": 27,
+          "packages": 4
+        },
+        {
+          "candidate_id": "parameter-candidate-0548bc30934ce42b16d3ed7fa3adbd15",
+          "members": 26,
+          "packages": 2
+        },
+        {
+          "candidate_id": "parameter-candidate-f1f318d7dacf858ad7a16fbdac0d886a",
+          "members": 25,
+          "packages": 10
+        },
+        {
+          "candidate_id": "parameter-candidate-d977b501c309ff419b48cfbd1368363a",
+          "members": 25,
+          "packages": 5
+        },
+        {
+          "candidate_id": "parameter-candidate-5562ff348d44bd306c258353f2c373b0",
+          "members": 24,
+          "packages": 1
+        },
+        {
+          "candidate_id": "parameter-candidate-ab5de6f29a59676c2fdd5604ae374e05",
+          "members": 23,
+          "packages": 8
+        },
+        {
+          "candidate_id": "parameter-candidate-596170608bcbfdfbfc6bf1801757e16c",
+          "members": 21,
+          "packages": 13
+        },
+        {
+          "candidate_id": "parameter-candidate-3c96c7a213616e9bfae19423a9dfc1ab",
+          "members": 21,
+          "packages": 10
+        },
+        {
+          "candidate_id": "parameter-candidate-8851055612e352e2ce884dbf3731951a",
+          "members": 20,
+          "packages": 2
+        }
+      ],
+      "multi_family_groups": 41,
+      "multi_package_groups": 2121,
+      "name": "parameterized Assessment review prioritization",
+      "status": "not-approved"
+    },
+    {
+      "duplicate_disa_ids": {
+        "RHEL-09-654210": [
+          "audit_faillock_logs",
+          "audit_umount2_command"
+        ],
+        "UBTU-20-010175": [
+          "audit_chage_command",
+          "audit_chcon_command"
+        ],
+        "UBTU-22-255020": [
+          "auth_display_banner_cli",
+          "ssh_display_banner_login",
+          "ssh_use_issue_net"
+        ],
+        "UBTU-22-612020": [
+          "auth_multifactor_smartcard_login",
+          "ssh_smartcard_mfa_enforcement_policy"
+        ],
+        "UBTU-24-200640": [
+          "auth_display_banner_cli",
+          "ssh_display_banner_login",
+          "ssh_use_issue_net"
+        ]
+      },
+      "duplicate_nist_rule_ids": {
+        "auth_local_revocation_cache": [
+          "drafts/2working/auth/auth_local_revocation_cache.yaml",
+          "drafts/2working/auth/auth_pkcs11_mapping.yaml"
+        ]
+      },
+      "exact_source_matches": 476,
+      "interpretation": "NIST is corroboration and an independent error detector, not semantic gold truth.",
+      "iteration": 15,
+      "name": "independent NIST/DISA crosswalk audit",
+      "nist_reference_rows": 477,
+      "status": "coverage-passed-anomalies-review-required",
+      "unmatched_source_rows": 1
+    },
+    {
+      "assessment_files": 15601,
+      "benchmark_files": 65,
+      "current_tree_sha256": "fd20f100145abc7c95822db1df02d548b77c5c39c6f9b692e2f2265aa38b87a0",
+      "interpretation": "Deterministic output is necessary for change impact, not proof of semantic equivalence.",
+      "iteration": 16,
+      "name": "independent reproducibility and graph integrity audit",
+      "policy_element_files": 10945,
+      "repeat_matches": true,
+      "repeat_tree_sha256": "fd20f100145abc7c95822db1df02d548b77c5c39c6f9b692e2f2265aa38b87a0",
+      "shared_rule_files": 7793,
+      "status": "passed"
+    }
+  ]
+}
