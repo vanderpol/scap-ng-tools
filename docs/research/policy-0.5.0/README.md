@@ -96,3 +96,13 @@ The setting detector was corrected to aggregate sibling tests within an
 Assessment before comparing source Rules. Use `reports/setting-inconsistencies-v2.json`
 and the corrected `SETTING-CONFLICTS-REPORT.md`; the older 93/6 counts are
 historical and superseded.
+
+
+## Independent metric challenge
+
+The 2026-12-25 calculator independently reproduced the 65-archive/9,257-Rule
+baseline and added a fresh challenge-only graph using normalized source Rule IDs,
+titles, NIST IDs, and Policy Element IDs. It yielded 3,659 candidate components
+(5,598 candidate links; 60.47%), but this is a sensitivity analysis only. It is
+not semantic equivalence, a reuse rate, or a maintenance-savings estimate. See
+`reports/INDEPENDENT-METRICS-VALIDATION-20261225.md`.

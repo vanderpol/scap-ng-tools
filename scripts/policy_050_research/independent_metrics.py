@@ -138,6 +138,61 @@ def bucket_components(source_keys: set[tuple[str, str]], occurrences: list[dict[
     }
 
 
+def normalized_title(value: Any) -> str:
+    text = str(value or "").lower()
+    text = re.sub(r"\b(?:windows(?: server)?|ubuntu|rhel|red hat enterprise linux|oracle linux|sles|solaris|macos|apple macos|toss|amazon linux)\s*(?:lts\s*)?(?:\d+(?:\.\d+)?(?:\s*/\s*\d+)?)?\b", " ", text)
+    text = re.sub(r"\b(?:version|release|revision|stig|rule|the|operating system)\b", " ", text)
+    return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9]+", " ", text)).strip()
+
+
+def simple_candidate_reconstruction(rows: list[dict[str, Any]], source_keys: set[tuple[str, str]]) -> dict[str, Any]:
+    """Challenge the retained summary with a deliberately simple fresh graph.
+
+    This is not a replacement matcher: it uses only retained source title,
+    source Rule identity, NIST ID, and Policy Element IDs. It intentionally
+    excludes source descriptions, CCI, and hidden matcher state.
+    """
+    union = UnionFind(source_keys)
+    edge_counts: collections.Counter[str] = collections.Counter()
+
+    def connect(values: dict[tuple[str, str], str | None], label: str) -> None:
+        buckets: dict[str, set[tuple[str, str]]] = collections.defaultdict(set)
+        for key, value in values.items():
+            if value:
+                buckets[value].add(key)
+        for bucket in buckets.values():
+            if len({key[0] for key in bucket}) < 2:
+                continue
+            members = sorted(bucket)
+            for member in members[1:]:
+                union.union(members[0], member)
+            edge_counts[label] += 1
+
+    connect({source_rule_key(row["source_stig"], row["source_rule"]): re.sub(r"r\d+_rule$", "_rule", row["source_rule"]) for row in rows}, "source_rule_id")
+    connect({source_rule_key(row["source_stig"], row["source_rule"]): normalized_title(row.get("source_title")) for row in rows}, "normalized_title")
+    connect({source_rule_key(row["source_stig"], row["source_rule"]): (row.get("nist_cross_reference") or {}).get("nist_rule_id") for row in rows}, "nist_rule_id")
+    element_buckets: dict[str, set[tuple[str, str]]] = collections.defaultdict(set)
+    for row in rows:
+        key = source_rule_key(row["source_stig"], row["source_rule"])
+        for element_id in row.get("policy_element_ids", []):
+            element_buckets[str(element_id)].add(key)
+    for bucket in element_buckets.values():
+        if len({key[0] for key in bucket}) < 2:
+            continue
+        members = sorted(bucket)
+        for member in members[1:]:
+            union.union(members[0], member)
+        edge_counts["policy_element_id"] += 1
+    components = union.count()
+    return {
+        "components": components,
+        "candidate_savings": len(source_keys) - components,
+        "candidate_reduction_pct": round((len(source_keys) - components) / len(source_keys) * 100, 2),
+        "edge_bucket_counts": dict(sorted(edge_counts.items())),
+        "status": "challenge-only; not the original matcher and not semantic approval",
+    }
+
+
 def read_v3(v3_root: pathlib.Path) -> dict[str, Any]:
     mapping = load(v3_root / "mapping" / "policy-rule-stig-map.yaml")["mapping"]
     rows = mapping["rows"]
@@ -153,6 +208,7 @@ def read_v3(v3_root: pathlib.Path) -> dict[str, Any]:
     status_counts = collections.Counter(row.get("source_status") for row in rows)
     strict = bucket_components(source_keys, occurrences, "strict_assessment_id")
     structural = bucket_components(source_keys, occurrences, "assessment_match_id")
+    simple_graph = simple_candidate_reconstruction(rows, source_keys)
     return {
         "mapping_rows": len(rows),
         "mapping_unique_source_rules": len(source_keys),
@@ -170,6 +226,7 @@ def read_v3(v3_root: pathlib.Path) -> dict[str, Any]:
         "policy_element_count": len(list((v3_root / "policy-elements").glob("*.yaml"))),
         "shared_assessment_count": len(list((v3_root / "shared" / "assessments").glob("*.yaml"))),
         "benchmark_count": len(list((v3_root / "benchmarks").glob("*.yaml"))),
+        "simple_candidate_reconstruction": simple_graph,
         "unique_strict_assessments_shared_across_source_rules": sum(
             1 for values in _buckets(occurrences, "strict_assessment_id").values() if len(values) > 1
         ),
@@ -246,7 +303,7 @@ def main() -> int:
     sample_rows = load(review_sample)["review"]["rows"] if review_sample.exists() else []
     receipt = {
         "format": "scap-ng-0.5-policy-research/independent-metrics/1",
-        "method": "fresh XCCDF Rule counting, source hash reconciliation, and independent union-find aggregation of emitted v3 source occurrences",
+        "method": "fresh XCCDF Rule counting, source hash reconciliation, independent union-find aggregation of emitted v3 source occurrences, and a separate challenge-only graph",
         "source": source,
         "source_manifest": manifest,
         "v3": v3,
@@ -263,6 +320,7 @@ def main() -> int:
             "Candidate groups are not semantic equivalence and must not be treated as approved consolidation.",
             "No human/DISA gold labels, precision, recall, false-merge rate, or reviewer agreement are established.",
             "A maintained Rule record is not the same as a Policy Element, Assessment implementation, or published Benchmark.",
+            "The challenge-only graph uses retained normalized IDs, titles, NIST IDs, and Policy Element IDs; it excludes parameters, applicability, severity, manual procedures, and matcher state.",
         ],
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)

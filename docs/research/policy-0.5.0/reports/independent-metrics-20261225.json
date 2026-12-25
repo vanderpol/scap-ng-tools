@@ -4,9 +4,10 @@
     "This tool independently aggregates retained artifacts; it does not claim to regenerate the original fuzzy matcher edge set.",
     "Candidate groups are not semantic equivalence and must not be treated as approved consolidation.",
     "No human/DISA gold labels, precision, recall, false-merge rate, or reviewer agreement are established.",
-    "A maintained Rule record is not the same as a Policy Element, Assessment implementation, or published Benchmark."
+    "A maintained Rule record is not the same as a Policy Element, Assessment implementation, or published Benchmark.",
+    "The challenge-only graph uses retained normalized IDs, titles, NIST IDs, and Policy Element IDs; it excludes parameters, applicability, severity, manual procedures, and matcher state."
   ],
-  "method": "fresh XCCDF Rule counting, source hash reconciliation, and independent union-find aggregation of emitted v3 source occurrences",
+  "method": "fresh XCCDF Rule counting, source hash reconciliation, independent union-find aggregation of emitted v3 source occurrences, and a separate challenge-only graph",
   "reported_baseline_arithmetic": {
     "available": true,
     "entries": [
@@ -257,6 +258,18 @@
     "shared_rule_files": 7793,
     "shared_rule_occurrence_rows": 16355,
     "shared_rule_unique_source_rules": 8975,
+    "simple_candidate_reconstruction": {
+      "candidate_reduction_pct": 60.47,
+      "candidate_savings": 5598,
+      "components": 3659,
+      "edge_bucket_counts": {
+        "nist_rule_id": 177,
+        "normalized_title": 2269,
+        "policy_element_id": 2606,
+        "source_rule_id": 33
+      },
+      "status": "challenge-only; not the original matcher and not semantic approval"
+    },
     "source_rules_without_shared_rule": 282,
     "source_status_counts": {
       "blocked": 282,

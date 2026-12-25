@@ -45,11 +45,32 @@ requirements:
 | Exact normalized-text seed plus held source Rules | 8,075 | 1,182 (12.77%) | Text identity only; not semantic proof |
 | Structural Assessment candidate graph | 4,967 | 4,290 (46.34%) | High false-merge risk; unapproved |
 | Previously reported combined-evidence graph | 4,050 | 5,207 (56.25%) | Arithmetic reconciles, edges not independently regenerated |
+| Fresh challenge-only graph | 3,659 | 5,598 (60.47%) | Deliberately simple reconstruction; not semantic approval |
 
 The exact Assessment audit independently finds **761 strict Assessment identities
 shared by multiple source Rules**, covering 1,658 source Rule occurrences. That
 validates the reported 761 count as an artifact aggregation result; it does not
 prove that the associated Rules have the same normative intent.
+
+### Fresh challenge-only reconstruction
+
+To challenge the retained summary without reusing its matcher, the calculator also
+builds a new union-find graph from only four retained signals: a normalized source
+Rule identifier, normalized title, NIST Rule identifier, and Policy Element ID. It
+produced **3,659 components from 9,257 source Rules**, or **5,598 candidate
+links (60.47%)**. This result is intentionally conservative in interpretation: it
+is a sensitivity check, not a validated reuse rate. Its edge buckets were 2,269
+normalized-title, 2,606 Policy Element ID, 177 NIST-ID, and 33 source-ID buckets;
+transitive unions mean these bucket counts must not be added. The graph excludes
+source descriptions, implementation parameters, applicability, severity, manual
+procedures, and the original matcher state, so it can both over-group and
+under-group.
+
+The challenge result strengthens the case for publishing the edge ledger and
+review labels, but it does not justify telling DISA that 3,659 requirements would
+be maintained. The only defensible current answer remains a range of candidate
+scenarios pending adjudication, with 9,257 as the unnormalized maintenance
+baseline.
 
 The v3 report's `7,793 shared Rules` and `3,152 Rule-layer savings` use the
 10,945 Policy Element population as their starting layer. They must not be
@@ -102,7 +123,10 @@ implementation differences are adjudicated; they are not false-match labels.
 
 The retained semantic overlay identifies 91 split signals and 315 semantic
 review holds among the 528 flagged rows, plus 437 additional elements requiring
-review. Those are review queues, not ground-truth classifications.
+review. Those are review queues, not ground-truth classifications. The 470-row
+stratified fixture remains pending human adjudication: 80 exact-Assessment seeds,
+157 structural candidates, 153 parameterized candidates, 50 NIST same-ID candidates,
+and 30 deliberate negative near-title pairs.
 
 ## What can be said to DISA now
 
