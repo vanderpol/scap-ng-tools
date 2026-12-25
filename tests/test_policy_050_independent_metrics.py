@@ -51,6 +51,23 @@ class IndependentMetricsResearchTests(unittest.TestCase):
         self.assertEqual(result["candidate_reduction_pct"], 50.0)
         self.assertEqual(result["status"], "challenge-only; not the original matcher and not semantic approval")
 
+        # Mutation check: removing every cross-publication signal from b must
+        # break only b's candidate component, not silently preserve a match.
+        mutated = [dict(row) for row in rows]
+        mutated[1].update({
+            "source_rule": "V-8r2_rule",
+            "source_title": "Distinct requirement",
+            "nist_cross_reference": {"nist_rule_id": "N-2"},
+            "policy_element_ids": [202],
+        })
+        mutated_keys = {
+            _metrics.source_rule_key(r["source_stig"], r["source_rule"])
+            for r in mutated
+        }
+        mutated_result = _metrics.simple_candidate_reconstruction(mutated, mutated_keys)
+        self.assertEqual(mutated_result["components"], 3)
+        self.assertEqual(mutated_result["candidate_savings"], 1)
+
     def test_same_stig_rows_are_not_cross_publication_candidates(self):
         rows = [
             self.row("same", "V-1r1_rule", "Windows: Same text", "N-1", (101,)),
