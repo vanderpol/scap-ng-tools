@@ -610,7 +610,8 @@ func holdClass(status, reason string, deprecatedConstructs map[string]bool) stri
 	if strings.Contains(reason, "type guard") ||
 		strings.Contains(reason, "numeric lowering") ||
 		strings.Contains(reason, "canonical decimal literal") ||
-		strings.Contains(reason, "context=") {
+		strings.Contains(reason, "context=") ||
+		strings.Contains(reason, "not supported") {
 		return "unsupported-source-construct"
 	}
 	if strings.Contains(reason, "unsupported") ||
@@ -618,6 +619,14 @@ func holdClass(status, reason string, deprecatedConstructs map[string]bool) stri
 		strings.Contains(reason, "not representable") ||
 		strings.Contains(reason, "deprecated") {
 		return "unsupported-source-construct"
+	}
+	// Typed compatibility adaptations are only valid when the pinned profile
+	// explicitly admits the source Test/state cardinality. A source OR (or
+	// other unprofiled boundary) is therefore a mapping/profile hold, not a
+	// converter defect and never a reason to infer a cast.
+	if strings.Contains(reason, "requires a profiled") ||
+		strings.Contains(reason, "profiled source") {
+		return "schema-mapping-gap"
 	}
 	if strings.Contains(reason, "pinned") ||
 		strings.Contains(reason, "mapping") ||

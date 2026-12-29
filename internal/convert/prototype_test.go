@@ -68,6 +68,8 @@ func TestHoldClassIsConservativeAndExplicit(t *testing.T) {
 		"OVAL external Variable has no XCCDF check-export/Input binding":                                    "source-binding-gap",
 		"OVAL object_component record_field is not represented":                                             "unsupported-source-construct",
 		"Registry value field \"value\" has a string operand but its type guard is not statically resolved": "unsupported-source-construct",
+		"OVAL State record field \"value\" is not supported in a Set filter":                                "unsupported-source-construct",
+		"datatype compatibility for field \"value\" requires a profiled state_operator; got \"or\"":         "schema-mapping-gap",
 	}
 	deprecated := map[string]bool{"accesstoken_test": true, "wmi_test": true, "wmi_object": true, "user_test": true, "nomd5": true}
 	for reason, want := range cases {
