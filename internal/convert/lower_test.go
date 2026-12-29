@@ -1388,6 +1388,42 @@ func TestNormalizeStateOperationUsesSourceDatatype(t *testing.T) {
 	}
 }
 
+func TestLowerCollectionParameterNormalizesHistoricalSourceToTargetMap(t *testing.T) {
+	mapping := profile.Mapping{
+		Capability: "windows.wmi.query",
+		Native: profile.NativeMapping{
+			CollectionParameters: map[string]profile.Parameter{
+				"namespace": {Type: "string", Required: true},
+				"query":     {Type: "string", Required: true},
+			},
+			// This is the shape retained by the pinned historical mapping.
+			// Profile loading normalizes it before lowering.
+			CollectionParameterSourceMap: map[string]string{
+				"namespace": "namespace",
+				"wql":       "query",
+			},
+		},
+		MigrationCrosswalk: profile.MigrationCrosswalk{Object: map[string]string{
+			"namespace": "object.namespace",
+			"wql":       "object.query",
+		}},
+	}
+	if err := mapping.NormalizeCollectionParameterSourceMap(); err != nil {
+		t.Fatal(err)
+	}
+	object := &source.Node{Name: "wmi57_object", Children: []*source.Node{
+		{Name: "namespace", Text: `root\\cimv2`},
+		{Name: "wql", Text: "SELECT Name FROM Win32_OperatingSystem"},
+	}}
+	got, err := lowerObjectWithResolver(object, mapping, source.OVALIndex{}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if query, ok := got["query"].(string); !ok || query != "SELECT Name FROM Win32_OperatingSystem" {
+		t.Fatalf("historical source-to-target WMI mapping lowered query=%#v, want literal WQL string", got["query"])
+	}
+}
+
 func TestLowerCollectionParameterWithoutOperationProfileIsDirectOperand(t *testing.T) {
 	mapping := profile.Mapping{
 		Capability: "windows.wmi.query",
