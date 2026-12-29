@@ -2482,3 +2482,25 @@ func TestCanonicalSQL512VersionSelectorIsNotTranslated(t *testing.T) {
 		t.Fatalf("canonical sql512 version selector was translated: %#v", version)
 	}
 }
+
+func TestNativeBenchmarkParameterPreservesUnselectedDefaultValue(t *testing.T) {
+	value := &source.Node{Name: "Value", Attributes: []source.Attribute{{Name: "id", Value: "firewall-state"}, {Name: "type", Value: "number"}}, Children: []*source.Node{
+		{Name: "title", Text: "Firewall state"},
+		{Name: "value", Text: "1"},
+		{Name: "value", Text: "0", Attributes: []source.Attribute{{Name: "selector", Value: "off"}}},
+	}}
+	parameters := nativeBenchmarkParameter(value, map[string]string{})
+	if got, ok := parameters["value"].(int64); !ok || got != 1 {
+		t.Fatalf("default parameter value=%#v, want int64(1)", parameters["value"])
+	}
+}
+
+func TestNativeBenchmarkParameterDoesNotChooseSelectorValueAsDefault(t *testing.T) {
+	value := &source.Node{Name: "Value", Attributes: []source.Attribute{{Name: "id", Value: "firewall-state"}, {Name: "type", Value: "number"}}, Children: []*source.Node{
+		{Name: "value", Text: "0", Attributes: []source.Attribute{{Name: "selector", Value: "off"}}},
+	}}
+	parameters := nativeBenchmarkParameter(value, map[string]string{})
+	if _, ok := parameters["value"]; ok {
+		t.Fatalf("selector-specific value was incorrectly emitted as default: %#v", parameters["value"])
+	}
+}

@@ -519,11 +519,47 @@ func nativeBenchmarkParameter(value *source.Node, nativeIDs map[string]string) m
 	sourceID := source.AttributeValue(value, "id")
 	id := stableNativeID("input", sourceID, "-input")
 	nativeIDs[sourceID] = id
-	parameter := map[string]any{"id": id, "source_id": sourceID, "version": source.AttributeValue(value, "version"), "datatype": source.AttributeValue(value, "type"), "source_node": nodeValue(value)}
+	datatype := source.AttributeValue(value, "type")
+	parameter := map[string]any{"id": id, "source_id": sourceID, "version": source.AttributeValue(value, "version"), "datatype": datatype, "source_node": nodeValue(value)}
+	// XCCDF Value permits selector-specific alternatives, but the unselected
+	// <value> is the authored publisher default. Preserve it as the native
+	// Benchmark Parameter value so generic Assessment input bindings can resolve
+	// without an unrelated organizational override. Never choose a selector-
+	// specific alternative as the default.
+	if defaultValue := source.Child(value, "value"); defaultValue != nil && source.AttributeValue(defaultValue, "selector") == "" {
+		if parsed, ok := nativeParameterValue(source.NodeText(defaultValue), datatype); ok {
+			parameter["value"] = parsed
+		}
+	}
 	if title := source.Child(value, "title"); title != nil {
 		parameter["title"] = deepNodeText(title)
 	}
 	return parameter
+}
+
+func nativeParameterValue(raw, datatype string) (any, bool) {
+	raw = strings.TrimSpace(raw)
+	switch strings.ToLower(strings.TrimSpace(datatype)) {
+	case "boolean", "bool":
+		switch strings.ToLower(raw) {
+		case "true":
+			return true, true
+		case "false":
+			return false, true
+		}
+	case "number", "integer", "float", "double":
+		if integer, err := strconv.ParseInt(raw, 10, 64); err == nil {
+			return integer, true
+		}
+		if number, err := strconv.ParseFloat(raw, 64); err == nil {
+			return number, true
+		}
+	default:
+		if raw != "" {
+			return raw, true
+		}
+	}
+	return nil, false
 }
 
 func nullableString(value string) any {
