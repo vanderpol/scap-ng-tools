@@ -144,6 +144,9 @@ func Load(schemaRoot, pinPath string) (Loaded, error) {
 		if mapping.Capability == "" {
 			return Loaded{}, fmt.Errorf("capability mapping %s has no capability", name)
 		}
+		if err := mapping.NormalizeCollectionParameterSourceMap(); err != nil {
+			return Loaded{}, fmt.Errorf("capability mapping %s: %w", name, err)
+		}
 		mappings[mapping.Capability] = mapping
 	}
 	// A canonical mapping-local contract wins. A profile overlay is accepted

@@ -99,3 +99,41 @@ func TestCollectionParameterContractRetainsSchemaRefAndNullable(t *testing.T) {
 		t.Fatalf("nullable parameter=%#v", moduleID)
 	}
 }
+
+func TestNormalizeCollectionParameterSourceMapAcceptsHistoricalSourceToTargetShape(t *testing.T) {
+	var mapping Mapping
+	if err := json.Unmarshal([]byte(`{
+		"capability":"windows.wmi.query",
+		"native": {
+			"collection_parameters": {
+				"namespace":{"type":"string"},
+				"query":{"type":"string"}
+			},
+			"collection_parameter_source_map": {
+				"namespace":"namespace",
+				"wql":"query"
+			}
+		}
+	}`), &mapping); err != nil {
+		t.Fatal(err)
+	}
+	if err := mapping.NormalizeCollectionParameterSourceMap(); err != nil {
+		t.Fatal(err)
+	}
+	if got := mapping.Native.CollectionParameterSourceMap["query"]; got != "wql" {
+		t.Fatalf("query source field = %q, want wql", got)
+	}
+	if got := mapping.Native.CollectionParameterSourceMap["namespace"]; got != "namespace" {
+		t.Fatalf("namespace source field = %q, want namespace", got)
+	}
+}
+
+func TestNormalizeCollectionParameterSourceMapRejectsUndeclaredSides(t *testing.T) {
+	mapping := Mapping{Native: NativeMapping{
+		CollectionParameters:         map[string]Parameter{"query": {Type: "string"}},
+		CollectionParameterSourceMap: map[string]string{"wql": "missing"},
+	}}
+	if err := mapping.NormalizeCollectionParameterSourceMap(); err == nil {
+		t.Fatal("mapping with two undeclared sides was accepted")
+	}
+}

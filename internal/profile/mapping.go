@@ -74,6 +74,41 @@ type DatatypeCompatibility struct {
 	LiteralVariableChecks []string `json:"literal_variable_checks"`
 }
 
+// NormalizeCollectionParameterSourceMap accepts the canonical target-to-source
+// contract and the historical source-to-target spelling found in older mapping
+// files. The lowerer consumes target-to-source entries. This normalization is
+// capability-generic: it is driven only by the declared collection-parameter
+// names, never by a Rule, source ID, or authored query.
+func (m *Mapping) NormalizeCollectionParameterSourceMap() error {
+	if m == nil || len(m.Native.CollectionParameterSourceMap) == 0 {
+		return nil
+	}
+	normalized := make(map[string]string, len(m.Native.CollectionParameterSourceMap))
+	for left, right := range m.Native.CollectionParameterSourceMap {
+		_, leftIsTarget := m.Native.CollectionParameters[left]
+		_, rightIsTarget := m.Native.CollectionParameters[right]
+		target, source := left, right
+		switch {
+		case leftIsTarget && !rightIsTarget:
+			// Already target -> source.
+		case !leftIsTarget && rightIsTarget:
+			// Historical source -> target spelling.
+			target, source = right, left
+		case leftIsTarget && rightIsTarget:
+			// Symmetric names (for example namespace -> namespace) are
+			// unambiguous and retain their existing representation.
+		case !leftIsTarget && !rightIsTarget:
+			return fmt.Errorf("collection parameter source map entry %q -> %q names neither side as a declared collection parameter", left, right)
+		}
+		if prior, exists := normalized[target]; exists && prior != source {
+			return fmt.Errorf("collection parameter %q has conflicting source fields %q and %q", target, prior, source)
+		}
+		normalized[target] = source
+	}
+	m.Native.CollectionParameterSourceMap = normalized
+	return nil
+}
+
 func (m Mapping) ValidateDatatypeCompatibility() error {
 	for i, rule := range m.Native.DatatypeCompatibility {
 		if strings.TrimSpace(rule.Field) == "" || strings.TrimSpace(rule.GuardField) == "" {
