@@ -31,6 +31,17 @@ PINNED = {
         "oval:org.mitre.oval.test:var:945": ("binary", "boolean"),
     },
     (
+        "windows/win-def_wuaupdatesearcher_test.xml",
+        "e593f5c5c2b4ec09390ec8c8c2a907084714f79707a71b15e9880f532da2f26b",
+    ): {
+        # The pinned baseline declares the boolean domain as an OVAL string
+        # Variable (values 0/1), then consumes it from a boolean State.  The
+        # source correction is available upstream, but the converter must
+        # also handle the exact retained baseline without introducing a
+        # generic lexical cast.
+        "oval:navy.navwar.niwcatlantic.scc.windows.update:var:4": ("string", "boolean"),
+    },
+    (
         "agnostic/oval-def_merge.xml",
         "e9cf10371c2d41a3c92087a93f62f597043828d0914a21c5ab4314f03fd8a6ef",
     ): {

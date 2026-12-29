@@ -19,8 +19,8 @@ def variable_element(identifier, datatype, value):
 
 class PinnedSelfAssertionTypingTests(unittest.TestCase):
     def test_exact_source_and_commit_are_required(self):
-        self.assertEqual(len(PINNED), 3)
-        self.assertEqual(sum(map(len, PINNED.values())), 8)
+        self.assertEqual(len(PINNED), 4)
+        self.assertEqual(sum(map(len, PINNED.values())), 9)
         for (path, source_sha), correction in PINNED.items():
             self.assertEqual(
                 qualification_policy(source_commit=SOURCE_COMMIT,
@@ -89,6 +89,21 @@ class PinnedSelfAssertionTypingTests(unittest.TestCase):
         self.assertEqual(converted.get("datatype"), "boolean")
         self.assertEqual(original.get("datatype"), "binary")
         self.assertIsNot(converted, original)
+
+    def test_wua_baseline_variable_is_exactly_normalized(self):
+        path = "windows/win-def_wuaupdatesearcher_test.xml"
+        source_sha = "e593f5c5c2b4ec09390ec8c8c2a907084714f79707a71b15e9880f532da2f26b"
+        correction = qualification_policy(
+            source_commit=SOURCE_COMMIT, source_path=path, source_sha256=source_sha)
+        variable = "oval:navy.navwar.niwcatlantic.scc.windows.update:var:4"
+        self.assertEqual(correction, {variable: ("string", "boolean")})
+        nodes = {variable: variable_element(variable, "string", "0")}
+        clones = prepare_nodes(nodes, correction, source_path=path)
+        self.assertEqual(clones[variable].get("datatype"), "boolean")
+        self.assertEqual(nodes[variable].get("datatype"), "string")
+        receipt = trace_records(nodes, clones, correction)
+        self.assertEqual(receipt[0]["qualification"],
+                         "OWNER_ACCEPTED_SOURCE_COMPATIBILITY_NOT_ORIGINAL_OVAL_EQUIVALENCE")
 
     def test_integer_variable_100_remains_integer(self):
         path = "agnostic/oval-def_merge.xml"
