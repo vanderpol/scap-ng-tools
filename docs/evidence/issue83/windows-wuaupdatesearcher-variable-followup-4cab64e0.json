@@ -1,0 +1,41 @@
+{
+  "format": "scap-ng-tools/issue83/windows-wuaupdatesearcher-variable-followup/2",
+  "pins": {
+    "tools_commit": "4cab64e0bdf63e6e7c657ec10b2da9164e34ee22",
+    "canonical_schema_commit": "c97a477d4f12214e1f0bc290ed6a5573edde4913",
+    "schema_family_sha256": "60b4dd33aa402f42a3247721efff30c11c1dfe675bb025f6258821ae7f0c412a",
+    "oval_schema_commit": "2f140ee5c5dd1ed9606fcd5afc301f6baeb48706"
+  },
+  "source": {
+    "repository": "OVAL-Community/SCAP-Self-Assertion",
+    "path": "SCAP_1.4/OVAL_Test_Content/windows/win-def_wuaupdatesearcher_test.xml",
+    "baseline_commit": "e3538595c5083b9c34d937a81d319234df9bbfaa",
+    "baseline_sha256": "e593f5c5c2b4ec09390ec8c8c2a907084714f79707a71b15e9880f532da2f26b",
+    "corrected_source_commit": "d91e6ba33841e3202dc27d3e0d469a7abd939b16",
+    "corrected_source_sha256": "82805dc0cf062abd103ca70e5604518621b7a4a63889424e570d0c84fb2be0aa",
+    "definition_id": "oval:navy.navwar.niwcatlantic.scc.windows.update:def:1",
+    "variable_id": "oval:navy.navwar.niwcatlantic.scc.windows.update:var:4",
+    "affected_state_id": "oval:navy.navwar.niwcatlantic.scc.windows.update:ste:4"
+  },
+  "correction": {
+    "declared_datatype": "string",
+    "native_result_datatype": "boolean",
+    "values": ["0", "1"],
+    "policy": "exact source path and SHA-256 only; no generic lexical cast",
+    "qualification": "OWNER_ACCEPTED_SOURCE_COMPATIBILITY_NOT_ORIGINAL_OVAL_EQUIVALENCE"
+  },
+  "conversion": {
+    "baseline_status_before_fix": "blocked: Variable cast outside bounded proof",
+    "status_after_fix": "CONVERTED_UNVERIFIED",
+    "schema_validated": true,
+    "source_trace_sha256": "2b243b092bdd906544236e73277335bb6da9865de867030705c99fc11352fcda",
+    "assessment_sha256": "621b19127dae165310e09e84cc526d255e6067c6114718d0bee9d9a0a963a65b",
+    "qualification_boundary": "conversion and schema validation only; native execution is Compass qualification evidence"
+  },
+  "regression": {
+    "unit_test": "tests/test_native041_self_assertion_typing.py::PinnedSelfAssertionTypingTests::test_wua_baseline_variable_is_exactly_normalized",
+    "unit_test_result": "PASS",
+    "compass_native_followup": "Definition PASS; 9 source Tests true on c2df5e4ff Windows .6",
+    "compass_crosswalk": "scap-ng-ri/docs/qualification/WINDOWS-WUA-CROSSWALK-4CAB64C2-20261230.json"
+  }
+}

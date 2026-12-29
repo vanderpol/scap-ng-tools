@@ -330,6 +330,17 @@ class SourceCorrectionReceiptTests(unittest.TestCase):
         self.assertEqual(conversion["candidate"]["assessment_sha256"],
                          "7e2ebfa804e8d2334d429c33557f92deaa2c2ede340b5179c2911bb6b138dfe4")
 
+    def test_windows_update_wua_4cab_replay_receipt_is_pinned(self):
+        receipt = self.load("windows-wuaupdatesearcher-variable-followup-4cab64e0.json")
+        self.assertEqual(receipt["pins"]["tools_commit"],
+                         "4cab64e0bdf63e6e7c657ec10b2da9164e34ee22")
+        self.assertEqual(receipt["source"]["baseline_sha256"],
+                         "e593f5c5c2b4ec09390ec8c8c2a907084714f79707a71b15e9880f532da2f26b")
+        self.assertEqual(receipt["correction"]["native_result_datatype"], "boolean")
+        self.assertEqual(receipt["conversion"]["status_after_fix"], "CONVERTED_UNVERIFIED")
+        self.assertTrue(receipt["conversion"]["schema_validated"])
+        self.assertEqual(receipt["regression"]["unit_test_result"], "PASS")
+
     def test_windows_update_pr13_receipt_has_verified_source_identity(self):
         receipt = self.load("windows-wuaupdatesearcher-variable-followup.json")
         source = receipt["source"]
