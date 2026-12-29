@@ -1472,6 +1472,41 @@ var sqlServerCompatibilityVersions = map[string]string{
 // expression and the operation is always matches_regex when a translation is
 // made.  A wildcard is already a valid product-version selector and is left
 // unchanged.
+func normalizeSQLServerGeneratedSelector(raw string) (string, bool) {
+	candidate := strings.ReplaceAll(raw, `\\.`, `\.`)
+	body := ""
+	switch {
+	case strings.HasPrefix(candidate, "^(?:") && strings.HasSuffix(candidate, ")"):
+		body = candidate[4 : len(candidate)-1]
+	case strings.HasPrefix(candidate, "^"):
+		body = candidate[1:]
+	default:
+		return "", false
+	}
+	parts := strings.Split(body, "|")
+	if len(parts) == 0 {
+		return "", false
+	}
+	seen := map[string]bool{}
+	for _, part := range parts {
+		if seen[part] {
+			return "", false
+		}
+		seen[part] = true
+		valid := false
+		for _, prefix := range sqlServerCompatibilityVersions {
+			if part == prefix {
+				valid = true
+				break
+			}
+		}
+		if !valid {
+			return "", false
+		}
+	}
+	return candidate, true
+}
+
 func translateSQLServerVersionSelector(raw, operation string) (value, nativeOp string, changed bool, err error) {
 	nativeOp = operation
 	if nativeOp == "" {
@@ -1486,14 +1521,10 @@ func translateSQLServerVersionSelector(raw, operation string) (value, nativeOp s
 	// A shared constant Variable may be lowered by several Objects. Once the
 	// in-memory declaration has been translated, subsequent references must be
 	// idempotent rather than attempting to parse the generated regex as a
-	// compatibility-year source selector.
-	for _, translated := range []string{
-		"^13\\.", "^14\\.", "^15\\.", "^16\\.",
-		"^(?:13\\.|14\\.|15\\.|16\\.)",
-	} {
-		if raw == translated {
-			return raw, "pattern match", false, nil
-		}
+	// compatibility-year source selector. Accept every prefix subset emitted
+	// by this converter, not only the full four-year corpus expression.
+	if normalized, ok := normalizeSQLServerGeneratedSelector(raw); ok {
+		return normalized, "pattern match", normalized != raw, nil
 	}
 	normalized := strings.ToLower(strings.ReplaceAll(strings.ReplaceAll(strings.TrimSpace(nativeOp), "-", "_"), " ", "_"))
 	switch normalized {

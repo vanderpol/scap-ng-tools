@@ -2308,6 +2308,27 @@ func TestSQLEXTContextAndDatabaseSelectorAreBothPreserved(t *testing.T) {
 	}
 }
 
+func TestVariableExpressionLowersSplitWithoutChangingSourceText(t *testing.T) {
+	v := &variableLowerer{}
+	node := &source.Node{Name: "split", Attributes: []source.Attribute{{Name: "delimiter", Value: ","}}, Children: []*source.Node{
+		{Name: "literal_component", Attributes: []source.Attribute{{Name: "datatype", Value: "string"}}, Text: "a,,b,"},
+	}}
+	got, err := v.expression(node)
+	if err != nil {
+		t.Fatalf("lower split expression: %v", err)
+	}
+	want := map[string]any{"split": map[string]any{
+		"delimiter": ",",
+		"value":     map[string]any{"literal": map[string]any{"datatype": "string", "value": "a,,b,"}},
+	}}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("split expression=%#v, want %#v", got, want)
+	}
+	if node.Children[0].Text != "a,,b," {
+		t.Fatalf("split lowering mutated source literal: %q", node.Children[0].Text)
+	}
+}
+
 func TestSQLServerVersionSelectorTranslation(t *testing.T) {
 	tests := []struct {
 		name      string
@@ -2337,6 +2358,12 @@ func TestSQLServerVersionSelectorTranslation(t *testing.T) {
 			}
 		})
 	}
+	t.Run("repeated escape from shared variable is canonicalized", func(t *testing.T) {
+		got, op, changed, err := translateSQLServerVersionSelector(`^(?:13\\.|14\\.|15\\.|16\\.)`, "pattern match")
+		if err != nil || got != `^(?:13\.|14\.|15\.|16\.)` || op != "pattern match" || !changed {
+			t.Fatalf("got value=%q operation=%q changed=%v err=%v", got, op, changed, err)
+		}
+	})
 	for _, tt := range []struct {
 		name, raw, operation string
 	}{
@@ -2395,6 +2422,34 @@ func TestSQLServerVersionVariableTranslationRequiresSQLServerAndVersionOnlyUse(t
 	badIndex := source.IndexOVAL(source.Package{SourceTree: &source.Node{Name: "oval_definitions", Children: []*source.Node{&badEngine, index.Variables[engineID], index.Variables[versionID]}}})
 	if _, err := lowerObjectWithResolver(&badEngine, legacyMapping, badIndex, variables); err == nil {
 		t.Fatal("accepted version translation without proven SQL Server engine")
+	}
+}
+
+func TestSQLServerVersionVariableTranslationIsIdempotentAcrossSharedObjects(t *testing.T) {
+	engineID := "oval:example:engine"
+	versionID := "oval:example:version"
+	makeObject := func(id string) *source.Node {
+		return &source.Node{Name: "sqlext_object", Namespace: "http://oval.mitre.org/XMLSchema/oval-definitions-5#independent", Attributes: []source.Attribute{{Name: "id", Value: id}}, Children: []*source.Node{
+			{Name: "engine", Attributes: []source.Attribute{{Name: "var_ref", Value: engineID}}},
+			{Name: "version", Attributes: []source.Attribute{{Name: "var_ref", Value: versionID}, {Name: "operation", Value: "pattern match"}}},
+			{Name: "instance", Text: ".*", Attributes: []source.Attribute{{Name: "operation", Value: "pattern match"}}},
+			{Name: "database", Text: ".*", Attributes: []source.Attribute{{Name: "operation", Value: "pattern match"}}},
+			{Name: "sql", Text: "SELECT 1"},
+		}}
+	}
+	first, second := makeObject("oval:example:obj:1"), makeObject("oval:example:obj:2")
+	engine := &source.Node{Name: "constant_variable", Attributes: []source.Attribute{{Name: "id", Value: engineID}, {Name: "datatype", Value: "string"}}, Children: []*source.Node{{Name: "value", Text: "sqlserver"}}}
+	version := &source.Node{Name: "constant_variable", Attributes: []source.Attribute{{Name: "id", Value: versionID}, {Name: "datatype", Value: "string"}}, Children: []*source.Node{{Name: "value", Text: "2016|2017|2019|2022"}}}
+	index := source.IndexOVAL(source.Package{SourceTree: &source.Node{Name: "oval_definitions", Children: []*source.Node{first, second, engine, version}}})
+	mapping := sqlSQLEXTMapping()["independent.sql"]
+	mapping.Source.Test, mapping.Source.Object, mapping.Source.State = "sqlext_test", "sqlext_object", "sqlext_state"
+	mapping.Native.SelectorMap = map[string]string{"engine": "engine", "version": "version", "instance": "instance", "database": "database", "sql": "sql"}
+	variables := &variableLowerer{index: index, sourceDefaults: &source.OVALSchemaDefaults{UniqueAttributeDefaults: map[string]string{}}, mappings: sqlSQLEXTMapping(), external: map[string]externalBinding{}, inputs: map[string]any{}, inputBindings: map[string]string{}, declarations: map[string]any{}, resolving: map[string]bool{}}
+	if _, err := lowerObjectWithResolver(first, mapping, index, variables); err != nil {
+		t.Fatalf("first shared SQL object: %v", err)
+	}
+	if _, err := lowerObjectWithResolver(second, mapping, index, variables); err != nil {
+		t.Fatalf("second shared SQL object: %v", err)
 	}
 }
 
