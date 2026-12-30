@@ -745,7 +745,8 @@ func (v *variableLowerer) referenceFor(sourceID string, mapping profile.Mapping,
 	// A local Variable may still be a source literal_component. It is safe
 	// to translate that static expression, but not a computed local
 	// expression or an external input.
-	if kind, _ := declaration["kind"].(string); kind != "constant" && kind != "local" {
+	kind, _ := declaration["kind"].(string)
+	if kind != "constant" && kind != "local" {
 		return map[string]any{"variable": name}, nil
 	}
 	expression, ok := declaration["expression"].(map[string]any)
@@ -757,7 +758,7 @@ func (v *variableLowerer) referenceFor(sourceID string, mapping profile.Mapping,
 		// A computed local Variable remains dynamic and must not be
 		// rewritten at this field boundary. A constant declaration with
 		// no literal is an internal lowering defect.
-		if kind, _ := declaration["kind"].(string); kind == "local" {
+		if kind == "local" {
 			return map[string]any{"variable": name}, nil
 		}
 		return nil, fmt.Errorf("OVAL Variable %q has malformed constant expression", sourceID)
@@ -788,6 +789,7 @@ func (v *variableLowerer) referenceFor(sourceID string, mapping profile.Mapping,
 		}
 		return mapped, nil
 	}
+	var mappedValue any
 	switch raw := literal["value"].(type) {
 	case []any:
 		mapped := make([]any, len(raw))
@@ -797,14 +799,45 @@ func (v *variableLowerer) referenceFor(sourceID string, mapping profile.Mapping,
 				return nil, err
 			}
 		}
-		literal["value"] = mapped
+		mappedValue = mapped
 	default:
-		literal["value"], err = mapValue(raw)
+		mappedValue, err = mapValue(raw)
 		if err != nil {
 			return nil, err
 		}
 	}
-	return map[string]any{"variable": name}, nil
+	// Do not mutate the source Variable declaration in place. The same OVAL
+	// Variable can legally be used by different capability fields; a field
+	// crosswalk must not change the value seen by another consumer. A derived
+	// declaration is keyed by the capability and crosswalk identity and is
+	// reused only for equivalent native projections.
+	if reflect.DeepEqual(mappedValue, literal["value"]) {
+		return map[string]any{"variable": name}, nil
+	}
+	mappedName := stableNativeID("variable", sourceID+"\x00"+mapping.Capability+"\x00"+mapName, "-mapped-variable")
+	mappedDeclaration := make(map[string]any, len(declaration))
+	for key, value := range declaration {
+		mappedDeclaration[key] = value
+	}
+	mappedExpression := make(map[string]any, len(expression))
+	for key, value := range expression {
+		mappedExpression[key] = value
+	}
+	mappedLiteral := make(map[string]any, len(literal))
+	for key, value := range literal {
+		mappedLiteral[key] = value
+	}
+	mappedLiteral["value"] = mappedValue
+	mappedExpression["literal"] = mappedLiteral
+	mappedDeclaration["expression"] = mappedExpression
+	if existing, exists := v.declarations[mappedName]; exists {
+		if !reflect.DeepEqual(existing, mappedDeclaration) {
+			return nil, fmt.Errorf("OVAL Variable %q has conflicting mapped declaration %q", sourceID, mappedName)
+		}
+	} else {
+		v.declarations[mappedName] = mappedDeclaration
+	}
+	return map[string]any{"variable": mappedName}, nil
 }
 
 func (v *variableLowerer) lower(sourceID string) (string, error) {

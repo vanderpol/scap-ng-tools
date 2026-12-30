@@ -1778,10 +1778,14 @@ func TestVariableReferenceForMapsCapabilityEnumValues(t *testing.T) {
 	}, MigrationCrosswalk: profile.MigrationCrosswalk{ValueMaps: map[string]map[string]string{
 		"hash_algorithm": {"SHA-224": "sha224", "SHA-256": "sha256"},
 	}}}
-	if _, err := v.referenceFor(variableID, mapping, "hash_type"); err != nil {
+	ref, err := v.referenceFor(variableID, mapping, "hash_type")
+	if err != nil {
 		t.Fatal(err)
 	}
-	name := v.nativeName(variableID)
+	name := ref["variable"].(string)
+	if name == v.nativeName(variableID) {
+		t.Fatalf("crosswalk unexpectedly reused source Variable %q", name)
+	}
 	expression := v.declarations[name].(map[string]any)["expression"].(map[string]any)
 	literal := expression["literal"].(map[string]any)
 	got := literal["value"].([]any)
@@ -1806,7 +1810,7 @@ func TestVariableReferenceForMapsLiteralLocalEnumValues(t *testing.T) {
 	}, Operation: map[string]string{"equals": "equals"}}}
 	object := &source.Node{Name: "registry_object", Children: []*source.Node{
 		{Name: "hive", Attributes: []source.Attribute{{Name: "var_ref", Value: variableID}}},
-		{Name: "key", Text: `SOFTWARE\Example`},
+		{Name: "key", Attributes: []source.Attribute{{Name: "var_ref", Value: variableID}}},
 		{Name: "name", Text: "Value"},
 	}}
 	got, err := lowerObjectWithResolver(object, mapping, source.OVALIndex{}, v)
@@ -1817,14 +1821,25 @@ func TestVariableReferenceForMapsLiteralLocalEnumValues(t *testing.T) {
 	if !ok {
 		t.Fatalf("hive predicate=%#v", got["hive"])
 	}
-	wantReference := map[string]any{"variable": v.nativeName(variableID)}
-	if !reflect.DeepEqual(predicate["equals"], wantReference) {
-		t.Fatalf("object variable reference=%#v, want %#v", predicate["equals"], wantReference)
+	ref := predicate["equals"].(map[string]any)
+	mappedName := ref["variable"].(string)
+	if mappedName == v.nativeName(variableID) {
+		t.Fatalf("crosswalk unexpectedly reused source Variable %q", mappedName)
 	}
-	declaration := v.declarations[v.nativeName(variableID)].(map[string]any)
+	declaration := v.declarations[mappedName].(map[string]any)
 	literal := declaration["expression"].(map[string]any)["literal"].(map[string]any)
 	if got := literal["value"]; got != "local_machine" {
 		t.Fatalf("local variable value=%#v, want local_machine", got)
+	}
+	sourceDeclaration := v.declarations[v.nativeName(variableID)].(map[string]any)
+	sourceLiteral := sourceDeclaration["expression"].(map[string]any)["literal"].(map[string]any)
+	if got := sourceLiteral["value"]; got != "HKEY_LOCAL_MACHINE" {
+		t.Fatalf("source Variable was mutated=%#v", got)
+	}
+	keyPredicate := got["key"].(map[string]any)
+	keyReference := keyPredicate["equals"].(map[string]any)
+	if keyReference["variable"] != v.nativeName(variableID) {
+		t.Fatalf("unmapped key reused field-mapped Variable=%#v", keyReference)
 	}
 }
 
@@ -1853,11 +1868,12 @@ func TestVariableReferenceForMapsCapabilityEnumStateValues(t *testing.T) {
 	if !ok {
 		t.Fatalf("hive predicate=%#v", got["hive"])
 	}
-	wantReference := map[string]any{"variable": v.nativeName(variableID)}
-	if !reflect.DeepEqual(predicate["equals"], wantReference) {
-		t.Fatalf("state variable reference=%#v, want %#v", predicate["equals"], wantReference)
+	ref := predicate["equals"].(map[string]any)
+	mappedName := ref["variable"].(string)
+	if mappedName == v.nativeName(variableID) {
+		t.Fatalf("crosswalk unexpectedly reused source Variable %q", mappedName)
 	}
-	declaration := v.declarations[v.nativeName(variableID)].(map[string]any)
+	declaration := v.declarations[mappedName].(map[string]any)
 	literal := declaration["expression"].(map[string]any)["literal"].(map[string]any)
 	if got := literal["value"]; got != "local_machine" {
 		t.Fatalf("state variable value=%#v, want local_machine", got)
