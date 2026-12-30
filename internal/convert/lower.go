@@ -718,13 +718,13 @@ func (v *variableLowerer) reference(sourceID string) (map[string]any, error) {
 	return map[string]any{"variable": name}, nil
 }
 
-// referenceFor applies a schema-owned enum crosswalk to a constant Variable
-// when it is used as a capability field operand. OVAL constants are source
-// vocabulary; native selectors/states may use a different canonical token
-// (for example SHA-224 -> sha224). Keeping this lowering at the field boundary
-// preserves the Variable reference while making the resolved population agree
-// with the native Item vocabulary. Nonconstant, unmapped, and already-native
-// Variables are left unchanged.
+// referenceFor applies a schema-owned enum crosswalk to a statically literal
+// Variable when it is used as a capability field operand. OVAL Variables are
+// source vocabulary; native selectors/states may use a different canonical
+// token (for example HKEY_LOCAL_MACHINE -> local_machine). Keeping this
+// lowering at the field boundary preserves the Variable reference while
+// translating only a literal expression. Non-literal, unmapped, and
+// already-native Variables are left unchanged.
 func (v *variableLowerer) referenceFor(sourceID string, mapping profile.Mapping, field string) (map[string]any, error) {
 	name, err := v.lower(sourceID)
 	if err != nil {
@@ -739,16 +739,28 @@ func (v *variableLowerer) referenceFor(sourceID string, mapping profile.Mapping,
 		return map[string]any{"variable": name}, nil
 	}
 	declaration, ok := v.declarations[name].(map[string]any)
-	if !ok || declaration["kind"] != "constant" {
+	if !ok {
+		return map[string]any{"variable": name}, nil
+	}
+	// A local Variable may still be a source literal_component. It is safe
+	// to translate that static expression, but not a computed local
+	// expression or an external input.
+	if kind, _ := declaration["kind"].(string); kind != "constant" && kind != "local" {
 		return map[string]any{"variable": name}, nil
 	}
 	expression, ok := declaration["expression"].(map[string]any)
 	if !ok {
-		return nil, fmt.Errorf("OVAL Variable %q has malformed constant expression", sourceID)
+		return nil, fmt.Errorf("OVAL Variable %q has malformed literal expression", sourceID)
 	}
 	literal, ok := expression["literal"].(map[string]any)
 	if !ok {
-		return map[string]any{"variable": name}, nil
+		// A computed local Variable remains dynamic and must not be
+		// rewritten at this field boundary. A constant declaration with
+		// no literal is an internal lowering defect.
+		if kind, _ := declaration["kind"].(string); kind == "local" {
+			return map[string]any{"variable": name}, nil
+		}
+		return nil, fmt.Errorf("OVAL Variable %q has malformed constant expression", sourceID)
 	}
 	mapValue := func(raw any) (any, error) {
 		text, ok := raw.(string)
@@ -3515,7 +3527,13 @@ func lowerStateWithResolverModeContext(state *source.Node, mapping profile.Mappi
 			} else if ok {
 				value = narrowed
 			} else {
-				value, err = variables.reference(ref)
+				// State fields use the same capability-owned enum vocabulary as
+				// Object selectors.  Keep the Variable reference (and its
+				// cardinality semantics), but apply a pinned crosswalk to a
+				// statically literal Variable at this field boundary. Using the generic
+				// reference path here leaves source tokens such as
+				// HKEY_LOCAL_MACHINE in the native population.
+				value, err = variables.referenceFor(ref, mapping, child.Name)
 				valueUsesVariable = true
 			}
 		} else {

@@ -1790,6 +1790,80 @@ func TestVariableReferenceForMapsCapabilityEnumValues(t *testing.T) {
 	}
 }
 
+func TestVariableReferenceForMapsLiteralLocalEnumValues(t *testing.T) {
+	const variableID = "oval:example:var:local-hive"
+	root := &source.Node{Name: "oval_definitions", Children: []*source.Node{{
+		Name: "local_variable", Attributes: []source.Attribute{{Name: "id", Value: variableID}, {Name: "datatype", Value: "string"}},
+		Children: []*source.Node{{Name: "literal_component", Text: "HKEY_LOCAL_MACHINE"}},
+	}}}
+	v := &variableLowerer{index: source.IndexOVAL(source.Package{SourceTree: root}), declarations: map[string]any{}, resolving: map[string]bool{}}
+	mapping := profile.Mapping{Capability: "windows.registry", Native: profile.NativeMapping{
+		SelectorMap:            map[string]string{"hive": "hive", "key": "key", "name": "name"},
+		SelectorValueCrosswalk: map[string]string{"hive": "hive"},
+		SelectorValueEnums:     map[string][]string{"hive": {"local_machine"}},
+	}, MigrationCrosswalk: profile.MigrationCrosswalk{ValueMaps: map[string]map[string]string{
+		"hive": {"HKEY_LOCAL_MACHINE": "local_machine"},
+	}, Operation: map[string]string{"equals": "equals"}}}
+	object := &source.Node{Name: "registry_object", Children: []*source.Node{
+		{Name: "hive", Attributes: []source.Attribute{{Name: "var_ref", Value: variableID}}},
+		{Name: "key", Text: `SOFTWARE\Example`},
+		{Name: "name", Text: "Value"},
+	}}
+	got, err := lowerObjectWithResolver(object, mapping, source.OVALIndex{}, v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	predicate, ok := got["hive"].(map[string]any)
+	if !ok {
+		t.Fatalf("hive predicate=%#v", got["hive"])
+	}
+	wantReference := map[string]any{"variable": v.nativeName(variableID)}
+	if !reflect.DeepEqual(predicate["equals"], wantReference) {
+		t.Fatalf("object variable reference=%#v, want %#v", predicate["equals"], wantReference)
+	}
+	declaration := v.declarations[v.nativeName(variableID)].(map[string]any)
+	literal := declaration["expression"].(map[string]any)["literal"].(map[string]any)
+	if got := literal["value"]; got != "local_machine" {
+		t.Fatalf("local variable value=%#v, want local_machine", got)
+	}
+}
+
+func TestVariableReferenceForMapsCapabilityEnumStateValues(t *testing.T) {
+	const variableID = "oval:example:var:hive"
+	root := &source.Node{Name: "oval_definitions", Children: []*source.Node{{
+		Name: "constant_variable", Attributes: []source.Attribute{{Name: "id", Value: variableID}, {Name: "datatype", Value: "string"}},
+		Children: []*source.Node{{Name: "value", Text: "HKEY_LOCAL_MACHINE"}},
+	}}}
+	v := &variableLowerer{index: source.IndexOVAL(source.Package{SourceTree: root}), declarations: map[string]any{}, resolving: map[string]bool{}}
+	mapping := profile.Mapping{Capability: "windows.registry", Native: profile.NativeMapping{
+		StateFieldMap:       map[string]string{"hive": "hive"},
+		StateValueCrosswalk: map[string]string{"hive": "hive"},
+		StateValueEnums:     map[string][]string{"hive": {"local_machine"}},
+	}, MigrationCrosswalk: profile.MigrationCrosswalk{ValueMaps: map[string]map[string]string{
+		"hive": {"HKEY_LOCAL_MACHINE": "local_machine"},
+	}, Operation: map[string]string{"equals": "equals"}}}
+	state := &source.Node{Name: "registry_state", Children: []*source.Node{{
+		Name: "hive", Attributes: []source.Attribute{{Name: "var_ref", Value: variableID}},
+	}}}
+	got, err := lowerStateWithResolver(state, mapping, v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	predicate, ok := got["hive"].(map[string]any)
+	if !ok {
+		t.Fatalf("hive predicate=%#v", got["hive"])
+	}
+	wantReference := map[string]any{"variable": v.nativeName(variableID)}
+	if !reflect.DeepEqual(predicate["equals"], wantReference) {
+		t.Fatalf("state variable reference=%#v, want %#v", predicate["equals"], wantReference)
+	}
+	declaration := v.declarations[v.nativeName(variableID)].(map[string]any)
+	literal := declaration["expression"].(map[string]any)["literal"].(map[string]any)
+	if got := literal["value"]; got != "local_machine" {
+		t.Fatalf("state variable value=%#v, want local_machine", got)
+	}
+}
+
 func TestLowerStateRecordPreservesStructuredWMIFields(t *testing.T) {
 	state := &source.Node{Name: "wmi57_state", Children: []*source.Node{{
 		Name: "result", Attributes: []source.Attribute{{Name: "datatype", Value: "record"}, {Name: "entity_check", Value: "at least one"}}, Children: []*source.Node{
