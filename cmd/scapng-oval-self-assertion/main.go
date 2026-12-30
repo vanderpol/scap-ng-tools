@@ -4,9 +4,12 @@
 package main
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"flag"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -46,6 +49,7 @@ type runReceipt struct {
 	OVALSchemaRoot   string           `json:"oval_schema_root,omitempty"`
 	OVALSchemaCommit string           `json:"oval_schema_commit,omitempty"`
 	Results          []fileResult     `json:"results"`
+	Build            map[string]any   `json:"build,omitempty"`
 }
 
 func main() {
@@ -113,7 +117,7 @@ func main() {
 	close(jobs)
 	wg.Wait()
 
-	receipt := runReceipt{Format: "scap-ng-tools/oval-self-assertion-probe/2", Tool: "scapng-oval-self-assertion", Profile: prof.Identity, Input: *input, Workers: *workers, Files: len(paths), Results: results, Status: "prototype_oval_native_runtime_pending", Runtime: "not executed; RI evaluation and expected-result reconciliation are separate qualification gates"}
+	receipt := runReceipt{Format: "scap-ng-tools/oval-self-assertion-probe/2", Tool: "scapng-oval-self-assertion", Profile: prof.Identity, Input: *input, Workers: *workers, Files: len(paths), Results: results, Status: "prototype_oval_native_runtime_pending", Runtime: "not executed; RI evaluation and expected-result reconciliation are separate qualification gates", Build: buildIdentity()}
 	if ovalDefaults != nil {
 		receipt.OVALSchemaRoot = ovalDefaults.Root
 		receipt.OVALSchemaCommit = ovalDefaults.GitCommit
@@ -207,9 +211,9 @@ func convertOne(path, output string, prof profile.Loaded, ovalDefaults *source.O
 	return result
 }
 
-func printVersion() {
+func buildIdentity() map[string]any {
 	identity := map[string]any{
-		"format":              "scap-ng-tools/converter-version/1",
+		"format":              "scap-ng-tools/converter-build/1",
 		"tool":                "scapng-oval-self-assertion",
 		"converter_interface": "scap-ng-convert-oval-self-assertion/1",
 		"go_version":          runtime.Version(),
@@ -224,6 +228,22 @@ func printVersion() {
 		}
 		identity["build_settings"] = settings
 	}
+	if executable, err := os.Executable(); err == nil {
+		identity["executable"] = executable
+		if file, openErr := os.Open(executable); openErr == nil {
+			hash := sha256.New()
+			if _, copyErr := io.Copy(hash, file); copyErr == nil {
+				identity["executable_sha256"] = hex.EncodeToString(hash.Sum(nil))
+			}
+			_ = file.Close()
+		}
+	}
+	return identity
+}
+
+func printVersion() {
+	identity := buildIdentity()
+	identity["format"] = "scap-ng-tools/converter-version/1"
 	data, err := json.Marshal(identity)
 	if err != nil {
 		fatal(err)
