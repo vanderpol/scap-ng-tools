@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"runtime/debug"
 	"sort"
 	"strings"
 	"sync"
@@ -54,7 +55,12 @@ func main() {
 	output := flag.String("output", "", "output directory")
 	ovalSchemaRoot := flag.String("oval-schema-root", "", "exact pinned OVAL 5.12.3 checkout for source-schema defaults")
 	workers := flag.Int("workers", runtime.GOMAXPROCS(0), "bounded concurrent source-file workers")
+	version := flag.Bool("version", false, "print converter build provenance and exit")
 	flag.Parse()
+	if *version {
+		printVersion()
+		return
+	}
 	if *input == "" || *schemaRoot == "" || *output == "" {
 		flag.Usage()
 		fmt.Fprintln(os.Stderr, "--input, --schema-root, and --output are required")
@@ -199,6 +205,30 @@ func convertOne(path, output string, prof profile.Loaded, ovalDefaults *source.O
 		}
 	}
 	return result
+}
+
+func printVersion() {
+	identity := map[string]any{
+		"format": "scap-ng-tools/converter-version/1",
+		"tool": "scapng-oval-self-assertion",
+		"converter_interface": "scap-ng-convert-oval-self-assertion/1",
+		"go_version": runtime.Version(),
+	}
+	if info, ok := debug.ReadBuildInfo(); ok {
+		identity["module"] = info.Main.Path
+		settings := map[string]string{}
+		for _, setting := range info.Settings {
+			if setting.Key == "vcs" || setting.Key == "vcs.revision" || setting.Key == "vcs.time" || setting.Key == "vcs.modified" {
+				settings[setting.Key] = setting.Value
+			}
+		}
+		identity["build_settings"] = settings
+	}
+	data, err := json.Marshal(identity)
+	if err != nil {
+		fatal(err)
+	}
+	fmt.Println(string(data))
 }
 
 func fatal(err error) {
