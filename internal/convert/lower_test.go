@@ -1422,6 +1422,38 @@ func TestLowerCollectionParameterWithoutOperationProfileIsDirectOperand(t *testi
 	}
 }
 
+func TestLowerCollectionParameterAcceptsCanonicalSourceToNativeMapping(t *testing.T) {
+	mapping := profile.Mapping{
+		Capability: "windows.wmi.query",
+		Native: profile.NativeMapping{
+			CollectionParameters: map[string]profile.Parameter{
+				"namespace": {Type: "string", Required: true},
+				"query":     {Type: "string", Required: true},
+			},
+			// Canonical schema mapping files use source field -> native field.
+			CollectionParameterSourceMap: map[string]string{
+				"namespace": "namespace",
+				"wql":       "query",
+			},
+		},
+		MigrationCrosswalk: profile.MigrationCrosswalk{Object: map[string]string{
+			"namespace": "object.namespace",
+			"wql":       "object.query",
+		}},
+	}
+	object := &source.Node{Name: "wmi57_object", Children: []*source.Node{
+		{Name: "namespace", Text: `root\\cimv2`},
+		{Name: "wql", Text: "SELECT Name FROM Win32_OperatingSystem"},
+	}}
+	got, err := lowerObjectWithResolver(object, mapping, source.OVALIndex{}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got["query"] != "SELECT Name FROM Win32_OperatingSystem" {
+		t.Fatalf("canonical source-to-native mapping produced %#v", got)
+	}
+}
+
 func TestLowerCollectionParameterWithoutOperationProfileRejectsNonEquals(t *testing.T) {
 	mapping := profile.Mapping{
 		Capability: "windows.wmi.query",

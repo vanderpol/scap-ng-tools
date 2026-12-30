@@ -2892,7 +2892,9 @@ func collectionParameterDefault(mapping profile.Mapping, target string, paramete
 		return nil, false, nil
 	}
 	sourceName := target
-	if mapped := mapping.Native.CollectionParameterSourceMap[target]; mapped != "" {
+	if mapped, ok, err := collectionParameterSourceField(mapping, target); err != nil {
+		return nil, false, err
+	} else if ok {
 		sourceName = mapped
 	} else {
 		// The 0.4.1 mapping contract already identifies the source behavior
@@ -3267,6 +3269,32 @@ func lowerObjectRecord(node *source.Node, target string, variables *variableLowe
 	return map[string]any{"fields": fields}, nil
 }
 
+// collectionParameterSourceField accepts both historical target->source
+// fixtures and the canonical mapping-file source->target direction. The
+// canonical schema owns the latter; the former remains accepted only for
+// existing unit fixtures and embeddings. Ambiguous reverse mappings fail
+// closed rather than choosing a source field.
+func collectionParameterSourceField(mapping profile.Mapping, target string) (string, bool, error) {
+	if sourceField := mapping.Native.CollectionParameterSourceMap[target]; sourceField != "" {
+		return sourceField, true, nil
+	}
+	candidates := make([]string, 0, 1)
+	for sourceField, nativeTarget := range mapping.Native.CollectionParameterSourceMap {
+		if nativeTarget == target {
+			candidates = append(candidates, sourceField)
+		}
+	}
+	switch len(candidates) {
+	case 0:
+		return "", false, nil
+	case 1:
+		return candidates[0], true, nil
+	default:
+		sort.Strings(candidates)
+		return "", false, fmt.Errorf("collection parameter %q has ambiguous source field mappings: %s", target, strings.Join(candidates, ", "))
+	}
+}
+
 // collectionParameterOperation lowers an OVAL Object collection parameter as
 // a native literal selector. A source pattern_match here describes the regex
 // value consumed by the command collector; it is not a native predicate over
@@ -3277,7 +3305,10 @@ func collectionParameterOperation(mapping profile.Mapping, target, sourceName, s
 	if !ok {
 		return "", false, nil
 	}
-	sourceField, profiled := mapping.Native.CollectionParameterSourceMap[target]
+	sourceField, profiled, err := collectionParameterSourceField(mapping, target)
+	if err != nil {
+		return "", false, err
+	}
 	if !profiled || sourceField == "" || sourceField != sourceName {
 		return "", false, nil
 	}
@@ -3301,7 +3332,8 @@ func collectionParameterDirect(mapping profile.Mapping, target, sourceName, sour
 	if !ok || (parameter.Type == "" && parameter.SchemaRef == "") {
 		return false
 	}
-	if sourceField := mapping.Native.CollectionParameterSourceMap[target]; sourceField == "" || sourceField != sourceName {
+	sourceField, profiled, err := collectionParameterSourceField(mapping, target)
+	if err != nil || !profiled || sourceField == "" || sourceField != sourceName {
 		return false
 	}
 	// An absent operation profile is the schema mapping's explicit shape for a
@@ -3318,7 +3350,8 @@ func collectionParameterDirectVariable(mapping profile.Mapping, target, sourceNa
 	if !ok || !parameter.AllowVariable {
 		return false
 	}
-	if sourceField := mapping.Native.CollectionParameterSourceMap[target]; sourceField == "" || sourceField != sourceName {
+	sourceField, profiled, err := collectionParameterSourceField(mapping, target)
+	if err != nil || !profiled || sourceField == "" || sourceField != sourceName {
 		return false
 	}
 	normalized := normalizeSourceOperation(sourceOperation)
