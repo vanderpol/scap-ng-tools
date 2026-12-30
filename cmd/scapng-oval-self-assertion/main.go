@@ -209,10 +209,10 @@ func convertOne(path, output string, prof profile.Loaded, ovalDefaults *source.O
 
 func printVersion() {
 	identity := map[string]any{
-		"format": "scap-ng-tools/converter-version/1",
-		"tool": "scapng-oval-self-assertion",
+		"format":              "scap-ng-tools/converter-version/1",
+		"tool":                "scapng-oval-self-assertion",
 		"converter_interface": "scap-ng-convert-oval-self-assertion/1",
-		"go_version": runtime.Version(),
+		"go_version":          runtime.Version(),
 	}
 	if info, ok := debug.ReadBuildInfo(); ok {
 		identity["module"] = info.Main.Path
