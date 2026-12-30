@@ -32,6 +32,11 @@ type Options struct {
 	Output  string
 	Profile profile.Loaded
 	Workers int
+	// ConverterProvenance is the source-pinned converter/output identity used
+	// for qualification. It is copied into each package manifest only after
+	// its required identity fields have been validated.
+	ConverterProvenance        map[string]any
+	RequireConverterProvenance bool
 }
 
 type Summary struct {
@@ -85,6 +90,14 @@ func Compile(opts Options) (Summary, error) {
 	if opts.Workers < 1 {
 		opts.Workers = 1
 	}
+	if opts.RequireConverterProvenance && opts.ConverterProvenance == nil {
+		return Summary{}, fmt.Errorf("qualification compile requires converter provenance")
+	}
+	if opts.ConverterProvenance != nil {
+		if err := validateConverterProvenance(opts.ConverterProvenance, opts.Profile); err != nil {
+			return Summary{}, err
+		}
+	}
 	if _, err := os.Stat(output); err == nil {
 		return Summary{}, fmt.Errorf("refusing to overwrite output %s", output)
 	} else if !os.IsNotExist(err) {
@@ -127,7 +140,7 @@ func Compile(opts Options) (Summary, error) {
 			defer group.Done()
 			sem <- struct{}{}
 			defer func() { <-sem }()
-			value, members, buildErr := buildBundle(root, dir, validator, opts.Profile)
+			value, members, buildErr := buildBundle(root, dir, validator, opts.Profile, opts.ConverterProvenance)
 			if buildErr != nil {
 				results[index] = result{err: buildErr}
 				return
@@ -314,7 +327,7 @@ func rootKind(doc map[string]any) (string, string, error) {
 
 // buildBundle is kept below Compile to make the admission and package graph
 // visible in one reviewable function.
-func buildBundle(root, packageDir string, validator kindValidator, prof profile.Loaded) (BundleResult, map[string][]byte, error) {
+func buildBundle(root, packageDir string, validator kindValidator, prof profile.Loaded, converterProvenance map[string]any) (BundleResult, map[string][]byte, error) {
 	files, err := discoverFiles(filepath.Join(packageDir, "native"))
 	if err != nil {
 		return BundleResult{}, nil, err
@@ -496,7 +509,7 @@ func buildBundle(root, packageDir string, validator kindValidator, prof profile.
 	if err := validatePackageReferences(objects); err != nil {
 		return BundleResult{}, nil, err
 	}
-	manifest, err := makeManifest(benchmarkRoot, objects, prof, root)
+	manifest, err := makeManifest(benchmarkRoot, objects, prof, root, converterProvenance)
 	if err != nil {
 		return BundleResult{}, nil, err
 	}
@@ -691,7 +704,54 @@ func assessmentEnvelope(document map[string]any, prof profile.Loaded) map[string
 	}
 }
 
-func makeManifest(benchmark map[string]any, objects map[string]object, prof profile.Loaded, _ string) (map[string]any, error) {
+func validateConverterProvenance(value map[string]any, prof profile.Loaded) error {
+	if value["format"] != "scap-ng-converter-provenance" || value["format_version"] != "1" {
+		return fmt.Errorf("converter provenance format mismatch")
+	}
+	if id, ok := value["provenance_id"].(string); !ok || len(id) != 64 {
+		return fmt.Errorf("converter provenance identity is missing")
+	}
+	converter, ok := value["converter"].(map[string]any)
+	if !ok || converter["tree_state"] != "clean" {
+		return fmt.Errorf("converter provenance lacks a clean converter identity")
+	}
+	if commit, ok := converter["commit"].(string); !ok || len(commit) != 40 {
+		return fmt.Errorf("converter provenance commit is missing")
+	}
+	for _, key := range []string{"tree_digest", "status_sha256"} {
+		if digest, ok := converter[key].(string); !ok || len(digest) != 64 {
+			return fmt.Errorf("converter provenance %s is missing", key)
+		}
+	}
+	executable, ok := converter["executable"].(map[string]any)
+	if !ok || !validProvenanceDigest(executable["sha256"]) {
+		return fmt.Errorf("converter provenance executable identity is missing")
+	}
+	run, ok := converter["run_receipt"].(map[string]any)
+	if !ok || !validProvenanceDigest(run["sha256"]) {
+		return fmt.Errorf("converter provenance run receipt identity is missing")
+	}
+	output, ok := value["output"].(map[string]any)
+	if !ok || !validProvenanceDigest(output["tree_sha256"]) {
+		return fmt.Errorf("converter provenance output identity is missing")
+	}
+	schema, ok := value["schema"].(map[string]any)
+	if !ok || schema["commit"] != prof.Identity.CanonicalCommit || schema["assessment_execution_family_sha256"] != prof.Identity.AssessmentExecutionFamilySHA || schema["flat_schema_family_sha256"] != prof.Identity.FlatSchemaFamilySHA {
+		return fmt.Errorf("converter provenance schema identity does not match compiler profile")
+	}
+	return nil
+}
+
+func validProvenanceDigest(value any) bool {
+	text, ok := value.(string)
+	if !ok || len(text) != 64 {
+		return false
+	}
+	_, err := hex.DecodeString(text)
+	return err == nil
+}
+
+func makeManifest(benchmark map[string]any, objects map[string]object, prof profile.Loaded, _ string, converterProvenance map[string]any) (map[string]any, error) {
 	rows := map[string]any{}
 	ids := make([]string, 0, len(objects))
 	for id := range objects {
@@ -713,6 +773,9 @@ func makeManifest(benchmark map[string]any, objects map[string]object, prof prof
 	provenance := map[string]any{"compiler": "scap-ng-tools/scapng-compile", "schema_version": prof.Identity.SchemaVersion, "canonical_commit": prof.Identity.CanonicalCommit, "schema_family_sha256": prof.Identity.AssessmentExecutionFamilySHA, "schema_family_scope": "assessment_ref_closure", "flat_schema_family_sha256": prof.Identity.FlatSchemaFamilySHA, "assessment_execution_family_sha256": prof.Identity.AssessmentExecutionFamilySHA, "assessment_execution_closure_sha256": prof.Identity.AssessmentExecutionClosureSHA, "compatibility_profile_sha256": prof.Identity.CompatibilityProfileSHA256, "authoring_root": "authoring-repository", "package_format": "scap-ng-package-manifest/0.4.1"}
 	if assembly := applicabilityAssemblyProvenance(objects, prof); assembly != nil {
 		provenance["applicability_assembly"] = assembly
+	}
+	if converterProvenance != nil {
+		provenance["converter_provenance"] = converterProvenance
 	}
 	return map[string]any{"format": "scap-ng-package-manifest", "format_version": "0.4.1", "benchmark_id": benchmark["id"], "benchmark_version": benchmark["version"], "entrypoint": "benchmark.json", "objects": rows, "integrity": map[string]any{"algorithm": "sha-256", "unexpected_members": "reject"}, "build_provenance": provenance, "signature": map[string]any{"format": nil, "path": nil, "certificate_path": nil, "trust": nil}}, nil
 }
