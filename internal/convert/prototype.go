@@ -11,6 +11,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/vanderpol/scap-ng-tools/internal/buildinfo"
 	"github.com/vanderpol/scap-ng-tools/internal/profile"
 	"github.com/vanderpol/scap-ng-tools/internal/source"
 	nativevalidate "github.com/vanderpol/scap-ng-tools/internal/validate"
@@ -112,17 +113,18 @@ type InventoryReport struct {
 	Records                    []Record            `json:"records"`
 }
 type RunReport struct {
-	Format           string           `json:"format"`
-	Tool             string           `json:"tool"`
-	Profile          profile.Identity `json:"profile"`
-	OVALSchemaRoot   string           `json:"oval_schema_root,omitempty"`
-	OVALSchemaCommit string           `json:"oval_schema_commit,omitempty"`
-	Inputs           []string         `json:"inputs"`
-	Workers          int              `json:"workers"`
-	Packages         int              `json:"packages"`
-	Status           string           `json:"status"`
-	Results          []PackageSummary `json:"results"`
-	DurationMS       int64            `json:"duration_ms"`
+	Format           string               `json:"format"`
+	Tool             string               `json:"tool"`
+	Profile          profile.Identity     `json:"profile"`
+	OVALSchemaRoot   string               `json:"oval_schema_root,omitempty"`
+	OVALSchemaCommit string               `json:"oval_schema_commit,omitempty"`
+	Inputs           []string             `json:"inputs"`
+	Workers          int                  `json:"workers"`
+	Packages         int                  `json:"packages"`
+	Status           string               `json:"status"`
+	Results          []PackageSummary     `json:"results"`
+	DurationMS       int64                `json:"duration_ms"`
+	BuildProvenance  buildinfo.Provenance `json:"build_provenance"`
 }
 
 type nativeDocumentValidator interface {
@@ -445,7 +447,7 @@ func RunWithOptions(paths []string, schema profile.Loaded, out string, workers i
 			break
 		}
 	}
-	run := RunReport{Format: "scap-ng-tools/schema-first-go-converter/1", Tool: "scapng-go", Profile: schema.Identity, Inputs: paths, Workers: workers, Packages: len(paths), Status: runStatus, Results: summaries, DurationMS: time.Since(start).Milliseconds()}
+	run := RunReport{Format: "scap-ng-tools/schema-first-go-converter/1", Tool: "scapng-go", Profile: schema.Identity, Inputs: paths, Workers: workers, Packages: len(paths), Status: runStatus, Results: summaries, DurationMS: time.Since(start).Milliseconds(), BuildProvenance: buildinfo.Snapshot()}
 	if ovalDefaults != nil {
 		run.OVALSchemaRoot = ovalDefaults.Root
 		run.OVALSchemaCommit = ovalDefaults.GitCommit

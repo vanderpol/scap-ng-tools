@@ -14,6 +14,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/vanderpol/scap-ng-tools/internal/buildinfo"
 	"github.com/vanderpol/scap-ng-tools/internal/convert"
 	"github.com/vanderpol/scap-ng-tools/internal/profile"
 	"github.com/vanderpol/scap-ng-tools/internal/source"
@@ -31,20 +32,21 @@ type fileResult struct {
 }
 
 type runReceipt struct {
-	Format           string           `json:"format"`
-	Tool             string           `json:"tool"`
-	Profile          profile.Identity `json:"profile"`
-	Input            string           `json:"input"`
-	Workers          int              `json:"workers"`
-	Files            int              `json:"files"`
-	Definitions      int              `json:"definitions"`
-	Converted        int              `json:"converted"`
-	Held             int              `json:"held"`
-	Status           string           `json:"status"`
-	Runtime          string           `json:"runtime_qualification"`
-	OVALSchemaRoot   string           `json:"oval_schema_root,omitempty"`
-	OVALSchemaCommit string           `json:"oval_schema_commit,omitempty"`
-	Results          []fileResult     `json:"results"`
+	Format           string               `json:"format"`
+	Tool             string               `json:"tool"`
+	Profile          profile.Identity     `json:"profile"`
+	Input            string               `json:"input"`
+	Workers          int                  `json:"workers"`
+	Files            int                  `json:"files"`
+	Definitions      int                  `json:"definitions"`
+	Converted        int                  `json:"converted"`
+	Held             int                  `json:"held"`
+	Status           string               `json:"status"`
+	Runtime          string               `json:"runtime_qualification"`
+	OVALSchemaRoot   string               `json:"oval_schema_root,omitempty"`
+	OVALSchemaCommit string               `json:"oval_schema_commit,omitempty"`
+	Results          []fileResult         `json:"results"`
+	BuildProvenance  buildinfo.Provenance `json:"build_provenance"`
 }
 
 func main() {
@@ -107,7 +109,7 @@ func main() {
 	close(jobs)
 	wg.Wait()
 
-	receipt := runReceipt{Format: "scap-ng-tools/oval-self-assertion-probe/2", Tool: "scapng-oval-self-assertion", Profile: prof.Identity, Input: *input, Workers: *workers, Files: len(paths), Results: results, Status: "prototype_oval_native_runtime_pending", Runtime: "not executed; RI evaluation and expected-result reconciliation are separate qualification gates"}
+	receipt := runReceipt{Format: "scap-ng-tools/oval-self-assertion-probe/2", Tool: "scapng-oval-self-assertion", Profile: prof.Identity, Input: *input, Workers: *workers, Files: len(paths), Results: results, BuildProvenance: buildinfo.Snapshot(), Status: "prototype_oval_native_runtime_pending", Runtime: "not executed; RI evaluation and expected-result reconciliation are separate qualification gates"}
 	if ovalDefaults != nil {
 		receipt.OVALSchemaRoot = ovalDefaults.Root
 		receipt.OVALSchemaCommit = ovalDefaults.GitCommit
