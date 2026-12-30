@@ -277,7 +277,8 @@ func buildSourceTrace(converted convert.StandaloneOVALResult) (sourceTrace, erro
 			return sourceTrace{}, fmt.Errorf("source trace: Rule document for %q lacks canonical payload", document.SourceRule)
 		}
 		nativeID, ok := value["id"].(string)
-		if !ok || nativeID == "" || document.SourceRule == "" || document.SourceHash == "" {
+		sourceHash := converted.SourceRuleHashes[document.SourceRule]
+		if !ok || nativeID == "" || document.SourceRule == "" || sourceHash == "" {
 			return sourceTrace{}, fmt.Errorf("source trace: incomplete Rule identity for %q", document.SourceRule)
 		}
 		if seen[document.SourceRule] {
@@ -287,7 +288,7 @@ func buildSourceTrace(converted convert.StandaloneOVALResult) (sourceTrace, erro
 		trace.Rules = append(trace.Rules, traceRule{
 			NativeRule:       nativeID,
 			SourceRule:       document.SourceRule,
-			SourceRuleSHA256: document.SourceHash,
+			SourceRuleSHA256: sourceHash,
 			Definition:       document.SourceRule,
 			Assessment:       assessments[document.SourceRule],
 		})

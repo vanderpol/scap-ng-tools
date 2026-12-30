@@ -22,7 +22,10 @@ type StandaloneOVALResult struct {
 	HeldCount       int
 	Status          string
 	Holds           []string
-	Documents       []NativeDocument
+	// SourceRuleHashes contains canonical hashes of each source Definition
+	// node for the external source-to-native crosswalk.
+	SourceRuleHashes map[string]string
+	Documents        []NativeDocument
 }
 
 // ConvertStandaloneOVAL converts each source Definition in one standalone
@@ -43,9 +46,10 @@ func ConvertStandaloneOVAL(pkg source.Package, schema profile.Loaded, sourceDefa
 		ids = append(ids, id)
 	}
 	sort.Strings(ids)
-	result := StandaloneOVALResult{SourcePath: pkg.SourcePath, SourceSHA256: pkg.SourceSHA256, DefinitionCount: len(ids), Status: "converted_with_holds"}
+	result := StandaloneOVALResult{SourcePath: pkg.SourcePath, SourceSHA256: pkg.SourceSHA256, DefinitionCount: len(ids), Status: "converted_with_holds", SourceRuleHashes: make(map[string]string, len(ids))}
 	benchmark := source.Benchmark{ID: stableNativeID("oval-source", pkg.SourceSHA256, "-benchmark")}
 	for _, id := range ids {
+		result.SourceRuleHashes[id] = source.CanonicalNodeSHA256(index.Definitions[id])
 		rule := source.Rule{ID: id, Titles: ovalDefinitionTitles(index.Definitions[id]), CheckRefs: []source.CheckRef{{System: "http://oval.mitre.org", Name: id}}}
 		lowered := LowerRuleWithDefaults(pkg, benchmark, rule, index, schema.Mappings, sourceDefaults)
 		if lowered.Status == "held" || len(lowered.Documents) == 0 {
