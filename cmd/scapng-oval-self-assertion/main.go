@@ -49,6 +49,23 @@ type runReceipt struct {
 	BuildProvenance  buildinfo.Provenance `json:"build_provenance"`
 }
 
+type traceRule struct {
+	NativeRule       string `json:"native_rule"`
+	SourceRule       string `json:"source_rule"`
+	SourceRuleSHA256 string `json:"source_rule_sha256"`
+	Definition       string `json:"definition"`
+	Assessment       string `json:"assessment"`
+}
+
+type sourceTrace struct {
+	Format          string      `json:"format"`
+	SourceMember    string      `json:"source_member"`
+	SourceXMLSHA256 string      `json:"source_xml_sha256"`
+	SourceBenchmark string      `json:"source_benchmark_component"`
+	Rules           []traceRule `json:"rules"`
+	OmittedRules    []string    `json:"omitted_rules,omitempty"`
+}
+
 func main() {
 	input := flag.String("input", "", "standalone OVAL XML file or directory")
 	schemaRoot := flag.String("schema-root", "", "exact canonical SCAP-NG schema directory")
@@ -192,6 +209,23 @@ func convertOne(path, output string, prof profile.Loaded, ovalDefaults *source.O
 		result.Error = err.Error()
 		return result
 	}
+	trace, err := buildSourceTrace(converted)
+	if err != nil {
+		result.Status = "held"
+		result.Error = err.Error()
+		return result
+	}
+	traceData, err := json.MarshalIndent(trace, "", "  ")
+	if err != nil {
+		result.Status = "held"
+		result.Error = err.Error()
+		return result
+	}
+	if err := os.WriteFile(filepath.Join(filepath.Dir(dir), "source-trace.json"), append(traceData, '\n'), 0o644); err != nil {
+		result.Status = "held"
+		result.Error = err.Error()
+		return result
+	}
 	for _, document := range converted.Documents {
 		name := strings.ReplaceAll(document.Kind, "/", "-") + "-" + document.DocumentSHA256 + ".json"
 		data, err := json.MarshalIndent(document.Document, "", "  ")
@@ -207,6 +241,66 @@ func convertOne(path, output string, prof profile.Loaded, ovalDefaults *source.O
 		}
 	}
 	return result
+}
+
+func buildSourceTrace(converted convert.StandaloneOVALResult) (sourceTrace, error) {
+	trace := sourceTrace{
+		Format:          "scap-ng-tools/oval-self-assertion-source-trace/1",
+		SourceMember:    converted.SourcePath,
+		SourceXMLSHA256: converted.SourceSHA256,
+		SourceBenchmark: "windows",
+	}
+	assessments := make(map[string]string)
+	for _, document := range converted.Documents {
+		if document.Kind != "assessment" && document.Kind != "manual-assessment" {
+			continue
+		}
+		value, ok := document.Document[document.Kind].(map[string]any)
+		if !ok {
+			// Native documents use the kind as their top-level key. Preserve a
+			// precise failure rather than emitting a trace with a guessed ID.
+			return sourceTrace{}, fmt.Errorf("source trace: %s document for %q lacks canonical payload", document.Kind, document.SourceRule)
+		}
+		id, ok := value["id"].(string)
+		if !ok || id == "" {
+			return sourceTrace{}, fmt.Errorf("source trace: %s document for %q lacks ID", document.Kind, document.SourceRule)
+		}
+		assessments[document.SourceRule] = id
+	}
+	seen := make(map[string]bool)
+	for _, document := range converted.Documents {
+		if document.Kind != "rule" {
+			continue
+		}
+		value, ok := document.Document["rule"].(map[string]any)
+		if !ok {
+			return sourceTrace{}, fmt.Errorf("source trace: Rule document for %q lacks canonical payload", document.SourceRule)
+		}
+		nativeID, ok := value["id"].(string)
+		if !ok || nativeID == "" || document.SourceRule == "" || document.SourceHash == "" {
+			return sourceTrace{}, fmt.Errorf("source trace: incomplete Rule identity for %q", document.SourceRule)
+		}
+		if seen[document.SourceRule] {
+			continue
+		}
+		seen[document.SourceRule] = true
+		trace.Rules = append(trace.Rules, traceRule{
+			NativeRule:       nativeID,
+			SourceRule:       document.SourceRule,
+			SourceRuleSHA256: document.SourceHash,
+			Definition:       document.SourceRule,
+			Assessment:       assessments[document.SourceRule],
+		})
+	}
+	if len(trace.Rules) == 0 {
+		return sourceTrace{}, fmt.Errorf("source trace: converted output contains no Rule documents")
+	}
+	for _, hold := range converted.Holds {
+		trace.OmittedRules = append(trace.OmittedRules, hold)
+	}
+	sort.Slice(trace.Rules, func(i, j int) bool { return trace.Rules[i].SourceRule < trace.Rules[j].SourceRule })
+	sort.Strings(trace.OmittedRules)
+	return trace, nil
 }
 
 func fatal(err error) {
