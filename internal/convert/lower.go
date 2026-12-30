@@ -654,13 +654,15 @@ func (v *variableLowerer) reference(sourceID string) (map[string]any, error) {
 	return map[string]any{"variable": name}, nil
 }
 
-// referenceFor applies a schema-owned enum crosswalk to a constant Variable
-// when it is used as a capability field operand. OVAL constants are source
+// referenceFor applies a schema-owned enum crosswalk to a closed Variable
+// when it is used as a capability field operand. OVAL Variables retain source
 // vocabulary; native selectors/states may use a different canonical token
-// (for example SHA-224 -> sha224). Keeping this lowering at the field boundary
-// preserves the Variable reference while making the resolved population agree
-// with the native Item vocabulary. Nonconstant, unmapped, and already-native
-// Variables are left unchanged.
+// (for example HKEY_LOCAL_MACHINE -> local_machine). The translated
+// declaration is field-scoped: the original Variable remains untouched for
+// any generic consumer, while this consumer receives a deterministic native
+// enum copy. Direct literal local Variables are included; treating only
+// constant Variables as translatable silently emitted source enum tokens into
+// executable Objects.
 func (v *variableLowerer) referenceFor(sourceID string, mapping profile.Mapping, field string) (map[string]any, error) {
 	name, err := v.lower(sourceID)
 	if err != nil {
@@ -675,15 +677,21 @@ func (v *variableLowerer) referenceFor(sourceID string, mapping profile.Mapping,
 		return map[string]any{"variable": name}, nil
 	}
 	declaration, ok := v.declarations[name].(map[string]any)
-	if !ok || declaration["kind"] != "constant" {
+	if !ok {
+		return map[string]any{"variable": name}, nil
+	}
+	kind, _ := declaration["kind"].(string)
+	if kind != "constant" && kind != "local" {
 		return map[string]any{"variable": name}, nil
 	}
 	expression, ok := declaration["expression"].(map[string]any)
 	if !ok {
-		return nil, fmt.Errorf("OVAL Variable %q has malformed constant expression", sourceID)
+		return nil, fmt.Errorf("OVAL Variable %q has malformed %s expression", sourceID, kind)
 	}
 	literal, ok := expression["literal"].(map[string]any)
 	if !ok {
+		// Functions, object components and external bindings are not closed
+		// enum populations. Do not invent a runtime conversion function.
 		return map[string]any{"variable": name}, nil
 	}
 	mapValue := func(raw any) (any, error) {
@@ -712,23 +720,64 @@ func (v *variableLowerer) referenceFor(sourceID string, mapping profile.Mapping,
 		}
 		return mapped, nil
 	}
-	switch raw := literal["value"].(type) {
-	case []any:
-		mapped := make([]any, len(raw))
-		for i, item := range raw {
-			mapped[i], err = mapValue(item)
-			if err != nil {
-				return nil, err
+	mapLiteral := func(original map[string]any) (map[string]any, bool, error) {
+		translated := make(map[string]any, len(original))
+		for key, value := range original {
+			translated[key] = value
+		}
+		changed := false
+		switch raw := original["value"].(type) {
+		case []any:
+			mapped := make([]any, len(raw))
+			for i, item := range raw {
+				value, mapErr := mapValue(item)
+				if mapErr != nil {
+					return nil, false, mapErr
+				}
+				mapped[i] = value
+				if !reflect.DeepEqual(value, item) {
+					changed = true
+				}
 			}
+			translated["value"] = mapped
+		default:
+			value, mapErr := mapValue(raw)
+			if mapErr != nil {
+				return nil, false, mapErr
+			}
+			translated["value"] = value
+			changed = !reflect.DeepEqual(value, raw)
 		}
-		literal["value"] = mapped
-	default:
-		literal["value"], err = mapValue(raw)
-		if err != nil {
-			return nil, err
-		}
+		return translated, changed, nil
 	}
-	return map[string]any{"variable": name}, nil
+	translatedLiteral, changed, err := mapLiteral(literal)
+	if err != nil {
+		return nil, err
+	}
+	if !changed {
+		return map[string]any{"variable": name}, nil
+	}
+	if kind == "constant" {
+		// Preserve the established constant-Variable behavior and identity.
+		// There are no source-local expressions to share in this branch.
+		literal["value"] = translatedLiteral["value"]
+		return map[string]any{"variable": name}, nil
+	}
+	// A local Variable may be referenced by both enum and generic consumers.
+	// Clone its closed literal declaration instead of mutating the source-token
+	// declaration, then reuse the deterministic copy on repeated references.
+	enumSourceID := sourceID + "\x00enum:" + mapName
+	enumName := stableNativeID("variable", enumSourceID, "-enum-variable")
+	if existing, exists := v.declarations[enumName]; exists {
+		if !reflect.DeepEqual(existing, map[string]any{"kind": kind, "expression": map[string]any{"literal": translatedLiteral}}) {
+			return nil, fmt.Errorf("translated enum Variable identity collision for %q", sourceID)
+		}
+		return map[string]any{"variable": enumName}, nil
+	}
+	translatedDeclaration := map[string]any{"kind": kind,
+		"expression": map[string]any{"literal": translatedLiteral}}
+	v.declarations[enumName] = translatedDeclaration
+	return map[string]any{"variable": enumName}, nil
 }
 
 func (v *variableLowerer) lower(sourceID string) (string, error) {

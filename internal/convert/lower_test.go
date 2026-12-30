@@ -1754,6 +1754,43 @@ func TestVariableReferenceForMapsCapabilityEnumValues(t *testing.T) {
 	}
 }
 
+func TestVariableReferenceForMapsDirectLocalEnumValueWithoutMutatingSource(t *testing.T) {
+	const variableID = "oval:example:var:hive"
+	root := &source.Node{Name: "oval_definitions", Children: []*source.Node{{
+		Name: "local_variable", Attributes: []source.Attribute{{Name: "id", Value: variableID}, {Name: "datatype", Value: "string"}},
+		Children: []*source.Node{{Name: "literal_component", Text: "HKEY_LOCAL_MACHINE"}},
+	}}}
+	v := &variableLowerer{index: source.IndexOVAL(source.Package{SourceTree: root}), declarations: map[string]any{}, resolving: map[string]bool{}}
+	mapping := profile.Mapping{Capability: "windows.registry", Native: profile.NativeMapping{
+		SelectorMap:            map[string]string{"hive": "hive"},
+		SelectorValueCrosswalk: map[string]string{"hive": "hive"},
+		SelectorValueEnums:     map[string][]string{"hive": {"local_machine", "current_user"}},
+	}, MigrationCrosswalk: profile.MigrationCrosswalk{ValueMaps: map[string]map[string]string{
+		"hive": {"HKEY_LOCAL_MACHINE": "local_machine", "HKEY_CURRENT_USER": "current_user"},
+	}}}
+	got, err := v.referenceFor(variableID, mapping, "hive")
+	if err != nil {
+		t.Fatal(err)
+	}
+	translated, ok := got["variable"].(string)
+	if !ok || translated == v.nativeName(variableID) {
+		t.Fatalf("referenceFor returned original/non-variable reference: %#v", got)
+	}
+	original := v.declarations[v.nativeName(variableID)].(map[string]any)
+	originalValue := original["expression"].(map[string]any)["literal"].(map[string]any)["value"]
+	if originalValue != "HKEY_LOCAL_MACHINE" {
+		t.Fatalf("source Variable declaration was mutated: %#v", original)
+	}
+	copyDeclaration, ok := v.declarations[translated].(map[string]any)
+	if !ok {
+		t.Fatalf("translated declaration missing: %#v", v.declarations)
+	}
+	copyValue := copyDeclaration["expression"].(map[string]any)["literal"].(map[string]any)["value"]
+	if copyValue != "local_machine" {
+		t.Fatalf("translated local Variable value=%#v, want local_machine", copyValue)
+	}
+}
+
 func TestLowerStateRecordPreservesStructuredWMIFields(t *testing.T) {
 	state := &source.Node{Name: "wmi57_state", Children: []*source.Node{{
 		Name: "result", Attributes: []source.Attribute{{Name: "datatype", Value: "record"}, {Name: "entity_check", Value: "at least one"}}, Children: []*source.Node{
