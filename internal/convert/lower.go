@@ -3276,12 +3276,27 @@ func collectionParameterOperation(mapping profile.Mapping, target, sourceName, s
 	return "", true, fmt.Errorf("collection parameter %q does not permit source operation %q", target, sourceOperation)
 }
 
+// collectionParameterSourceMatches accepts both historical target->source
+// test fixtures and the canonical mapping direction source->target. The
+// schema mapping's field name is authoritative; accepting both here preserves
+// compatibility with older profile fixtures without making the converter
+// infer a new mapping.
+func collectionParameterSourceMatches(mapping profile.Mapping, target, sourceName string) bool {
+	if mapped, ok := mapping.Native.CollectionParameterSourceMap[target]; ok && mapped == sourceName {
+		return true
+	}
+	if mapped, ok := mapping.Native.CollectionParameterSourceMap[sourceName]; ok && mapped == target {
+		return true
+	}
+	return false
+}
+
 func collectionParameterDirect(mapping profile.Mapping, target, sourceName, sourceOperation string) bool {
 	parameter, ok := mapping.Native.CollectionParameters[target]
 	if !ok || (parameter.Type == "" && parameter.SchemaRef == "") {
 		return false
 	}
-	if sourceField := mapping.Native.CollectionParameterSourceMap[target]; sourceField == "" || sourceField != sourceName {
+	if !collectionParameterSourceMatches(mapping, target, sourceName) {
 		return false
 	}
 	// An absent operation profile is the schema mapping's explicit shape for a
@@ -3298,7 +3313,7 @@ func collectionParameterDirectVariable(mapping profile.Mapping, target, sourceNa
 	if !ok || !parameter.AllowVariable {
 		return false
 	}
-	if sourceField := mapping.Native.CollectionParameterSourceMap[target]; sourceField == "" || sourceField != sourceName {
+	if !collectionParameterSourceMatches(mapping, target, sourceName) {
 		return false
 	}
 	normalized := normalizeSourceOperation(sourceOperation)

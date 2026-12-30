@@ -1422,6 +1422,43 @@ func TestLowerCollectionParameterWithoutOperationProfileIsDirectOperand(t *testi
 	}
 }
 
+func TestLowerCollectionParameterCanonicalSourceMapIsDirectOperand(t *testing.T) {
+	mapping := profile.Mapping{
+		Capability: "windows.wmi.query",
+		Native: profile.NativeMapping{
+			CollectionParameters: map[string]profile.Parameter{
+				"namespace": {Type: "string", Required: true},
+				"query":     {Type: "string", Required: true},
+			},
+			// Canonical capability mappings use source-field -> native-field
+			// direction. This test prevents the Go converter from silently
+			// regressing to predicate-wrapped WMI acquisition parameters.
+			CollectionParameterSourceMap: map[string]string{
+				"namespace": "namespace",
+				"wql":       "query",
+			},
+		},
+		MigrationCrosswalk: profile.MigrationCrosswalk{Object: map[string]string{
+			"namespace": "object.namespace",
+			"wql":       "object.query",
+		}},
+	}
+	object := &source.Node{Name: "wmi57_object", Children: []*source.Node{
+		{Name: "namespace", Text: `root\\cimv2`},
+		{Name: "wql", Text: "SELECT Name FROM Win32_OperatingSystem"},
+	}}
+	got, err := lowerObjectWithResolver(object, mapping, source.OVALIndex{}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got["namespace"] != `root\\cimv2` || got["query"] != "SELECT Name FROM Win32_OperatingSystem" {
+		t.Fatalf("canonical source-map operands=%#v", got)
+	}
+	if _, ok := got["query"].(map[string]any); ok {
+		t.Fatalf("canonical query was lowered as a comparison predicate: %#v", got)
+	}
+}
+
 func TestLowerCollectionParameterWithoutOperationProfileRejectsNonEquals(t *testing.T) {
 	mapping := profile.Mapping{
 		Capability: "windows.wmi.query",
