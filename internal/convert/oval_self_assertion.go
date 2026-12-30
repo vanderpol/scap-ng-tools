@@ -9,6 +9,18 @@ import (
 	nativevalidate "github.com/vanderpol/scap-ng-tools/internal/validate"
 )
 
+// SourceTestBinding records one source Test and all native Tests emitted for
+// it. A one-to-many binding is required for finite Variable Object expansion.
+// This is provenance only; source expectations never enter the evaluator.
+type SourceTestBinding struct {
+	SourceDefinition string   `json:"source_definition"`
+	SourceTest       string   `json:"source_test"`
+	NativeTest       string   `json:"native_test,omitempty"`
+	NativeTests      []string `json:"native_tests"`
+	SourceObject     string   `json:"source_object,omitempty"`
+	SourceStates     []string `json:"source_states,omitempty"`
+}
+
 // StandaloneOVALResult is a source-identity-bound native conversion probe for
 // OVAL Self-Assertion files. It is intentionally separate from the XCCDF
 // Benchmark package result: standalone OVAL has no XCCDF Rule/Profile policy
@@ -25,7 +37,11 @@ type StandaloneOVALResult struct {
 	// SourceRuleHashes contains canonical hashes of each source Definition
 	// node for the external source-to-native crosswalk.
 	SourceRuleHashes map[string]string
-	Documents        []NativeDocument
+	// TestBindings is the converter-authored source Test -> native Test
+	// crosswalk. Downstream package and qualification stages must consume this
+	// identity rather than reconstructing it from titles or iteration order.
+	TestBindings []SourceTestBinding
+	Documents    []NativeDocument
 }
 
 // ConvertStandaloneOVAL converts each source Definition in one standalone
@@ -57,6 +73,7 @@ func ConvertStandaloneOVAL(pkg source.Package, schema profile.Loaded, sourceDefa
 			result.Holds = append(result.Holds, id+": "+lowered.Reason)
 			continue
 		}
+		result.TestBindings = append(result.TestBindings, lowered.SourceTestBindings...)
 		candidate := append([]NativeDocument(nil), lowered.Documents...)
 		if err := completeRuleDocumentSet(candidate, id); err != nil {
 			result.HeldCount++

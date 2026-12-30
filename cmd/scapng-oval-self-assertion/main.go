@@ -57,13 +57,27 @@ type traceRule struct {
 	Assessment       string `json:"assessment"`
 }
 
+type traceTestBinding struct {
+	SourceDefinition string   `json:"source_definition"`
+	SourceTest       string   `json:"source_test"`
+	NativeTest       string   `json:"native_test,omitempty"`
+	NativeTests      []string `json:"native_tests"`
+	SourceObject     string   `json:"source_object,omitempty"`
+	SourceStates     []string `json:"source_states,omitempty"`
+}
+
+type traceConverter struct {
+	TestBindings []traceTestBinding `json:"test_bindings"`
+}
+
 type sourceTrace struct {
-	Format          string      `json:"format"`
-	SourceMember    string      `json:"source_member"`
-	SourceXMLSHA256 string      `json:"source_xml_sha256"`
-	SourceBenchmark string      `json:"source_benchmark_component"`
-	Rules           []traceRule `json:"rules"`
-	OmittedRules    []string    `json:"omitted_rules,omitempty"`
+	Format          string         `json:"format"`
+	SourceMember    string         `json:"source_member"`
+	SourceXMLSHA256 string         `json:"source_xml_sha256"`
+	SourceBenchmark string         `json:"source_benchmark_component"`
+	Rules           []traceRule    `json:"rules"`
+	OmittedRules    []string       `json:"omitted_rules,omitempty"`
+	ConverterTrace  traceConverter `json:"converter_trace"`
 }
 
 func main() {
@@ -296,6 +310,37 @@ func buildSourceTrace(converted convert.StandaloneOVALResult) (sourceTrace, erro
 	if len(trace.Rules) == 0 {
 		return sourceTrace{}, fmt.Errorf("source trace: converted output contains no Rule documents")
 	}
+	seenTests := make(map[string]bool)
+	for _, binding := range converted.TestBindings {
+		if binding.SourceTest == "" || len(binding.NativeTests) == 0 {
+			return sourceTrace{}, fmt.Errorf("source trace: incomplete Test binding for %q", binding.SourceTest)
+		}
+		bindingKey := binding.SourceDefinition + "\x00" + binding.SourceTest
+		if seenTests[bindingKey] {
+			return sourceTrace{}, fmt.Errorf("source trace: duplicate source Test binding for %q", binding.SourceTest)
+		}
+		seenTests[bindingKey] = true
+		trace.ConverterTrace.TestBindings = append(trace.ConverterTrace.TestBindings, traceTestBinding{
+			SourceDefinition: binding.SourceDefinition,
+			SourceTest:       binding.SourceTest,
+			NativeTest:       binding.NativeTest,
+			NativeTests:      append([]string(nil), binding.NativeTests...),
+			SourceObject:     binding.SourceObject,
+			SourceStates:     append([]string(nil), binding.SourceStates...),
+		})
+	}
+	if len(trace.ConverterTrace.TestBindings) == 0 {
+		return sourceTrace{}, fmt.Errorf("source trace: converted output contains no source Test bindings")
+	}
+	sort.Slice(trace.ConverterTrace.TestBindings, func(i, j int) bool {
+		if trace.ConverterTrace.TestBindings[i].SourceDefinition != trace.ConverterTrace.TestBindings[j].SourceDefinition {
+			return trace.ConverterTrace.TestBindings[i].SourceDefinition < trace.ConverterTrace.TestBindings[j].SourceDefinition
+		}
+		if trace.ConverterTrace.TestBindings[i].SourceTest != trace.ConverterTrace.TestBindings[j].SourceTest {
+			return trace.ConverterTrace.TestBindings[i].SourceTest < trace.ConverterTrace.TestBindings[j].SourceTest
+		}
+		return trace.ConverterTrace.TestBindings[i].NativeTest < trace.ConverterTrace.TestBindings[j].NativeTest
+	})
 	for _, hold := range converted.Holds {
 		trace.OmittedRules = append(trace.OmittedRules, hold)
 	}

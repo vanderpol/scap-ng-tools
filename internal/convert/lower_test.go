@@ -98,6 +98,25 @@ func TestLowerRuleUsesPinnedRpminfoMapping(t *testing.T) {
 	}
 }
 
+func TestLowerRuleEmitsIdentityBoundSourceTestBinding(t *testing.T) {
+	pkg, benchmark, rule := rpminfoFixture()
+	lowered := LowerRule(pkg, benchmark, rule, source.IndexOVAL(pkg), rpminfoMapping())
+	if len(lowered.SourceTestBindings) != 1 {
+		t.Fatalf("source test bindings=%#v", lowered.SourceTestBindings)
+	}
+	binding := lowered.SourceTestBindings[0]
+	if binding.SourceDefinition != rule.ID || binding.SourceTest != "oval:example:tst:1" {
+		t.Fatalf("binding source identity=%#v", binding)
+	}
+	wantNative := stableNativeID("test", "oval:example:tst:1", "-test")
+	if binding.NativeTest != wantNative || !reflect.DeepEqual(binding.NativeTests, []string{wantNative}) {
+		t.Fatalf("binding native identity=%#v want %q", binding, wantNative)
+	}
+	if binding.SourceObject != "oval:example:obj:1" || !reflect.DeepEqual(binding.SourceStates, []string{"oval:example:ste:1"}) {
+		t.Fatalf("binding object/state identity=%#v", binding)
+	}
+}
+
 func TestLowerRuleHoldsOnUnmappedStateField(t *testing.T) {
 	pkg, benchmark, rule := rpminfoFixture()
 	pkg.SourceTree.Children[4].Children = append(pkg.SourceTree.Children[4].Children, &source.Node{Name: "unknown_field", Text: "x", Attributes: []source.Attribute{{Name: "operation", Value: "equals"}}})

@@ -41,6 +41,7 @@ type Lowered struct {
 	Documents            []NativeDocument
 	NativeIDs            map[string]string
 	AssessmentIDs        map[string]string
+	SourceTestBindings   []SourceTestBinding
 	InputParameters      map[string]map[string]any
 	SelectorTranslations []SelectorTranslation
 	Status               string
@@ -1990,6 +1991,7 @@ type definitionLowerer struct {
 	mappings     map[string]profile.Mapping
 	assessmentID string
 	tests        map[string]loweredTest
+	testBindings map[string]SourceTestBinding
 	nativeIDs    map[string]string
 	definitions  map[string]bool
 	variables    *variableLowerer
@@ -2071,13 +2073,23 @@ func LowerRuleWithDefaults(pkg source.Package, benchmark source.Benchmark, rule 
 	variables := &variableLowerer{index: index, mappings: mappings, external: external, inputs: map[string]any{}, inputBindings: map[string]string{}, inputParameters: map[string]map[string]any{}, declarations: map[string]any{}, resolving: map[string]bool{}, sourceDefaults: sourceDefaults}
 	lowerer := &definitionLowerer{
 		index: index, mappings: mappings, assessmentID: assessmentID, variables: variables,
-		tests: map[string]loweredTest{}, nativeIDs: map[string]string{}, definitions: map[string]bool{},
+		tests: map[string]loweredTest{}, testBindings: map[string]SourceTestBinding{}, nativeIDs: map[string]string{}, definitions: map[string]bool{},
 	}
 	expression, err := lowerer.lowerDefinition(check.Name)
 	if err != nil {
 		return held(result, err.Error())
 	}
 	result.SelectorTranslations = append(result.SelectorTranslations, variables.selectorTranslations...)
+	for _, binding := range lowerer.testBindings {
+		binding.SourceDefinition = rule.ID
+		result.SourceTestBindings = append(result.SourceTestBindings, binding)
+	}
+	sort.Slice(result.SourceTestBindings, func(i, j int) bool {
+		if result.SourceTestBindings[i].SourceTest != result.SourceTestBindings[j].SourceTest {
+			return result.SourceTestBindings[i].SourceTest < result.SourceTestBindings[j].SourceTest
+		}
+		return result.SourceTestBindings[i].NativeTest < result.SourceTestBindings[j].NativeTest
+	})
 	if len(lowerer.tests) == 0 {
 		return held(result, "OVAL Definition contains no lowerable Test")
 	}
@@ -2268,6 +2280,38 @@ func (l *definitionLowerer) lowerTestRef(id string) (map[string]any, error) {
 	lowered, err := lowerSourceTest(test, l.index, l.mappings, l.variables)
 	if err != nil {
 		return nil, err
+	}
+	if _, exists := l.testBindings[id]; !exists {
+		if l.testBindings == nil {
+			l.testBindings = map[string]SourceTestBinding{}
+		}
+		nativeTests := []string{lowered.ID}
+		if len(lowered.Components) > 0 {
+			nativeTests = make([]string, 0, len(lowered.Components))
+			for _, component := range lowered.Components {
+				nativeTests = append(nativeTests, component.ID)
+			}
+		}
+		objects := source.Children(test, "object")
+		sourceObject := ""
+		if len(objects) == 1 {
+			sourceObject = source.AttributeValue(objects[0], "object_ref")
+		}
+		sourceStates := make([]string, 0, len(source.Children(test, "state")))
+		for _, state := range source.Children(test, "state") {
+			if ref := source.AttributeValue(state, "state_ref"); ref != "" {
+				sourceStates = append(sourceStates, ref)
+			}
+		}
+		sort.Strings(sourceStates)
+		nativeTest := ""
+		if len(nativeTests) == 1 {
+			nativeTest = nativeTests[0]
+		}
+		l.testBindings[id] = SourceTestBinding{
+			SourceTest: id, NativeTest: nativeTest, NativeTests: nativeTests,
+			SourceObject: sourceObject, SourceStates: sourceStates,
+		}
 	}
 	for sourceID, nativeID := range lowered.NativeIDs {
 		l.nativeIDs[sourceID] = nativeID
