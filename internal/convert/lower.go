@@ -634,6 +634,7 @@ type variableLowerer struct {
 	selectorTranslations []SelectorTranslation
 	declarations         map[string]any
 	resolving            map[string]bool
+	datatypeOverrides    map[string]string
 	sourceDefaults       *source.OVALSchemaDefaults
 }
 
@@ -644,6 +645,33 @@ const maxStaticVariableObjectValues = 4096
 
 func (v *variableLowerer) nativeName(sourceID string) string {
 	return stableNativeID("variable", sourceID, "-variable")
+}
+
+// variableDatatype returns the source declaration datatype unless an exact,
+// source-hash-pinned compatibility policy has independently proven a
+// declaration correction. Overrides are converter provenance, not runtime
+// casts: they are applied before the native Variable declaration is emitted.
+func (v *variableLowerer) variableDatatype(sourceID string, node *source.Node) string {
+	if override := v.datatypeOverrides[sourceID]; override != "" {
+		return override
+	}
+	return source.AttributeValue(node, "datatype")
+}
+
+func (v *variableLowerer) variableLiteral(raw, datatype, sourceDatatype string) (any, error) {
+	// The pinned WUA source declares the boolean domain as a string Variable
+	// containing OVAL lexical values 0/1. The reviewed source compatibility
+	// policy changes the declaration boundary to boolean; normalize those
+	// explicitly approved lexical forms without enabling a general string cast.
+	if strings.EqualFold(datatype, "boolean") && strings.EqualFold(sourceDatatype, "string") {
+		switch strings.TrimSpace(raw) {
+		case "0":
+			return false, nil
+		case "1":
+			return true, nil
+		}
+	}
+	return typedLiteral(raw, datatype)
 }
 
 func (v *variableLowerer) reference(sourceID string) (map[string]any, error) {
@@ -791,9 +819,10 @@ func (v *variableLowerer) constantExpression(node *source.Node) (map[string]any,
 		return nil, fmt.Errorf("constant Variable %q has no value", source.AttributeValue(node, "id"))
 	}
 	items := make([]any, 0, len(values))
-	datatype := source.AttributeValue(node, "datatype")
+	sourceDatatype := source.AttributeValue(node, "datatype")
+	datatype := v.variableDatatype(source.AttributeValue(node, "id"), node)
 	for _, value := range values {
-		literal, err := typedLiteral(source.LexicalNodeText(value), datatype)
+		literal, err := v.variableLiteral(source.LexicalNodeText(value), datatype, sourceDatatype)
 		if err != nil {
 			return nil, err
 		}
@@ -821,7 +850,7 @@ func (v *variableLowerer) localExpression(node *source.Node) (map[string]any, er
 	if root.Name == "literal_component" && source.AttributeValue(root, "datatype") == "" {
 		clone := *root
 		clone.Attributes = append([]source.Attribute(nil), root.Attributes...)
-		clone.Attributes = append(clone.Attributes, source.Attribute{Name: "datatype", Value: source.AttributeValue(node, "datatype")})
+		clone.Attributes = append(clone.Attributes, source.Attribute{Name: "datatype", Value: v.variableDatatype(source.AttributeValue(node, "id"), node)})
 		root = &clone
 	}
 	expression, err := v.expression(root)
@@ -2019,7 +2048,7 @@ func LowerRuleWithDefaults(pkg source.Package, benchmark source.Benchmark, rule 
 	if err != nil {
 		return held(result, err.Error())
 	}
-	variables := &variableLowerer{index: index, mappings: mappings, external: external, inputs: map[string]any{}, inputBindings: map[string]string{}, inputParameters: map[string]map[string]any{}, declarations: map[string]any{}, resolving: map[string]bool{}, sourceDefaults: sourceDefaults}
+	variables := &variableLowerer{index: index, mappings: mappings, external: external, inputs: map[string]any{}, inputBindings: map[string]string{}, inputParameters: map[string]map[string]any{}, declarations: map[string]any{}, resolving: map[string]bool{}, datatypeOverrides: sourceVariableDatatypeOverrides(pkg.SourcePath, pkg.SourceSHA256), sourceDefaults: sourceDefaults}
 	lowerer := &definitionLowerer{
 		index: index, mappings: mappings, assessmentID: assessmentID, variables: variables,
 		tests: map[string]loweredTest{}, nativeIDs: map[string]string{}, definitions: map[string]bool{},
@@ -2353,7 +2382,7 @@ func lowerSourceTest(test *source.Node, index source.OVALIndex, mappings map[str
 			if len(variable.Children) == 1 && variable.Children[0].Name == "time_difference" {
 				stateContext.ExpectedDatatype = "integer"
 			} else {
-				stateContext.ExpectedDatatype = nativeVariableDatatype(source.AttributeValue(variable, "datatype"))
+				stateContext.ExpectedDatatype = nativeVariableDatatype(variables.variableDatatype(varRef, variable))
 			}
 		}
 	}
