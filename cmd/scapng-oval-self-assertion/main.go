@@ -56,7 +56,13 @@ func main() {
 	output := flag.String("output", "", "output directory")
 	ovalSchemaRoot := flag.String("oval-schema-root", "", "exact pinned OVAL 5.12.3 checkout for source-schema defaults")
 	workers := flag.Int("workers", runtime.GOMAXPROCS(0), "bounded concurrent source-file workers")
+	showVersion := flag.Bool("version", false, "print converter and embedded build provenance")
 	flag.Parse()
+	if *showVersion {
+		prov := buildinfo.Snapshot()
+		fmt.Printf("scapng-oval-self-assertion source_commit=%s worktree_state=%s build_id=%s go=%s\n", prov.SourceCommit, prov.WorktreeState, prov.BuildID, prov.GoVersion)
+		return
+	}
 	if *input == "" || *schemaRoot == "" || *output == "" {
 		flag.Usage()
 		fmt.Fprintln(os.Stderr, "--input, --schema-root, and --output are required")
