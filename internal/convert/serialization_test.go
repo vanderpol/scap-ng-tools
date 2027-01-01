@@ -68,3 +68,86 @@ func TestWriteNativeDocumentPairEmitsJSONAndYAML(t *testing.T) {
 		}
 	}
 }
+
+func TestNativeYAMLPreservesLeadingNewlineInMultilineSourceScalar(t *testing.T) {
+	// SQL Server source text commonly begins with a formatting newline. The
+	// YAML presentation must retain it exactly; otherwise JSON/YAML pairs with
+	// the same native ID are not semantically equivalent at package admission.
+	document := map[string]any{
+		"assessment": map[string]any{
+			"id": "assessment-sql-leading-newline",
+			"tests": []any{map[string]any{
+				"id": "test-sql",
+				"object": map[string]any{"sql": map[string]any{
+					"equals": "\nDECLARE @xplist AS TABLE\n(\n       xp_name sysname\n)",
+				}},
+			}},
+		},
+	}
+	data, err := marshalNativeYAML(document)
+	if err != nil {
+		t.Fatal(err)
+	}
+	decoded, err := yamlJSONValue(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want, err := canonicalJSONValue(document)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := canonicalJSONValue(decoded)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var wantValue, gotValue any
+	if err := json.Unmarshal(want, &wantValue); err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(got, &gotValue); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(wantValue, gotValue) {
+		t.Fatalf("leading newline was not preserved: want=%#v got=%#v; YAML:\n%s", wantValue, gotValue, data)
+	}
+}
+
+func TestNativeYAMLPreservesJSONNumberRepresentation(t *testing.T) {
+	document := map[string]any{
+		"assessment": map[string]any{
+			"id": "assessment-number-fidelity",
+			"tests": []any{map[string]any{
+				"id": "test-number",
+				"require": map[string]any{"fields": map[string]any{
+					"threshold": map[string]any{"greater_than_or_equal": float64(4000000)},
+				}},
+			}},
+		},
+	}
+	data, err := marshalNativeYAML(document)
+	if err != nil {
+		t.Fatal(err)
+	}
+	decoded, err := yamlJSONValue(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want, err := canonicalJSONValue(document)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := canonicalJSONValue(decoded)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var wantValue, gotValue any
+	if err := json.Unmarshal(want, &wantValue); err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(got, &gotValue); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(wantValue, gotValue) {
+		t.Fatalf("JSON number representation was not preserved: want=%#v got=%#v; YAML:\n%s", wantValue, gotValue, data)
+	}
+}

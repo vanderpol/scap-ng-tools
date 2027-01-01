@@ -1,6 +1,7 @@
 package convert
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -22,9 +23,17 @@ func marshalNativeYAML(value any) ([]byte, error) {
 		return nil, err
 	}
 	var jsonValue any
-	if err := json.Unmarshal(jsonData, &jsonValue); err != nil {
+	decoder := json.NewDecoder(bytes.NewReader(jsonData))
+	decoder.UseNumber()
+	if err := decoder.Decode(&jsonValue); err != nil {
 		return nil, err
 	}
+	// yaml.v3 chooses a block scalar for multiline strings, but its default
+	// chomping/indentation presentation drops a single leading newline.
+	// Leading newlines are meaningful in source-derived SQL and shell text, so
+	// force those scalars into a quoted YAML representation instead of
+	// changing the authored value.
+	jsonValue = prepareYAMLValue(jsonValue)
 	data, err := yaml.Marshal(jsonValue)
 	if err != nil {
 		return nil, err
@@ -33,6 +42,36 @@ func marshalNativeYAML(value any) ([]byte, error) {
 		data = append(data, '\n')
 	}
 	return data, nil
+}
+
+func prepareYAMLValue(value any) any {
+	switch typed := value.(type) {
+	case json.Number:
+		tag := "!!float"
+		if !strings.ContainsAny(string(typed), ".eE") {
+			tag = "!!int"
+		}
+		return &yaml.Node{Kind: yaml.ScalarNode, Tag: tag, Value: string(typed)}
+	case string:
+		if strings.HasPrefix(typed, "\n") {
+			return &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: typed, Style: yaml.DoubleQuotedStyle}
+		}
+		return typed
+	case map[string]any:
+		out := make(map[string]any, len(typed))
+		for key, item := range typed {
+			out[key] = prepareYAMLValue(item)
+		}
+		return out
+	case []any:
+		out := make([]any, len(typed))
+		for index, item := range typed {
+			out[index] = prepareYAMLValue(item)
+		}
+		return out
+	default:
+		return value
+	}
 }
 
 func writeNativeDocumentPair(dir string, native NativeDocument) error {
