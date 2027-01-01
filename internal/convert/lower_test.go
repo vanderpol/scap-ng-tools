@@ -922,6 +922,57 @@ func TestSingletonConstantVariableInliningRequiresProfiledVarCheck(t *testing.T)
 	}
 }
 
+func userRightMapping() map[string]profile.Mapping {
+	return map[string]profile.Mapping{"windows.userright": {
+		Capability:         "windows.userright",
+		Source:             profile.SourceMapping{Namespace: "http://oval.mitre.org/XMLSchema/oval-definitions-5#windows", Test: "userright_test", Object: "userright_object", State: "userright_state"},
+		Native:             profile.NativeMapping{SelectorMap: map[string]string{"userright": "userright"}, StateFieldMap: map[string]string{"trustee_name": "trustee_name"}},
+		MigrationCrosswalk: profile.MigrationCrosswalk{Check: map[string]string{"all": "every"}, Existence: map[string]string{"at_least_one_exists": "one_or_more", "all_exist": "one_or_more", "only_one_exists": "exactly_one"}},
+	}}
+}
+
+func TestLowerUserRightEmptyTrusteePreservesEmptyAssignmentSemantics(t *testing.T) {
+	for _, tc := range []struct {
+		name, existence, check, stateOperator, trustee string
+		want                                           string
+	}{
+		{name: "default empty trustee", want: "zero_or_more"},
+		{name: "explicit at least one", existence: "at_least_one_exists", want: "zero_or_more"},
+		{name: "explicit all", existence: "all_exist", want: "zero_or_more"},
+		{name: "explicit only one", existence: "only_one_exists", want: "exactly_one"},
+		{name: "nonempty trustee", trustee: "Administrators", want: "one_or_more"},
+		{name: "OR state operator", stateOperator: "OR", want: "one_or_more"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			attrs := []source.Attribute{{Name: "id", Value: "oval:example:tst:userright"}, {Name: "check", Value: tc.check}}
+			if tc.existence != "" {
+				attrs = append(attrs, source.Attribute{Name: "check_existence", Value: tc.existence})
+			}
+			if tc.stateOperator != "" {
+				attrs = append(attrs, source.Attribute{Name: "state_operator", Value: tc.stateOperator})
+			}
+			root := &source.Node{Name: "oval_definitions", Children: []*source.Node{
+				{Name: "userright_test", Namespace: "http://oval.mitre.org/XMLSchema/oval-definitions-5#windows", Attributes: attrs, Children: []*source.Node{
+					{Name: "object", Attributes: []source.Attribute{{Name: "object_ref", Value: "oval:example:obj:userright"}}},
+					{Name: "state", Attributes: []source.Attribute{{Name: "state_ref", Value: "oval:example:ste:userright"}}},
+				}},
+				{Name: "userright_object", Namespace: "http://oval.mitre.org/XMLSchema/oval-definitions-5#windows", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:userright"}}, Children: []*source.Node{{Name: "userright", Text: "SE_ENABLE_DELEGATION_NAME"}}},
+				{Name: "userright_state", Namespace: "http://oval.mitre.org/XMLSchema/oval-definitions-5#windows", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:ste:userright"}}, Children: []*source.Node{{Name: "trustee_name", Text: tc.trustee}}},
+			}}
+			index := source.IndexOVAL(source.Package{SourceTree: root})
+			lowered, err := lowerSourceTest(index.Tests["oval:example:tst:userright"], index, userRightMapping(), nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			require := lowered.Document["require"].(map[string]any)
+			items := require["item_requirement"].(map[string]any)
+			if items["items_found"] != tc.want {
+				t.Fatalf("items_found=%v, want %q; document=%#v", items["items_found"], tc.want, lowered.Document)
+			}
+		})
+	}
+}
+
 func TestLowerSourceTestMapsOVALExistenceCardinality(t *testing.T) {
 	want := map[string]string{
 		"none_exist":          "none",

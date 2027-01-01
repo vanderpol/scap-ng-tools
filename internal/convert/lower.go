@@ -2018,7 +2018,23 @@ func lowerSourceTest(test *source.Node, index source.OVALIndex, mappings map[str
 		}
 		fields = map[string]any{operator: branches}
 	}
-	require := map[string]any{"item_requirement": map[string]any{"items_found": existence(mapping, source.AttributeValue(test, "check_existence"))}}
+	itemsFound := existence(mapping, source.AttributeValue(test, "check_existence"))
+	// OVAL's Windows userright State uses an empty trustee_name entity to
+	// assert that the selected privilege has no assigned trustees. A complete
+	// empty assignment population is therefore the source-faithful witness;
+	// requiring a synthetic Item would manufacture an assignment. Keep this
+	// narrow to the typed, single-State userright shape and preserve explicit
+	// only-one/none existence controls.
+	if mapping.Capability == "windows.userright" &&
+		(source.AttributeValue(test, "check_existence") == "" ||
+			source.AttributeValue(test, "check_existence") == "at_least_one_exists" ||
+			source.AttributeValue(test, "check_existence") == "all_exist") &&
+		(source.AttributeValue(test, "check") == "" || source.AttributeValue(test, "check") == "all") &&
+		(source.AttributeValue(test, "state_operator") == "" || source.AttributeValue(test, "state_operator") == "AND") &&
+		len(stateRefs) == 1 && userRightEmptyTrusteeState(index, stateRefs[0]) {
+		itemsFound = "zero_or_more"
+	}
+	require := map[string]any{"item_requirement": map[string]any{"items_found": itemsFound}}
 	if fields != nil {
 		itemsSatisfying := mappedCheck(mapping, source.AttributeValue(test, "check"), "every")
 		if itemsSatisfying == "" {
@@ -2129,6 +2145,15 @@ func lowerSourceTest(test *source.Node, index source.OVALIndex, mappings map[str
 	}
 	result.Document = document
 	return result, nil
+}
+
+func userRightEmptyTrusteeState(index source.OVALIndex, stateRef string) bool {
+	state, err := index.State(stateRef)
+	if err != nil || state == nil || !strings.EqualFold(state.Name, "userright_state") || len(state.Children) != 1 {
+		return false
+	}
+	trustee := state.Children[0]
+	return strings.EqualFold(trustee.Name, "trustee_name") && len(trustee.Attributes) == 0 && strings.TrimSpace(trustee.Text) == ""
 }
 
 func systemdDependencyStateHasAtLeastOne(states []*source.Node) bool {
