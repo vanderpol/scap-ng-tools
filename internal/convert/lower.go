@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"reflect"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -2282,6 +2283,76 @@ func (l *definitionLowerer) lowerTestRef(id string) (map[string]any, error) {
 	return map[string]any{"test": lowered.ID}, nil
 }
 
+var legacyWMIProjectionRE = regexp.MustCompile(`(?is)^\s*select\s+([A-Za-z_][A-Za-z0-9_]*)\s+from\s+\S+.*$`)
+
+// legacyWMISelectedField proves the narrow OVAL 5.12.3 wmi57 projection
+// contract: the legacy Object selects exactly one named property.  The
+// canonical WMI capability returns records, so this source shape is projected
+// into that record before a scalar State predicate is lowered.  Queries that
+// select multiple fields, aliases, expressions or * are deliberately held;
+// guessing a projection would change source semantics.
+func legacyWMISelectedField(wql string) (string, bool) {
+	matches := legacyWMIProjectionRE.FindStringSubmatch(wql)
+	if len(matches) != 2 {
+		return "", false
+	}
+	return matches[1], true
+}
+
+func projectLegacyWMIState(state *source.Node, field string) (*source.Node, error) {
+	if state == nil || field == "" {
+		return nil, fmt.Errorf("legacy WMI State projection requires a State and selected field")
+	}
+	projected := *state
+	projected.Attributes = append([]source.Attribute(nil), state.Attributes...)
+	projected.Children = append([]*source.Node(nil), state.Children...)
+	found := false
+	for i, child := range state.Children {
+		if child.Name != "result" {
+			continue
+		}
+		if source.AttributeValue(child, "datatype") == "record" || len(source.Children(child, "field")) != 0 {
+			return state, nil
+		}
+		result := *child
+		result.Attributes = append([]source.Attribute(nil), child.Attributes...)
+		result.Children = nil
+		setSourceAttribute(&result.Attributes, "datatype", "record")
+		fieldNode := *child
+		fieldNode.Name = "field"
+		fieldNode.Attributes = append([]source.Attribute(nil), child.Attributes...)
+		removeSourceAttribute(&fieldNode.Attributes, "datatype")
+		setSourceAttribute(&fieldNode.Attributes, "name", field)
+		result.Children = []*source.Node{&fieldNode}
+		projected.Children[i] = &result
+		found = true
+	}
+	if !found {
+		return nil, fmt.Errorf("legacy WMI State has no scalar result to project")
+	}
+	return &projected, nil
+}
+
+func setSourceAttribute(attributes *[]source.Attribute, name, value string) {
+	for i := range *attributes {
+		if (*attributes)[i].Name == name {
+			(*attributes)[i].Value = value
+			return
+		}
+	}
+	*attributes = append(*attributes, source.Attribute{Name: name, Value: value})
+}
+
+func removeSourceAttribute(attributes *[]source.Attribute, name string) {
+	filtered := (*attributes)[:0]
+	for _, attribute := range *attributes {
+		if attribute.Name != name {
+			filtered = append(filtered, attribute)
+		}
+	}
+	*attributes = filtered
+}
+
 func lowerSourceTest(test *source.Node, index source.OVALIndex, mappings map[string]profile.Mapping, variables *variableLowerer) (loweredTest, error) {
 	result := loweredTest{ID: stableNativeID("test", source.AttributeValue(test, "id"), "-test"), NativeIDs: map[string]string{}}
 	mapping, ok := mappingForTest(test, mappings)
@@ -2381,6 +2452,19 @@ func lowerSourceTest(test *source.Node, index source.OVALIndex, mappings map[str
 			return result, err
 		}
 	}
+	legacyWMIField := ""
+	if mapping.Capability == "windows.wmi.query" && strings.EqualFold(object.Name, mapping.Source.Object) {
+		wql := ""
+		for _, child := range object.Children {
+			if child.Name == "wql" {
+				wql = source.NodeText(child)
+				break
+			}
+		}
+		if selected, ok := legacyWMISelectedField(wql); ok {
+			legacyWMIField = selected
+		}
+	}
 	stateFields := make([]map[string]any, 0, len(states))
 	stateContext := compatibilityContext{
 		StateOperator:    source.AttributeValue(test, "state_operator"),
@@ -2407,7 +2491,14 @@ func lowerSourceTest(test *source.Node, index source.OVALIndex, mappings map[str
 		}
 	}
 	for _, state := range states {
-		fields, stateErr := lowerStateWithResolverContext(state, mapping, variables, stateContext)
+		stateToLower := state
+		if legacyWMIField != "" {
+			stateToLower, err = projectLegacyWMIState(state, legacyWMIField)
+			if err != nil {
+				return result, err
+			}
+		}
+		fields, stateErr := lowerStateWithResolverContext(stateToLower, mapping, variables, stateContext)
 		if stateErr != nil {
 			return result, stateErr
 		}

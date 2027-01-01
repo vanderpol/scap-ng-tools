@@ -1854,6 +1854,71 @@ func TestLowerStateRecordPreservesStructuredWMIFields(t *testing.T) {
 	}
 }
 
+func TestLowerLegacyWMIProjectsSelectedScalarIntoRecord(t *testing.T) {
+	mapping := profile.Mapping{
+		Capability: "windows.wmi.query",
+		Source:     profile.SourceMapping{Test: "wmi57_test", Object: "wmi57_object", State: "wmi57_state"},
+		Native: profile.NativeMapping{
+			CollectionParameters: map[string]profile.Parameter{
+				"namespace": {Type: "string", Required: true},
+				"query":     {Type: "string", Required: true},
+			},
+			CollectionParameterSourceMap: map[string]string{"namespace": "namespace", "wql": "query"},
+			StateFieldMap:                map[string]string{"result": "result"},
+			FieldDatatypes:               map[string][]string{"result": {"record"}},
+		},
+		MigrationCrosswalk: profile.MigrationCrosswalk{
+			Object:    map[string]string{"namespace": "object.namespace", "wql": "object.query"},
+			Operation: map[string]string{"pattern match": "matches_regex", "equals": "equals"},
+			Check:     map[string]string{"at least one": "one_or_more", "all": "every"},
+			Existence: map[string]string{"at_least_one_exists": "one_or_more"},
+		},
+	}
+	const testID = "oval:example:tst:wmi"
+	root := &source.Node{Name: "oval_definitions", Children: []*source.Node{
+		{Name: "wmi57_test", Attributes: []source.Attribute{{Name: "id", Value: testID}, {Name: "check", Value: "at least one"}, {Name: "check_existence", Value: "at_least_one_exists"}}, Children: []*source.Node{
+			{Name: "object", Attributes: []source.Attribute{{Name: "object_ref", Value: "oval:example:obj:wmi"}}},
+			{Name: "state", Attributes: []source.Attribute{{Name: "state_ref", Value: "oval:example:ste:wmi"}}},
+		}},
+		{Name: "wmi57_object", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:obj:wmi"}}, Children: []*source.Node{
+			{Name: "namespace", Text: `root\\cimv2`},
+			{Name: "wql", Text: "SELECT Name FROM Win32_LogicalDisk WHERE DriveType=3"},
+		}},
+		{Name: "wmi57_state", Attributes: []source.Attribute{{Name: "id", Value: "oval:example:ste:wmi"}}, Children: []*source.Node{
+			{Name: "result", Text: `^C:\\$`, Attributes: []source.Attribute{{Name: "datatype", Value: "string"}, {Name: "operation", Value: "pattern match"}, {Name: "entity_check", Value: "at least one"}}},
+		}},
+	}}
+	index := source.IndexOVAL(source.Package{SourceTree: root})
+	lowered, err := lowerSourceTest(index.Tests[testID], index, map[string]profile.Mapping{mapping.Capability: mapping}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fields := lowered.Document["require"].(map[string]any)["fields"].(map[string]any)
+	result := fields["result"].(map[string]any)["record"].(map[string]any)
+	if result["records_found"] != "one_or_more" || result["records_matching"] != "one_or_more" {
+		t.Fatalf("record cardinality=%#v", result)
+	}
+	projected := result["fields"].(map[string]any)
+	name := projected["Name"].(map[string]any)
+	if name["matches_regex"] != `^C:\\$` {
+		t.Fatalf("selected-field predicate=%#v", name)
+	}
+	if got := index.States["oval:example:ste:wmi"].Children[0].Attributes[0].Value; got != "string" {
+		t.Fatalf("source State mutated, datatype=%q", got)
+	}
+}
+
+func TestLegacyWMISelectedFieldRejectsNonSingleProjection(t *testing.T) {
+	for _, query := range []string{"SELECT Name, Size FROM Win32_LogicalDisk", "SELECT * FROM Win32_LogicalDisk", "SELECT Name AS Disk FROM Win32_LogicalDisk"} {
+		if field, ok := legacyWMISelectedField(query); ok {
+			t.Fatalf("query %q projected %q", query, field)
+		}
+	}
+	if field, ok := legacyWMISelectedField(" select  Name from Win32_LogicalDisk "); !ok || field != "Name" {
+		t.Fatalf("single projection field=%q ok=%v", field, ok)
+	}
+}
+
 func TestLowerObjectRecordSplitsCmdletSelectPropertyList(t *testing.T) {
 	node := &source.Node{Name: "select", Children: []*source.Node{{
 		Name: "field", Text: " FullName, LastWriteTime ", Attributes: []source.Attribute{{Name: "name", Value: "property"}},
