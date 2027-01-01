@@ -2419,6 +2419,21 @@ func TestSQLEXTMapsToCanonicalSQLAndInfersSchemaRecord(t *testing.T) {
 	}
 }
 
+func TestLegacyWMISourceFamilyAliasesTestNames(t *testing.T) {
+	mapping := profile.Mapping{
+		Capability: "windows.wmi.query",
+		Source:     profile.SourceMapping{Namespace: "http://oval.mitre.org/XMLSchema/oval-definitions-5#windows", Test: "wmi57_test", Object: "wmi57_object", State: "wmi57_state"},
+		MigrationCrosswalk: profile.MigrationCrosswalk{ValueMaps: map[string]map[string]string{
+			"capability": {"wmi": "migration_error_deprecated"},
+		}},
+	}
+	test := &source.Node{Name: "wmi_test", Namespace: mapping.Source.Namespace}
+	got, ok := mappingForTest(test, map[string]profile.Mapping{mapping.Capability: mapping})
+	if !ok || got.Source.Test != "wmi_test" || got.Source.Object != "wmi_object" || got.Source.State != "wmi_state" {
+		t.Fatalf("legacy WMI mapping ok=%v source=%+v", ok, got.Source)
+	}
+}
+
 func TestLegacyWMIObjectComponentProjectsSelectedField(t *testing.T) {
 	mapping := profile.Mapping{
 		Capability: "windows.wmi.query",
