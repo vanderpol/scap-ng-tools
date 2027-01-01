@@ -2871,8 +2871,21 @@ func materializeObjectSchemaDefaults(mapping profile.Mapping, out map[string]any
 	// recurse_file_system is a filesystem acquisition default. A hierarchy
 	// traversal (registry, NT-user, SID, etc.) is not a filesystem traversal;
 	// applying this default there invents a native selector and creates false
-	// schema-mapping holds.
-	if !mapping.Native.UsesFileTraversal && !strings.Contains(mapping.Native.TraversalDefinition, "file") {
+	// schema-mapping holds. Some capability mappings (notably the OVAL
+	// textfilecontent adapter) describe the file scope only in the pinned
+	// traversal crosswalk, rather than setting UsesFileTraversal or naming a
+	// traversal definition. Treat that crosswalk as authoritative too; testing
+	// only the convenience flags silently drops the source XSD default.
+	fileTraversal := mapping.Native.UsesFileTraversal || strings.Contains(mapping.Native.TraversalDefinition, "file")
+	if !fileTraversal {
+		for key := range mapping.MigrationCrosswalk.Traversal {
+			if strings.HasPrefix(key, "recurse_file_system.") {
+				fileTraversal = true
+				break
+			}
+		}
+	}
+	if !fileTraversal {
 		return nil
 	}
 	raw, ok := variables.sourceDefaults.UniqueAttributeDefaults["recurse_file_system"]

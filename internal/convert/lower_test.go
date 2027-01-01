@@ -1650,8 +1650,11 @@ func TestLocalIntegerCountVariableIsNotImplicitlyCast(t *testing.T) {
 
 func TestLowerObjectMaterializesPinnedOVALFilesystemDefault(t *testing.T) {
 	mapping := profile.Mapping{
-		Capability:         "independent.textfilecontent",
-		Native:             profile.NativeMapping{TraversalDefinition: "file_traversal"},
+		Capability: "independent.textfilecontent",
+		// The textfilecontent mapping identifies its filesystem scope through
+		// the pinned source-behavior crosswalk; it need not duplicate that fact
+		// in the optional traversal convenience flags.
+		Native:             profile.NativeMapping{},
 		MigrationCrosswalk: profile.MigrationCrosswalk{Traversal: map[string]string{"recurse_file_system.all": "all"}},
 	}
 	variables := &variableLowerer{sourceDefaults: &source.OVALSchemaDefaults{UniqueAttributeDefaults: map[string]string{"recurse_file_system": "all"}}}
