@@ -1,0 +1,146 @@
+format: scap-ng.policy-repository/0.5.0-research
+status: proposed_not_normative
+family: windows-server
+purpose: >-
+  Complete human-readable shape example for Windows Server. Full seven-Benchmark,
+  1,895-Rule source membership remains in ../families/windows-server.yaml.
+corpus_membership:
+  source_family_file: ../families/windows-server.yaml
+  source_benchmarks: 7
+  source_rules: 1895
+  source_ids_preserved: true
+policy:
+  namespace: disa-research
+  id: windows-server-security-baseline
+  title: Windows Server shared security requirements (research candidate)
+  requirements:
+  - id: windows.password-rotation
+    statement: The built-in administrative account password must be changed at the required interval.
+    automation_disposition: needs_review
+    adjudication: pending_expert_adjudication
+    parameters:
+    - {id: password.max_age_days, datatype: integer, owner: policy_requirement, allowed: 1..3650, default: 365}
+    assessments: [assessment.windows2012.password-policy, assessment.windows2025.password-policy]
+  - id: windows.admin-documentation
+    statement: Administrative users and their privileges must be documented.
+    automation_disposition: manual_only
+    adjudication: pending_expert_adjudication
+    assessments: [assessment.windows.admin-documentation-manual]
+  - id: windows.audit-file-system
+    statement: File-system auditing must record required failures.
+    automation_disposition: automatable
+    adjudication: pending_expert_adjudication
+    assessments: [assessment.windows2012.audit-file-system, assessment.windows2025.audit-file-system]
+applicabilities:
+- id: windows.server2012
+  title: Windows Server 2012/2012 R2
+  expression: {assessment: assessment.domain.windows-server}
+- id: windows.server2025
+  title: Windows Server 2025
+  expression: {assessment: assessment.domain.windows-server}
+- id: windows.server2025.domain-controller
+  title: Windows Server 2025 domain controller
+  expression:
+    all_of:
+    - {assessment: assessment.domain.windows-server}
+    - {assessment: assessment.role.domain-controller}
+assessments:
+- id: assessment.domain.windows-server
+  mode: automated
+  evaluate: {test: test.target-domain.windows-server}
+- id: assessment.role.domain-controller
+  mode: automated
+  evaluate: {test: test.windows.domain-controller-role}
+- id: assessment.windows2012.password-policy
+  mode: automated
+  evaluate: {test: test.windows2012.password-policy}
+  parameters: {password.max_age_days: 365}
+  source_ref: {source_rule_id: xccdf_mil.disa.fso_rule_SV-226033r794811_rule}
+- id: assessment.windows2025.password-policy
+  mode: automated
+  evaluate: {test: test.windows2025.password-policy}
+  parameters: {password.max_age_days: 365}
+  source_ref: {source_rule_id: xccdf_mil.disa.stig_rule_SV-277986r1268211_rule}
+- id: assessment.windows2012.audit-file-system
+  mode: automated
+  evaluate: {test: test.windows2012.audit-file-system}
+  source_ref: {source_rule_id: xccdf_mil.disa.stig_rule_SV-278934r1135330_rule}
+- id: assessment.windows2025.audit-file-system
+  mode: automated
+  evaluate: {test: test.windows2025.audit-file-system}
+  source_ref: {source_rule_id: xccdf_mil.disa.stig_rule_SV-278934r1135330_rule}
+- id: assessment.windows.admin-documentation-manual
+  mode: manual
+  evaluate: {procedure: Review the approved administrator and privilege inventory for completeness.}
+  provenance: {non_semantic: true, authoring_method: source-derived, review_status: unreviewed, validation_status: schema_valid, execution_status: untested}
+benchmarks:
+- namespace: disa
+  id: windows-server-2012-dc
+  version: V3R6
+  title: Windows Server 2012/2012 R2 Domain Controller STIG
+  creator: DISA
+  default_profile: windows-server-2012-dc-default
+  applicability: windows.server2012
+  cpe_tags: [cpe:/o:microsoft:windows_server_2012]
+  publication:
+    id: disa/windows-server-2012-dc@V3R6
+    digest: sha256:387bb5eb97212d1c1066386773ff587252184a4c3bd53e8db7718d72a8d27837
+    standalone: true
+    rule_membership:
+    - {rule_ref: rule.windows2012.password-rotation, source_rule_id: xccdf_mil.disa.fso_rule_SV-226033r794811_rule}
+    - {rule_ref: rule.windows2012.admin-documentation, source_rule_id: xccdf_mil.disa.fso_rule_SV-226030r794369_rule}
+- namespace: disa
+  id: windows-server-2025
+  version: V1R2
+  title: Windows Server 2025 STIG
+  creator: DISA
+  default_profile: windows-server-2025-default
+  applicability: windows.server2025
+  cpe_tags: [cpe:/o:microsoft:windows_server_2025]
+  publication:
+    id: disa/windows-server-2025@V1R2
+    digest: sha256:d168f9728ece7e32747b6906c715bbc9d337dc2536ec30cf53567673b16a0a8d
+    standalone: true
+    rule_membership:
+    - {rule_ref: rule.windows2025.password-rotation, source_rule_id: xccdf_mil.disa.stig_rule_SV-277986r1268211_rule}
+    - {rule_ref: rule.windows2025.audit-file-system, source_rule_id: xccdf_mil.disa.stig_rule_SV-278934r1135330_rule}
+- namespace: disa
+  id: windows-server-dns
+  version: V2R3
+  title: Windows Server DNS STIG
+  creator: DISA
+  default_profile: windows-server-dns-default
+  applicability: windows.server2025
+  publication:
+    id: disa/windows-server-dns@V2R3
+    digest: sha256:5583a44a7b29480343b340b6b62071886383fe1e7787cc356d72169fe7b3f4fd
+    standalone: true
+    rule_membership: []
+rules:
+- id: rule.windows2012.password-rotation
+  requirement_ref: windows.password-rotation
+  applicability: windows.server2012
+  parameters: {password.max_age_days: 365}
+  assessment: assessment.windows2012.password-policy
+  automation_disposition: automatable
+- id: rule.windows2025.password-rotation
+  requirement_ref: windows.password-rotation
+  applicability: windows.server2025
+  parameters: {password.max_age_days: 180}
+  assessment: assessment.windows2025.password-policy
+  automation_disposition: automatable
+- id: rule.windows2012.admin-documentation
+  requirement_ref: windows.admin-documentation
+  applicability: windows.server2012
+  assessment: assessment.windows.admin-documentation-manual
+  automation_disposition: manual_only
+- id: rule.windows2025.audit-file-system
+  requirement_ref: windows.audit-file-system
+  applicability: windows.server2025.domain-controller
+  assessment: assessment.windows2025.audit-file-system
+  automation_disposition: automatable
+  inherited_applicability: [windows.server2025, windows.server2025.domain-controller]
+conversion_trace:
+  converter_commit: f6e67229004f020ed415d09fa04b683f5915b2c3
+  source_ledger: current-go-conversion-ledger-reviewed.jsonl
+  note: Generated 0.4.1 IDs and source plumbing are trace, not authoring identity.

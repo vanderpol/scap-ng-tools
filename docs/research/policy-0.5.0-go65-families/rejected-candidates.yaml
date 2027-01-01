@@ -1,0 +1,43 @@
+format: scap-ng.policy-rejected-candidates/0.5.0-research
+status: proposed_not_normative
+purpose: >-
+  Source-backed examples of candidates deliberately not consolidated. Rejection preserves
+  independent publication Rules and prevents title/type screening from becoming semantics.
+rejection_rules:
+- id: reject.sql.audit-across-scope
+  family: sql-server
+  candidates:
+  - xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213905r960882_rule
+  - xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213937r960882_rule
+  decision: retain_separate_until_adjudicated
+  reason: Same audit theme does not prove same SQL version, instance/database scope, parameter set, or technical query semantics.
+  effect: Keep separate Rule and Assessment choices in each publication; a shared PolicyRequirement remains only a candidate.
+- id: reject.windows.manual-and-automated
+  family: windows-server
+  candidates:
+  - xccdf_mil.disa.fso_rule_SV-226030r794369_rule
+  - xccdf_mil.disa.stig_rule_SV-278934r1135330_rule
+  decision: reject_consolidation
+  reason: Administrative documentation is manual/source-only while file-system auditing is executable; similar governance language is not one technical requirement.
+  effect: No shared Assessment and no cross-mode Rule merge.
+- id: reject.linux.same-title-different-distribution
+  family: linux
+  candidates:
+  - xccdf_mil.disa.stig_rule_SV-288816r1261438_rule
+  - xccdf_mil.disa.stig_rule_SV-217101r1184427_rule
+  decision: reject_consolidation
+  reason: Audit-integrity and vendor-support have different intent, source applicability, parameter ownership, and technical checks despite both being distribution controls.
+  effect: Preserve independent PolicyRequirements and publication membership.
+- id: reject.source-held-assessment
+  family: sql-server
+  candidates:
+  - xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213988r961461_rule
+  decision: conversion_hold_not_manual_resolution
+  reason: Current Go ledger holds the deprecated user_test mapping. A Policy link cannot turn a conversion hold into an executable Assessment.
+  effect: Retain source Rule, trace, and explicit hold; do not fabricate a direct Assessment.
+- id: reject.application-cpe-without-assessment
+  family: cross-family
+  candidates: [source-application-cpe-without-native-assessment]
+  decision: applicability_hold_not_not_applicable
+  reason: #128 says CPE is identification metadata; missing executable applicability must fail closed and remain explainable.
+  effect: Preserve source CPE and trace; emit an applicability hold/error under the future contract.

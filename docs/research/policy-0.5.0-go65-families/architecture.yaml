@@ -82,3 +82,45 @@ invariants:
 - A manual requirement has no fabricated executable Assessment.
 - A conversion hold remains distinct from semantic non-equivalence and runtime qualification.
 - Candidate screening counts never become approved equivalence, compliance, or labor-savings claims.
+# Coordinated design additions from canonical #128/#145/#146/#149/#152.
+# These fields remain research-only and are not a production schema.
+additional_entities:
+- id: applicability
+  owner: publication-domain
+  cardinality: 1 named file -> 0..many Benchmark/Group/Rule references
+  owns:
+  - stable applicability identity and human-readable title
+  - direct Boolean expression over native Assessment references
+  does_not_own:
+  - CPE runtime truth
+  - source conversion trace
+- id: assessment_authoring_provenance
+  owner: assessment-authoring-domain
+  cardinality: 0..1 per Assessment
+  owns:
+  - non-semantic authoring/generator/review metadata
+  does_not_own:
+  - conversion mapping, source archive pin, or runtime qualification
+- id: conversion_trace_manifest
+  owner: conversion-tooling
+  cardinality: exactly 1 per converted publication build
+  owns:
+  - source archive/member digests and source IDs
+  - converter/schema pins and mappings
+  - holds, normalization decisions and legacy IDs
+  does_not_own:
+  - authored Policy meaning or compliance results
+additional_relationships:
+- benchmark_to_applicability: Benchmark references one named file; descendants inherit it.
+- group_to_applicability: Group may add a named file; effective expression is ancestor AND local.
+- rule_to_applicability: Rule may add a named file; it cannot widen inherited applicability.
+- applicability_to_assessment: Applicability references native Assessments directly; no synthetic empty-Test bridge.
+- policy_requirement_to_parameter: PolicyRequirement owns definitions/default policy; Rule owns explicit bindings/overrides.
+- benchmark_to_profile: Benchmark default_profile, when present, resolves to an authored local profile.
+- rule_to_scope: Rule/Assessment records target scope; initial Results remain one host-level score with scoped observations.
+additional_invariants:
+- CPE is identification/reporting metadata unless a future normative contract explicitly says otherwise.
+- Proven target-domain disjointness may yield not_applicable; missing executable applicability yields an explicit hold/error, not not_applicable.
+- Assessment mode, automation_disposition, conversion status and runtime result are independent axes.
+- Every published Benchmark is standalone and has complete independent Rule membership.
+- Rejected or unadjudicated candidate links never remove a source Rule.

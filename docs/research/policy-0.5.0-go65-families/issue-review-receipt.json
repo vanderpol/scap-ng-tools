@@ -1,0 +1,127 @@
+{
+  "format": "scap-ng.issue-review/2027-01-01",
+  "repository": "vanderpol/scap-ng",
+  "reviewed_at": "2027-01-01",
+  "issues": [
+    {
+      "number": 128,
+      "title": "0.5.0 (deferred): named applicability files, direct Assessment references, CPE metadata and separate conversion provenance",
+      "state": "OPEN",
+      "url": "https://github.com/vanderpol/scap-ng/issues/128",
+      "comment_count": 1,
+      "comments_reviewed": [
+        {
+          "created_at": "2026-12-08T14:33:02Z",
+          "author": "vanderpol",
+          "url": "https://github.com/vanderpol/scap-ng/issues/128#issuecomment-7520225124"
+        }
+      ]
+    },
+    {
+      "number": 145,
+      "title": "[0.5.0 planning] Short benchmark IDs, namespaced identity, and deferred work register",
+      "state": "OPEN",
+      "url": "https://github.com/vanderpol/scap-ng/issues/145",
+      "comment_count": 3,
+      "comments_reviewed": [
+        {
+          "created_at": "2026-12-05T09:43:58Z",
+          "author": "vanderpol",
+          "url": "https://github.com/vanderpol/scap-ng/issues/145#issuecomment-7435884471"
+        },
+        {
+          "created_at": "2026-12-09T11:00:29Z",
+          "author": "vanderpol",
+          "url": "https://github.com/vanderpol/scap-ng/issues/145#issuecomment-7548818761"
+        },
+        {
+          "created_at": "2026-12-09T12:25:22Z",
+          "author": "vanderpol",
+          "url": "https://github.com/vanderpol/scap-ng/issues/145#issuecomment-7550915458"
+        }
+      ]
+    },
+    {
+      "number": 147,
+      "title": "[0.5.0 design] Simplify Rule and Benchmark schemas; remove unused optional legacy features",
+      "state": "OPEN",
+      "url": "https://github.com/vanderpol/scap-ng/issues/147",
+      "comment_count": 1,
+      "comments_reviewed": [
+        {
+          "created_at": "2026-12-09T12:31:06Z",
+          "author": "vanderpol",
+          "url": "https://github.com/vanderpol/scap-ng/issues/147#issuecomment-7551057876"
+        }
+      ]
+    },
+    {
+      "number": 153,
+      "title": "[0.5.0 research] Normalize Rules across STIGs and evaluate an optional family Policy layer for Benchmark and manual publication",
+      "state": "OPEN",
+      "url": "https://github.com/vanderpol/scap-ng/issues/153",
+      "comment_count": 1,
+      "comments_reviewed": [
+        {
+          "created_at": "2026-12-24T22:06:26Z",
+          "author": "vanderpol",
+          "url": "https://github.com/vanderpol/scap-ng/issues/153#issuecomment-8047710815"
+        }
+      ]
+    },
+    {
+      "number": 152,
+      "title": "[0.5.0 design] Assessment target scope and identity for host, instance and database results",
+      "state": "OPEN",
+      "url": "https://github.com/vanderpol/scap-ng/issues/152",
+      "comment_count": 0,
+      "comments_reviewed": []
+    },
+    {
+      "number": 82,
+      "title": "Design Rule automation disposition for 0.5.0",
+      "state": "OPEN",
+      "url": "https://github.com/vanderpol/scap-ng/issues/82",
+      "comment_count": 0,
+      "comments_reviewed": []
+    },
+    {
+      "number": 83,
+      "title": "Add schema-native Assessment provenance metadata for 0.5.0",
+      "state": "OPEN",
+      "url": "https://github.com/vanderpol/scap-ng/issues/83",
+      "comment_count": 1,
+      "comments_reviewed": [
+        {
+          "created_at": "2026-11-22T23:08:08Z",
+          "author": "vanderpol",
+          "url": "https://github.com/vanderpol/scap-ng/issues/83#issuecomment-7087340489"
+        }
+      ]
+    },
+    {
+      "number": 149,
+      "title": "0.5.0: define an explicit authored default Benchmark profile",
+      "state": "OPEN",
+      "url": "https://github.com/vanderpol/scap-ng/issues/149",
+      "comment_count": 0,
+      "comments_reviewed": []
+    },
+    {
+      "number": 146,
+      "title": "[0.5.0 design] Assessment-controlled informational dispositions and coverage",
+      "state": "OPEN",
+      "url": "https://github.com/vanderpol/scap-ng/issues/146",
+      "comment_count": 0,
+      "comments_reviewed": []
+    },
+    {
+      "number": 96,
+      "title": "0.5.0 language proposal: rename Test.require to Test.requirements",
+      "state": "OPEN",
+      "url": "https://github.com/vanderpol/scap-ng/issues/96",
+      "comment_count": 0,
+      "comments_reviewed": []
+    }
+  ]
+}

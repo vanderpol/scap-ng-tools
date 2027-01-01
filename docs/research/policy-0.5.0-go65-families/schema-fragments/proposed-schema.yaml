@@ -1,0 +1,123 @@
+format: scap-ng.policy-schema/0.5.0-research
+status: proposed_not_normative
+note: >-
+  Illustrative fragments only. They express ownership and references for the research
+  exercise; they are not a production JSON Schema and do not authorize migration.
+fragments:
+  policy:
+    required: [id, namespace, title, requirements]
+    owns: [policy_identity, policy_requirements]
+    properties:
+      id: {type: string, pattern: '^[a-z][a-z0-9.-]*$'}
+      namespace: {type: string}
+      title: {type: string}
+      requirements: {type: array, items: {ref: PolicyRequirement}}
+      source_trace_ref: {ref: ConversionTraceManifest}
+  policy_requirement:
+    required: [id, statement, assessments]
+    owns: [shared_intent, parameter_definitions, adjudication]
+    properties:
+      id: {type: string}
+      statement: {type: string}
+      parameters: {type: array, items: {ref: ParameterDefinition}}
+      automation_disposition: {enum: [unreviewed, automatable, manual_only, needs_review]}
+      assessments: {type: array, items: {ref: AssessmentRef}}
+      adjudication: {enum: [pending_expert_adjudication, accepted, rejected, exception]}
+  benchmark:
+    required: [namespace, id, version, title, publication]
+    owns: [publication_identity, applicability_ref, profile_selection, cpe_tags]
+    properties:
+      namespace: {type: string}
+      id: {type: string, description: Short local ID; not globally unique}
+      version: {type: string}
+      title: {type: string}
+      creator: {type: string}
+      default_profile: {type: string, description: Must resolve locally if present}
+      applicability: {ref: ApplicabilityRef}
+      publication: {ref: PublicationVersion}
+      cpe_tags: {type: array, items: {type: string}, description: Identification only}
+  publication_version:
+    required: [id, digest, rule_membership, standalone]
+    properties:
+      id: {type: string}
+      digest: {type: string, pattern: '^sha256:[0-9a-f]{64}$'}
+      rule_membership: {type: array, items: {ref: RuleRef}}
+      source_trace_ref: {ref: ConversionTraceManifest}
+      standalone: {type: boolean, const: true}
+  rule:
+    required: [id, requirement_ref, assessment, automation_disposition]
+    owns: [publication_local_identity, applicability_ref, parameter_bindings, assessment_choice]
+    properties:
+      id: {type: string, description: Source-backed local Rule ID where safe}
+      requirement_ref: {type: string}
+      title: {type: string}
+      applicability: {ref: ApplicabilityRef}
+      parameters: {type: object, description: Explicit binding/override values}
+      assessment: {ref: AssessmentRef}
+      automation_disposition: {enum: [unreviewed, automatable, manual_only, needs_review]}
+      scope: {ref: EvaluationScope}
+      source_ref: {ref: SourceIdentity}
+  assessment:
+    required: [id, mode, evaluate]
+    owns: [technical_expression_or_manual_procedure]
+    properties:
+      id: {type: string}
+      mode: {enum: [automated, manual, conversion_hold]}
+      evaluate: {description: Native technical expression or manual procedure}
+      provenance: {ref: AssessmentAuthoringProvenance}
+      source_ref: {ref: SourceIdentity}
+  parameter_definition:
+    required: [id, datatype, owner]
+    properties:
+      id: {type: string}
+      datatype: {type: string}
+      owner: {const: policy_requirement}
+      default: {description: Optional policy default; never an implicit cast}
+      allowed: {description: Range or enumeration}
+  applicability:
+    required: [id, title, expression]
+    properties:
+      id: {type: string}
+      title: {type: string}
+      expression:
+        one_of:
+        - {required: [assessment], properties: {assessment: {type: string}}}
+        - {required: [all_of], properties: {all_of: {type: array}}}
+        - {required: [any_of], properties: {any_of: {type: array}}}
+        - {required: [not], properties: {not: {type: object}}}
+      cpe_tags: {type: array, items: {type: string}, description: Identification only}
+  evaluation_scope:
+    properties:
+      result_model: {const: one_benchmark_score_per_host_run}
+      observation_key: {const: [host_id, instance_id, database_id]}
+      target_type: {enum: [host, sql_instance, database, unresolved]}
+  assessment_authoring_provenance:
+    properties:
+      authoring_method: {type: string}
+      generator: {type: string}
+      review_status: {enum: [unreviewed, reviewed, rejected]}
+      validation_status: {enum: [schema_valid, invalid, unvalidated]}
+      execution_status: {enum: [untested, qualified, held]}
+      non_semantic: {const: true}
+  conversion_trace_manifest:
+    required: [converter_commit, source_archives, mappings]
+    properties:
+      converter_commit: {type: string}
+      schema_commit: {type: string}
+      source_archives: {type: array}
+      mappings: {type: array}
+      holds: {type: array}
+      normalization_decisions: {type: array}
+      legacy_ids: {type: array}
+  source_identity:
+    required: [source_archive, source_rule_id]
+    properties:
+      source_archive: {type: string}
+      source_archive_sha256: {type: string}
+      source_benchmark_id: {type: string}
+      source_rule_id: {type: string}
+      source_definition_ids: {type: array}
+      source_test_ids: {type: array}
+  assessment_ref: {type: string}
+  applicability_ref: {type: string}
+  rule_ref: {type: string}

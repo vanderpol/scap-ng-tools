@@ -1,0 +1,170 @@
+format: scap-ng.policy-repository/0.5.0-research
+status: proposed_not_normative
+family: linux
+purpose: >-
+  Complete human-readable shape example for Linux. Full 14-Benchmark, 3,969-Rule
+  source membership remains in ../families/linux.yaml; this file shows selected
+  source Rules without deleting remaining members.
+corpus_membership:
+  source_family_file: ../families/linux.yaml
+  source_benchmarks: 14
+  source_rules: 3969
+  source_ids_preserved: true
+  publication_rule: Every source Rule remains in its originating Benchmark; Policy links are build-time only.
+policy:
+  namespace: disa-research
+  id: linux-security-baseline
+  title: Linux security requirements (research candidate)
+  requirements:
+  - id: linux.audit-integrity
+    statement: Audit configuration must be protected from unauthorized change.
+    automation_disposition: needs_review
+    adjudication: pending_expert_adjudication
+    parameters:
+    - {id: audit.rules.path, datatype: path, owner: policy_requirement, allowed: distribution-specific path}
+    assessments: [assessment.linux.audit-rules-rhel, assessment.linux.audit-rules-ubuntu]
+  - id: linux.login-banner
+    statement: A login banner must be displayed before access is granted.
+    automation_disposition: manual_only
+    adjudication: pending_expert_adjudication
+    assessments: [assessment.linux.login-banner-manual]
+  - id: linux.vendor-support
+    statement: The operating system must be a vendor-supported release.
+    automation_disposition: automatable
+    adjudication: pending_expert_adjudication
+    assessments: [assessment.linux.vendor-support-suse]
+applicabilities:
+- id: linux.rhel9
+  title: RHEL 9 target
+  expression: {assessment: assessment.domain.linux}
+- id: linux.rhel9.server
+  title: RHEL 9 server with audit subsystem
+  expression:
+    all_of:
+    - {assessment: assessment.domain.linux}
+    - {assessment: assessment.capability.audit}
+- id: linux.ubuntu24
+  title: Ubuntu 24.04 target
+  expression: {assessment: assessment.domain.linux}
+- id: linux.ubuntu24.server
+  title: Ubuntu 24.04 server with audit subsystem
+  expression:
+    all_of:
+    - {assessment: assessment.domain.linux}
+    - {assessment: assessment.capability.audit}
+assessments:
+- id: assessment.domain.linux
+  mode: automated
+  evaluate: {test: test.target-domain.linux}
+- id: assessment.capability.audit
+  mode: automated
+  evaluate: {test: test.capability.audit}
+- id: assessment.linux.audit-rules-rhel
+  mode: automated
+  evaluate: {test: test.rhel.audit-rules}
+  scope: host
+  parameters: {audit.rules.path: /etc/audit/rules.d}
+  provenance: {non_semantic: true, authoring_method: source-derived, review_status: unreviewed, validation_status: schema_valid, execution_status: untested}
+  source_ref:
+    source_archive: U_RHEL_9_V2R10_STIG_SCAP_1-4_Benchmark-enhancedV14-signed.zip
+    source_rule_id: xccdf_mil.disa.stig_rule_SV-288816r1261438_rule
+    source_definition_ids: [oval:mil.disa.stig.rhel9:def:288816]
+- id: assessment.linux.audit-rules-ubuntu
+  mode: automated
+  evaluate: {test: test.ubuntu.audit-rules}
+  scope: host
+  parameters: {audit.rules.path: /etc/audit/rules.d}
+  source_ref:
+    source_archive: U_CAN_Ubuntu_24-04_LTS_V1R6_STIG_SCAP_1-4_Benchmark-enhancedV8-signed.zip
+    source_rule_id: xccdf_mil.disa.stig_rule_SV-288816r1261438_rule
+    source_definition_ids: [oval:mil.disa.stig.ubuntu24:def:288816]
+- id: assessment.linux.login-banner-manual
+  mode: manual
+  evaluate: {procedure: Verify the approved login banner through the distribution-supported login path.}
+  provenance: {non_semantic: true, authoring_method: source-derived, review_status: unreviewed, validation_status: schema_valid, execution_status: untested}
+- id: assessment.linux.vendor-support-suse
+  mode: automated
+  evaluate: {test: test.suse.vendor-support}
+  source_ref:
+    source_archive: U_SLES_15_V2R10_STIG_SCAP_1-4_Benchmark-enhancedV20-signed.zip
+    source_rule_id: xccdf_mil.disa.stig_rule_SV-217101r1184427_rule
+    source_definition_ids: [oval:mil.disa.stig.sles:def:217101]
+benchmarks:
+- namespace: disa
+  id: rhel-9
+  version: V2R10
+  title: Red Hat Enterprise Linux 9 STIG
+  creator: DISA
+  default_profile: rhel-9-default
+  cpe_tags: [cpe:/o:redhat:enterprise_linux:9]
+  applicability: linux.rhel9
+  publication:
+    id: disa/rhel-9@V2R10
+    digest: sha256:dbd705aeed64cbec5ced4594da5a1a9dbd180f719018dd59e07fa2061c897c85
+    standalone: true
+    rule_membership:
+    - {rule_ref: rule.rhel9.audit-integrity, source_rule_id: xccdf_mil.disa.stig_rule_SV-288816r1261438_rule}
+    - {rule_ref: rule.rhel9.login-banner, source_rule_id: xccdf_mil.disa.stig_rule_SV-217105r958586_rule}
+    - {rule_ref: rule.sles15.vendor-support, source_rule_id: xccdf_mil.disa.stig_rule_SV-217101r1184427_rule}
+- namespace: disa
+  id: ubuntu-24.04
+  version: V1R6
+  title: Canonical Ubuntu 24.04 LTS STIG
+  creator: DISA
+  default_profile: ubuntu-24.04-default
+  cpe_tags: [cpe:/o:canonical:ubuntu_linux:24.04]
+  applicability: linux.ubuntu24
+  publication:
+    id: disa/ubuntu-24.04@V1R6
+    digest: sha256:9429eb85a8fd36f9b46360f1567a61c251a0a8016b5575d8e595536b41dbca42
+    standalone: true
+    rule_membership:
+    - {rule_ref: rule.ubuntu24.audit-integrity, source_rule_id: xccdf_mil.disa.stig_rule_SV-288816r1261438_rule}
+    - {rule_ref: rule.ubuntu24.login-banner, source_rule_id: xccdf_mil.disa.stig_rule_SV-217105r958586_rule}
+- namespace: disa
+  id: sles-15
+  version: V2R10
+  title: SUSE Linux Enterprise Server 15 STIG
+  creator: DISA
+  default_profile: sles-15-default
+  applicability: linux.sles15
+  publication:
+    id: disa/sles-15@V2R10
+    digest: sha256:9e7fa2c25f080dd4dabd71da1b8a5ec2163832b06557abfdf73537b5a474abac
+    standalone: true
+    rule_membership:
+    - {rule_ref: rule.sles15.vendor-support, source_rule_id: xccdf_mil.disa.stig_rule_SV-217101r1184427_rule}
+rules:
+- id: rule.rhel9.audit-integrity
+  requirement_ref: linux.audit-integrity
+  title: RHEL audit configuration integrity
+  applicability: linux.rhel9.server
+  parameters: {audit.rules.path: /etc/audit/rules.d}
+  assessment: assessment.linux.audit-rules-rhel
+  automation_disposition: automatable
+- id: rule.ubuntu24.audit-integrity
+  requirement_ref: linux.audit-integrity
+  title: Ubuntu audit configuration integrity
+  applicability: linux.ubuntu24.server
+  parameters: {audit.rules.path: /etc/audit/rules.d}
+  assessment: assessment.linux.audit-rules-ubuntu
+  automation_disposition: automatable
+- id: rule.rhel9.login-banner
+  requirement_ref: linux.login-banner
+  applicability: linux.rhel9
+  assessment: assessment.linux.login-banner-manual
+  automation_disposition: manual_only
+- id: rule.ubuntu24.login-banner
+  requirement_ref: linux.login-banner
+  applicability: linux.ubuntu24
+  assessment: assessment.linux.login-banner-manual
+  automation_disposition: manual_only
+- id: rule.sles15.vendor-support
+  requirement_ref: linux.vendor-support
+  applicability: linux.sles15
+  assessment: assessment.linux.vendor-support-suse
+  automation_disposition: automatable
+conversion_trace:
+  converter_commit: f6e67229004f020ed415d09fa04b683f5915b2c3
+  source_ledger: current-go-conversion-ledger-reviewed.jsonl
+  note: Full source mappings, holds and 0.4.1 generated IDs remain outside authoring YAML.

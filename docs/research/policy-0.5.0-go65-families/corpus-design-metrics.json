@@ -1,0 +1,53 @@
+{
+  "format": "scap-ng.policy-design-metrics/0.5.0-research",
+  "status": "descriptive_not_normative",
+  "converter_commit": "f6e67229004f020ed415d09fa04b683f5915b2c3",
+  "ledger_sha256": "1206432939098bd7bc74f0e4658951aa4d3c50eb41c8aaad36e3a43dfa074b77",
+  "source_rules": 9257,
+  "source_benchmarks": 65,
+  "generated_rule_assessment_pairs": 9028,
+  "explicit_holds": 229,
+  "source_rule_ids": {
+    "occurrences": 9257,
+    "unique": 9224
+  },
+  "generated_rule_ids": {
+    "occurrences": 9028,
+    "unique": 8996,
+    "collision_excess": 32
+  },
+  "generated_assessment_ids": {
+    "occurrences": 9028,
+    "unique": 9028
+  },
+  "source_references": {
+    "source_check_ids": 16975,
+    "source_definition_ids": 12566,
+    "source_test_ids": 13585
+  },
+  "oval_rules": 7662,
+  "oval_test_type_entries": 8678,
+  "repeated_publication_provenance": {
+    "fields": [
+      "source_archive",
+      "source_benchmark_id",
+      "source_archive_sha256"
+    ],
+    "occurrences_per_field": 9257,
+    "distinct_per_field": {
+      "source_archive": 65,
+      "source_benchmark_id": 65,
+      "source_archive_sha256": 65
+    },
+    "redundant_scalar_occurrences": 27576,
+    "interpretation": "Candidate structural reduction only; trace remains required."
+  },
+  "historical_fallback_reclassification": {
+    "not_historical_fallback": 8545,
+    "legacy Python omission": 537,
+    "genuinely manual/source-only": 169,
+    "Go converter defect": 4,
+    "semantic or runtime qualification hold": 2
+  },
+  "interpretation": "Counts are evidence and screening metrics, not semantic equivalence, compliance, or labor savings."
+}

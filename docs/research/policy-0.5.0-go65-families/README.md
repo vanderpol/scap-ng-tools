@@ -37,3 +37,23 @@ python3 scripts/generate_family_research.py \
 ```
 
 The generated source corpus is derived from the pinned archive set; source XML is never modified.
+
+## Coordinated 0.5.0 design artifacts
+
+- `0.5.0-design-sequencing.md`: live canonical issue reconciliation, conflicts, dependencies, gates and owner decisions.
+- `schema-fragments/proposed-schema.yaml`: illustrative ownership/cardinality/reference fragments, not normative schema.
+- `examples/linux-policy.yaml`, `examples/windows-server-policy.yaml`, `examples/sql-server-policy.yaml`: complete human-readable shape examples with independent publication membership, named applicability, direct Assessments, inheritance, parameter overrides, manual content, scope and source references. Their `corpus_membership` blocks point to the source-complete family projections.
+- `rejected-candidates.yaml`: explicit non-consolidation examples.
+- `corpus-design-metrics.json`: reproducible current-Go counts, generated-ID collision counts and candidate structural metadata reduction.
+
+Reproduce metrics and example checks:
+
+```bash
+python3 scripts/measure_design_metrics.py \
+  --ledger /path/to/current-go-conversion-ledger-reviewed.jsonl \
+  --out corpus-design-metrics.json
+python3 scripts/verify_design_examples.py
+```
+
+The proposed examples use the #128 direct applicability direction immediately. They do not change 0.4.1 content and do not assert semantic equivalence, runtime qualification, compliance, or labor savings.
+- `issue-review-receipt.json`: issue numbers, live states, URLs and comment receipts reviewed for the consolidated design.

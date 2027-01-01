@@ -1,0 +1,178 @@
+format: scap-ng.policy-repository/0.5.0-research
+status: proposed_not_normative
+family: sql-server
+purpose: >-
+  Complete human-readable shape example for SQL Server. Full four-Benchmark,
+  209-Rule source membership remains in ../families/sql-server.yaml.
+corpus_membership:
+  source_family_file: ../families/sql-server.yaml
+  source_benchmarks: 4
+  source_rules: 209
+  source_ids_preserved: true
+policy:
+  namespace: disa-research
+  id: sql-server-security-baseline
+  title: SQL Server shared security requirements (research candidate)
+  requirements:
+  - id: sql.audit-authority
+    statement: Only authorized personnel may select auditable events.
+    automation_disposition: needs_review
+    adjudication: pending_expert_adjudication
+    assessments: [assessment.sql2016.audit-authority, assessment.sql2022.audit-authority]
+  - id: sql.password-complexity
+    statement: SQL Server password authentication must meet approved complexity and lifetime policy.
+    automation_disposition: automatable
+    adjudication: pending_expert_adjudication
+    parameters:
+    - {id: password.minimum_length, datatype: integer, owner: policy_requirement, allowed: 8..256, default: 15}
+    assessments: [assessment.sql2016.password-policy, assessment.sql2022.password-policy]
+  - id: sql.database-ownership
+    statement: Database objects must be owned by authorized database or DBMS principals.
+    automation_disposition: automatable
+    adjudication: pending_expert_adjudication
+    assessments: [assessment.sql.database-ownership]
+  - id: sql.certificate-backup
+    statement: Encryption certificates must be backed up outside the SQL Server.
+    automation_disposition: manual_only
+    adjudication: pending_expert_adjudication
+    assessments: [assessment.sql.certificate-backup-manual]
+applicabilities:
+- id: sql.instance
+  title: SQL Server instance
+  expression: {assessment: assessment.domain.sql-server}
+- id: sql.database
+  title: SQL Server database
+  expression:
+    all_of:
+    - {assessment: assessment.domain.sql-server}
+    - {assessment: assessment.scope.database}
+- id: sql.instance-or-database
+  title: SQL Server instance or database
+  expression:
+    any_of:
+    - {assessment: assessment.scope.instance}
+    - {assessment: assessment.scope.database}
+assessments:
+- id: assessment.domain.sql-server
+  mode: automated
+  evaluate: {test: test.target-domain.sql-server}
+- id: assessment.scope.instance
+  mode: automated
+  evaluate: {test: test.target-scope.sql-instance}
+- id: assessment.scope.database
+  mode: automated
+  evaluate: {test: test.target-scope.database}
+- id: assessment.sql2016.audit-authority
+  mode: automated
+  evaluate: {test: test.sql2016.audit-authority}
+  scope: sql_instance
+  source_ref: {source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213905r960882_rule}
+- id: assessment.sql2022.audit-authority
+  mode: automated
+  evaluate: {test: test.sql2022.audit-authority}
+  scope: sql_instance
+  source_ref: {source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271271r1108429_rule}
+- id: assessment.sql2016.password-policy
+  mode: automated
+  evaluate: {test: test.sql2016.password-policy}
+  parameters: {password.minimum_length: 15}
+- id: assessment.sql2022.password-policy
+  mode: automated
+  evaluate: {test: test.sql2022.password-policy}
+  parameters: {password.minimum_length: 15}
+- id: assessment.sql.database-ownership
+  mode: automated
+  evaluate: {test: test.sql.database-ownership}
+  scope: database
+  source_ref: {source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213908r960960_rule}
+- id: assessment.sql.certificate-backup-manual
+  mode: manual
+  evaluate: {procedure: Verify certificate backups are stored outside each SQL Server host and are recoverable.}
+  provenance: {non_semantic: true, authoring_method: source-derived, review_status: unreviewed, validation_status: schema_valid, execution_status: untested}
+benchmarks:
+- namespace: disa
+  id: sql-server-2016-database
+  version: V3R4
+  title: Microsoft SQL Server 2016 Database STIG
+  creator: DISA
+  default_profile: sql-server-2016-database-default
+  applicability: sql.database
+  publication:
+    id: disa/sql-server-2016-database@V3R4
+    digest: sha256:20b7641ca593c23ba491532409d6e1731aa395d8100f27beebbdf1e6da5f5af1
+    standalone: true
+    rule_membership:
+    - {rule_ref: rule.sql2016.audit-authority, source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213905r960882_rule}
+    - {rule_ref: rule.sql.database-ownership, source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213908r960960_rule}
+- namespace: disa
+  id: sql-server-2016-instance
+  version: V3R6
+  title: Microsoft SQL Server 2016 Instance STIG
+  creator: DISA
+  default_profile: sql-server-2016-instance-default
+  applicability: sql.instance
+  publication:
+    id: disa/sql-server-2016-instance@V3R6
+    digest: sha256:2544d8f5c56e1df65f5897cae6a0cd6448005c9bb612148d3547b97ba7de4352
+    standalone: true
+    rule_membership:
+    - {rule_ref: rule.sql2016.audit-authority, source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213905r960882_rule}
+    - {rule_ref: rule.sql2016.certificate-backup, source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213913r961128_rule}
+- namespace: disa
+  id: sql-server-2022-database
+  version: V1R2
+  title: Microsoft SQL Server 2022 Database STIG
+  creator: DISA
+  default_profile: sql-server-2022-database-default
+  applicability: sql.database
+  publication:
+    id: disa/sql-server-2022-database@V1R2
+    digest: sha256:005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c
+    standalone: true
+    rule_membership:
+    - {rule_ref: rule.sql2022.audit-authority, source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271271r1108429_rule}
+- namespace: disa
+  id: sql-server-2022-instance
+  version: V1R3
+  title: Microsoft SQL Server 2022 Instance STIG
+  creator: DISA
+  default_profile: sql-server-2022-instance-default
+  applicability: sql.instance
+  publication:
+    id: disa/sql-server-2022-instance@V1R3
+    digest: sha256:f806d9bc6b64e19c8587605918a1be413249259d1f99cfee5b512f0031e6bd64
+    standalone: true
+    rule_membership: []
+rules:
+- id: rule.sql2016.audit-authority
+  requirement_ref: sql.audit-authority
+  applicability: sql.instance
+  assessment: assessment.sql2016.audit-authority
+  automation_disposition: automatable
+  scope: {target_type: sql_instance, result_model: one_benchmark_score_per_host_run, observation_key: [host_id, instance_id, database_id]}
+- id: rule.sql2022.audit-authority
+  requirement_ref: sql.audit-authority
+  applicability: sql.instance
+  assessment: assessment.sql2022.audit-authority
+  automation_disposition: automatable
+  scope: {target_type: sql_instance, result_model: one_benchmark_score_per_host_run, observation_key: [host_id, instance_id, database_id]}
+- id: rule.sql.database-ownership
+  requirement_ref: sql.database-ownership
+  applicability: sql.database
+  assessment: assessment.sql.database-ownership
+  automation_disposition: automatable
+  scope: {target_type: database, result_model: one_benchmark_score_per_host_run, observation_key: [host_id, instance_id, database_id]}
+- id: rule.sql2016.certificate-backup
+  requirement_ref: sql.certificate-backup
+  applicability: sql.instance
+  assessment: assessment.sql.certificate-backup-manual
+  automation_disposition: manual_only
+  scope: {target_type: sql_instance, result_model: one_benchmark_score_per_host_run, observation_key: [host_id, instance_id, database_id]}
+observations:
+- {host_id: SQL01, instance_id: MSSQLSERVER, database_id: Accounting, rule_id: rule.sql.database-ownership, outcome: true}
+- {host_id: SQL01, instance_id: MSSQLSERVER, database_id: Payroll, rule_id: rule.sql.database-ownership, outcome: false}
+- {host_id: SQL01, instance_id: REPORTING, database_id: Payroll, rule_id: rule.sql.database-ownership, outcome: true, note: Cannot satisfy MSSQLSERVER/Payroll.}
+conversion_trace:
+  converter_commit: f6e67229004f020ed415d09fa04b683f5915b2c3
+  source_ledger: current-go-conversion-ledger-reviewed.jsonl
+  held_source_rules_remain_in_trace: true
