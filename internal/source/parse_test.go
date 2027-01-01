@@ -124,12 +124,16 @@ func TestParsePathWithSourcesRecognizesEmbeddedDataStreamComponent(t *testing.T)
 func TestParsePathWithSourcesLoadsSiblingCPEDictionary(t *testing.T) {
 	dir := t.TempDir()
 	primary := `<?xml version="1.0"?><Benchmark xmlns="http://checklists.nist.gov/xccdf/1.2" id="xccdf.example.benchmark"><title>Example</title><platform idref="cpe:/o:example:windows"/><Rule id="xccdf.example.rule"><title>Rule</title></Rule></Benchmark>`
-	cpe := `<?xml version="1.0"?><cpe-list xmlns="http://cpe.mitre.org/dictionary/2.0"><cpe-item name="cpe:/o:example:windows"><title>Example Windows</title></cpe-item></cpe-list>`
+	cpe := `<?xml version="1.0"?><cpe-list xmlns="http://cpe.mitre.org/dictionary/2.0"><cpe-item name="cpe:/o:example:windows"><title>Example Windows</title><check href="cpe-oval.xml">oval:example:def:1</check></cpe-item></cpe-list>`
 	primaryPath := filepath.Join(dir, "benchmark.xml")
 	if err := os.WriteFile(primaryPath, []byte(primary), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(dir, "cpe-dictionary.xml"), []byte(cpe), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	oval := `<?xml version="1.0"?><oval_definitions xmlns="http://oval.mitre.org/XMLSchema/oval-definitions-5"><definitions><definition id="oval:example:def:1"><criteria/></definition></definitions></oval_definitions>`
+	if err := os.WriteFile(filepath.Join(dir, "cpe-oval.xml"), []byte(oval), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	pkg, err := ParsePathWithSources(primaryPath, dir)
@@ -146,7 +150,10 @@ func TestParsePathWithSourcesLoadsSiblingCPEDictionary(t *testing.T) {
 	if !found {
 		t.Fatalf("CPE dictionary was not loaded: components=%#v", pkg.SourceComponents)
 	}
-	if len(pkg.SourceComponents) != 1 || !pkg.SourceComponents[0].Present {
+	if len(pkg.SourceComponents) != 2 || !pkg.SourceComponents[0].Present || !pkg.SourceComponents[1].Present {
 		t.Fatalf("components=%#v", pkg.SourceComponents)
+	}
+	if _, err := IndexOVAL(pkg).Definition("oval:example:def:1"); err != nil {
+		t.Fatalf("CPE OVAL definition was not loaded: %v", err)
 	}
 }

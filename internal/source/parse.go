@@ -506,6 +506,14 @@ func loadExternalCPEComponents(p Package, sourceRoot string) (Package, error) {
 		return p, err
 	}
 	sort.Strings(paths)
+	type candidate struct {
+		path     string
+		data     []byte
+		root     *Node
+		entities []SourceEntity
+		document DocumentInfo
+	}
+	candidates := make([]candidate, 0, len(paths))
 	for _, path := range paths {
 		data, err := os.ReadFile(path)
 		if err != nil {
@@ -515,19 +523,57 @@ func loadExternalCPEComponents(p Package, sourceRoot string) (Package, error) {
 		if err != nil {
 			return p, fmt.Errorf("parse source component %s: %w", path, err)
 		}
-		if !isCPEComponent(document.Namespace, root) {
+		candidates = append(candidates, candidate{path: path, data: data, root: root, entities: entities, document: document})
+	}
+	cpeReferences := map[string]bool{}
+	for _, item := range candidates {
+		if !isCPEComponent(item.document.Namespace, item.root) {
 			continue
 		}
-		sum := sha256.Sum256(data)
-		for i := range entities {
-			entities[i].SourcePath = path
+		sum := sha256.Sum256(item.data)
+		for i := range item.entities {
+			item.entities[i].SourcePath = item.path
 		}
-		p.SourceEntities = append(p.SourceEntities, entities...)
-		p.SourceTree.Children = append(p.SourceTree.Children, root)
-		p.SourceComponents = append(p.SourceComponents, SourceComponent{Path: path, SHA256: hex.EncodeToString(sum[:]), Present: true, XMLName: document.XMLName})
-		p.XMLMembers = append(p.XMLMembers, path)
+		p.SourceEntities = append(p.SourceEntities, item.entities...)
+		p.SourceTree.Children = append(p.SourceTree.Children, item.root)
+		p.SourceComponents = append(p.SourceComponents, SourceComponent{Path: item.path, SHA256: hex.EncodeToString(sum[:]), Present: true, XMLName: item.document.XMLName})
+		p.XMLMembers = append(p.XMLMembers, item.path)
+		already[filepath.Base(item.path)] = true
+		collectCPECheckHrefs(item.root, cpeReferences)
+	}
+	// CPE dictionary checks point to OVAL definitions that XCCDF does not
+	// repeat as check-content-ref entries. Load only those exact sibling files;
+	// importing unrelated OVAL documents would create identity collisions.
+	for _, item := range candidates {
+		base := filepath.Base(item.path)
+		if already[base] || !cpeReferences[base] {
+			continue
+		}
+		sum := sha256.Sum256(item.data)
+		for i := range item.entities {
+			item.entities[i].SourcePath = item.path
+		}
+		p.SourceEntities = append(p.SourceEntities, item.entities...)
+		p.SourceTree.Children = append(p.SourceTree.Children, item.root)
+		p.SourceComponents = append(p.SourceComponents, SourceComponent{Path: item.path, SHA256: hex.EncodeToString(sum[:]), Present: true, XMLName: item.document.XMLName})
+		p.XMLMembers = append(p.XMLMembers, item.path)
+		already[base] = true
 	}
 	return p, nil
+}
+
+func collectCPECheckHrefs(root *Node, refs map[string]bool) {
+	if root == nil {
+		return
+	}
+	if strings.EqualFold(root.Name, "check") {
+		if href := strings.TrimSpace(AttributeValue(root, "href")); href != "" {
+			refs[filepath.Base(href)] = true
+		}
+	}
+	for _, child := range root.Children {
+		collectCPECheckHrefs(child, refs)
+	}
 }
 
 func isCPEComponent(namespace string, root *Node) bool {
