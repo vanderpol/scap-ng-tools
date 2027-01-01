@@ -1,0 +1,40 @@
+format: scap-ng.policy-normalization-metrics/0.5.0-research
+converter_commit: f6e67229004f020ed415d09fa04b683f5915b2c3
+schema_commit: c97a477d4f12214e1f0bc290ed6a5573edde4913
+families:
+  sql-server:
+    source_benchmarks: 4
+    source_rules: 209
+    generated_rule_assessment_pairs: 207
+    explicit_holds: 2
+    mechanical_candidate_groups: 60
+    mechanical_candidate_rows: 122
+    candidate_maintained_requirements: 147
+    mechanical_reuse_rate: 0.296651
+    potential_maintenance_reduction_rows: 62
+    unresolved_adjudication_groups: 60
+    interpretation: Screening metrics only; no count is approved semantic equivalence or measured labor savings.
+  windows-server:
+    source_benchmarks: 7
+    source_rules: 1895
+    generated_rule_assessment_pairs: 1765
+    explicit_holds: 130
+    mechanical_candidate_groups: 345
+    mechanical_candidate_rows: 779
+    candidate_maintained_requirements: 1461
+    mechanical_reuse_rate: 0.229024
+    potential_maintenance_reduction_rows: 434
+    unresolved_adjudication_groups: 345
+    interpretation: Screening metrics only; no count is approved semantic equivalence or measured labor savings.
+  linux:
+    source_benchmarks: 14
+    source_rules: 3969
+    generated_rule_assessment_pairs: 3967
+    explicit_holds: 2
+    mechanical_candidate_groups: 163
+    mechanical_candidate_rows: 327
+    candidate_maintained_requirements: 3805
+    mechanical_reuse_rate: 0.04132
+    potential_maintenance_reduction_rows: 164
+    unresolved_adjudication_groups: 163
+    interpretation: Screening metrics only; no count is approved semantic equivalence or measured labor savings.

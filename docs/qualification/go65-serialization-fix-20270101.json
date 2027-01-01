@@ -1,0 +1,31 @@
+{
+  "format": "scap-ng.go65-serialization-qualification/1",
+  "date": "2027-01-01",
+  "base_commit": "be830116f37f76d503af18fe05bbaf3404aef3bd",
+  "tested_commit": "f6e67229004f020ed415d09fa04b683f5915b2c3",
+  "canonical_schema_commit": "c97a477d4f12214e1f0bc290ed6a5573edde4913",
+  "oval_schema_commit": "2f140ee5c5dd1ed9606fcd5afc301f6baeb48706",
+  "source_archive_count": 65,
+  "source_rule_count": 9257,
+  "generated_rule_assessment_pairs": 9028,
+  "held_rules": 229,
+  "source_id_keys": 9257,
+  "binary_sha256": "aba734020b78c4b889c8c2f7ab36e6fff6c1d3696861752d0c055888d628d444",
+  "run_receipt_sha256": "0f05986a1e36ae274d62819aa542cf0418b8ed4b03d7fa1b9aff72d93bfe58d0",
+  "schema_validation_receipt_sha256": "3a9656b182166490eca448837801f1d205361c196a38a2a8d57f1a7b158f8953",
+  "package_validation": {
+    "packages": 65,
+    "passed": 65,
+    "failed": 0,
+    "documents_checked": 55152,
+    "documents_validated": 55152,
+    "graph_validated": true,
+    "paired_native_json_yaml_documents": 27576,
+    "paired_native_json_yaml_mismatches": 0
+  },
+  "serialization_repairs": [
+    "Preserve source-derived leading newlines in multiline SQL/shell strings using quoted YAML scalars.",
+    "Preserve JSON integer/float representation with json.Decoder.UseNumber and explicit YAML scalar tags."
+  ],
+  "qualification": "Structural serialization and package admission only. Runtime equivalence, semantic equivalence and compliance remain unqualified."
+}

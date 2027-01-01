@@ -1,0 +1,84 @@
+format: scap-ng.policy-architecture/0.5.0-research
+status: proposed_not_normative
+purpose: >-
+  Research-only relationship and ownership model for separating shared policy intent from
+  benchmark publication, platform implementation, executable Assessment availability, and
+  source provenance. This file is not a production schema and does not approve consolidation.
+entities:
+- id: policy
+  owner: policy-authoring-domain
+  cardinality: 1..many policy_requirements
+  owns:
+  - stable policy identity
+  - family scope and proposed governance metadata
+  does_not_own:
+  - source Benchmark version
+  - executable Assessment
+- id: policy_requirement
+  owner: policy
+  cardinality: 1 policy -> many policy_requirements; 1 policy_requirement -> 0..many rules
+  owns:
+  - proposed human-readable requirement statement
+  - source Rule references supporting the candidate
+  - parameter definitions and allowed ownership boundaries
+  - adjudication and provenance status
+  does_not_own:
+  - platform-specific technical selector
+  - publication membership
+- id: benchmark
+  owner: publication-domain
+  cardinality: 1 logical benchmark stream -> 1..many publication_versions
+  owns:
+  - stable publication stream identity
+  - publisher and product/platform scope
+  does_not_own:
+  - shared Policy intent
+- id: publication_version
+  owner: benchmark
+  cardinality: 1 immutable version -> 1..many rule_memberships
+  owns:
+  - source Benchmark identity, version, archive digest and publication metadata
+  - complete membership of Rules for that version
+  - independent publication boundary
+  does_not_own:
+  - automatic inheritance from another version
+- id: rule
+  owner: publication_version
+  cardinality: 1 Rule -> exactly 1 policy_requirement; 1 policy_requirement -> 0..many Rules
+  owns:
+  - benchmark/version-local source Rule identity
+  - applicability and source references
+  - parameter bindings for this implementation
+  - Assessment choice and review status
+- id: assessment
+  owner: assessment-domain
+  cardinality: 1 Assessment -> 0..many Rule references; each Rule -> 1..many choices with exactly 1 default
+  owns:
+  - technical check, manual procedure, or explicit conversion hold
+  - executable/manual mode and source Test provenance
+  - implementation-specific selectors and runtime qualification status
+  permits_reuse_only_when: >-
+    An independent adjudication proves that the same technical check is valid for every
+    referencing Rule. A shared title or matching capability is not sufficient.
+- id: parameter
+  owner: policy_requirement
+  cardinality: 1 definition -> 1..many Rule bindings; each Rule binding is explicit
+  owns:
+  - parameter name, datatype, permitted range and default policy
+  - version/platform override at the Rule binding
+  does_not_own: implicit casts or hidden editor defaults
+- id: publication_membership
+  owner: publication_version
+  cardinality: exactly 1 publication_version + exactly 1 Rule; a Rule may appear in many independent versions
+  owns: inclusion/exclusion rationale and source membership evidence
+relationships:
+- policy_requirement_to_rule: shared intent candidate is linked to independent implementation Rules; link status is pending expert adjudication
+- rule_to_assessment: Rule chooses a default Assessment and may retain manual/held alternatives; no executable Assessment is fabricated
+- rule_to_parameter: parameters are bound at implementation scope when values differ by version or platform
+- publication_to_rule: each published version retains complete, independent Rule membership and source identity
+- source_to_all: every Policy Requirement, Rule and Assessment retains source archive, Benchmark, Rule, Definition and Test identities where present
+invariants:
+- A source Rule is never deleted because no shared Policy candidate exists.
+- A manual requirement has no fabricated executable Assessment.
+- A conversion hold remains distinct from semantic non-equivalence and runtime qualification.
+- Candidate screening counts never become approved equivalence, compliance, or labor-savings claims.

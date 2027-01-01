@@ -1,0 +1,48 @@
+format: scap-ng.policy-lifecycle/0.5.0-research
+status: proposed_not_normative
+scenarios:
+- id: add-sql-server-2025
+  kind: new_publication_version
+  family: sql-server
+  proposed_publication:
+    benchmark_id: BENCH-MS-SQL-SERVER-2025-DATABASE
+    publication_version: V1R0-research
+    source_benchmark: hypothetical_MS_SQL_Server_2025_Database_STIG
+    source_identity: pending_new_source_archive
+  inherited_policy_requirements:
+  - policy_requirement_candidate: PR-CAND-F5A92B614459
+    applicability: select only if source Benchmark applicability and SQL Database role match
+    implementation_selection: qualify a SQL 2025-specific Assessment; do not copy SQL 2016/2022 Assessment automatically
+  - policy_requirement_candidate: PR-CAND-10D173EDF19E
+    applicability: select only after linked-server scope is confirmed
+    implementation_selection: reuse is a candidate pending independent technical adjudication
+  parameter_overrides:
+  - policy_requirement_candidate: PR-CAND-F5A92B614459
+    parameter: database_or_instance_scope
+    value: explicit SQL 2025 source binding required
+  new_requirements:
+  - id: PR-NEW-SQL2025-CREDENTIAL-PROVIDER
+    statement: SQL Server 2025 must use the approved organization credential provider for database service identities.
+    source_identity: pending_new_source_rule
+    assessment: manual_proposal_until_source_and_runtime_contract_are_qualified
+  publication_boundary: Independent SQL Server 2025 version; no automatic membership propagation.
+  status: pending_source_and_expert_adjudication
+- id: add-linux-distribution
+  kind: new_platform_distribution
+  family: linux
+  proposed_platform: hypothetical_new_linux
+  inherited_policy_requirements:
+  - policy_requirement_candidate: PR-CAND-C15A744AD043
+    applicability: select only if the new distribution exposes the same password-lifetime policy semantics
+    implementation_selection: select an existing Assessment only after technical and runtime qualification; otherwise add a manual/held Assessment
+  parameter_overrides:
+  - policy_requirement_candidate: PR-CAND-C15A744AD043
+    parameter: minimum_password_lifetime
+    value: explicit new-distribution value; never inferred from the family label
+  new_requirements:
+  - id: PR-NEWLINUX-PACKAGE-ATTESTATION
+    statement: The new Linux distribution must attest package origin before installation.
+    source_identity: hypothetical_new_source_rule
+    assessment: manual_proposal_no_source_assessment
+  publication_boundary: Independent new-distribution Benchmark and version; existing Linux Benchmarks remain unchanged.
+  status: pending_applicability_source_and_expert_adjudication
