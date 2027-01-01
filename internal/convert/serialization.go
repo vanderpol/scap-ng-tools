@@ -25,7 +25,12 @@ func marshalNativeYAML(value any) ([]byte, error) {
 	if err := json.Unmarshal(jsonData, &jsonValue); err != nil {
 		return nil, err
 	}
-	data, err := yaml.Marshal(jsonValue)
+	// yaml.v3's block-scalar emitter drops a leading blank line from some
+	// nested strings (for example a SQL query beginning with "\n"). That
+	// changes authored data when the JSON and YAML presentation files are
+	// both discovered by the package compiler. Force only those strings into
+	// an explicit quoted scalar; all other values retain normal YAML output.
+	data, err := yaml.Marshal(preserveYAMLLeadingNewlines(jsonValue))
 	if err != nil {
 		return nil, err
 	}
@@ -33,6 +38,31 @@ func marshalNativeYAML(value any) ([]byte, error) {
 		data = append(data, '\n')
 	}
 	return data, nil
+}
+
+// preserveYAMLLeadingNewlines returns a JSON-shaped value in which strings
+// whose first byte is a newline are explicit YAML scalar nodes. yaml.v3 does
+// not round-trip that leading newline through an indented block scalar.
+func preserveYAMLLeadingNewlines(value any) any {
+	switch typed := value.(type) {
+	case map[string]any:
+		out := make(map[string]any, len(typed))
+		for key, item := range typed {
+			out[key] = preserveYAMLLeadingNewlines(item)
+		}
+		return out
+	case []any:
+		out := make([]any, len(typed))
+		for i, item := range typed {
+			out[i] = preserveYAMLLeadingNewlines(item)
+		}
+		return out
+	case string:
+		if strings.HasPrefix(typed, "\n") {
+			return &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: typed, Style: yaml.DoubleQuotedStyle}
+		}
+	}
+	return value
 }
 
 func writeNativeDocumentPair(dir string, native NativeDocument) error {

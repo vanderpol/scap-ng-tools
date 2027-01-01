@@ -56,6 +56,22 @@ func TestNativeYAMLIsDeterministicAndDataEquivalent(t *testing.T) {
 	}
 }
 
+func TestNativeYAMLPreservesLeadingNewlineStrings(t *testing.T) {
+	document := map[string]any{"assessment": map[string]any{"query": "\nSELECT 1"}}
+	data, err := marshalNativeYAML(document)
+	if err != nil {
+		t.Fatal(err)
+	}
+	decoded, err := yamlJSONValue(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	query := decoded.(map[string]any)["assessment"].(map[string]any)["query"]
+	if query != "\nSELECT 1" {
+		t.Fatalf("leading newline was not preserved: got %q", query)
+	}
+}
+
 func TestWriteNativeDocumentPairEmitsJSONAndYAML(t *testing.T) {
 	dir := t.TempDir()
 	native := NativeDocument{Path: "assessments/assessment-example.json", Document: map[string]any{"assessment": map[string]any{"id": "assessment-example"}}}
