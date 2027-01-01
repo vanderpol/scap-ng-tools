@@ -14,6 +14,20 @@ import (
 	"github.com/vanderpol/scap-ng-tools/internal/profile"
 )
 
+func TestMergeBuildProvenancePreservesCompilerPinsAndAddsSourcePins(t *testing.T) {
+	base := map[string]any{"canonical_commit": "schema"}
+	supplied := map[string]any{"source_commit": "source", "converter_commit": "converter"}
+	if err := mergeBuildProvenance(base, supplied); err != nil {
+		t.Fatal(err)
+	}
+	if base["source_commit"] != "source" || base["converter_commit"] != "converter" {
+		t.Fatalf("source provenance was not retained: %#v", base)
+	}
+	if err := mergeBuildProvenance(base, map[string]any{"canonical_commit": "different"}); err == nil {
+		t.Fatal("conflicting compiler provenance was accepted")
+	}
+}
+
 func TestValidateManifestShapeRejectsUnsafeAndMalformedObjects(t *testing.T) {
 	base := map[string]any{
 		"format": "scap-ng-package-manifest", "format_version": "0.4.1",
@@ -150,7 +164,7 @@ func TestHistoricalCompilerParityResolvesRuleAndAssessmentPaths(t *testing.T) {
 	writeCompilerJSON(t, packageDir, "native/benchmark.json", `{"benchmark":{"id":"example","rules":["rules/R1.rule.json"]}}`)
 	writeCompilerJSON(t, packageDir, "native/rules/R1.rule.json", `{"rule":{"id":"R1","assessment_choices":{"automated":{"assessment":"../assessments/original.json"}},"default_assessment_choice":"automated"}}`)
 	writeCompilerJSON(t, packageDir, "native/assessments/original.json", `{"assessment":{"id":"example.R1.automated","version":1}}`)
-	result, members, err := buildBundle(root, packageDir, acceptingCompilerValidator{}, compilerProfile())
+	result, members, err := buildBundle(root, packageDir, acceptingCompilerValidator{}, compilerProfile(), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -180,7 +194,7 @@ func TestHistoricalCompilerParityResolvesApplicabilityCatalogAndConditionPaths(t
 	writeCompilerJSON(t, packageDir, "native/benchmark.json", `{"benchmark":{"id":"example","applicability_catalog":"applicability.json","rules":[]}}`)
 	writeCompilerJSON(t, packageDir, "native/applicability.json", `{"applicability":{"id":"example.platform","conditions":{"platform":{"assessment":"assessments/platform.json"}}}}`)
 	writeCompilerJSON(t, packageDir, "native/assessments/platform.json", `{"assessment":{"id":"example.platform.assessment","version":1}}`)
-	result, members, err := buildBundle(root, packageDir, acceptingCompilerValidator{}, compilerProfile())
+	result, members, err := buildBundle(root, packageDir, acceptingCompilerValidator{}, compilerProfile(), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -209,13 +223,13 @@ func TestHistoricalCompilerParityRejectsWrongCatalogAndMissingRule(t *testing.T)
 	packageDir := filepath.Join(root, "example")
 	writeCompilerJSON(t, packageDir, "native/benchmark.json", `{"benchmark":{"id":"example","applicability_catalog":"wrong.id","rules":["rules/missing.json"]}}`)
 	writeCompilerJSON(t, packageDir, "native/applicability.json", `{"applicability":{"id":"example.platform","conditions":{}}}`)
-	if _, _, err := buildBundle(root, packageDir, acceptingCompilerValidator{}, compilerProfile()); err == nil || !strings.Contains(err.Error(), "unresolved Rule source reference") {
+	if _, _, err := buildBundle(root, packageDir, acceptingCompilerValidator{}, compilerProfile(), nil); err == nil || !strings.Contains(err.Error(), "unresolved Rule source reference") {
 		t.Fatalf("missing Rule was not rejected first: %v", err)
 	}
 	writeCompilerJSON(t, packageDir, "native/rules/real.json", `{"rule":{"id":"R1"}}`)
 	// Replace the missing Rule reference with a valid ID so the catalog error is reached.
 	writeCompilerJSON(t, packageDir, "native/benchmark.json", `{"benchmark":{"id":"example","applicability_catalog":"wrong.id","rules":["R1"]}}`)
-	if _, _, err := buildBundle(root, packageDir, acceptingCompilerValidator{}, compilerProfile()); err == nil || !strings.Contains(err.Error(), "does not resolve to catalog identity") {
+	if _, _, err := buildBundle(root, packageDir, acceptingCompilerValidator{}, compilerProfile(), nil); err == nil || !strings.Contains(err.Error(), "does not resolve to catalog identity") {
 		t.Fatalf("wrong catalog reference was accepted: %v", err)
 	}
 }
@@ -226,14 +240,14 @@ func TestHistoricalCompilerParityRelocatedAssessmentKeepsLogicalIdentityAndRejec
 	writeCompilerJSON(t, packageDir, "native/benchmark.json", `{"benchmark":{"id":"example","rules":["R1"]}}`)
 	writeCompilerJSON(t, packageDir, "native/rules/R1.json", `{"rule":{"id":"R1","assessment_choices":{"automated":{"assessment":"example.R1"}}}}`)
 	assessmentPath := writeCompilerJSON(t, packageDir, "native/assessments/original.json", `{"assessment":{"id":"example.R1","version":1}}`)
-	_, firstMembers, err := buildBundle(root, packageDir, acceptingCompilerValidator{}, compilerProfile())
+	_, firstMembers, err := buildBundle(root, packageDir, acceptingCompilerValidator{}, compilerProfile(), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if err := os.Rename(assessmentPath, filepath.Join(packageDir, "native/assessments/renamed.json")); err != nil {
 		t.Fatal(err)
 	}
-	_, secondMembers, err := buildBundle(root, packageDir, acceptingCompilerValidator{}, compilerProfile())
+	_, secondMembers, err := buildBundle(root, packageDir, acceptingCompilerValidator{}, compilerProfile(), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -241,7 +255,7 @@ func TestHistoricalCompilerParityRelocatedAssessmentKeepsLogicalIdentityAndRejec
 		t.Fatal("relocating an Assessment changed the logical package object")
 	}
 	writeCompilerJSON(t, root, "shared/assessments/conflict.json", `{"assessment":{"id":"example.R1","version":2}}`)
-	if _, _, err := buildBundle(root, packageDir, acceptingCompilerValidator{}, compilerProfile()); err == nil || !strings.Contains(err.Error(), "conflicting Assessment identity") {
+	if _, _, err := buildBundle(root, packageDir, acceptingCompilerValidator{}, compilerProfile(), nil); err == nil || !strings.Contains(err.Error(), "conflicting Assessment identity") {
 		t.Fatalf("conflicting shared Assessment identity was accepted: %v", err)
 	}
 }
@@ -253,7 +267,7 @@ func TestBuildBundleEmitsRIManifestAndAssessmentExecutionEnvelope(t *testing.T) 
 	writeCompilerJSON(t, packageDir, "native/rules/R1.json", `{"rule":{"id":"R1","version":"1","assessment_choices":{"automated":{"assessment":"A1"}},"default_assessment_choice":"automated"}}`)
 	writeCompilerJSON(t, packageDir, "native/assessments/A1.json", `{"assessment":{"id":"A1","version":1}}`)
 	prof := profile.Loaded{Identity: profile.Identity{SchemaVersion: "0.4.1", CanonicalCommit: "canonical", SchemaFamilySHA: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", FlatSchemaFamilySHA: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", AssessmentExecutionFamilySHA: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", AssessmentExecutionClosureSHA: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", CompatibilityProfileSHA256: "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"}}
-	_, members, err := buildBundle(root, packageDir, acceptingCompilerValidator{}, prof)
+	_, members, err := buildBundle(root, packageDir, acceptingCompilerValidator{}, prof, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -288,7 +302,7 @@ func TestManifestIsIndependentOfLocalAuthoringRoot(t *testing.T) {
 	benchmark := map[string]any{"id": "example", "version": map[string]any{"value": "0.1"}}
 	objects := map[string]object{"example": {ID: "example", Kind: "benchmark", Path: "benchmark.json", Doc: map[string]any{"benchmark": benchmark}}}
 	build := func(root string) []byte {
-		manifest, err := makeManifest(benchmark, objects, profile.Loaded{}, root)
+		manifest, err := makeManifest(benchmark, objects, profile.Loaded{}, root, nil)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -324,7 +338,7 @@ func TestManifestUsesTypedObjectKeys(t *testing.T) {
 		"assessment-id":    {ID: "assessment-id", Kind: "assessment", Path: "assessments/assessment-id.json", Doc: map[string]any{"assessment": map[string]any{"id": "assessment-id"}}},
 		"applicability-id": {ID: "applicability-id", Kind: "applicability_catalog", Path: "applicability.json", Doc: map[string]any{"applicability": map[string]any{"id": "applicability-id"}}},
 	}
-	manifest, err := makeManifest(map[string]any{"id": "benchmark-id", "version": map[string]any{"value": "1"}}, objects, profile.Loaded{}, "/tmp/authoring")
+	manifest, err := makeManifest(map[string]any{"id": "benchmark-id", "version": map[string]any{"value": "1"}}, objects, profile.Loaded{}, "/tmp/authoring", nil)
 	if err != nil {
 		t.Fatal(err)
 	}

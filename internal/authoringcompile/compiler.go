@@ -28,10 +28,11 @@ import (
 )
 
 type Options struct {
-	Root    string
-	Output  string
-	Profile profile.Loaded
-	Workers int
+	Root            string
+	Output          string
+	Profile         profile.Loaded
+	Workers         int
+	BuildProvenance map[string]any
 }
 
 type Summary struct {
@@ -127,7 +128,7 @@ func Compile(opts Options) (Summary, error) {
 			defer group.Done()
 			sem <- struct{}{}
 			defer func() { <-sem }()
-			value, members, buildErr := buildBundle(root, dir, validator, opts.Profile)
+			value, members, buildErr := buildBundle(root, dir, validator, opts.Profile, opts.BuildProvenance)
 			if buildErr != nil {
 				results[index] = result{err: buildErr}
 				return
@@ -314,7 +315,7 @@ func rootKind(doc map[string]any) (string, string, error) {
 
 // buildBundle is kept below Compile to make the admission and package graph
 // visible in one reviewable function.
-func buildBundle(root, packageDir string, validator kindValidator, prof profile.Loaded) (BundleResult, map[string][]byte, error) {
+func buildBundle(root, packageDir string, validator kindValidator, prof profile.Loaded, buildProvenance map[string]any) (BundleResult, map[string][]byte, error) {
 	files, err := discoverFiles(filepath.Join(packageDir, "native"))
 	if err != nil {
 		return BundleResult{}, nil, err
@@ -496,7 +497,7 @@ func buildBundle(root, packageDir string, validator kindValidator, prof profile.
 	if err := validatePackageReferences(objects); err != nil {
 		return BundleResult{}, nil, err
 	}
-	manifest, err := makeManifest(benchmarkRoot, objects, prof, root)
+	manifest, err := makeManifest(benchmarkRoot, objects, prof, root, buildProvenance)
 	if err != nil {
 		return BundleResult{}, nil, err
 	}
@@ -691,7 +692,7 @@ func assessmentEnvelope(document map[string]any, prof profile.Loaded) map[string
 	}
 }
 
-func makeManifest(benchmark map[string]any, objects map[string]object, prof profile.Loaded, _ string) (map[string]any, error) {
+func makeManifest(benchmark map[string]any, objects map[string]object, prof profile.Loaded, _ string, supplied map[string]any) (map[string]any, error) {
 	rows := map[string]any{}
 	ids := make([]string, 0, len(objects))
 	for id := range objects {
@@ -711,10 +712,26 @@ func makeManifest(benchmark map[string]any, objects map[string]object, prof prof
 		rows[key] = map[string]any{"type": o.Kind, "version": objectVersion(o.Doc, o.Kind), "path": o.Path, "sha256": sha(data), "size": len(data)}
 	}
 	provenance := map[string]any{"compiler": "scap-ng-tools/scapng-compile", "schema_version": prof.Identity.SchemaVersion, "canonical_commit": prof.Identity.CanonicalCommit, "schema_family_sha256": prof.Identity.AssessmentExecutionFamilySHA, "schema_family_scope": "assessment_ref_closure", "flat_schema_family_sha256": prof.Identity.FlatSchemaFamilySHA, "assessment_execution_family_sha256": prof.Identity.AssessmentExecutionFamilySHA, "assessment_execution_closure_sha256": prof.Identity.AssessmentExecutionClosureSHA, "compatibility_profile_sha256": prof.Identity.CompatibilityProfileSHA256, "authoring_root": "authoring-repository", "package_format": "scap-ng-package-manifest/0.4.1"}
+	if err := mergeBuildProvenance(provenance, supplied); err != nil {
+		return nil, err
+	}
 	if assembly := applicabilityAssemblyProvenance(objects, prof); assembly != nil {
 		provenance["applicability_assembly"] = assembly
 	}
 	return map[string]any{"format": "scap-ng-package-manifest", "format_version": "0.4.1", "benchmark_id": benchmark["id"], "benchmark_version": benchmark["version"], "entrypoint": "benchmark.json", "objects": rows, "integrity": map[string]any{"algorithm": "sha-256", "unexpected_members": "reject"}, "build_provenance": provenance, "signature": map[string]any{"format": nil, "path": nil, "certificate_path": nil, "trust": nil}}, nil
+}
+
+func mergeBuildProvenance(base, supplied map[string]any) error {
+	for key, value := range supplied {
+		if key == "" {
+			return fmt.Errorf("build provenance contains an empty key")
+		}
+		if existing, ok := base[key]; ok && !jsonEqual(existing, value) {
+			return fmt.Errorf("supplied build provenance conflicts with compiler identity %q", key)
+		}
+		base[key] = value
+	}
+	return nil
 }
 
 func applicabilityAssemblyProvenance(objects map[string]object, prof profile.Loaded) map[string]any {
