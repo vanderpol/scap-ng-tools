@@ -1786,6 +1786,33 @@ func sqlSourceMapping(mapping profile.Mapping, sourceName string) profile.Mappin
 	return mapping
 }
 
+// legacyWMISourceMapping aliases the pre-5.12.3 OVAL wmi_* family to the
+// canonical wmi57 contract.  The source capability crosswalk marks this
+// family as a deprecated migration, but the legacy Object still has a
+// lossless one-property WQL projection that can be represented by the native
+// record capability.  The alias is limited to the Windows namespace and the
+// three source element names; it does not broaden arbitrary WMI grammar.
+func legacyWMISourceMapping(mapping profile.Mapping, sourceName string) profile.Mapping {
+	if mapping.Capability != "windows.wmi.query" || mapping.Source.Namespace != "http://oval.mitre.org/XMLSchema/oval-definitions-5#windows" {
+		return mapping
+	}
+	if aliases := mapping.MigrationCrosswalk.ValueMaps["capability"]; aliases["wmi"] != "migration_error_deprecated" {
+		return mapping
+	}
+	switch sourceName {
+	case "wmi_test", "wmi_object", "wmi_state":
+		mapping.Source.Test = "wmi_test"
+		mapping.Source.Object = "wmi_object"
+		mapping.Source.State = "wmi_state"
+	}
+	return mapping
+}
+
+func sourceCompatibilityMapping(mapping profile.Mapping, sourceName string) profile.Mapping {
+	mapping = sqlSourceMapping(mapping, sourceName)
+	return legacyWMISourceMapping(mapping, sourceName)
+}
+
 func mappingForObject(object *source.Node, mappings map[string]profile.Mapping) (profile.Mapping, bool) {
 	if object == nil {
 		return profile.Mapping{}, false
@@ -1797,7 +1824,7 @@ func mappingForObject(object *source.Node, mappings map[string]profile.Mapping) 
 	sort.Strings(capabilities)
 	for _, capability := range capabilities {
 		mapping := mappings[capability]
-		mapping = sqlSourceMapping(mapping, object.Name)
+		mapping = sourceCompatibilityMapping(mapping, object.Name)
 		if strings.EqualFold(mapping.Source.Object, object.Name) && (mapping.Source.Namespace == "" || mapping.Source.Namespace == object.Namespace) {
 			return mapping, true
 		}
@@ -2681,7 +2708,7 @@ func mappingForTest(test *source.Node, mappings map[string]profile.Mapping) (pro
 	sort.Strings(capabilities)
 	for _, capability := range capabilities {
 		mapping := mappings[capability]
-		mapping = sqlSourceMapping(mapping, test.Name)
+		mapping = sourceCompatibilityMapping(mapping, test.Name)
 		if strings.EqualFold(mapping.Source.Test, test.Name) && (mapping.Source.Namespace == "" || mapping.Source.Namespace == test.Namespace) {
 			return mapping, true
 		}

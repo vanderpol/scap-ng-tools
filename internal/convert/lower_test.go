@@ -2422,7 +2422,7 @@ func TestSQLEXTMapsToCanonicalSQLAndInfersSchemaRecord(t *testing.T) {
 func TestLegacyWMIObjectComponentProjectsSelectedField(t *testing.T) {
 	mapping := profile.Mapping{
 		Capability: "windows.wmi.query",
-		Source:     profile.SourceMapping{Object: "wmi57_object"},
+		Source:     profile.SourceMapping{Namespace: "http://oval.mitre.org/XMLSchema/oval-definitions-5#windows", Object: "wmi57_object"},
 		Native: profile.NativeMapping{
 			CollectionParameters: map[string]profile.Parameter{
 				"namespace": {Type: "string", Required: true},
@@ -2432,11 +2432,11 @@ func TestLegacyWMIObjectComponentProjectsSelectedField(t *testing.T) {
 			StateFieldMap:                map[string]string{"result": "result"},
 			FieldDatatypes:               map[string][]string{"result": {"record"}},
 		},
-		MigrationCrosswalk: profile.MigrationCrosswalk{Object: map[string]string{"namespace": "object.namespace", "wql": "object.query"}},
+		MigrationCrosswalk: profile.MigrationCrosswalk{ValueMaps: map[string]map[string]string{"capability": {"wmi": "migration_error_deprecated"}}, Object: map[string]string{"namespace": "object.namespace", "wql": "object.query"}},
 	}
 	const objectID = "oval:example:obj:wmi-component"
 	root := &source.Node{Name: "oval_definitions", Children: []*source.Node{{
-		Name: "wmi57_object", Attributes: []source.Attribute{{Name: "id", Value: objectID}}, Children: []*source.Node{
+		Name: "wmi_object", Namespace: "http://oval.mitre.org/XMLSchema/oval-definitions-5#windows", Attributes: []source.Attribute{{Name: "id", Value: objectID}}, Children: []*source.Node{
 			{Name: "namespace", Text: `root\\cimv2`},
 			{Name: "wql", Text: "SELECT SystemDrive FROM Win32_OperatingSystem"},
 		},
