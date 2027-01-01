@@ -2419,6 +2419,40 @@ func TestSQLEXTMapsToCanonicalSQLAndInfersSchemaRecord(t *testing.T) {
 	}
 }
 
+func TestLegacyWMIObjectComponentProjectsSelectedField(t *testing.T) {
+	mapping := profile.Mapping{
+		Capability: "windows.wmi.query",
+		Source:     profile.SourceMapping{Object: "wmi57_object"},
+		Native: profile.NativeMapping{
+			CollectionParameters: map[string]profile.Parameter{
+				"namespace": {Type: "string", Required: true},
+				"query":     {Type: "string", Required: true},
+			},
+			CollectionParameterSourceMap: map[string]string{"namespace": "namespace", "wql": "query"},
+			StateFieldMap:                map[string]string{"result": "result"},
+			FieldDatatypes:               map[string][]string{"result": {"record"}},
+		},
+		MigrationCrosswalk: profile.MigrationCrosswalk{Object: map[string]string{"namespace": "object.namespace", "wql": "object.query"}},
+	}
+	const objectID = "oval:example:obj:wmi-component"
+	root := &source.Node{Name: "oval_definitions", Children: []*source.Node{{
+		Name: "wmi57_object", Attributes: []source.Attribute{{Name: "id", Value: objectID}}, Children: []*source.Node{
+			{Name: "namespace", Text: `root\\cimv2`},
+			{Name: "wql", Text: "SELECT SystemDrive FROM Win32_OperatingSystem"},
+		},
+	}}}
+	index := source.IndexOVAL(source.Package{SourceTree: root})
+	variables := &variableLowerer{index: index, mappings: map[string]profile.Mapping{mapping.Capability: mapping}}
+	got, err := variables.objectComponentExpression(&source.Node{Name: "object_component", Attributes: []source.Attribute{{Name: "object_ref", Value: objectID}, {Name: "item_field", Value: "result"}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	values := got["values"].(map[string]any)
+	if values["field"] != "result" || values["record_field"] != "SystemDrive" {
+		t.Fatalf("legacy WMI projection=%#v", values)
+	}
+}
+
 func TestSQLRecordFieldProjectionIsPreserved(t *testing.T) {
 	index, _ := sqlextSQLFixture("database", &source.Node{Name: "database", Text: "CompassSql512"})
 	variables := &variableLowerer{index: index, mappings: sqlSQLEXTMapping(), external: map[string]externalBinding{}, inputs: map[string]any{}, inputBindings: map[string]string{}, declarations: map[string]any{}, resolving: map[string]bool{}}

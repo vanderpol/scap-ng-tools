@@ -1499,8 +1499,25 @@ func (v *variableLowerer) objectComponentExpression(node *source.Node) (map[stri
 		}
 	}
 	values := map[string]any{"object": objectValue, "field": field}
+	if recordField == "" && mapping.Capability == "windows.wmi.query" && strings.EqualFold(object.Name, mapping.Source.Object) && field == "result" {
+		wql := ""
+		for _, child := range object.Children {
+			if child.Name == "wql" {
+				wql = source.NodeText(child)
+				break
+			}
+		}
+		// Legacy wmi57 Object semantics return the one property selected by
+		// WQL as a scalar result.  The canonical WMI collector retains a
+		// record, so a Variable object_component must carry the same explicit
+		// member projection as a legacy State.  Multi-property queries remain
+		// unlowered rather than guessing a member.
+		if selected, ok := legacyWMISelectedField(wql); ok {
+			values["record_field"] = selected
+		}
+	}
 	if recordField != "" {
-		// OVAL record-valued SQL results are projected by member name. Keep
+		// OVAL record-valued SQL/WMI results are projected by member name. Keep
 		// this as an explicit native selector; flattening the record or
 		// treating the member as a top-level Item field changes source meaning.
 		values["record_field"] = recordField
