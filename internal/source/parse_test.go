@@ -120,3 +120,33 @@ func TestParsePathWithSourcesRecognizesEmbeddedDataStreamComponent(t *testing.T)
 		t.Fatal(err)
 	}
 }
+
+func TestParsePathWithSourcesLoadsSiblingCPEDictionary(t *testing.T) {
+	dir := t.TempDir()
+	primary := `<?xml version="1.0"?><Benchmark xmlns="http://checklists.nist.gov/xccdf/1.2" id="xccdf.example.benchmark"><title>Example</title><platform idref="cpe:/o:example:windows"/><Rule id="xccdf.example.rule"><title>Rule</title></Rule></Benchmark>`
+	cpe := `<?xml version="1.0"?><cpe-list xmlns="http://cpe.mitre.org/dictionary/2.0"><cpe-item name="cpe:/o:example:windows"><title>Example Windows</title></cpe-item></cpe-list>`
+	primaryPath := filepath.Join(dir, "benchmark.xml")
+	if err := os.WriteFile(primaryPath, []byte(primary), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "cpe-dictionary.xml"), []byte(cpe), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	pkg, err := ParsePathWithSources(primaryPath, dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, child := range pkg.SourceTree.Children {
+		if child.Name == "cpe-list" {
+			found = true
+			break
+		}
+	}
+	if !found {
+		t.Fatalf("CPE dictionary was not loaded: components=%#v", pkg.SourceComponents)
+	}
+	if len(pkg.SourceComponents) != 1 || !pkg.SourceComponents[0].Present {
+		t.Fatalf("components=%#v", pkg.SourceComponents)
+	}
+}

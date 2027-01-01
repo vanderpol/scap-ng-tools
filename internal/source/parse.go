@@ -8,6 +8,7 @@ import (
 	"encoding/xml"
 	"fmt"
 	"io"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"sort"
@@ -66,7 +67,11 @@ func ParsePathWithSources(path, sourceRoot string) (Package, error) {
 	if err != nil {
 		return Package{}, err
 	}
-	return loadReferencedComponents(p, sourceRoot, nil)
+	p, err = loadReferencedComponents(p, sourceRoot, nil)
+	if err != nil {
+		return Package{}, err
+	}
+	return loadExternalCPEComponents(p, sourceRoot)
 }
 func parseZip(path string, data []byte, sum [32]byte, sourceRoot string) (Package, error) {
 	zr, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))
@@ -467,6 +472,72 @@ func embeddedComponentID(p Package, href string) string {
 		}
 	}
 	return ""
+}
+
+// loadExternalCPEComponents resolves CPE dictionaries that are supplied as
+// sibling source files but are not named by an XCCDF check-content-ref.  XCCDF
+// platform references are semantic references to the CPE dictionary; requiring
+// the dictionary to be named as an executable check would incorrectly turn a
+// valid platform into an unresolved applicability hold.  Only CPE namespace
+// documents are admitted, so an ordinary source-root OVAL/OCIL file is never
+// imported merely because it happens to be present.
+func loadExternalCPEComponents(p Package, sourceRoot string) (Package, error) {
+	if sourceRoot == "" || p.SourceTree == nil || p.SourceDocument.XMLName != "Benchmark" {
+		return p, nil
+	}
+	already := map[string]bool{}
+	for _, component := range p.SourceComponents {
+		already[filepath.Base(component.Path)] = true
+	}
+	var paths []string
+	err := filepath.WalkDir(sourceRoot, func(path string, entry fs.DirEntry, walkErr error) error {
+		if walkErr != nil {
+			return walkErr
+		}
+		if entry.IsDir() || !strings.EqualFold(filepath.Ext(path), ".xml") {
+			return nil
+		}
+		if !already[filepath.Base(path)] {
+			paths = append(paths, path)
+		}
+		return nil
+	})
+	if err != nil {
+		return p, err
+	}
+	sort.Strings(paths)
+	for _, path := range paths {
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return p, fmt.Errorf("read CPE source component %s: %w", path, err)
+		}
+		root, entities, document, err := parseRawNode(data)
+		if err != nil {
+			return p, fmt.Errorf("parse source component %s: %w", path, err)
+		}
+		if !isCPEComponent(document.Namespace, root) {
+			continue
+		}
+		sum := sha256.Sum256(data)
+		for i := range entities {
+			entities[i].SourcePath = path
+		}
+		p.SourceEntities = append(p.SourceEntities, entities...)
+		p.SourceTree.Children = append(p.SourceTree.Children, root)
+		p.SourceComponents = append(p.SourceComponents, SourceComponent{Path: path, SHA256: hex.EncodeToString(sum[:]), Present: true, XMLName: document.XMLName})
+		p.XMLMembers = append(p.XMLMembers, path)
+	}
+	return p, nil
+}
+
+func isCPEComponent(namespace string, root *Node) bool {
+	if root == nil {
+		return false
+	}
+	if strings.Contains(strings.ToLower(namespace), "cpe.mitre.org") {
+		return true
+	}
+	return strings.Contains(strings.ToLower(root.Namespace), "cpe.mitre.org")
 }
 
 func loadReferencedComponents(p Package, sourceRoot string, zipMembers map[string][]byte) (Package, error) {
