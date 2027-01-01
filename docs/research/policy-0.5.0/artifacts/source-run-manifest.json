@@ -1,0 +1,529 @@
+{
+  "tools_commit": "fc857c96bbb850168cc730e55d03e18d4ea895c7",
+  "schema_checkout_commit": "cb90b70a860e5c79dfa27b5087840317e78677f7",
+  "converter_schema_pin": "2d983fcbd7b2367d567ca8ccc689a378d08905e4",
+  "schema_family": "dc650646a24e727e68de242027cca3058683accc531f07bf6ace217609755b24",
+  "source_commit": "543f06048a7a6b418649f45d8d3e9b6dc1d551b1",
+  "results": [
+    {
+      "source": "U_Active_Directory_Domain_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV3-signed.zip",
+      "sha256": "206552f5720dfb8ce56197200cf756c824f3ff41df220ea7d545c530269cc2c7",
+      "returncode": 0,
+      "seconds": 3.73,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_Active_Directory_Domain_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV3-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_Active_Directory_Domain_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV3-signed.log"
+    },
+    {
+      "source": "U_Active_Directory_Forest_V3R2_STIG_SCAP_1-4_Benchmark-enhancedV3-signed.zip",
+      "sha256": "7ca6645b7a2683a23aa74a1db49cb96a80800c18763350cbb617609dcc4ba3af",
+      "returncode": 0,
+      "seconds": 2.69,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_Active_Directory_Forest_V3R2_STIG_SCAP_1-4_Benchmark-enhancedV3-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_Active_Directory_Forest_V3R2_STIG_SCAP_1-4_Benchmark-enhancedV3-signed.log"
+    },
+    {
+      "source": "U_Adobe_Acrobat_Pro_DC_Continuous_V2R2_STIG_SCAP_1-4_Benchmark-enhancedV3-signed.zip",
+      "sha256": "fff082bcafed02fb207a885987a61f4c2e08621e622ebdb58fcca9d4a5ea126d",
+      "returncode": 0,
+      "seconds": 5.55,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_Adobe_Acrobat_Pro_DC_Continuous_V2R2_STIG_SCAP_1-4_Benchmark-enhancedV3-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_Adobe_Acrobat_Pro_DC_Continuous_V2R2_STIG_SCAP_1-4_Benchmark-enhancedV3-signed.log"
+    },
+    {
+      "source": "U_Adobe_Acrobat_Reader_DC_Continuous_V2R5_STIG_SCAP_1-4_Benchmark-enhancedV13-signed.zip",
+      "sha256": "4de2dcf79dc3a68c4666194759efdb17e9a881c784ebcbad7530e3fda81bff53",
+      "returncode": 0,
+      "seconds": 5.89,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_Adobe_Acrobat_Reader_DC_Continuous_V2R5_STIG_SCAP_1-4_Benchmark-enhancedV13-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_Adobe_Acrobat_Reader_DC_Continuous_V2R5_STIG_SCAP_1-4_Benchmark-enhancedV13-signed.log"
+    },
+    {
+      "source": "U_Amazon_Linux_2023_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV2-signed.zip",
+      "sha256": "61ff261dab67cb48ca31d53b09fc3cb6b92a9f3b47740baabf81927d23eb35ce",
+      "returncode": 0,
+      "seconds": 22.28,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_Amazon_Linux_2023_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV2-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_Amazon_Linux_2023_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV2-signed.log"
+    },
+    {
+      "source": "U_Apache_Server_2-4_UNIX_Server_V3R2_STIG_SCAP_1-4_Benchmark-enhancedV3-signed.zip",
+      "sha256": "4ed13d01f4805cf2ae25350dc7256d7d343eaa4a5cc34427a91b0505b9f03592",
+      "returncode": 0,
+      "seconds": 8.33,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_Apache_Server_2-4_UNIX_Server_V3R2_STIG_SCAP_1-4_Benchmark-enhancedV3-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_Apache_Server_2-4_UNIX_Server_V3R2_STIG_SCAP_1-4_Benchmark-enhancedV3-signed.log"
+    },
+    {
+      "source": "U_Apache_Server_2-4_UNIX_Site_V2R6_STIG_SCAP_1-4_Benchmark-enhancedV3-signed.zip",
+      "sha256": "f4f2f59ec1bbb0024c75edc45d33af2ae3eae6f1a5e5fa4c1993514e821396f2",
+      "returncode": 0,
+      "seconds": 4.02,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_Apache_Server_2-4_UNIX_Site_V2R6_STIG_SCAP_1-4_Benchmark-enhancedV3-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_Apache_Server_2-4_UNIX_Site_V2R6_STIG_SCAP_1-4_Benchmark-enhancedV3-signed.log"
+    },
+    {
+      "source": "U_Apache_Server_2-4_Windows_Server_V3R3_STIG_SCAP_1-4_Benchmark-enhancedV3-signed.zip",
+      "sha256": "aa9b7bdfc4e1963447b19733898386e4db277f36e779d0ab6f97102990af1ebb",
+      "returncode": 0,
+      "seconds": 7.65,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_Apache_Server_2-4_Windows_Server_V3R3_STIG_SCAP_1-4_Benchmark-enhancedV3-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_Apache_Server_2-4_Windows_Server_V3R3_STIG_SCAP_1-4_Benchmark-enhancedV3-signed.log"
+    },
+    {
+      "source": "U_Apache_Server_2-4_Windows_Site_V2R2_STIG_SCAP_1-4_Benchmark-enhancedV3-signed.zip",
+      "sha256": "45f027f1a2a438e60b09e7e300e3c63c86faec42b949708d256b81da504ad83e",
+      "returncode": 0,
+      "seconds": 3.57,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_Apache_Server_2-4_Windows_Site_V2R2_STIG_SCAP_1-4_Benchmark-enhancedV3-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_Apache_Server_2-4_Windows_Site_V2R2_STIG_SCAP_1-4_Benchmark-enhancedV3-signed.log"
+    },
+    {
+      "source": "U_Apple_macOS_13_V1R5_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip",
+      "sha256": "2ca74cef313ceebc7d1ca76b7df8855a44617ac8f9d1bd75cef57ef34219c4a9",
+      "returncode": 0,
+      "seconds": 9.75,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_Apple_macOS_13_V1R5_STIG_SCAP_1-4_Benchmark-enhancedV9-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_Apple_macOS_13_V1R5_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.log"
+    },
+    {
+      "source": "U_Apple_macOS_14_V2R3_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip",
+      "sha256": "b3d67346eac5aefa3732166ab84fcdd0ba6d8c014f20866e18b90278232f01fb",
+      "returncode": 0,
+      "seconds": 13.14,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_Apple_macOS_14_V2R3_STIG_SCAP_1-4_Benchmark-enhancedV9-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_Apple_macOS_14_V2R3_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.log"
+    },
+    {
+      "source": "U_Apple_macOS_15_V1R4_STIG_SCAP_1-4_Benchmark-enhancedV10-signed.zip",
+      "sha256": "1cd7c2e151eda46826876179be42a008d7fc8f4c65390b16dba8615af597ebab",
+      "returncode": 0,
+      "seconds": 13.5,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_Apple_macOS_15_V1R4_STIG_SCAP_1-4_Benchmark-enhancedV10-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_Apple_macOS_15_V1R4_STIG_SCAP_1-4_Benchmark-enhancedV10-signed.log"
+    },
+    {
+      "source": "U_Apple_macOS_26_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV7-signed.zip",
+      "sha256": "7d6387c803eda110f32e439e23ffa5853c27e20c4d24d0b4fde3269e7457861d",
+      "returncode": 0,
+      "seconds": 13.58,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_Apple_macOS_26_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV7-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_Apple_macOS_26_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV7-signed.log"
+    },
+    {
+      "source": "U_CAN_Ubuntu_18-04_LTS_V2R12_STIG_SCAP_1-4_Benchmark-enhancedV17-signed.zip",
+      "sha256": "7b5ebb608e75afbdc637eb3f6bdcc62a83d62404f6659a5b18ccc08cd20b9953",
+      "returncode": 0,
+      "seconds": 20.41,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_CAN_Ubuntu_18-04_LTS_V2R12_STIG_SCAP_1-4_Benchmark-enhancedV17-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_CAN_Ubuntu_18-04_LTS_V2R12_STIG_SCAP_1-4_Benchmark-enhancedV17-signed.log"
+    },
+    {
+      "source": "U_CAN_Ubuntu_20-04_LTS_V2R5_STIG_SCAP_1-4_Benchmark-enhancedV19-signed.zip",
+      "sha256": "f9bd992232599535b66fcbc26bd9063fcc992da871f353e0830651b3866aa682",
+      "returncode": 0,
+      "seconds": 19.55,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_CAN_Ubuntu_20-04_LTS_V2R5_STIG_SCAP_1-4_Benchmark-enhancedV19-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_CAN_Ubuntu_20-04_LTS_V2R5_STIG_SCAP_1-4_Benchmark-enhancedV19-signed.log"
+    },
+    {
+      "source": "U_CAN_Ubuntu_22-04_LTS_V2R8_STIG_SCAP_1-4_Benchmark-enhancedV11-signed.zip",
+      "sha256": "0dd35a101f1a36c0d514778bdbbb7a41691d32f7ce8d836a9fd2333d5ea48d53",
+      "returncode": 0,
+      "seconds": 27.23,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_CAN_Ubuntu_22-04_LTS_V2R8_STIG_SCAP_1-4_Benchmark-enhancedV11-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_CAN_Ubuntu_22-04_LTS_V2R8_STIG_SCAP_1-4_Benchmark-enhancedV11-signed.log"
+    },
+    {
+      "source": "U_CAN_Ubuntu_24-04_LTS_V1R6_STIG_SCAP_1-4_Benchmark-enhancedV8-signed.zip",
+      "sha256": "9429eb85a8fd36f9b46360f1567a61c251a0a8016b5575d8e595536b41dbca42",
+      "returncode": 0,
+      "seconds": 27.87,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_CAN_Ubuntu_24-04_LTS_V1R6_STIG_SCAP_1-4_Benchmark-enhancedV8-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_CAN_Ubuntu_24-04_LTS_V1R6_STIG_SCAP_1-4_Benchmark-enhancedV8-signed.log"
+    },
+    {
+      "source": "U_Cisco_IOS-XE_Router_NDM_V3R5_STIG_SCAP_1-4_Benchmark-enhancedV19-signed.zip",
+      "sha256": "1686df77030ac399aeb3904997071ebfca6e9038bf25918f245e5d66ad81b222",
+      "returncode": 0,
+      "seconds": 9.66,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_Cisco_IOS-XE_Router_NDM_V3R5_STIG_SCAP_1-4_Benchmark-enhancedV19-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_Cisco_IOS-XE_Router_NDM_V3R5_STIG_SCAP_1-4_Benchmark-enhancedV19-signed.log"
+    },
+    {
+      "source": "U_Cisco_IOS-XE_Router_RTR_V3R5_STIG_SCAP_1-4_Benchmark-enhancedV19-signed.zip",
+      "sha256": "bcd61cef33e1515739eee7a6302a62d9ea63e3ef8cb330e0db4a25f758d0aa99",
+      "returncode": 0,
+      "seconds": 3.86,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_Cisco_IOS-XE_Router_RTR_V3R5_STIG_SCAP_1-4_Benchmark-enhancedV19-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_Cisco_IOS-XE_Router_RTR_V3R5_STIG_SCAP_1-4_Benchmark-enhancedV19-signed.log"
+    },
+    {
+      "source": "U_Cisco_IOS-XE_Switch_NDM_V3R5_STIG_SCAP_1-4_Benchmark-enhancedV7-signed.zip",
+      "sha256": "988b04532f93044d828bcc2f85472d27423b36071c2bbec560fa938a704ab5e9",
+      "returncode": 0,
+      "seconds": 15.53,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_Cisco_IOS-XE_Switch_NDM_V3R5_STIG_SCAP_1-4_Benchmark-enhancedV7-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_Cisco_IOS-XE_Switch_NDM_V3R5_STIG_SCAP_1-4_Benchmark-enhancedV7-signed.log"
+    },
+    {
+      "source": "U_Cisco_IOS_Router_NDM_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV7-signed.zip",
+      "sha256": "2bcaa260962c27a09a88506cdb4a38c48f2873355a921da6265e315206655ce6",
+      "returncode": 0,
+      "seconds": 15.92,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_Cisco_IOS_Router_NDM_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV7-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_Cisco_IOS_Router_NDM_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV7-signed.log"
+    },
+    {
+      "source": "U_Cisco_IOS_Switch_NDM_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV7-signed.zip",
+      "sha256": "e0b90d42196a57309818221cab261b49897391b907b9a85767bd9bb2df0dcd68",
+      "returncode": 0,
+      "seconds": 11.32,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_Cisco_IOS_Switch_NDM_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV7-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_Cisco_IOS_Switch_NDM_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV7-signed.log"
+    },
+    {
+      "source": "U_F5_NGINX_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV2-signed.zip",
+      "sha256": "20118b7c0c66100facae1ad666658f767d7eeb6097cd67eae5a4ae8525ee64a5",
+      "returncode": 0,
+      "seconds": 6.85,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_F5_NGINX_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV2-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_F5_NGINX_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV2-signed.log"
+    },
+    {
+      "source": "U_Google_Chrome_V2R11_STIG_SCAP_1-4_Benchmark-enhancedV17-signed.zip",
+      "sha256": "2791fb4a3bc11f9d812f6087330710e96b6ec18114ea74673a22efb4e56dc124",
+      "returncode": 0,
+      "seconds": 7.82,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_Google_Chrome_V2R11_STIG_SCAP_1-4_Benchmark-enhancedV17-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_Google_Chrome_V2R11_STIG_SCAP_1-4_Benchmark-enhancedV17-signed.log"
+    },
+    {
+      "source": "U_Kubernetes_V2R5_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip",
+      "sha256": "628d979f9f912106d2ff4de5bf627224b001afdd34130220fa5cc3af3de5b9f6",
+      "returncode": 0,
+      "seconds": 10.59,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_Kubernetes_V2R5_STIG_SCAP_1-4_Benchmark-enhancedV9-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_Kubernetes_V2R5_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.log"
+    },
+    {
+      "source": "U_MOZ_Firefox_Linux_V6R8_STIG_SCAP_1-4_Benchmark-enhancedV13-signed.zip",
+      "sha256": "5dab726002d79b6644ce2a56c98a2ef9fa560619a88e3c0d07a91ee22b2e651a",
+      "returncode": 0,
+      "seconds": 7.17,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_MOZ_Firefox_Linux_V6R8_STIG_SCAP_1-4_Benchmark-enhancedV13-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_MOZ_Firefox_Linux_V6R8_STIG_SCAP_1-4_Benchmark-enhancedV13-signed.log"
+    },
+    {
+      "source": "U_MOZ_Firefox_Windows_V6R9_STIG_SCAP_1-4_Benchmark-enhancedV14-signed.zip",
+      "sha256": "a564a936d8f2f159afb3baa758615597888322516288c029c1fd87bef37de57a",
+      "returncode": 0,
+      "seconds": 9.28,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_MOZ_Firefox_Windows_V6R9_STIG_SCAP_1-4_Benchmark-enhancedV14-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_MOZ_Firefox_Windows_V6R9_STIG_SCAP_1-4_Benchmark-enhancedV14-signed.log"
+    },
+    {
+      "source": "U_MS_Defender_Antivirus_V2R10_STIG_SCAP_1-4_Benchmark-enhancedV16-signed.zip",
+      "sha256": "10cb286cb67a31cf0bac0aefbf58eb47d1a938f21909b35c7fb0ca317bdca515",
+      "returncode": 0,
+      "seconds": 16.3,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_MS_Defender_Antivirus_V2R10_STIG_SCAP_1-4_Benchmark-enhancedV16-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_MS_Defender_Antivirus_V2R10_STIG_SCAP_1-4_Benchmark-enhancedV16-signed.log"
+    },
+    {
+      "source": "U_MS_DotNet_Framework_4-0_V2R8_STIG_SCAP_1-4_Benchmark-enhancedV16-signed.zip",
+      "sha256": "95c0eedf557fbfe0c536e0bbfb0bbf0fbfbf18cb45156e66c4e3f1d3e274be6b",
+      "returncode": 0,
+      "seconds": 5.63,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_MS_DotNet_Framework_4-0_V2R8_STIG_SCAP_1-4_Benchmark-enhancedV16-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_MS_DotNet_Framework_4-0_V2R8_STIG_SCAP_1-4_Benchmark-enhancedV16-signed.log"
+    },
+    {
+      "source": "U_MS_Edge_V2R5_STIG_SCAP_1-4_Benchmark-enhancedV17-signed.zip",
+      "sha256": "4c2e3e29d1b116c6531d341eff9eeaa7ac59c9e1b455cc5a0ba499aa1ec068b0",
+      "returncode": 0,
+      "seconds": 11.7,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_MS_Edge_V2R5_STIG_SCAP_1-4_Benchmark-enhancedV17-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_MS_Edge_V2R5_STIG_SCAP_1-4_Benchmark-enhancedV17-signed.log"
+    },
+    {
+      "source": "U_MS_Exchange_2019_Edge_Server_V2R2_STIG_SCAP_1-4_Benchmark-enhancedV2-signed.zip",
+      "sha256": "c4ae16de42f370cba36538fbdd969ca440e02b83caa61e01cf7c2fde17bedd24",
+      "returncode": 0,
+      "seconds": 7.71,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_MS_Exchange_2019_Edge_Server_V2R2_STIG_SCAP_1-4_Benchmark-enhancedV2-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_MS_Exchange_2019_Edge_Server_V2R2_STIG_SCAP_1-4_Benchmark-enhancedV2-signed.log"
+    },
+    {
+      "source": "U_MS_Exchange_2019_Mailbox_Server_V2R3_STIG_SCAP_1-4_Benchmark-enhancedV2-signed.zip",
+      "sha256": "fb90cfcd34209dd302d5df9c03a1a3457531792adf9ca229a1eaf4b6a1ed2f8c",
+      "returncode": 0,
+      "seconds": 7.44,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_MS_Exchange_2019_Mailbox_Server_V2R3_STIG_SCAP_1-4_Benchmark-enhancedV2-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_MS_Exchange_2019_Mailbox_Server_V2R3_STIG_SCAP_1-4_Benchmark-enhancedV2-signed.log"
+    },
+    {
+      "source": "U_MS_IE11_V2R9_STIG_SCAP_1-4_Benchmark-enhancedV18-signed.zip",
+      "sha256": "87d196bef65ee79617b0e47639058efbec669bb84c75ef048245c2960aac8a0e",
+      "returncode": 0,
+      "seconds": 25.15,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_MS_IE11_V2R9_STIG_SCAP_1-4_Benchmark-enhancedV18-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_MS_IE11_V2R9_STIG_SCAP_1-4_Benchmark-enhancedV18-signed.log"
+    },
+    {
+      "source": "U_MS_IIS_10-0_Server_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV19-signed.zip",
+      "sha256": "88b59ad74bc6cb3dd2a5d2e0537bc84fd7663b5cb50d975f19ace9c674a37c76",
+      "returncode": 0,
+      "seconds": 8.01,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_MS_IIS_10-0_Server_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV19-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_MS_IIS_10-0_Server_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV19-signed.log"
+    },
+    {
+      "source": "U_MS_IIS_10-0_Site_V2R14_STIG_SCAP_1-4_Benchmark-enhancedV20-signed.zip",
+      "sha256": "7851adc45a597119b8ec34456412033baf0209f1719cb70442fb0929f242190d",
+      "returncode": 0,
+      "seconds": 8.02,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_MS_IIS_10-0_Site_V2R14_STIG_SCAP_1-4_Benchmark-enhancedV20-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_MS_IIS_10-0_Site_V2R14_STIG_SCAP_1-4_Benchmark-enhancedV20-signed.log"
+    },
+    {
+      "source": "U_MS_IIS_8-5_Server_V2R7_STIG_SCAP_1-4_Benchmark-enhancedV14-signed.zip",
+      "sha256": "3f12b94285bc9ffb9620614212c51f47fb844e630936fccf505120a9d1a12d90",
+      "returncode": 0,
+      "seconds": 8.57,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_MS_IIS_8-5_Server_V2R7_STIG_SCAP_1-4_Benchmark-enhancedV14-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_MS_IIS_8-5_Server_V2R7_STIG_SCAP_1-4_Benchmark-enhancedV14-signed.log"
+    },
+    {
+      "source": "U_MS_IIS_8-5_Site_V2R9_STIG_SCAP_1-4_Benchmark-enhancedV14-signed.zip",
+      "sha256": "5bcf7d2a9a2cc2972330e857925a5bfe03585a54bac19b42ef8e4ba3359b2382",
+      "returncode": 0,
+      "seconds": 5.86,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_MS_IIS_8-5_Site_V2R9_STIG_SCAP_1-4_Benchmark-enhancedV14-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_MS_IIS_8-5_Site_V2R9_STIG_SCAP_1-4_Benchmark-enhancedV14-signed.log"
+    },
+    {
+      "source": "U_MS_Office_365_ProPlus_V3R8_STIG_SCAP_1-4_Benchmark-enhancedV12-signed.zip",
+      "sha256": "64fb8e272d52bd1e3da3a5292bf326a43a81b9e693234829c13649b765ba7cf9",
+      "returncode": 0,
+      "seconds": 67.34,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_MS_Office_365_ProPlus_V3R8_STIG_SCAP_1-4_Benchmark-enhancedV12-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_MS_Office_365_ProPlus_V3R8_STIG_SCAP_1-4_Benchmark-enhancedV12-signed.log"
+    },
+    {
+      "source": "U_MS_OneDrive_V2R4_STIG_SCAP_1-4_Benchmark-enhancedV13-signed.zip",
+      "sha256": "0a2b53a9476da9e8f783383c60dadccdcbfffa902c18e81974916438c1d3cb1a",
+      "returncode": 0,
+      "seconds": 5.35,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_MS_OneDrive_V2R4_STIG_SCAP_1-4_Benchmark-enhancedV13-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_MS_OneDrive_V2R4_STIG_SCAP_1-4_Benchmark-enhancedV13-signed.log"
+    },
+    {
+      "source": "U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-signed.zip",
+      "sha256": "20b7641ca593c23ba491532409d6e1731aa395d8100f27beebbdf1e6da5f5af1",
+      "returncode": 0,
+      "seconds": 2.33,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_MS_SQL_Server_2016_Database_V3R4_STIG_SCAP_1-4_Benchmark-enhancedV14-signed.log"
+    },
+    {
+      "source": "U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-signed.zip",
+      "sha256": "2544d8f5c56e1df65f5897cae6a0cd6448005c9bb612148d3547b97ba7de4352",
+      "returncode": 0,
+      "seconds": 6.35,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_MS_SQL_Server_2016_Instance_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV15-signed.log"
+    },
+    {
+      "source": "U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip",
+      "sha256": "005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c",
+      "returncode": 0,
+      "seconds": 2.56,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.log"
+    },
+    {
+      "source": "U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip",
+      "sha256": "f806d9bc6b64e19c8587605918a1be413249259d1f99cfee5b512f0031e6bd64",
+      "returncode": 0,
+      "seconds": 6.22,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_MS_SQL_Server_2022_Instance_V1R3_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.log"
+    },
+    {
+      "source": "U_MS_Windows_10_V3R7_STIG_SCAP_1-4_Benchmark-enhancedV18-signed.zip",
+      "sha256": "7a713a3ca8f20146006c2d39ad9e28bb33b32fae7218ec8a2a33a2755b1bbf10",
+      "returncode": 0,
+      "seconds": 58.13,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_MS_Windows_10_V3R7_STIG_SCAP_1-4_Benchmark-enhancedV18-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_MS_Windows_10_V3R7_STIG_SCAP_1-4_Benchmark-enhancedV18-signed.log"
+    },
+    {
+      "source": "U_MS_Windows_11_V2R11_STIG_SCAP_1-4_Benchmark-enhancedV19-signed.zip",
+      "sha256": "c454948860e4f3235341c5571fdf4418b1afa836ec3f35dd8e7ff3a822e8e415",
+      "returncode": 0,
+      "seconds": 69.41,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_MS_Windows_11_V2R11_STIG_SCAP_1-4_Benchmark-enhancedV19-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_MS_Windows_11_V2R11_STIG_SCAP_1-4_Benchmark-enhancedV19-signed.log"
+    },
+    {
+      "source": "U_MS_Windows_2012_and_2012_R2_DC_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV14-signed.zip",
+      "sha256": "387bb5eb97212d1c1066386773ff587252184a4c3bd53e8db7718d72a8d27837",
+      "returncode": 0,
+      "seconds": 65.64,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_MS_Windows_2012_and_2012_R2_DC_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV14-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_MS_Windows_2012_and_2012_R2_DC_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV14-signed.log"
+    },
+    {
+      "source": "U_MS_Windows_2012_and_2012_R2_MS_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV14-signed.zip",
+      "sha256": "a0cfdf21c0519c8330d00a2758e22f9b4089c3e974844351957c20eaf3da157a",
+      "returncode": 0,
+      "seconds": 47.09,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_MS_Windows_2012_and_2012_R2_MS_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV14-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_MS_Windows_2012_and_2012_R2_MS_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV14-signed.log"
+    },
+    {
+      "source": "U_MS_Windows_Defender_Firewall_V2R3_STIG_SCAP_1-4_Benchmark-enhancedV15-signed.zip",
+      "sha256": "4196f4640e08f45d9a39e850a5ba4a14564cc5bb865b4ff7e45b0b8eb0fba0f1",
+      "returncode": 0,
+      "seconds": 11.17,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_MS_Windows_Defender_Firewall_V2R3_STIG_SCAP_1-4_Benchmark-enhancedV15-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_MS_Windows_Defender_Firewall_V2R3_STIG_SCAP_1-4_Benchmark-enhancedV15-signed.log"
+    },
+    {
+      "source": "U_MS_Windows_Server_2016_V2R8_STIG_SCAP_1-4_Benchmark-enhancedV20-signed.zip",
+      "sha256": "75d77f12146becbaa0173dc078b15cd6a3a396e131e87f62938b9674fc5e4b89",
+      "returncode": 0,
+      "seconds": 50.03,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_MS_Windows_Server_2016_V2R8_STIG_SCAP_1-4_Benchmark-enhancedV20-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_MS_Windows_Server_2016_V2R8_STIG_SCAP_1-4_Benchmark-enhancedV20-signed.log"
+    },
+    {
+      "source": "U_MS_Windows_Server_2019_V3R9_STIG_SCAP_1-4_Benchmark-enhancedV20-signed.zip",
+      "sha256": "890afa43372b0fc074c02f04aeb4fa575c37a8d27cf837eddbac207c77444993",
+      "returncode": 0,
+      "seconds": 52.25,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_MS_Windows_Server_2019_V3R9_STIG_SCAP_1-4_Benchmark-enhancedV20-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_MS_Windows_Server_2019_V3R9_STIG_SCAP_1-4_Benchmark-enhancedV20-signed.log"
+    },
+    {
+      "source": "U_MS_Windows_Server_2022_V2R11_STIG_SCAP_1-4_Benchmark-enhancedV20-signed.zip",
+      "sha256": "e080cda76ff8278fc82f1fd09be670e935c4729048bbb467ba748d65a8b6570d",
+      "returncode": 0,
+      "seconds": 53.78,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_MS_Windows_Server_2022_V2R11_STIG_SCAP_1-4_Benchmark-enhancedV20-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_MS_Windows_Server_2022_V2R11_STIG_SCAP_1-4_Benchmark-enhancedV20-signed.log"
+    },
+    {
+      "source": "U_MS_Windows_Server_2025_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV2-signed.zip",
+      "sha256": "d168f9728ece7e32747b6906c715bbc9d337dc2536ec30cf53567673b16a0a8d",
+      "returncode": 0,
+      "seconds": 64.65,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_MS_Windows_Server_2025_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV2-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_MS_Windows_Server_2025_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV2-signed.log"
+    },
+    {
+      "source": "U_MS_Windows_Server_DNS_V2R3_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip",
+      "sha256": "5583a44a7b29480343b340b6b62071886383fe1e7787cc356d72169fe7b3f4fd",
+      "returncode": 0,
+      "seconds": 11.56,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_MS_Windows_Server_DNS_V2R3_STIG_SCAP_1-4_Benchmark-enhancedV9-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_MS_Windows_Server_DNS_V2R3_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.log"
+    },
+    {
+      "source": "U_Oracle_Linux_7_V3R3_STIG_SCAP_1-4_Benchmark-enhancedV17-signed.zip",
+      "sha256": "90286c4fef792ea90112c88abac147fa0a76e75d168197a549c6222a79b5ce9f",
+      "returncode": 0,
+      "seconds": 28.05,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_Oracle_Linux_7_V3R3_STIG_SCAP_1-4_Benchmark-enhancedV17-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_Oracle_Linux_7_V3R3_STIG_SCAP_1-4_Benchmark-enhancedV17-signed.log"
+    },
+    {
+      "source": "U_Oracle_Linux_8_V2R10_STIG_SCAP_1-4_Benchmark-enhancedV20-signed.zip",
+      "sha256": "31ae6bb6d37920e2fac7451ff116719f87072132c1499a4af5c4def9c6b02d96",
+      "returncode": 0,
+      "seconds": 65.51,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_Oracle_Linux_8_V2R10_STIG_SCAP_1-4_Benchmark-enhancedV20-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_Oracle_Linux_8_V2R10_STIG_SCAP_1-4_Benchmark-enhancedV20-signed.log"
+    },
+    {
+      "source": "U_Oracle_Linux_9_V1R5_STIG_SCAP_1-4_Benchmark-enhancedV6-signed.zip",
+      "sha256": "20aff85f379f0e0125aa8793d37b18d18453c24e29493709821934e9093ba3fc",
+      "returncode": 0,
+      "seconds": 57.81,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_Oracle_Linux_9_V1R5_STIG_SCAP_1-4_Benchmark-enhancedV6-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_Oracle_Linux_9_V1R5_STIG_SCAP_1-4_Benchmark-enhancedV6-signed.log"
+    },
+    {
+      "source": "U_RHEL_10_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV1-signed.zip",
+      "sha256": "abe37d57db4b6e0749c023471f072932faf8858836e4f43f5d9061d7d20598fd",
+      "returncode": 0,
+      "seconds": 54.74,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_RHEL_10_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV1-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_RHEL_10_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV1-signed.log"
+    },
+    {
+      "source": "U_RHEL_7_V3R15_STIG_SCAP_1-4_Benchmark-enhancedV20-signed.zip",
+      "sha256": "37e03bf4caef281f6e542f7a476b90677f93fd792b6dd93ddde317ffbd86962d",
+      "returncode": 0,
+      "seconds": 26.5,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_RHEL_7_V3R15_STIG_SCAP_1-4_Benchmark-enhancedV20-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_RHEL_7_V3R15_STIG_SCAP_1-4_Benchmark-enhancedV20-signed.log"
+    },
+    {
+      "source": "U_RHEL_8_V2R9_STIG_SCAP_1-4_Benchmark-enhancedV23-signed.zip",
+      "sha256": "5a3b0268c85b85b56152757fb51adccb7bd53820b20484423b2c09eca8a3ae17",
+      "returncode": 0,
+      "seconds": 44.01,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_RHEL_8_V2R9_STIG_SCAP_1-4_Benchmark-enhancedV23-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_RHEL_8_V2R9_STIG_SCAP_1-4_Benchmark-enhancedV23-signed.log"
+    },
+    {
+      "source": "U_RHEL_9_V2R10_STIG_SCAP_1-4_Benchmark-enhancedV14-signed.zip",
+      "sha256": "dbd705aeed64cbec5ced4594da5a1a9dbd180f719018dd59e07fa2061c897c85",
+      "returncode": 0,
+      "seconds": 52.9,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_RHEL_9_V2R10_STIG_SCAP_1-4_Benchmark-enhancedV14-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_RHEL_9_V2R10_STIG_SCAP_1-4_Benchmark-enhancedV14-signed.log"
+    },
+    {
+      "source": "U_SLES_12_V3R5_STIG_SCAP_1-4_Benchmark-enhancedV18-signed.zip",
+      "sha256": "089b6af035b13264d2b958ffea49e3546f65e271d38b59ae8cf0218bbdaeefc3",
+      "returncode": 0,
+      "seconds": 17.19,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_SLES_12_V3R5_STIG_SCAP_1-4_Benchmark-enhancedV18-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_SLES_12_V3R5_STIG_SCAP_1-4_Benchmark-enhancedV18-signed.log"
+    },
+    {
+      "source": "U_SLES_15_V2R10_STIG_SCAP_1-4_Benchmark-enhancedV20-signed.zip",
+      "sha256": "9e7fa2c25f080dd4dabd71da1b8a5ec2163832b06557abfdf73537b5a474abac",
+      "returncode": 0,
+      "seconds": 17.25,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_SLES_15_V2R10_STIG_SCAP_1-4_Benchmark-enhancedV20-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_SLES_15_V2R10_STIG_SCAP_1-4_Benchmark-enhancedV20-signed.log"
+    },
+    {
+      "source": "U_SOL_11_SPARC_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV19-signed.zip",
+      "sha256": "ab88ea1f6c603f97c94e5beb51be63c494f39566135e82a585bf11a9fc4f3990",
+      "returncode": 0,
+      "seconds": 31.38,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_SOL_11_SPARC_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV19-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_SOL_11_SPARC_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV19-signed.log"
+    },
+    {
+      "source": "U_SOL_11_X86_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV19-signed.zip",
+      "sha256": "f24119a82be2b64b65261e0f3a0ce00ae734c11f3c76daf04a76e98e704ed350",
+      "returncode": 0,
+      "seconds": 31.98,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_SOL_11_X86_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV19-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_SOL_11_X86_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV19-signed.log"
+    },
+    {
+      "source": "U_TOSS_4_V2R8_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip",
+      "sha256": "7f5d352bcac2a883e8146fbfd58c574a6b4b44ee6c4f3a87ecea5d99a82f4133",
+      "returncode": 0,
+      "seconds": 22.79,
+      "output": "/tmp/scap-ng-research-run-20261201-c/documents/U_TOSS_4_V2R8_STIG_SCAP_1-4_Benchmark-enhancedV9-signed",
+      "log": "/tmp/scap-ng-research-run-20261201-c/logs/U_TOSS_4_V2R8_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.log"
+    }
+  ]
+}
