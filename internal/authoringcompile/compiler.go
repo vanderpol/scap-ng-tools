@@ -21,6 +21,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/vanderpol/scap-ng-tools/internal/buildinfo"
 	"github.com/vanderpol/scap-ng-tools/internal/bundle"
 	"github.com/vanderpol/scap-ng-tools/internal/profile"
 	nativevalidate "github.com/vanderpol/scap-ng-tools/internal/validate"
@@ -710,7 +711,8 @@ func makeManifest(benchmark map[string]any, objects map[string]object, prof prof
 		data := append(mustMarshalIndent(o.Doc), '\n')
 		rows[key] = map[string]any{"type": o.Kind, "version": objectVersion(o.Doc, o.Kind), "path": o.Path, "sha256": sha(data), "size": len(data)}
 	}
-	provenance := map[string]any{"compiler": "scap-ng-tools/scapng-compile", "schema_version": prof.Identity.SchemaVersion, "canonical_commit": prof.Identity.CanonicalCommit, "schema_family_sha256": prof.Identity.AssessmentExecutionFamilySHA, "schema_family_scope": "assessment_ref_closure", "flat_schema_family_sha256": prof.Identity.FlatSchemaFamilySHA, "assessment_execution_family_sha256": prof.Identity.AssessmentExecutionFamilySHA, "assessment_execution_closure_sha256": prof.Identity.AssessmentExecutionClosureSHA, "compatibility_profile_sha256": prof.Identity.CompatibilityProfileSHA256, "authoring_root": "authoring-repository", "package_format": "scap-ng-package-manifest/0.4.1"}
+	build := buildinfo.Snapshot()
+	provenance := map[string]any{"compiler": "scap-ng-tools/scapng-compile", "converter_commit": build.SourceCommit, "converter_worktree_state": build.WorktreeState, "converter_worktree_state_sha256": build.WorktreeStateSHA256, "converter_build_id": build.BuildID, "schema_version": prof.Identity.SchemaVersion, "canonical_commit": prof.Identity.CanonicalCommit, "schema_family_sha256": prof.Identity.AssessmentExecutionFamilySHA, "schema_family_scope": "assessment_ref_closure", "flat_schema_family_sha256": prof.Identity.FlatSchemaFamilySHA, "assessment_execution_family_sha256": prof.Identity.AssessmentExecutionFamilySHA, "assessment_execution_closure_sha256": prof.Identity.AssessmentExecutionClosureSHA, "compatibility_profile_sha256": prof.Identity.CompatibilityProfileSHA256, "authoring_root": "authoring-repository", "package_format": "scap-ng-package-manifest/0.4.1"}
 	if assembly := applicabilityAssemblyProvenance(objects, prof); assembly != nil {
 		provenance["applicability_assembly"] = assembly
 	}

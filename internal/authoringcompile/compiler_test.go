@@ -293,6 +293,9 @@ func TestManifestIsIndependentOfLocalAuthoringRoot(t *testing.T) {
 			t.Fatal(err)
 		}
 		provenance := manifest["build_provenance"].(map[string]any)
+		if _, ok := provenance["converter_commit"]; !ok {
+			t.Fatalf("missing converter_commit provenance: %#v", provenance)
+		}
 		if provenance["authoring_root"] != "authoring-repository" {
 			t.Fatalf("authoring_root=%v", provenance["authoring_root"])
 		}
