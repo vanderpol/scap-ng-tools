@@ -1,0 +1,63 @@
+{
+  "format": "scap-ng.publisher-comparison/0.5.0-research",
+  "status": "PASS",
+  "family": "sql-server",
+  "source_benchmarks": 4,
+  "source_rules": 209,
+  "generated_benchmarks": [
+    "sql-server-2016-database@V3R4.yaml",
+    "sql-server-2016-instance@V3R6.yaml",
+    "sql-server-2022-database@V1R2.yaml",
+    "sql-server-2022-instance@V1R3.yaml"
+  ],
+  "comparisons": [
+    {
+      "benchmark_id": "scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2016_Database_V3R3_STIG_SCAP_1-4_Benchmark-enhancedV14",
+      "published_id": "sql-server-2016-database",
+      "source_rule_count": 23,
+      "published_rule_count": 23,
+      "membership_exact": true,
+      "semantic_projection_exact": true,
+      "policy_compiled_rules": 3,
+      "direct_source_fallback_rules": 20,
+      "applicability_comparison": "policy inheritance emitted; source XCCDF Boolean AST not present in family projection"
+    },
+    {
+      "benchmark_id": "scap_navy.navwar.niwcatlantic.scc_collection_U_MS_SQL_Server_2016_Instance_V3R5_STIG_SCAP_1-4_Benchmark-enhancedV15",
+      "published_id": "sql-server-2016-instance",
+      "source_rule_count": 84,
+      "published_rule_count": 84,
+      "membership_exact": true,
+      "semantic_projection_exact": true,
+      "policy_compiled_rules": 2,
+      "direct_source_fallback_rules": 82,
+      "applicability_comparison": "policy inheritance emitted; source XCCDF Boolean AST not present in family projection"
+    },
+    {
+      "benchmark_id": "scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2022_Database_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV9",
+      "published_id": "sql-server-2022-database",
+      "source_rule_count": 23,
+      "published_rule_count": 23,
+      "membership_exact": true,
+      "semantic_projection_exact": true,
+      "policy_compiled_rules": 1,
+      "direct_source_fallback_rules": 22,
+      "applicability_comparison": "policy inheritance emitted; source XCCDF Boolean AST not present in family projection"
+    },
+    {
+      "benchmark_id": "scap_navy.navwar.niwcatlantic.scc_collection_U_MS_SQL_Server_2022_Instance_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV9",
+      "published_id": "sql-server-2022-instance",
+      "source_rule_count": 79,
+      "published_rule_count": 79,
+      "membership_exact": true,
+      "semantic_projection_exact": true,
+      "policy_compiled_rules": 2,
+      "direct_source_fallback_rules": 77,
+      "applicability_comparison": "policy inheritance emitted; source XCCDF Boolean AST not present in family projection"
+    }
+  ],
+  "assessment_count": 209,
+  "policy_mapped_source_rules": 8,
+  "direct_source_fallback_rules": 201,
+  "interpretation": "Membership and available source semantic projections are compared exactly. This is not runtime equivalence, schema qualification, or compliance evidence."
+}

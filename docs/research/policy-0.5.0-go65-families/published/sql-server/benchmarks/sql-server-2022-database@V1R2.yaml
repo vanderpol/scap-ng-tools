@@ -1,0 +1,1820 @@
+format: scap-ng.standalone-benchmark/0.5.0-research
+status: research_only_runtime_unqualified
+namespace: disa
+id: sql-server-2022-database
+version: V1R2
+title: Microsoft SQL Server 2022 Database STIG
+creator: DISA
+default_profile: sql-server-2022-database-default
+profiles:
+- id: sql-server-2022-database-default
+  title: Microsoft SQL Server 2022 Database STIG default profile
+target:
+  product: sql-server
+  version: '2022'
+  scope: database
+applicability: sql2022.database
+applicabilities:
+- id: sql2016.instance
+  title: SQL Server 2016 instance
+  target:
+    product: sql-server
+    version: '2016'
+    scope: sql_instance
+  expression:
+    all_of:
+    - assessment: assessment.domain.sql-server
+    - assessment: assessment.version.sql2016
+    - assessment: assessment.scope.instance
+- id: sql2016.database
+  title: SQL Server 2016 database
+  target:
+    product: sql-server
+    version: '2016'
+    scope: database
+  expression:
+    all_of:
+    - assessment: assessment.domain.sql-server
+    - assessment: assessment.version.sql2016
+    - assessment: assessment.scope.database
+- id: sql2022.instance
+  title: SQL Server 2022 instance
+  target:
+    product: sql-server
+    version: '2022'
+    scope: sql_instance
+  expression:
+    all_of:
+    - assessment: assessment.domain.sql-server
+    - assessment: assessment.version.sql2022
+    - assessment: assessment.scope.instance
+- id: sql2022.database
+  title: SQL Server 2022 database
+  target:
+    product: sql-server
+    version: '2022'
+    scope: database
+  expression:
+    all_of:
+    - assessment: assessment.domain.sql-server
+    - assessment: assessment.version.sql2022
+    - assessment: assessment.scope.database
+assessments:
+- id: assessment.domain.sql-server
+  mode: automated
+  evaluate:
+    test: test.target-domain.sql-server
+- id: assessment.scope.instance
+  mode: automated
+  evaluate:
+    test: test.target-scope.sql-instance
+- id: assessment.scope.database
+  mode: automated
+  evaluate:
+    test: test.target-scope.database
+- id: assessment.sql2016.audit-authority
+  mode: automated
+  evaluate:
+    test: test.sql2016.audit-authority
+  scope: database
+  source_ref:
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213905r960882_rule
+- id: assessment.sql2022.audit-authority
+  mode: manual
+  scope: sql_instance
+  source_ref:
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271271r1108429_rule
+  evaluate:
+    procedure: Verify only the ISSM or an appointed role selects SQL Server auditable
+      events.
+- id: assessment.sql2016.password-policy
+  mode: automated
+  evaluate:
+    test: test.sql2016.password-policy
+  parameters:
+    password.minimum_length: 15
+  scope: sql_instance
+  source_ref:
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213964r1112499_rule
+- id: assessment.sql2022.password-policy
+  mode: automated
+  evaluate:
+    test: test.sql2022.password-policy
+  parameters:
+    password.minimum_length: 15
+  scope: sql_instance
+  source_ref:
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271307r1109241_rule
+- id: assessment.sql.certificate-backup-manual
+  mode: manual
+  evaluate:
+    procedure: Verify certificate backups are stored outside each SQL Server host
+      and are recoverable.
+  provenance:
+    non_semantic: true
+    authoring_method: source-derived
+    review_status: unreviewed
+    validation_status: schema_valid
+    execution_status: untested
+- id: assessment.sql.database-ownership-2016
+  mode: automated
+  evaluate:
+    test: test.sql.database-ownership
+  scope: database
+  source_ref:
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213908r960960_rule
+- id: assessment.sql.database-ownership-2022
+  mode: automated
+  evaluate:
+    test: test.sql2022.database-ownership
+  scope: database
+  source_ref:
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271146r1109183_rule
+- id: assessment.sql2016.session-limit
+  mode: manual
+  evaluate:
+    procedure: Review the approved organization-defined concurrent-session limit for
+      each SQL Server instance.
+  scope: sql_instance
+  source_ref:
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213929r1018580_rule
+- id: assessment.version.sql2016
+  mode: automated
+  evaluate:
+    test: test.target-version.sql2016
+- id: assessment.version.sql2022
+  mode: automated
+  evaluate:
+    test: test.target-version.sql2022
+- id: source-assessment-cac1ca8a9f1aab2f
+  mode: automated
+  evaluate:
+    source_generated_assessment_id: assessment-4da61e06-assessment
+  qualification: runtime_unqualified
+  source_identity:
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271118r1107970_rule
+- id: source-assessment-4a1d44c9f0e112bf
+  mode: manual
+  evaluate:
+    source_generated_assessment_id: assessment-dd26ec09-manual-assessment
+  qualification: runtime_unqualified
+  source_identity:
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271119r1137654_rule
+- id: source-assessment-a0715cb315b3c7b0
+  mode: automated
+  evaluate:
+    source_generated_assessment_id: assessment-09988d2d-assessment
+  qualification: runtime_unqualified
+  source_identity:
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271121r1109177_rule
+- id: source-assessment-30c4ef99546cd3cf
+  mode: automated
+  evaluate:
+    source_generated_assessment_id: assessment-83e924d8-assessment
+  qualification: runtime_unqualified
+  source_identity:
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271122r1109180_rule
+- id: source-assessment-99ed81f1369ae69a
+  mode: automated
+  evaluate:
+    source_generated_assessment_id: assessment-77e79004-assessment
+  qualification: runtime_unqualified
+  source_identity:
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271124r1109215_rule
+- id: source-assessment-e356578409f1500f
+  mode: automated
+  evaluate:
+    source_generated_assessment_id: assessment-7ec36b88-assessment
+  qualification: runtime_unqualified
+  source_identity:
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271143r1167490_rule
+- id: source-assessment-a63381a6c9d7a622
+  mode: automated
+  evaluate:
+    source_generated_assessment_id: assessment-367bf79f-assessment
+  qualification: runtime_unqualified
+  source_identity:
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271147r1111078_rule
+- id: source-assessment-287b19fddc7b4910
+  mode: automated
+  evaluate:
+    source_generated_assessment_id: assessment-855ee271-assessment
+  qualification: runtime_unqualified
+  source_identity:
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271168r1109218_rule
+- id: source-assessment-d9b21c1f08c8b704
+  mode: automated
+  evaluate:
+    source_generated_assessment_id: assessment-10693ed2-assessment
+  qualification: runtime_unqualified
+  source_identity:
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271169r1109188_rule
+- id: source-assessment-7c32eefc190fd096
+  mode: automated
+  evaluate:
+    source_generated_assessment_id: assessment-ac5e3561-assessment
+  qualification: runtime_unqualified
+  source_identity:
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271170r1109190_rule
+- id: source-assessment-3bf32766f611aac2
+  mode: manual
+  evaluate:
+    source_generated_assessment_id: assessment-496cf883-manual-assessment
+  qualification: runtime_unqualified
+  source_identity:
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271171r1109192_rule
+- id: source-assessment-4bc2986bf227fbd5
+  mode: manual
+  evaluate:
+    source_generated_assessment_id: assessment-52515d3d-manual-assessment
+  qualification: runtime_unqualified
+  source_identity:
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271172r1109195_rule
+- id: source-assessment-ac76db2150ecfa5e
+  mode: manual
+  evaluate:
+    source_generated_assessment_id: assessment-7e83a80c-manual-assessment
+  qualification: runtime_unqualified
+  source_identity:
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271173r1137656_rule
+- id: source-assessment-4b0016e0de1a1a0e
+  mode: manual
+  evaluate:
+    source_generated_assessment_id: assessment-9b80cbf4-manual-assessment
+  qualification: runtime_unqualified
+  source_identity:
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271176r1109200_rule
+- id: source-assessment-b55d717ad26888da
+  mode: manual
+  evaluate:
+    source_generated_assessment_id: assessment-a7c86fa0-manual-assessment
+  qualification: runtime_unqualified
+  source_identity:
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271179r1108921_rule
+- id: source-assessment-998e2184369dd3ff
+  mode: manual
+  evaluate:
+    source_generated_assessment_id: assessment-5562a28a-manual-assessment
+  qualification: runtime_unqualified
+  source_identity:
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271184r1138541_rule
+- id: source-assessment-de84d41438cf56ff
+  mode: automated
+  evaluate:
+    source_generated_assessment_id: assessment-ee4b9e9d-assessment
+  qualification: runtime_unqualified
+  source_identity:
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271186r1109206_rule
+- id: source-assessment-663d8889b456c083
+  mode: automated
+  evaluate:
+    source_generated_assessment_id: assessment-359ddcaf-assessment
+  qualification: runtime_unqualified
+  source_identity:
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271188r1167492_rule
+- id: source-assessment-4b5e2fc4bb406746
+  mode: automated
+  evaluate:
+    source_generated_assessment_id: assessment-9bd9a9d9-assessment
+  qualification: runtime_unqualified
+  source_identity:
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271195r1109208_rule
+- id: source-assessment-ed80a95ac06f04f7
+  mode: automated
+  evaluate:
+    source_generated_assessment_id: assessment-ef4f3947-assessment
+  qualification: runtime_unqualified
+  source_identity:
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271199r1117186_rule
+- id: source-assessment-82ff96b27826a0d2
+  mode: automated
+  evaluate:
+    source_generated_assessment_id: assessment-399aa002-assessment
+  qualification: runtime_unqualified
+  source_identity:
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271201r1192914_rule
+- id: source-assessment-afb8fd363c158397
+  mode: automated
+  evaluate:
+    source_generated_assessment_id: assessment-dbbe041a-assessment
+  qualification: runtime_unqualified
+  source_identity:
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-283667r1192917_rule
+rules:
+- id: sql-server-2022-database.SV-271118r1107970
+  title: SQL Server must integrate with an organization-level authentication/access
+    mechanism providing account management and automation for all users, groups, roles,
+    and any other principals.
+  severity: high
+  assessment: source-assessment-cac1ca8a9f1aab2f
+  applicability: sql2022.database
+  parameters: {}
+  scope:
+    target_type: database
+    observation_key:
+    - host_id
+    - instance_id
+    - database_id
+    result_model: one_benchmark_score_per_host_run
+  source_identity:
+    source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2022_Database_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV9
+    source_archive: U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip
+    source_archive_sha256: 005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271118r1107970_rule
+  source_semantics:
+    title: SQL Server must integrate with an organization-level authentication/access
+      mechanism providing account management and automation for all users, groups,
+      roles, and any other principals.
+    severity: high
+    identifiers:
+    - system: http://cyber.mil/cci
+      value: CCI-000015
+    source_checks:
+    - system: http://oval.mitre.org/XMLSchema/oval-definitions-5
+      content_refs:
+      - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271118
+      - ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271118
+    - system: http://oval.mitre.org/XMLSchema/oval-definitions-5
+      content_refs:
+      - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271118
+      - ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271118
+    - system: http://scap.nist.gov/schema/ocil/2
+      content_refs:
+      - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:101
+    source_check_ids:
+    - ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271118
+    - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:101
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271118
+    source_definition_ids:
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271118
+    source_test_ids:
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27111801
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27111802
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27111803
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27111804
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27111805
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27111806
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27111807
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27111808
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27111809
+    oval_test_types:
+    - sqlext_test
+    oval_expression_types:
+    - criterion
+    - field
+    - value
+    go_conversion_status: converted_with_hold
+    generated_rule_present: true
+    generated_assessment_present: true
+    schema_validation: pass
+    precise_blocker: null
+    go_hold_class: null
+  research_trace:
+    compiled: false
+    direct_source_fallback: true
+  automation_disposition: unreviewed
+- id: sql-server-2022-database.SV-271119r1137654
+  title: SQL Server must enforce approved authorizations for logical access to information
+    and system resources in accordance with applicable access control policies.
+  severity: high
+  assessment: source-assessment-4a1d44c9f0e112bf
+  applicability: sql2022.database
+  parameters: {}
+  scope:
+    target_type: database
+    observation_key:
+    - host_id
+    - instance_id
+    - database_id
+    result_model: one_benchmark_score_per_host_run
+  source_identity:
+    source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2022_Database_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV9
+    source_archive: U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip
+    source_archive_sha256: 005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271119r1137654_rule
+  source_semantics:
+    title: SQL Server must enforce approved authorizations for logical access to information
+      and system resources in accordance with applicable access control policies.
+    severity: high
+    identifiers:
+    - system: http://cyber.mil/cci
+      value: CCI-000213
+    source_checks:
+    - system: http://scap.nist.gov/schema/ocil/2
+      content_refs:
+      - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:301
+    - system: http://scap.nist.gov/schema/ocil/2
+      content_refs:
+      - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:301
+    source_check_ids:
+    - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:301
+    source_definition_ids: []
+    source_test_ids: []
+    oval_test_types: []
+    oval_expression_types: []
+    go_conversion_status: converted_with_hold
+    generated_rule_present: true
+    generated_assessment_present: true
+    schema_validation: pass
+    precise_blocker: null
+    go_hold_class: null
+  research_trace:
+    compiled: false
+    direct_source_fallback: true
+  automation_disposition: manual_only
+- id: sql-server-2022-database.SV-271121r1109177
+  title: SQL Server must protect against a user falsely repudiating by using system-versioned
+    tables (Temporal Tables).
+  severity: medium
+  assessment: source-assessment-a0715cb315b3c7b0
+  applicability: sql2022.database
+  parameters: {}
+  scope:
+    target_type: database
+    observation_key:
+    - host_id
+    - instance_id
+    - database_id
+    result_model: one_benchmark_score_per_host_run
+  source_identity:
+    source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2022_Database_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV9
+    source_archive: U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip
+    source_archive_sha256: 005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271121r1109177_rule
+  source_semantics:
+    title: SQL Server must protect against a user falsely repudiating by using system-versioned
+      tables (Temporal Tables).
+    severity: medium
+    identifiers:
+    - system: http://cyber.mil/cci
+      value: CCI-000166
+    source_checks:
+    - system: http://oval.mitre.org/XMLSchema/oval-definitions-5
+      content_refs:
+      - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271121
+      - ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271121
+    - system: http://oval.mitre.org/XMLSchema/oval-definitions-5
+      content_refs:
+      - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271121
+      - ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271121
+    - system: http://scap.nist.gov/schema/ocil/2
+      content_refs:
+      - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:501
+    source_check_ids:
+    - ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271121
+    - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:501
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271121
+    source_definition_ids:
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271121
+    source_test_ids:
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27112101
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27112102
+    oval_test_types:
+    - sqlext_test
+    - variable_test
+    oval_expression_types:
+    - concat
+    - criterion
+    - literal_component
+    - value
+    - variable_component
+    go_conversion_status: converted_with_hold
+    generated_rule_present: true
+    generated_assessment_present: true
+    schema_validation: pass
+    precise_blocker: null
+    go_hold_class: null
+  research_trace:
+    compiled: false
+    direct_source_fallback: true
+  automation_disposition: unreviewed
+- id: sql-server-2022-database.SV-271122r1109180
+  title: SQL Server must protect against a user falsely repudiating by ensuring databases
+    are not in a trust relationship.
+  severity: medium
+  assessment: source-assessment-30c4ef99546cd3cf
+  applicability: sql2022.database
+  parameters: {}
+  scope:
+    target_type: database
+    observation_key:
+    - host_id
+    - instance_id
+    - database_id
+    result_model: one_benchmark_score_per_host_run
+  source_identity:
+    source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2022_Database_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV9
+    source_archive: U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip
+    source_archive_sha256: 005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271122r1109180_rule
+  source_semantics:
+    title: SQL Server must protect against a user falsely repudiating by ensuring
+      databases are not in a trust relationship.
+    severity: medium
+    identifiers:
+    - system: http://cyber.mil/cci
+      value: CCI-000166
+    source_checks:
+    - system: http://oval.mitre.org/XMLSchema/oval-definitions-5
+      content_refs:
+      - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271122
+      - ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271122
+    - system: http://oval.mitre.org/XMLSchema/oval-definitions-5
+      content_refs:
+      - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271122
+      - ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271122
+    - system: http://scap.nist.gov/schema/ocil/2
+      content_refs:
+      - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:701
+    source_check_ids:
+    - ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271122
+    - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:701
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271122
+    source_definition_ids:
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271122
+    source_test_ids:
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27112201
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27112202
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27112203
+    oval_test_types:
+    - sqlext_test
+    oval_expression_types:
+    - criterion
+    - field
+    - value
+    go_conversion_status: converted_with_hold
+    generated_rule_present: true
+    generated_assessment_present: true
+    schema_validation: pass
+    precise_blocker: null
+    go_hold_class: null
+  research_trace:
+    compiled: false
+    direct_source_fallback: true
+  automation_disposition: unreviewed
+- id: sql-server-2022-database.SV-271124r1109215
+  title: SQL Server must allow only the information system security manager (ISSM)
+    (or individuals or roles appointed by the ISSM) to select which auditable events
+    are to be audited.
+  severity: medium
+  assessment: source-assessment-99ed81f1369ae69a
+  applicability: sql2022.database
+  parameters: {}
+  scope:
+    target_type: database
+    observation_key:
+    - host_id
+    - instance_id
+    - database_id
+    result_model: one_benchmark_score_per_host_run
+  source_identity:
+    source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2022_Database_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV9
+    source_archive: U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip
+    source_archive_sha256: 005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271124r1109215_rule
+  source_semantics:
+    title: SQL Server must allow only the information system security manager (ISSM)
+      (or individuals or roles appointed by the ISSM) to select which auditable events
+      are to be audited.
+    severity: medium
+    identifiers:
+    - system: http://cyber.mil/cci
+      value: CCI-000171
+    source_checks:
+    - system: http://oval.mitre.org/XMLSchema/oval-definitions-5
+      content_refs:
+      - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271124
+      - ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271124
+    - system: http://oval.mitre.org/XMLSchema/oval-definitions-5
+      content_refs:
+      - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271124
+      - ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271124
+    - system: http://scap.nist.gov/schema/ocil/2
+      content_refs:
+      - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:901
+    source_check_ids:
+    - ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271124
+    - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:901
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271124
+    source_definition_ids:
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271124
+    source_test_ids:
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27112401
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27112402
+    oval_test_types:
+    - sqlext_test
+    oval_expression_types:
+    - criterion
+    - field
+    - value
+    go_conversion_status: converted_with_hold
+    generated_rule_present: true
+    generated_assessment_present: true
+    schema_validation: pass
+    precise_blocker: null
+    go_hold_class: null
+  research_trace:
+    compiled: false
+    direct_source_fallback: true
+  automation_disposition: unreviewed
+- id: sql-server-2022-database.SV-271143r1167490
+  title: SQL Server must limit privileges to change software modules, to include stored
+    procedures, functions, and triggers, and links to software external to SQL Server.
+  severity: medium
+  assessment: source-assessment-e356578409f1500f
+  applicability: sql2022.database
+  parameters: {}
+  scope:
+    target_type: database
+    observation_key:
+    - host_id
+    - instance_id
+    - database_id
+    result_model: one_benchmark_score_per_host_run
+  source_identity:
+    source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2022_Database_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV9
+    source_archive: U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip
+    source_archive_sha256: 005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271143r1167490_rule
+  source_semantics:
+    title: SQL Server must limit privileges to change software modules, to include
+      stored procedures, functions, and triggers, and links to software external to
+      SQL Server.
+    severity: medium
+    identifiers:
+    - system: http://cyber.mil/cci
+      value: CCI-001499
+    source_checks:
+    - system: http://oval.mitre.org/XMLSchema/oval-definitions-5
+      content_refs:
+      - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271143
+      - ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271143
+    - system: http://oval.mitre.org/XMLSchema/oval-definitions-5
+      content_refs:
+      - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271143
+      - ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271143
+    - system: http://scap.nist.gov/schema/ocil/2
+      content_refs:
+      - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1101
+    source_check_ids:
+    - ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271143
+    - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1101
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271143
+    source_definition_ids:
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271143
+    source_test_ids:
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27114301
+    oval_test_types:
+    - sqlext_test
+    oval_expression_types:
+    - criterion
+    - field
+    - value
+    go_conversion_status: converted_with_hold
+    generated_rule_present: true
+    generated_assessment_present: true
+    schema_validation: pass
+    precise_blocker: null
+    go_hold_class: null
+  research_trace:
+    compiled: false
+    direct_source_fallback: true
+  automation_disposition: unreviewed
+- id: rule.sql2022.database-ownership
+  title: Database objects (including but not limited to tables, indexes, storage,
+    stored procedures, functions, triggers, links to software external to SQL Server,
+    etc.) must be owned by database/DBMS principals authorized for ownership.
+  severity: medium
+  assessment: assessment.sql.database-ownership-2022
+  applicability: sql2022.database
+  parameters: {}
+  scope:
+    target_type: database
+    result_model: one_benchmark_score_per_host_run
+    observation_key:
+    - host_id
+    - instance_id
+    - database_id
+  source_identity:
+    source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2022_Database_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV9
+    source_archive: U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip
+    source_archive_sha256: 005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271146r1109183_rule
+  source_semantics:
+    title: Database objects (including but not limited to tables, indexes, storage,
+      stored procedures, functions, triggers, links to software external to SQL Server,
+      etc.) must be owned by database/DBMS principals authorized for ownership.
+    severity: medium
+    identifiers:
+    - system: http://cyber.mil/cci
+      value: CCI-001499
+    source_checks:
+    - system: http://oval.mitre.org/XMLSchema/oval-definitions-5
+      content_refs:
+      - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271146
+      - ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271146
+    - system: http://oval.mitre.org/XMLSchema/oval-definitions-5
+      content_refs:
+      - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271146
+      - ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271146
+    - system: http://scap.nist.gov/schema/ocil/2
+      content_refs:
+      - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1301
+    source_check_ids:
+    - ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271146
+    - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1301
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271146
+    source_definition_ids:
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271146
+    source_test_ids:
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27114602
+    oval_test_types:
+    - sqlext_test
+    oval_expression_types:
+    - criterion
+    - field
+    - value
+    go_conversion_status: converted_with_hold
+    generated_rule_present: true
+    generated_assessment_present: true
+    schema_validation: pass
+    precise_blocker: null
+    go_hold_class: null
+  research_trace:
+    policy_requirement_ref: sql.database-ownership
+    compiled: true
+  automation_disposition: automatable
+  policy_source: sql-server-policy.yaml
+- id: sql-server-2022-database.SV-271147r1111078
+  title: The role(s)/group(s) used to modify database structure (including but not
+    limited to tables, indexes, storage, etc.) and logic modules (stored procedures,
+    functions, triggers, links to software external to SQL Server, etc.) must be restricted
+    to authorized users.
+  severity: medium
+  assessment: source-assessment-a63381a6c9d7a622
+  applicability: sql2022.database
+  parameters: {}
+  scope:
+    target_type: database
+    observation_key:
+    - host_id
+    - instance_id
+    - database_id
+    result_model: one_benchmark_score_per_host_run
+  source_identity:
+    source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2022_Database_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV9
+    source_archive: U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip
+    source_archive_sha256: 005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271147r1111078_rule
+  source_semantics:
+    title: The role(s)/group(s) used to modify database structure (including but not
+      limited to tables, indexes, storage, etc.) and logic modules (stored procedures,
+      functions, triggers, links to software external to SQL Server, etc.) must be
+      restricted to authorized users.
+    severity: medium
+    identifiers:
+    - system: http://cyber.mil/cci
+      value: CCI-001499
+    - system: http://cyber.mil/cci
+      value: CCI-003980
+    source_checks:
+    - system: http://oval.mitre.org/XMLSchema/oval-definitions-5
+      content_refs:
+      - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271147
+      - ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271147
+    - system: http://oval.mitre.org/XMLSchema/oval-definitions-5
+      content_refs:
+      - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271147
+      - ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271147
+    - system: http://scap.nist.gov/schema/ocil/2
+      content_refs:
+      - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1501
+    source_check_ids:
+    - ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271147
+    - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1501
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271147
+    source_definition_ids:
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271147
+    source_test_ids:
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27114702
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27114703
+    oval_test_types:
+    - sqlext_test
+    oval_expression_types:
+    - criterion
+    - field
+    - value
+    go_conversion_status: converted_with_hold
+    generated_rule_present: true
+    generated_assessment_present: true
+    schema_validation: pass
+    precise_blocker: null
+    go_hold_class: null
+  research_trace:
+    compiled: false
+    direct_source_fallback: true
+  automation_disposition: unreviewed
+- id: sql-server-2022-database.SV-271168r1109218
+  title: In the event of a system failure, hardware loss or disk failure, SQL Server
+    must be able to restore necessary databases with least disruption to mission processes.
+  severity: medium
+  assessment: source-assessment-287b19fddc7b4910
+  applicability: sql2022.database
+  parameters: {}
+  scope:
+    target_type: database
+    observation_key:
+    - host_id
+    - instance_id
+    - database_id
+    result_model: one_benchmark_score_per_host_run
+  source_identity:
+    source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2022_Database_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV9
+    source_archive: U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip
+    source_archive_sha256: 005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271168r1109218_rule
+  source_semantics:
+    title: In the event of a system failure, hardware loss or disk failure, SQL Server
+      must be able to restore necessary databases with least disruption to mission
+      processes.
+    severity: medium
+    identifiers:
+    - system: http://cyber.mil/cci
+      value: CCI-001665
+    source_checks:
+    - system: http://oval.mitre.org/XMLSchema/oval-definitions-5
+      content_refs:
+      - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271168
+      - ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.16.db.hybrid:questionnaire:271168
+    - system: http://oval.mitre.org/XMLSchema/oval-definitions-5
+      content_refs:
+      - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271168
+      - ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.16.db.hybrid:questionnaire:271168
+    - system: http://scap.nist.gov/schema/ocil/2
+      content_refs:
+      - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1701
+    source_check_ids:
+    - ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.16.db.hybrid:questionnaire:271168
+    - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1701
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271168
+    source_definition_ids:
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271168
+    source_test_ids:
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27116801
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27116802
+    oval_test_types:
+    - sqlext_test
+    oval_expression_types:
+    - criterion
+    - field
+    - value
+    go_conversion_status: converted_with_hold
+    generated_rule_present: true
+    generated_assessment_present: true
+    schema_validation: pass
+    precise_blocker: null
+    go_hold_class: null
+  research_trace:
+    compiled: false
+    direct_source_fallback: true
+  automation_disposition: unreviewed
+- id: sql-server-2022-database.SV-271169r1109188
+  title: The Database Master Key encryption password must meet DOD password complexity
+    requirements.
+  severity: medium
+  assessment: source-assessment-d9b21c1f08c8b704
+  applicability: sql2022.database
+  parameters: {}
+  scope:
+    target_type: database
+    observation_key:
+    - host_id
+    - instance_id
+    - database_id
+    result_model: one_benchmark_score_per_host_run
+  source_identity:
+    source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2022_Database_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV9
+    source_archive: U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip
+    source_archive_sha256: 005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271169r1109188_rule
+  source_semantics:
+    title: The Database Master Key encryption password must meet DOD password complexity
+      requirements.
+    severity: medium
+    identifiers:
+    - system: http://cyber.mil/cci
+      value: CCI-001199
+    source_checks:
+    - system: http://oval.mitre.org/XMLSchema/oval-definitions-5
+      content_refs:
+      - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271169
+    - system: http://oval.mitre.org/XMLSchema/oval-definitions-5
+      content_refs:
+      - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271169
+    - system: http://scap.nist.gov/schema/ocil/2
+      content_refs:
+      - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1901
+    source_check_ids:
+    - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:1901
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271169
+    source_definition_ids:
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271169
+    source_test_ids:
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27116901
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27116902
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27116903
+    oval_test_types:
+    - passwordpolicy_test
+    - sqlext_test
+    oval_expression_types:
+    - criterion
+    - field
+    - value
+    go_conversion_status: converted_with_hold
+    generated_rule_present: true
+    generated_assessment_present: true
+    schema_validation: pass
+    precise_blocker: null
+    go_hold_class: null
+  research_trace:
+    compiled: false
+    direct_source_fallback: true
+  automation_disposition: unreviewed
+- id: sql-server-2022-database.SV-271170r1109190
+  title: The Database Master Key must be encrypted by the Service Master Key, where
+    a Database Master Key is required and another encryption method has not been specified.
+  severity: medium
+  assessment: source-assessment-7c32eefc190fd096
+  applicability: sql2022.database
+  parameters: {}
+  scope:
+    target_type: database
+    observation_key:
+    - host_id
+    - instance_id
+    - database_id
+    result_model: one_benchmark_score_per_host_run
+  source_identity:
+    source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2022_Database_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV9
+    source_archive: U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip
+    source_archive_sha256: 005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271170r1109190_rule
+  source_semantics:
+    title: The Database Master Key must be encrypted by the Service Master Key, where
+      a Database Master Key is required and another encryption method has not been
+      specified.
+    severity: medium
+    identifiers:
+    - system: http://cyber.mil/cci
+      value: CCI-001199
+    source_checks:
+    - system: http://oval.mitre.org/XMLSchema/oval-definitions-5
+      content_refs:
+      - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271170
+      - ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271170
+    - system: http://oval.mitre.org/XMLSchema/oval-definitions-5
+      content_refs:
+      - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271170
+      - ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271170
+    - system: http://scap.nist.gov/schema/ocil/2
+      content_refs:
+      - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:2101
+    source_check_ids:
+    - ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271170
+    - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:2101
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271170
+    source_definition_ids:
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271170
+    source_test_ids:
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27117002
+    oval_test_types:
+    - sqlext_test
+    oval_expression_types:
+    - criterion
+    - field
+    - value
+    go_conversion_status: converted_with_hold
+    generated_rule_present: true
+    generated_assessment_present: true
+    schema_validation: pass
+    precise_blocker: null
+    go_hold_class: null
+  research_trace:
+    compiled: false
+    direct_source_fallback: true
+  automation_disposition: unreviewed
+- id: sql-server-2022-database.SV-271171r1109192
+  title: The certificate used for encryption must be backed up and stored in a secure
+    location that is not on the SQL Server.
+  severity: medium
+  assessment: source-assessment-3bf32766f611aac2
+  applicability: sql2022.database
+  parameters: {}
+  scope:
+    target_type: database
+    observation_key:
+    - host_id
+    - instance_id
+    - database_id
+    result_model: one_benchmark_score_per_host_run
+  source_identity:
+    source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2022_Database_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV9
+    source_archive: U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip
+    source_archive_sha256: 005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271171r1109192_rule
+  source_semantics:
+    title: The certificate used for encryption must be backed up and stored in a secure
+      location that is not on the SQL Server.
+    severity: medium
+    identifiers:
+    - system: http://cyber.mil/cci
+      value: CCI-001199
+    source_checks:
+    - system: http://scap.nist.gov/schema/ocil/2
+      content_refs:
+      - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:2301
+    - system: http://scap.nist.gov/schema/ocil/2
+      content_refs:
+      - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:2301
+    source_check_ids:
+    - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:2301
+    source_definition_ids: []
+    source_test_ids: []
+    oval_test_types: []
+    oval_expression_types: []
+    go_conversion_status: converted_with_hold
+    generated_rule_present: true
+    generated_assessment_present: true
+    schema_validation: pass
+    precise_blocker: null
+    go_hold_class: null
+  research_trace:
+    compiled: false
+    direct_source_fallback: true
+  automation_disposition: manual_only
+- id: sql-server-2022-database.SV-271172r1109195
+  title: SQL Server must isolate security functions from nonsecurity functions.
+  severity: medium
+  assessment: source-assessment-4bc2986bf227fbd5
+  applicability: sql2022.database
+  parameters: {}
+  scope:
+    target_type: database
+    observation_key:
+    - host_id
+    - instance_id
+    - database_id
+    result_model: one_benchmark_score_per_host_run
+  source_identity:
+    source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2022_Database_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV9
+    source_archive: U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip
+    source_archive_sha256: 005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271172r1109195_rule
+  source_semantics:
+    title: SQL Server must isolate security functions from nonsecurity functions.
+    severity: medium
+    identifiers:
+    - system: http://cyber.mil/cci
+      value: CCI-001084
+    source_checks:
+    - system: http://scap.nist.gov/schema/ocil/2
+      content_refs:
+      - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:2501
+    - system: http://scap.nist.gov/schema/ocil/2
+      content_refs:
+      - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:2501
+    source_check_ids:
+    - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:2501
+    source_definition_ids: []
+    source_test_ids: []
+    oval_test_types: []
+    oval_expression_types: []
+    go_conversion_status: converted_with_hold
+    generated_rule_present: true
+    generated_assessment_present: true
+    schema_validation: pass
+    precise_blocker: null
+    go_hold_class: null
+  research_trace:
+    compiled: false
+    direct_source_fallback: true
+  automation_disposition: manual_only
+- id: sql-server-2022-database.SV-271173r1137656
+  title: Database contents must be protected from unauthorized and unintended information
+    transfer by enforcement of a data transfer policy.
+  severity: medium
+  assessment: source-assessment-ac76db2150ecfa5e
+  applicability: sql2022.database
+  parameters: {}
+  scope:
+    target_type: database
+    observation_key:
+    - host_id
+    - instance_id
+    - database_id
+    result_model: one_benchmark_score_per_host_run
+  source_identity:
+    source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2022_Database_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV9
+    source_archive: U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip
+    source_archive_sha256: 005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271173r1137656_rule
+  source_semantics:
+    title: Database contents must be protected from unauthorized and unintended information
+      transfer by enforcement of a data transfer policy.
+    severity: medium
+    identifiers:
+    - system: http://cyber.mil/cci
+      value: CCI-001090
+    source_checks:
+    - system: http://scap.nist.gov/schema/ocil/2
+      content_refs:
+      - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:2701
+    - system: http://scap.nist.gov/schema/ocil/2
+      content_refs:
+      - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:2701
+    source_check_ids:
+    - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:2701
+    source_definition_ids: []
+    source_test_ids: []
+    oval_test_types: []
+    oval_expression_types: []
+    go_conversion_status: converted_with_hold
+    generated_rule_present: true
+    generated_assessment_present: true
+    schema_validation: pass
+    precise_blocker: null
+    go_hold_class: null
+  research_trace:
+    compiled: false
+    direct_source_fallback: true
+  automation_disposition: manual_only
+- id: sql-server-2022-database.SV-271176r1109200
+  title: SQL Server must check the validity of all data inputs except those specifically
+    identified by the organization.
+  severity: medium
+  assessment: source-assessment-4b0016e0de1a1a0e
+  applicability: sql2022.database
+  parameters: {}
+  scope:
+    target_type: database
+    observation_key:
+    - host_id
+    - instance_id
+    - database_id
+    result_model: one_benchmark_score_per_host_run
+  source_identity:
+    source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2022_Database_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV9
+    source_archive: U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip
+    source_archive_sha256: 005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271176r1109200_rule
+  source_semantics:
+    title: SQL Server must check the validity of all data inputs except those specifically
+      identified by the organization.
+    severity: medium
+    identifiers:
+    - system: http://cyber.mil/cci
+      value: CCI-001310
+    source_checks:
+    - system: http://scap.nist.gov/schema/ocil/2
+      content_refs:
+      - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:2901
+    - system: http://scap.nist.gov/schema/ocil/2
+      content_refs:
+      - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:2901
+    source_check_ids:
+    - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:2901
+    source_definition_ids: []
+    source_test_ids: []
+    oval_test_types: []
+    oval_expression_types: []
+    go_conversion_status: converted_with_hold
+    generated_rule_present: true
+    generated_assessment_present: true
+    schema_validation: pass
+    precise_blocker: null
+    go_hold_class: null
+  research_trace:
+    compiled: false
+    direct_source_fallback: true
+  automation_disposition: manual_only
+- id: sql-server-2022-database.SV-271179r1108921
+  title: SQL Server must provide nonprivileged users with error messages that provide
+    information necessary for corrective actions without revealing information that
+    could be exploited by adversaries.
+  severity: medium
+  assessment: source-assessment-b55d717ad26888da
+  applicability: sql2022.database
+  parameters: {}
+  scope:
+    target_type: database
+    observation_key:
+    - host_id
+    - instance_id
+    - database_id
+    result_model: one_benchmark_score_per_host_run
+  source_identity:
+    source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2022_Database_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV9
+    source_archive: U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip
+    source_archive_sha256: 005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271179r1108921_rule
+  source_semantics:
+    title: SQL Server must provide nonprivileged users with error messages that provide
+      information necessary for corrective actions without revealing information that
+      could be exploited by adversaries.
+    severity: medium
+    identifiers:
+    - system: http://cyber.mil/cci
+      value: CCI-001312
+    source_checks:
+    - system: http://scap.nist.gov/schema/ocil/2
+      content_refs:
+      - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:3101
+    - system: http://scap.nist.gov/schema/ocil/2
+      content_refs:
+      - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:3101
+    source_check_ids:
+    - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:3101
+    source_definition_ids: []
+    source_test_ids: []
+    oval_test_types: []
+    oval_expression_types: []
+    go_conversion_status: converted_with_hold
+    generated_rule_present: true
+    generated_assessment_present: true
+    schema_validation: pass
+    precise_blocker: null
+    go_hold_class: null
+  research_trace:
+    compiled: false
+    direct_source_fallback: true
+  automation_disposition: manual_only
+- id: sql-server-2022-database.SV-271184r1138541
+  title: SQL Server must associate organization-defined types of security labels having
+    organization-defined security label values with information in process, transit,
+    or storage.
+  severity: medium
+  assessment: source-assessment-998e2184369dd3ff
+  applicability: sql2022.database
+  parameters: {}
+  scope:
+    target_type: database
+    observation_key:
+    - host_id
+    - instance_id
+    - database_id
+    result_model: one_benchmark_score_per_host_run
+  source_identity:
+    source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2022_Database_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV9
+    source_archive: U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip
+    source_archive_sha256: 005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271184r1138541_rule
+  source_semantics:
+    title: SQL Server must associate organization-defined types of security labels
+      having organization-defined security label values with information in process,
+      transit, or storage.
+    severity: medium
+    identifiers:
+    - system: http://cyber.mil/cci
+      value: CCI-002262
+    - system: http://cyber.mil/cci
+      value: CCI-002263
+    - system: http://cyber.mil/cci
+      value: CCI-002264
+    source_checks:
+    - system: http://scap.nist.gov/schema/ocil/2
+      content_refs:
+      - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:3301
+    - system: http://scap.nist.gov/schema/ocil/2
+      content_refs:
+      - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:3301
+    source_check_ids:
+    - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:3301
+    source_definition_ids: []
+    source_test_ids: []
+    oval_test_types: []
+    oval_expression_types: []
+    go_conversion_status: converted_with_hold
+    generated_rule_present: true
+    generated_assessment_present: true
+    schema_validation: pass
+    precise_blocker: null
+    go_hold_class: null
+  research_trace:
+    compiled: false
+    direct_source_fallback: true
+  automation_disposition: manual_only
+- id: sql-server-2022-database.SV-271186r1109206
+  title: SQL Server must enforce discretionary access control (DAC) policies, as defined
+    by the data owner, over defined subjects and objects.
+  severity: medium
+  assessment: source-assessment-de84d41438cf56ff
+  applicability: sql2022.database
+  parameters: {}
+  scope:
+    target_type: database
+    observation_key:
+    - host_id
+    - instance_id
+    - database_id
+    result_model: one_benchmark_score_per_host_run
+  source_identity:
+    source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2022_Database_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV9
+    source_archive: U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip
+    source_archive_sha256: 005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271186r1109206_rule
+  source_semantics:
+    title: SQL Server must enforce discretionary access control (DAC) policies, as
+      defined by the data owner, over defined subjects and objects.
+    severity: medium
+    identifiers:
+    - system: http://cyber.mil/cci
+      value: CCI-002165
+    source_checks:
+    - system: http://oval.mitre.org/XMLSchema/oval-definitions-5
+      content_refs:
+      - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271186
+      - ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271186
+    - system: http://oval.mitre.org/XMLSchema/oval-definitions-5
+      content_refs:
+      - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271186
+      - ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271186
+    - system: http://scap.nist.gov/schema/ocil/2
+      content_refs:
+      - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:3501
+    source_check_ids:
+    - ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271186
+    - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:3501
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271186
+    source_definition_ids:
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271186
+    source_test_ids:
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27118601
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27118602
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27118603
+    oval_test_types:
+    - sqlext_test
+    oval_expression_types:
+    - criterion
+    - field
+    - value
+    go_conversion_status: converted_with_hold
+    generated_rule_present: true
+    generated_assessment_present: true
+    schema_validation: pass
+    precise_blocker: null
+    go_hold_class: null
+  research_trace:
+    compiled: false
+    direct_source_fallback: true
+  automation_disposition: unreviewed
+- id: sql-server-2022-database.SV-271188r1167492
+  title: Execution of stored procedures and functions that use execute as must be
+    restricted to necessary cases only.
+  severity: medium
+  assessment: source-assessment-663d8889b456c083
+  applicability: sql2022.database
+  parameters: {}
+  scope:
+    target_type: database
+    observation_key:
+    - host_id
+    - instance_id
+    - database_id
+    result_model: one_benchmark_score_per_host_run
+  source_identity:
+    source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2022_Database_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV9
+    source_archive: U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip
+    source_archive_sha256: 005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271188r1167492_rule
+  source_semantics:
+    title: Execution of stored procedures and functions that use execute as must be
+      restricted to necessary cases only.
+    severity: medium
+    identifiers:
+    - system: http://cyber.mil/cci
+      value: CCI-002233
+    source_checks:
+    - system: http://oval.mitre.org/XMLSchema/oval-definitions-5
+      content_refs:
+      - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271188
+      - ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271188
+    - system: http://oval.mitre.org/XMLSchema/oval-definitions-5
+      content_refs:
+      - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271188
+      - ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271188
+    - system: http://scap.nist.gov/schema/ocil/2
+      content_refs:
+      - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:3701
+    source_check_ids:
+    - ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271188
+    - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:3701
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271188
+    source_definition_ids:
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271188
+    source_test_ids:
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27118802
+    oval_test_types:
+    - sqlext_test
+    oval_expression_types:
+    - criterion
+    - field
+    - value
+    go_conversion_status: converted_with_hold
+    generated_rule_present: true
+    generated_assessment_present: true
+    schema_validation: pass
+    precise_blocker: null
+    go_hold_class: null
+  research_trace:
+    compiled: false
+    direct_source_fallback: true
+  automation_disposition: unreviewed
+- id: sql-server-2022-database.SV-271195r1109208
+  title: SQL Server must enforce access restrictions associated with changes to the
+    configuration of the database(s).
+  severity: medium
+  assessment: source-assessment-4b5e2fc4bb406746
+  applicability: sql2022.database
+  parameters: {}
+  scope:
+    target_type: database
+    observation_key:
+    - host_id
+    - instance_id
+    - database_id
+    result_model: one_benchmark_score_per_host_run
+  source_identity:
+    source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2022_Database_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV9
+    source_archive: U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip
+    source_archive_sha256: 005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271195r1109208_rule
+  source_semantics:
+    title: SQL Server must enforce access restrictions associated with changes to
+      the configuration of the database(s).
+    severity: medium
+    identifiers:
+    - system: http://cyber.mil/cci
+      value: CCI-001813
+    source_checks:
+    - system: http://oval.mitre.org/XMLSchema/oval-definitions-5
+      content_refs:
+      - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271195
+      - ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271195
+    - system: http://oval.mitre.org/XMLSchema/oval-definitions-5
+      content_refs:
+      - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271195
+      - ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271195
+    - system: http://scap.nist.gov/schema/ocil/2
+      content_refs:
+      - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:3901
+    source_check_ids:
+    - ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271195
+    - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:3901
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271195
+    source_definition_ids:
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271195
+    source_test_ids:
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27119502
+    oval_test_types:
+    - sqlext_test
+    oval_expression_types:
+    - criterion
+    - field
+    - value
+    go_conversion_status: converted_with_hold
+    generated_rule_present: true
+    generated_assessment_present: true
+    schema_validation: pass
+    precise_blocker: null
+    go_hold_class: null
+  research_trace:
+    compiled: false
+    direct_source_fallback: true
+  automation_disposition: unreviewed
+- id: sql-server-2022-database.SV-271199r1117186
+  title: SQL Server must use NSA-approved cryptography to protect classified information
+    in accordance with the data owner’s requirements.
+  severity: high
+  assessment: source-assessment-ed80a95ac06f04f7
+  applicability: sql2022.database
+  parameters: {}
+  scope:
+    target_type: database
+    observation_key:
+    - host_id
+    - instance_id
+    - database_id
+    result_model: one_benchmark_score_per_host_run
+  source_identity:
+    source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2022_Database_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV9
+    source_archive: U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip
+    source_archive_sha256: 005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271199r1117186_rule
+  source_semantics:
+    title: SQL Server must use NSA-approved cryptography to protect classified information
+      in accordance with the data owner’s requirements.
+    severity: high
+    identifiers:
+    - system: http://cyber.mil/cci
+      value: CCI-002450
+    source_checks:
+    - system: http://oval.mitre.org/XMLSchema/oval-definitions-5
+      content_refs:
+      - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271199
+      - ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271199
+    - system: http://oval.mitre.org/XMLSchema/oval-definitions-5
+      content_refs:
+      - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271199
+      - ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271199
+    - system: http://scap.nist.gov/schema/ocil/2
+      content_refs:
+      - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:4101
+    source_check_ids:
+    - ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271199
+    - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:4101
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271199
+    source_definition_ids:
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271199
+    source_test_ids:
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27119901
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27119902
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27119903
+    oval_test_types:
+    - registry_test
+    - sqlext_test
+    - variable_test
+    oval_expression_types:
+    - criterion
+    - field
+    - value
+    go_conversion_status: converted_with_hold
+    generated_rule_present: true
+    generated_assessment_present: true
+    schema_validation: pass
+    precise_blocker: null
+    go_hold_class: null
+  research_trace:
+    compiled: false
+    direct_source_fallback: true
+  automation_disposition: unreviewed
+- id: sql-server-2022-database.SV-271201r1192914
+  title: SQL Server must implement cryptographic mechanisms to prevent unauthorized
+    modification or disclosure of organization-defined information at rest (to include,
+    at a minimum, PII and classified information) on organization-defined information
+    system components.
+  severity: high
+  assessment: source-assessment-82ff96b27826a0d2
+  applicability: sql2022.database
+  parameters: {}
+  scope:
+    target_type: database
+    observation_key:
+    - host_id
+    - instance_id
+    - database_id
+    result_model: one_benchmark_score_per_host_run
+  source_identity:
+    source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2022_Database_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV9
+    source_archive: U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip
+    source_archive_sha256: 005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271201r1192914_rule
+  source_semantics:
+    title: SQL Server must implement cryptographic mechanisms to prevent unauthorized
+      modification or disclosure of organization-defined information at rest (to include,
+      at a minimum, PII and classified information) on organization-defined information
+      system components.
+    severity: high
+    identifiers:
+    - system: http://cyber.mil/cci
+      value: CCI-002475
+    - system: http://cyber.mil/cci
+      value: CCI-002476
+    source_checks:
+    - system: http://oval.mitre.org/XMLSchema/oval-definitions-5
+      content_refs:
+      - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271201
+      - ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271201
+    - system: http://oval.mitre.org/XMLSchema/oval-definitions-5
+      content_refs:
+      - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271201
+      - ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271201
+    - system: http://scap.nist.gov/schema/ocil/2
+      content_refs:
+      - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:4301
+    source_check_ids:
+    - ocil:navy.navwar.niwcatlantic.scc.ms.sql.server.db.hybrid:questionnaire:271201
+    - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:4301
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271201
+    source_definition_ids:
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:def:271201
+    source_test_ids:
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27120101
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27120102
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27120103
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.db:tst:27120104
+    oval_test_types:
+    - sqlext_test
+    - wmi57_test
+    oval_expression_types:
+    - criterion
+    - field
+    - value
+    go_conversion_status: converted_with_hold
+    generated_rule_present: true
+    generated_assessment_present: true
+    schema_validation: pass
+    precise_blocker: null
+    go_hold_class: null
+  research_trace:
+    compiled: false
+    direct_source_fallback: true
+  automation_disposition: unreviewed
+- id: sql-server-2022-database.SV-283667r1192917
+  title: SQL Server must protect against a user falsely repudiating by ensuring that
+    only unique Active Directory user accounts can connect to the database.
+  severity: medium
+  assessment: source-assessment-afb8fd363c158397
+  applicability: sql2022.database
+  parameters: {}
+  scope:
+    target_type: database
+    observation_key:
+    - host_id
+    - instance_id
+    - database_id
+    result_model: one_benchmark_score_per_host_run
+  source_identity:
+    source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2022_Database_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV9
+    source_archive: U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip
+    source_archive_sha256: 005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-283667r1192917_rule
+  source_semantics:
+    title: SQL Server must protect against a user falsely repudiating by ensuring
+      that only unique Active Directory user accounts can connect to the database.
+    severity: medium
+    identifiers:
+    - system: http://cyber.mil/cci
+      value: CCI-000166
+    source_checks:
+    - system: http://oval.mitre.org/XMLSchema/oval-definitions-5
+      content_refs:
+      - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.2016.db:def:283667
+    - system: http://oval.mitre.org/XMLSchema/oval-definitions-5
+      content_refs:
+      - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.2016.db:def:283667
+    - system: http://scap.nist.gov/schema/ocil/2
+      content_refs:
+      - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:4501
+    source_check_ids:
+    - ocil:navy.navwar.niwcatlantic.scc.sql.server:questionnaire:4501
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.2016.db:def:283667
+    source_definition_ids:
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.2016.db:def:283667
+    source_test_ids:
+    - oval:navy.navwar.niwcatlantic.scc.ms.sql.server.2016.db:tst:28366702
+    oval_test_types:
+    - shellcommand_test
+    oval_expression_types:
+    - concat
+    - criterion
+    - literal_component
+    - object_component
+    - regex_capture
+    go_conversion_status: converted_with_hold
+    generated_rule_present: true
+    generated_assessment_present: true
+    schema_validation: pass
+    precise_blocker: null
+    go_hold_class: null
+  research_trace:
+    compiled: false
+    direct_source_fallback: true
+  automation_disposition: unreviewed
+publication:
+  id: disa/sql-server-2022-database@V1R2
+  digest: sha256:005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c
+  standalone: true
+  rule_membership:
+  - rule_ref: sql-server-2022-database.SV-271118r1107970
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271118r1107970_rule
+    source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2022_Database_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV9
+    source_archive: U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip
+    source_archive_sha256: 005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c
+  - rule_ref: sql-server-2022-database.SV-271119r1137654
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271119r1137654_rule
+    source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2022_Database_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV9
+    source_archive: U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip
+    source_archive_sha256: 005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c
+  - rule_ref: sql-server-2022-database.SV-271121r1109177
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271121r1109177_rule
+    source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2022_Database_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV9
+    source_archive: U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip
+    source_archive_sha256: 005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c
+  - rule_ref: sql-server-2022-database.SV-271122r1109180
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271122r1109180_rule
+    source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2022_Database_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV9
+    source_archive: U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip
+    source_archive_sha256: 005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c
+  - rule_ref: sql-server-2022-database.SV-271124r1109215
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271124r1109215_rule
+    source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2022_Database_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV9
+    source_archive: U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip
+    source_archive_sha256: 005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c
+  - rule_ref: sql-server-2022-database.SV-271143r1167490
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271143r1167490_rule
+    source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2022_Database_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV9
+    source_archive: U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip
+    source_archive_sha256: 005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c
+  - rule_ref: rule.sql2022.database-ownership
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271146r1109183_rule
+    source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2022_Database_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV9
+    source_archive: U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip
+    source_archive_sha256: 005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c
+  - rule_ref: sql-server-2022-database.SV-271147r1111078
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271147r1111078_rule
+    source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2022_Database_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV9
+    source_archive: U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip
+    source_archive_sha256: 005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c
+  - rule_ref: sql-server-2022-database.SV-271168r1109218
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271168r1109218_rule
+    source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2022_Database_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV9
+    source_archive: U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip
+    source_archive_sha256: 005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c
+  - rule_ref: sql-server-2022-database.SV-271169r1109188
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271169r1109188_rule
+    source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2022_Database_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV9
+    source_archive: U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip
+    source_archive_sha256: 005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c
+  - rule_ref: sql-server-2022-database.SV-271170r1109190
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271170r1109190_rule
+    source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2022_Database_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV9
+    source_archive: U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip
+    source_archive_sha256: 005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c
+  - rule_ref: sql-server-2022-database.SV-271171r1109192
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271171r1109192_rule
+    source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2022_Database_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV9
+    source_archive: U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip
+    source_archive_sha256: 005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c
+  - rule_ref: sql-server-2022-database.SV-271172r1109195
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271172r1109195_rule
+    source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2022_Database_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV9
+    source_archive: U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip
+    source_archive_sha256: 005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c
+  - rule_ref: sql-server-2022-database.SV-271173r1137656
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271173r1137656_rule
+    source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2022_Database_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV9
+    source_archive: U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip
+    source_archive_sha256: 005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c
+  - rule_ref: sql-server-2022-database.SV-271176r1109200
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271176r1109200_rule
+    source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2022_Database_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV9
+    source_archive: U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip
+    source_archive_sha256: 005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c
+  - rule_ref: sql-server-2022-database.SV-271179r1108921
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271179r1108921_rule
+    source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2022_Database_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV9
+    source_archive: U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip
+    source_archive_sha256: 005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c
+  - rule_ref: sql-server-2022-database.SV-271184r1138541
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271184r1138541_rule
+    source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2022_Database_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV9
+    source_archive: U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip
+    source_archive_sha256: 005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c
+  - rule_ref: sql-server-2022-database.SV-271186r1109206
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271186r1109206_rule
+    source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2022_Database_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV9
+    source_archive: U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip
+    source_archive_sha256: 005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c
+  - rule_ref: sql-server-2022-database.SV-271188r1167492
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271188r1167492_rule
+    source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2022_Database_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV9
+    source_archive: U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip
+    source_archive_sha256: 005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c
+  - rule_ref: sql-server-2022-database.SV-271195r1109208
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271195r1109208_rule
+    source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2022_Database_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV9
+    source_archive: U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip
+    source_archive_sha256: 005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c
+  - rule_ref: sql-server-2022-database.SV-271199r1117186
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271199r1117186_rule
+    source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2022_Database_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV9
+    source_archive: U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip
+    source_archive_sha256: 005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c
+  - rule_ref: sql-server-2022-database.SV-271201r1192914
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271201r1192914_rule
+    source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2022_Database_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV9
+    source_archive: U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip
+    source_archive_sha256: 005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c
+  - rule_ref: sql-server-2022-database.SV-283667r1192917
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-283667r1192917_rule
+    source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2022_Database_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV9
+    source_archive: U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip
+    source_archive_sha256: 005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c
+source_identity:
+  source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2022_Database_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV9
+  source_archive: U_MS_SQL_Server_2022_Database_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip
+  source_archive_sha256: 005b6f3b0a965b188b2fe4eb3852c7489264f19aa60a2297e29c67bcf524e95c
+conversion_trace:
+  policy_source: sql-server-policy.yaml
+  source_family_projection: families/sql-server.yaml
+  runtime_qualification: unqualified

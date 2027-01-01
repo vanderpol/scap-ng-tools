@@ -57,3 +57,22 @@ python3 scripts/verify_design_examples.py
 
 The proposed examples use the #128 direct applicability direction immediately. They do not change 0.4.1 content and do not assert semantic equivalence, runtime qualification, compliance, or labor savings.
 - `issue-review-receipt.json`: issue numbers, live states, URLs and comment receipts reviewed for the consolidated design.
+
+## Membership audit and isolated publisher
+
+- `example-membership-audit.md`: corrected Linux, Windows Server, and SQL Server identity/scope findings.
+- `scripts/verify_design_examples.py`: fail-closed cross-family example validator.
+- `scripts/publish_standalone_research.py`: isolated SQL-only research publisher. It compiles the proposed Policy mappings where present and preserves every other source Rule as a direct source fallback; it has no production consumer.
+- `scripts/verify_published_research.py`: checks generated standalone membership, source semantic projections, reference closure, SQL scope, and deterministic rebuild.
+- `published/sql-server/`: deterministic four-Benchmark/209-Rule SQL publication research output and comparison receipt.
+
+Reproduce the SQL publisher and checks:
+
+```bash
+python3 scripts/publish_standalone_research.py \
+  --out published/sql-server
+python3 scripts/verify_published_research.py \
+  --published published/sql-server --determinism-check
+```
+
+The publisher comparison reports exact membership and available source semantic projection equality. Applicability equivalence against original XCCDF Boolean ASTs remains explicitly unqualified because the family projection does not contain those ASTs.

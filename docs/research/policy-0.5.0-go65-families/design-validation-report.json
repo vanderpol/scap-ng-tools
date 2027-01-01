@@ -1,0 +1,34 @@
+{
+  "status": "PASS",
+  "examples": [
+    [
+      "linux-policy.yaml",
+      {
+        "family": "linux",
+        "source_rule_count": 3969,
+        "example_benchmarks": 3
+      }
+    ],
+    [
+      "sql-server-policy.yaml",
+      {
+        "family": "sql-server",
+        "source_rule_count": 209,
+        "example_benchmarks": 4
+      }
+    ],
+    [
+      "windows-server-policy.yaml",
+      {
+        "family": "windows-server",
+        "source_rule_count": 1895,
+        "example_benchmarks": 4
+      }
+    ]
+  ],
+  "errors": [],
+  "warnings": [],
+  "cross_namespace_bare_id_reuse": {},
+  "qualified_id_count": 90,
+  "interpretation": "Research validation only; not schema or runtime qualification."
+}

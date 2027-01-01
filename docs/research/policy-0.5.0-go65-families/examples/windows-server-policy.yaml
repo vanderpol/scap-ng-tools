@@ -1,78 +1,141 @@
 format: scap-ng.policy-repository/0.5.0-research
 status: proposed_not_normative
 family: windows-server
-purpose: >-
-  Complete human-readable shape example for Windows Server. Full seven-Benchmark,
+purpose: Complete human-readable shape example for Windows Server. Full seven-Benchmark,
   1,895-Rule source membership remains in ../families/windows-server.yaml.
 corpus_membership:
   source_family_file: ../families/windows-server.yaml
   source_benchmarks: 7
   source_rules: 1895
   source_ids_preserved: true
+  complete_source_membership: false
+  membership_projection: selected human-readable research entries; use published/sql-server
+    for complete SQL publication
 policy:
   namespace: disa-research
   id: windows-server-security-baseline
   title: Windows Server shared security requirements (research candidate)
   requirements:
   - id: windows.password-rotation
-    statement: The built-in administrative account password must be changed at the required interval.
+    statement: The built-in administrative account password must be changed at the
+      required interval.
     automation_disposition: needs_review
     adjudication: pending_expert_adjudication
     parameters:
-    - {id: password.max_age_days, datatype: integer, owner: policy_requirement, allowed: 1..3650, default: 365}
-    assessments: [assessment.windows2012.password-policy, assessment.windows2025.password-policy]
+    - id: password.max_age_days
+      datatype: integer
+      owner: policy_requirement
+      allowed: 1..3650
+      default: 365
+    assessments:
+    - assessment.windows2012.password-policy
+    - assessment.windows2025.password-policy
   - id: windows.admin-documentation
     statement: Administrative users and their privileges must be documented.
     automation_disposition: manual_only
     adjudication: pending_expert_adjudication
-    assessments: [assessment.windows.admin-documentation-manual]
+    assessments:
+    - assessment.windows.admin-documentation-manual
   - id: windows.audit-file-system
-    statement: File-system auditing must record required failures.
+    statement: Registry failures must be audited.
     automation_disposition: automatable
     adjudication: pending_expert_adjudication
-    assessments: [assessment.windows2012.audit-file-system, assessment.windows2025.audit-file-system]
+    assessments:
+    - assessment.windows2019.audit-registry
+    - assessment.windows2025.audit-registry
+  - id: windows.dns-dynamic-updates
+    statement: The Windows DNS Server must restrict incoming dynamic update requests
+      to known clients.
+    automation_disposition: automatable
+    adjudication: pending_expert_adjudication
+    assessments:
+    - assessment.windows-dns.dynamic-updates
 applicabilities:
 - id: windows.server2012
   title: Windows Server 2012/2012 R2
-  expression: {assessment: assessment.domain.windows-server}
+  expression:
+    assessment: assessment.domain.windows-server
 - id: windows.server2025
   title: Windows Server 2025
-  expression: {assessment: assessment.domain.windows-server}
+  expression:
+    assessment: assessment.domain.windows-server
 - id: windows.server2025.domain-controller
   title: Windows Server 2025 domain controller
   expression:
     all_of:
-    - {assessment: assessment.domain.windows-server}
-    - {assessment: assessment.role.domain-controller}
+    - assessment: assessment.domain.windows-server
+    - assessment: assessment.role.domain-controller
+- id: windows.server2019
+  title: Windows Server 2019
+  expression:
+    assessment: assessment.domain.windows-server
 assessments:
 - id: assessment.domain.windows-server
   mode: automated
-  evaluate: {test: test.target-domain.windows-server}
+  evaluate:
+    test: test.target-domain.windows-server
 - id: assessment.role.domain-controller
   mode: automated
-  evaluate: {test: test.windows.domain-controller-role}
+  evaluate:
+    test: test.windows.domain-controller-role
 - id: assessment.windows2012.password-policy
-  mode: automated
-  evaluate: {test: test.windows2012.password-policy}
-  parameters: {password.max_age_days: 365}
-  source_ref: {source_rule_id: xccdf_mil.disa.fso_rule_SV-226033r794811_rule}
+  mode: manual
+  parameters:
+    password.max_age_days: 365
+  source_ref:
+    source_rule_id: xccdf_mil.disa.fso_rule_SV-226033r794811_rule
+  evaluate:
+    procedure: Verify the required built-in Administrator password rotation period.
 - id: assessment.windows2025.password-policy
-  mode: automated
-  evaluate: {test: test.windows2025.password-policy}
-  parameters: {password.max_age_days: 365}
-  source_ref: {source_rule_id: xccdf_mil.disa.stig_rule_SV-277986r1268211_rule}
+  mode: manual
+  parameters:
+    password.max_age_days: 365
+  source_ref:
+    source_rule_id: xccdf_mil.disa.stig_rule_SV-277986r1268211_rule
+  evaluate:
+    procedure: Verify the required built-in Administrator password rotation period.
 - id: assessment.windows2012.audit-file-system
   mode: automated
-  evaluate: {test: test.windows2012.audit-file-system}
-  source_ref: {source_rule_id: xccdf_mil.disa.stig_rule_SV-278934r1135330_rule}
+  evaluate:
+    test: test.windows2012.audit-file-system
+  source_ref:
+    source_rule_id: xccdf_mil.disa.stig_rule_SV-278934r1135330_rule
 - id: assessment.windows2025.audit-file-system
   mode: automated
-  evaluate: {test: test.windows2025.audit-file-system}
-  source_ref: {source_rule_id: xccdf_mil.disa.stig_rule_SV-278934r1135330_rule}
+  evaluate:
+    test: test.windows2025.audit-file-system
+  source_ref:
+    source_rule_id: xccdf_mil.disa.stig_rule_SV-278934r1135330_rule
 - id: assessment.windows.admin-documentation-manual
   mode: manual
-  evaluate: {procedure: Review the approved administrator and privilege inventory for completeness.}
-  provenance: {non_semantic: true, authoring_method: source-derived, review_status: unreviewed, validation_status: schema_valid, execution_status: untested}
+  evaluate:
+    procedure: Review the approved administrator and privilege inventory for completeness.
+  provenance:
+    non_semantic: true
+    authoring_method: source-derived
+    review_status: unreviewed
+    validation_status: schema_valid
+    execution_status: untested
+  source_ref:
+    source_rule_id: xccdf_mil.disa.fso_rule_SV-226030r794369_rule
+- id: assessment.windows2019.audit-registry
+  mode: automated
+  evaluate:
+    test: test.windows2019.audit-registry
+  source_ref:
+    source_rule_id: xccdf_mil.disa.stig_rule_SV-278938r1135342_rule
+- id: assessment.windows2025.audit-registry
+  mode: automated
+  evaluate:
+    test: test.windows2025.audit-registry
+  source_ref:
+    source_rule_id: xccdf_mil.disa.stig_rule_SV-279920r1268225_rule
+- id: assessment.windows-dns.dynamic-updates
+  mode: automated
+  evaluate:
+    test: test.windows-dns.dynamic-updates
+  source_ref:
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms.dns_rule_SV-259334r1266554_rule
 benchmarks:
 - namespace: disa
   id: windows-server-2012-dc
@@ -81,14 +144,34 @@ benchmarks:
   creator: DISA
   default_profile: windows-server-2012-dc-default
   applicability: windows.server2012
-  cpe_tags: [cpe:/o:microsoft:windows_server_2012]
+  cpe_tags:
+  - cpe:/o:microsoft:windows_server_2012
   publication:
     id: disa/windows-server-2012-dc@V3R6
     digest: sha256:387bb5eb97212d1c1066386773ff587252184a4c3bd53e8db7718d72a8d27837
     standalone: true
     rule_membership:
-    - {rule_ref: rule.windows2012.password-rotation, source_rule_id: xccdf_mil.disa.fso_rule_SV-226033r794811_rule}
-    - {rule_ref: rule.windows2012.admin-documentation, source_rule_id: xccdf_mil.disa.fso_rule_SV-226030r794369_rule}
+    - rule_ref: rule.windows2012.password-rotation
+      source_rule_id: xccdf_mil.disa.fso_rule_SV-226033r794811_rule
+      source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_MS_Windows_2012_and_2012_R2_DC_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV14
+      source_archive: U_MS_Windows_2012_and_2012_R2_DC_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV14-signed.zip
+      source_archive_sha256: 387bb5eb97212d1c1066386773ff587252184a4c3bd53e8db7718d72a8d27837
+    - rule_ref: rule.windows2012.admin-documentation
+      source_rule_id: xccdf_mil.disa.fso_rule_SV-226030r794369_rule
+      source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_MS_Windows_2012_and_2012_R2_DC_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV14
+      source_archive: U_MS_Windows_2012_and_2012_R2_DC_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV14-signed.zip
+      source_archive_sha256: 387bb5eb97212d1c1066386773ff587252184a4c3bd53e8db7718d72a8d27837
+  source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_MS_Windows_2012_and_2012_R2_DC_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV14
+  source_archive: U_MS_Windows_2012_and_2012_R2_DC_V3R6_STIG_SCAP_1-4_Benchmark-enhancedV14-signed.zip
+  source_archive_sha256: 387bb5eb97212d1c1066386773ff587252184a4c3bd53e8db7718d72a8d27837
+  applicability_inheritance: benchmark_and_descendants
+  profiles:
+  - id: windows-server-2012-dc-default
+    title: Windows Server 2012/2012 R2 Domain Controller STIG default profile
+  target:
+    platform: windows-server
+    version: 2012-dc
+    scope: host
 - namespace: disa
   id: windows-server-2025
   version: V1R2
@@ -96,14 +179,62 @@ benchmarks:
   creator: DISA
   default_profile: windows-server-2025-default
   applicability: windows.server2025
-  cpe_tags: [cpe:/o:microsoft:windows_server_2025]
+  cpe_tags:
+  - cpe:/o:microsoft:windows_server_2025
   publication:
     id: disa/windows-server-2025@V1R2
     digest: sha256:d168f9728ece7e32747b6906c715bbc9d337dc2536ec30cf53567673b16a0a8d
     standalone: true
     rule_membership:
-    - {rule_ref: rule.windows2025.password-rotation, source_rule_id: xccdf_mil.disa.stig_rule_SV-277986r1268211_rule}
-    - {rule_ref: rule.windows2025.audit-file-system, source_rule_id: xccdf_mil.disa.stig_rule_SV-278934r1135330_rule}
+    - rule_ref: rule.windows2025.password-rotation
+      source_rule_id: xccdf_mil.disa.stig_rule_SV-277986r1268211_rule
+      source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_MS_Windows_Server_2025_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV2
+      source_archive: U_MS_Windows_Server_2025_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV2-signed.zip
+      source_archive_sha256: d168f9728ece7e32747b6906c715bbc9d337dc2536ec30cf53567673b16a0a8d
+    - rule_ref: rule.windows2025.audit-registry
+      source_rule_id: xccdf_mil.disa.stig_rule_SV-279920r1268225_rule
+      source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_MS_Windows_Server_2025_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV2
+      source_archive: U_MS_Windows_Server_2025_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV2-signed.zip
+      source_archive_sha256: d168f9728ece7e32747b6906c715bbc9d337dc2536ec30cf53567673b16a0a8d
+  source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_MS_Windows_Server_2025_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV2
+  source_archive: U_MS_Windows_Server_2025_V1R2_STIG_SCAP_1-4_Benchmark-enhancedV2-signed.zip
+  source_archive_sha256: d168f9728ece7e32747b6906c715bbc9d337dc2536ec30cf53567673b16a0a8d
+  applicability_inheritance: benchmark_and_descendants
+  profiles:
+  - id: windows-server-2025-default
+    title: Windows Server 2025 STIG default profile
+  target:
+    platform: windows-server
+    version: '2025'
+    scope: host
+- namespace: disa
+  id: windows-server-2019
+  version: V3R9
+  title: Windows Server 2019 STIG
+  creator: DISA
+  default_profile: windows-server-2019-default
+  applicability: windows.server2019
+  publication:
+    id: disa/windows-server-2019@V3R9
+    digest: sha256:890afa43372b0fc074c02f04aeb4fa575c37a8d27cf837eddbac207c77444993
+    standalone: true
+    rule_membership:
+    - rule_ref: rule.windows2019.audit-registry
+      source_rule_id: xccdf_mil.disa.stig_rule_SV-278938r1135342_rule
+      source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_MS_Windows_Server_2019_V3R9_STIG_SCAP_1-4_Benchmark-enhancedV20
+      source_archive: U_MS_Windows_Server_2019_V3R9_STIG_SCAP_1-4_Benchmark-enhancedV20-signed.zip
+      source_archive_sha256: 890afa43372b0fc074c02f04aeb4fa575c37a8d27cf837eddbac207c77444993
+  source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_MS_Windows_Server_2019_V3R9_STIG_SCAP_1-4_Benchmark-enhancedV20
+  source_archive: U_MS_Windows_Server_2019_V3R9_STIG_SCAP_1-4_Benchmark-enhancedV20-signed.zip
+  source_archive_sha256: 890afa43372b0fc074c02f04aeb4fa575c37a8d27cf837eddbac207c77444993
+  applicability_inheritance: benchmark_and_descendants
+  profiles:
+  - id: windows-server-2019-default
+    title: Windows Server 2019 STIG default profile
+  target:
+    platform: windows-server
+    version: '2019'
+    scope: host
 - namespace: disa
   id: windows-server-dns
   version: V2R3
@@ -115,32 +246,87 @@ benchmarks:
     id: disa/windows-server-dns@V2R3
     digest: sha256:5583a44a7b29480343b340b6b62071886383fe1e7787cc356d72169fe7b3f4fd
     standalone: true
-    rule_membership: []
+    rule_membership:
+    - rule_ref: rule.windows-dns.dynamic-updates
+      source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms.dns_rule_SV-259334r1266554_rule
+      source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_MS_Windows_Server_DNS_V2R3_STIG_SCAP_1-4_Benchmark-enhancedV9
+      source_archive: U_MS_Windows_Server_DNS_V2R3_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip
+      source_archive_sha256: 5583a44a7b29480343b340b6b62071886383fe1e7787cc356d72169fe7b3f4fd
+  source_benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_MS_Windows_Server_DNS_V2R3_STIG_SCAP_1-4_Benchmark-enhancedV9
+  source_archive: U_MS_Windows_Server_DNS_V2R3_STIG_SCAP_1-4_Benchmark-enhancedV9-signed.zip
+  source_archive_sha256: 5583a44a7b29480343b340b6b62071886383fe1e7787cc356d72169fe7b3f4fd
+  applicability_inheritance: benchmark_and_descendants
+  profiles:
+  - id: windows-server-dns-default
+    title: Windows Server DNS STIG default profile
+  target:
+    platform: windows-server
+    version: dns
+    scope: host
 rules:
 - id: rule.windows2012.password-rotation
   requirement_ref: windows.password-rotation
   applicability: windows.server2012
-  parameters: {password.max_age_days: 365}
+  parameters:
+    password.max_age_days: 365
   assessment: assessment.windows2012.password-policy
-  automation_disposition: automatable
+  automation_disposition: manual_only
+  source_ref:
+    source_rule_id: xccdf_mil.disa.fso_rule_SV-226033r794811_rule
+  applicability_inheritance: benchmark_and_rule_local_AND
 - id: rule.windows2025.password-rotation
   requirement_ref: windows.password-rotation
   applicability: windows.server2025
-  parameters: {password.max_age_days: 180}
+  parameters:
+    password.max_age_days: 180
   assessment: assessment.windows2025.password-policy
-  automation_disposition: automatable
+  automation_disposition: manual_only
+  source_ref:
+    source_rule_id: xccdf_mil.disa.stig_rule_SV-277986r1268211_rule
+  applicability_inheritance: benchmark_and_rule_local_AND
 - id: rule.windows2012.admin-documentation
   requirement_ref: windows.admin-documentation
   applicability: windows.server2012
   assessment: assessment.windows.admin-documentation-manual
   automation_disposition: manual_only
-- id: rule.windows2025.audit-file-system
+  source_ref:
+    source_rule_id: xccdf_mil.disa.fso_rule_SV-226030r794369_rule
+  applicability_inheritance: benchmark_and_rule_local_AND
+- id: rule.windows2025.audit-registry
   requirement_ref: windows.audit-file-system
   applicability: windows.server2025.domain-controller
-  assessment: assessment.windows2025.audit-file-system
+  assessment: assessment.windows2025.audit-registry
   automation_disposition: automatable
-  inherited_applicability: [windows.server2025, windows.server2025.domain-controller]
+  inherited_applicability:
+  - windows.server2025
+  - windows.server2025.domain-controller
+  source_ref:
+    source_rule_id: xccdf_mil.disa.stig_rule_SV-279920r1268225_rule
+  applicability_inheritance: benchmark_and_rule_local_AND
+- id: rule.windows2019.audit-registry
+  requirement_ref: windows.audit-file-system
+  title: Windows Server 2019 registry audit failures
+  applicability: windows.server2019
+  assessment: assessment.windows2019.audit-registry
+  automation_disposition: automatable
+  source_ref:
+    source_rule_id: xccdf_mil.disa.stig_rule_SV-278938r1135342_rule
+  applicability_inheritance: benchmark_and_rule_local_AND
+- id: rule.windows-dns.dynamic-updates
+  requirement_ref: windows.dns-dynamic-updates
+  title: Windows DNS dynamic update restrictions
+  applicability: windows.server2025
+  assessment: assessment.windows-dns.dynamic-updates
+  automation_disposition: automatable
+  source_ref:
+    source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms.dns_rule_SV-259334r1266554_rule
+  applicability_inheritance: benchmark_and_rule_local_AND
 conversion_trace:
   converter_commit: f6e67229004f020ed415d09fa04b683f5915b2c3
   source_ledger: current-go-conversion-ledger-reviewed.jsonl
   note: Generated 0.4.1 IDs and source plumbing are trace, not authoring identity.
+semantics:
+  membership_mode: exact_source_archive_benchmark_rule
+  applicability_mode: inherited_AND_preserving_all_of_any_of_not
+  assessment_mode: direct_reference_only
+  source_trace_required: true
