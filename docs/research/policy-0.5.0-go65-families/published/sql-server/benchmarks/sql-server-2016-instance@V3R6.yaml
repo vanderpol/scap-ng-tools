@@ -725,6 +725,8 @@ rules:
   title: SQL Server must limit the number of concurrent sessions to an organization-defined
     number per user for all accounts and/or account types.
   severity: medium
+  policy_requirement_statement: Concurrent sessions must be limited to an organization-defined
+    number per user.
   assessment: assessment.sql2016.session-limit
   applicability: sql2016.instance
   parameters: {}
@@ -2466,6 +2468,8 @@ rules:
   title: If DBMS authentication using passwords is employed, SQL Server must enforce
     the DOD standards for password complexity and lifetime.
   severity: high
+  policy_requirement_statement: SQL Server password authentication must meet approved
+    complexity and lifetime policy.
   assessment: assessment.sql2016.password-policy
   applicability: sql2016.instance
   parameters:

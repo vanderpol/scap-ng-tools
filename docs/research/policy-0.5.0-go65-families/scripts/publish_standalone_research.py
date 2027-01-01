@@ -36,7 +36,7 @@ def main():
     family=yaml.safe_load((args.root/'families'/f'{args.family}.yaml').read_text())
     source_by_rule={r['source_rule_id']:(b,r) for b in family['benchmarks'] for r in b['rule_membership']}
     example_benchmarks={b['source_benchmark_id']:b for b in policy['benchmarks']}
-    policy_rules={r['id']:r for r in policy['rules']}; policy_assessments={a['id']:a for a in policy['assessments']}; policy_apps={a['id']:a for a in policy['applicabilities']}
+    policy_rules={r['id']:r for r in policy['rules']}; policy_reqs={r['id']:r for r in policy['policy']['requirements']}; policy_assessments={a['id']:a for a in policy['assessments']}; policy_apps={a['id']:a for a in policy['applicabilities']}
     source_to_policy={}
     for b in policy['benchmarks']:
         for m in b['publication'].get('rule_membership',[]):
@@ -60,7 +60,8 @@ def main():
                 benchmark_assessments[assessment_id]=assessment; all_assessments[assessment_id]=assessment; app_id=eb['applicability']; params={}; scope={'target_type':target['scope'],'observation_key':['host_id','instance_id','database_id'],'result_model':'one_benchmark_score_per_host_run'}; trace={'compiled':False,'direct_source_fallback':True}
             if rid in all_ids: raise SystemExit('generated Rule ID collision: '+rid)
             all_ids.add(rid)
-            rule={'id':rid,'title':source_row.get('title'),'severity':source_row.get('severity'),'assessment':assessment_id,'applicability':app_id,'parameters':params,'scope':scope,'source_identity':{'source_benchmark_id':sb['benchmark_id'],'source_archive':sb['source_archive'],'source_archive_sha256':sb['source_archive_sha256'],'source_rule_id':sid},'source_semantics':source_semantics(source_row),'research_trace':trace}
+            rule={'id':rid,'title':source_row.get('title'),'severity':source_row.get('severity'),'policy_requirement_statement':(policy_reqs[pr['requirement_ref']]['statement'] if mapped else None),'assessment':assessment_id,'applicability':app_id,'parameters':params,'scope':scope,'source_identity':{'source_benchmark_id':sb['benchmark_id'],'source_archive':sb['source_archive'],'source_archive_sha256':sb['source_archive_sha256'],'source_rule_id':sid},'source_semantics':source_semantics(source_row),'research_trace':trace}
+            if not mapped: rule.pop('policy_requirement_statement',None)
             rule['automation_disposition']=(pr.get('automation_disposition') if mapped else ('manual_only' if assessment['mode']=='manual' else ('needs_review' if assessment['mode']=='conversion_hold' else 'unreviewed')))
             if mapped: rule['policy_source']=policy_path.name
             benchmark['rules'].append(rule); benchmark['publication']['rule_membership'].append({'rule_ref':rid,'source_rule_id':sid,'source_benchmark_id':sb['benchmark_id'],'source_archive':sb['source_archive'],'source_archive_sha256':sb['source_archive_sha256']})

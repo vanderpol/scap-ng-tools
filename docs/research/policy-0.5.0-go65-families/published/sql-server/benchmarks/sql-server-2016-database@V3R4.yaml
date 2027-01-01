@@ -625,6 +625,7 @@ rules:
   title: SQL Server must allow only the ISSM (or individuals or roles appointed by
     the ISSM) to select which auditable events are to be audited.
   severity: medium
+  policy_requirement_statement: Only authorized personnel may select auditable events.
   assessment: assessment.sql2016.audit-authority
   applicability: sql2016.database
   parameters: {}
@@ -761,6 +762,8 @@ rules:
     stored procedures, functions, triggers, links to software external to SQL Server,
     etc.) must be owned by database/DBMS principals authorized for ownership.
   severity: medium
+  policy_requirement_statement: Database objects must be owned by authorized database
+    or DBMS principals.
   assessment: assessment.sql.database-ownership-2016
   applicability: sql2016.database
   parameters: {}
@@ -1101,6 +1104,8 @@ rules:
   title: The Certificate used for encryption must be backed up and stored in a secure
     location that is not on the SQL Server.
   severity: medium
+  policy_requirement_statement: Encryption certificates must be backed up outside
+    the SQL Server.
   assessment: assessment.sql.certificate-backup-manual
   applicability: sql2016.database
   parameters: {}

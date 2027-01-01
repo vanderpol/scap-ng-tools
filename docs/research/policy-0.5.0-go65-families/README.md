@@ -76,3 +76,7 @@ python3 scripts/verify_published_research.py \
 ```
 
 The publisher comparison reports exact membership and available source semantic projection equality. Applicability equivalence against original XCCDF Boolean ASTs remains explicitly unqualified because the family projection does not contain those ASTs.
+
+## Complete SQL owner-review package
+
+`owner-review/sql-server/` consolidates the complete candidate Policy, 209-Rule adjudication matrix, four standalone publications, propagation evidence, parameter/SQL 2025 lifecycle demonstrations, metrics, and SHA-256 manifest. It is the current owner-review boundary; Linux and Windows publisher expansion remains deferred.

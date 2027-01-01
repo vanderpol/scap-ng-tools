@@ -1,0 +1,65 @@
+format: scap-ng.sql-server-2025-onboarding/0.5.0-research
+status: hypothetical_research_only
+family: sql-server
+purpose: >-
+  Lifecycle demonstration for onboarding a hypothetical SQL Server 2025 Instance
+  Benchmark without changing the four published source Benchmarks.
+new_publication:
+  namespace: disa
+  id: sql-server-2025-instance
+  version: hypothetical-V1R0
+  title: Microsoft SQL Server 2025 Instance STIG (hypothetical)
+  target: {product: sql-server, version: '2025', scope: sql_instance}
+  source_archive: pending_new_source_archive
+  source_archive_sha256: pending
+  default_profile: sql-server-2025-instance-default
+  standalone: true
+applicability:
+- id: sql2025.instance
+  title: SQL Server 2025 instance
+  target: {product: sql-server, version: '2025', scope: sql_instance}
+  expression:
+    all_of:
+    - {assessment: assessment.domain.sql-server}
+    - {assessment: assessment.version.sql2025}
+    - {assessment: assessment.scope.instance}
+assessments:
+- id: assessment.version.sql2025
+  mode: conversion_hold
+  evaluate: {hold: New source Benchmark and target-domain Assessment are not yet pinned.}
+  qualification: pending_source_and_runtime_qualification
+inherited_requirements:
+- policy_requirement_ref: PR-CAND-10D173EDF19E
+  applicability: sql2025.instance
+  implementation_assessment: assessment.sql2025.password-policy
+  parameter_bindings: {password.minimum_length: 16}
+  source_status: new_source_rule_required
+- policy_requirement_ref: PR-CAND-393679430FF0
+  applicability: sql2025.instance
+  implementation_assessment: assessment.sql2025.audit-authority
+  source_status: new_source_rule_required
+- policy_requirement_ref: PR-CAND-1DE25D2FC83F
+  applicability: not_applicable
+  selection_reason: Database-scope requirement is not selected for an instance-only publication.
+new_requirements:
+- id: PR-SQL2025-CREDENTIAL-PROVIDER
+  statement: SQL Server 2025 must use the approved organization credential provider for database service identities.
+  ownership:
+    statement: policy_requirement
+    title: policy_requirement
+    parameters: policy_requirement
+    rationale: publication_rule_until_adjudicated
+    severity: publication_rule
+    checks: assessment_implementation
+    fixes: publication_rule
+  adjudication: new_source_rule_and_expert_review_required
+publication_membership:
+  inherited_rule_count: 2
+  new_rule_count: 1
+  source_identity_preserved: true
+  existing_publications_unchanged: true
+maintenance_steps:
+- Select applicable existing PolicyRequirements by target scope and source applicability.
+- Inherit the Policy parameter default, then record the SQL 2025 override explicitly.
+- Add version-specific Assessments; do not reuse SQL 2016/2022 checks automatically.
+- Add new requirements and publish a standalone Benchmark only after source and runtime qualification.

@@ -1,0 +1,14 @@
+policy_requirement_id: PR-CAND-1DE25D2FC83F
+publications:
+- file: sql-server-2016-database@V3R4.yaml
+  rule_id: rule.sql-server-2016-database.SV-213908r960960
+  statement: Database objects (including but not limited to tables, indexes, storage,
+    stored procedures, functions, triggers, links to software external to SQL Server,
+    etc.) must be owned by database/DBMS principals authorized for ownership.
+  benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2016_Database_V3R3_STIG_SCAP_1-4_Benchmark-enhancedV14
+- file: sql-server-2022-database@V1R2.yaml
+  rule_id: rule.sql-server-2022-database.SV-271146r1109183
+  statement: Database objects (including but not limited to tables, indexes, storage,
+    stored procedures, functions, triggers, links to software external to SQL Server,
+    etc.) must be owned by database/DBMS principals authorized for ownership.
+  benchmark_id: scap_navy.navwar.niwcatlantic.scc_collection_U_U_MS_SQL_Server_2022_Database_V1R1_STIG_SCAP_1-4_Benchmark-enhancedV9

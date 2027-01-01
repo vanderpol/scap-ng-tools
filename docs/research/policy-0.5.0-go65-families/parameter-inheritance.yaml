@@ -1,0 +1,37 @@
+format: scap-ng.sql-parameter-inheritance/0.5.0-research
+status: proposed_not_normative
+policy_requirement_ref: PR-CAND-10D173EDF19E
+parameter:
+  id: password.minimum_length
+  datatype: integer
+  owner: policy_requirement
+  default: 15
+  allowed: 8..256
+  source_status: owner_defined_research_demo_not_explicit_in_current_family_projection
+inheritance:
+  policy_default: 15
+  precedence: Policy default < Benchmark binding < Rule-local explicit exception
+  implicit_casts: false
+bindings:
+- benchmark: sql-server-2016-instance
+  source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213964r1112499_rule
+  inherited_value: 15
+  override: null
+  disposition: inherited_policy_default
+- benchmark: sql-server-2022-instance
+  source_rule_id: xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271307r1109241_rule
+  inherited_value: 15
+  override: null
+  disposition: inherited_policy_default
+- benchmark: sql-server-2025-instance
+  source_rule_id: hypothetical_sql2025_password_rule
+  inherited_value: 15
+  override: 16
+  disposition: intentional_benchmark_override
+  rationale: Hypothetical SQL Server 2025 publication requires a stricter organization-approved value.
+validation:
+  policy_definition_resolves: true
+  override_is_explicit: true
+  override_within_allowed_range: true
+  source_equivalence_for_sql2025: pending_new_source_archive
+  runtime_qualification: unqualified

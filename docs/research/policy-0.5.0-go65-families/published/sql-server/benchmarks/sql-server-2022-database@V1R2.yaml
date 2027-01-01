@@ -685,6 +685,8 @@ rules:
     stored procedures, functions, triggers, links to software external to SQL Server,
     etc.) must be owned by database/DBMS principals authorized for ownership.
   severity: medium
+  policy_requirement_statement: Database objects must be owned by authorized database
+    or DBMS principals.
   assessment: assessment.sql.database-ownership-2022
   applicability: sql2022.database
   parameters: {}

@@ -1163,6 +1163,7 @@ rules:
     (or individuals or roles appointed by the ISSM) to select which auditable events
     are to be audited.
   severity: medium
+  policy_requirement_statement: Only authorized personnel may select auditable events.
   assessment: assessment.sql2022.audit-authority
   applicability: sql2022.instance
   parameters: {}
@@ -2663,6 +2664,8 @@ rules:
   title: If DBMS authentication using passwords is employed, SQL Server must enforce
     the DOD standards for password complexity and lifetime.
   severity: high
+  policy_requirement_statement: SQL Server password authentication must meet approved
+    complexity and lifetime policy.
   assessment: assessment.sql2022.password-policy
   applicability: sql2022.instance
   parameters:

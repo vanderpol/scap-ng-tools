@@ -6,7 +6,7 @@ import argparse, hashlib, json, pathlib, subprocess, sys, tempfile, yaml
 SEMANTIC_FIELDS=('title','severity','identifiers','references','source_checks','source_check_ids','source_definition_ids','source_test_ids','oval_test_types','oval_expression_types','go_conversion_status','generated_rule_present','generated_assessment_present','schema_validation','precise_blocker','go_hold_class')
 def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
 def main():
- ap=argparse.ArgumentParser(); ap.add_argument('--root',type=pathlib.Path,default=pathlib.Path(__file__).parents[1]); ap.add_argument('--published',type=pathlib.Path,required=True); ap.add_argument('--determinism-check',action='store_true'); args=ap.parse_args(); errors=[]
+ ap=argparse.ArgumentParser(); ap.add_argument('--root',type=pathlib.Path,default=pathlib.Path(__file__).parents[1]); ap.add_argument('--published',type=pathlib.Path,required=True); ap.add_argument('--policy',type=pathlib.Path); ap.add_argument('--determinism-check',action='store_true'); args=ap.parse_args(); errors=[]
  family=yaml.safe_load((args.root/'families/sql-server.yaml').read_text()); source_bm={b['benchmark_id']:b for b in family['benchmarks']}; source_rule={r['source_rule_id']:(b,r) for b in family['benchmarks'] for r in b['rule_membership']}
  files=sorted((args.published/'benchmarks').glob('*.yaml')); seen=set()
  for p in files:
@@ -52,7 +52,7 @@ def main():
  report={'status':'PASS' if not errors else 'FAIL','benchmarks':len(files),'source_rules_covered':len(seen),'errors':errors,'determinism_checked':False,'interpretation':'Research publication verification only; no runtime or normative schema qualification.'}
  if args.determinism_check:
   with tempfile.TemporaryDirectory(prefix='scap-ng-policy-publish-') as t:
-   cmd=[sys.executable,str(args.root/'scripts/publish_standalone_research.py'),'--out',t]
+   cmd=[sys.executable,str(args.root/'scripts/publish_standalone_research.py'),'--out',t] + (['--policy',str(args.policy)] if args.policy else [])
    run=subprocess.run(cmd,capture_output=True,text=True)
    if run.returncode!=0: errors.append(('deterministic_rebuild_failed',run.stderr)); report['status']='FAIL'
    else:

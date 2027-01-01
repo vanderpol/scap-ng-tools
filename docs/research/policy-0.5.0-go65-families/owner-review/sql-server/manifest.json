@@ -1,0 +1,94 @@
+{
+  "format": "scap-ng.sql-owner-review-package/0.5.0-research",
+  "status": "provisional_research",
+  "family": "sql-server",
+  "source_benchmarks": 4,
+  "source_rules": 209,
+  "files": [
+    {
+      "path": "candidate/sql-server-policy-complete.yaml",
+      "sha256": "a631c4fb41f99f668376783546b25f730372d02f6aeca77fc8d1ecb4914e9c26",
+      "bytes": 585655
+    },
+    {
+      "path": "adjudication/sql-server-adjudication.yaml",
+      "sha256": "19f9a154cd2ee8906e6328bb9d6ab7ddfaede4feff17a6b86d42b6e256e0dc66",
+      "bytes": 351246
+    },
+    {
+      "path": "published/sql-server-complete/comparison.json",
+      "sha256": "8d63fb5adf5abd2de5490cabea31b2c54fe8402e78fe34012f1769dc2b58e133",
+      "bytes": 2820
+    },
+    {
+      "path": "published/sql-server-complete/verification.json",
+      "sha256": "f70fb16b17cb868da89c9a441bbe86b3d3e5a2bdf67879573a7a351243498d55",
+      "bytes": 230
+    },
+    {
+      "path": "published/sql-server-complete/effective-semantics.json",
+      "sha256": "c7aba5ad183ecdca87681ca6949582764f119dc96ff30f84688b4a0311d48357",
+      "bytes": 78719
+    },
+    {
+      "path": "published/sql-server-complete/benchmarks/sql-server-2016-database@V3R4.yaml",
+      "sha256": "d51d3a836c968666ec04da8e3d32f33216a6b5627a97d7db7129942d17112214",
+      "bytes": 160388
+    },
+    {
+      "path": "published/sql-server-complete/benchmarks/sql-server-2016-instance@V3R6.yaml",
+      "sha256": "10451e1b0e34c8ad7af0bd1f77e35246ab5fb7dc9493788615bf4ce249bebb14",
+      "bytes": 349864
+    },
+    {
+      "path": "published/sql-server-complete/benchmarks/sql-server-2022-database@V1R2.yaml",
+      "sha256": "2111777f929f5761e6acd69b2f1f300f34277c6c59d5f653b337703d4dddf028",
+      "bytes": 157929
+    },
+    {
+      "path": "published/sql-server-complete/benchmarks/sql-server-2022-instance@V1R3.yaml",
+      "sha256": "114190643009f0466422d0b097ca1c7e9b350dcaa2d02c801223b67aaa6d4bee",
+      "bytes": 321037
+    },
+    {
+      "path": "propagation/propagation-report.yaml",
+      "sha256": "be2800f9687329c7dd5c81137755f629115ad1f04b1936e748d9d4cd7f83d3cb",
+      "bytes": 2561
+    },
+    {
+      "path": "propagation/before-publication-fragments.yaml",
+      "sha256": "4e1aa6e171539ce45934296d0312b6414284e1954a7b8114ecbd05c3288c3675",
+      "bytes": 1028
+    },
+    {
+      "path": "propagation/after-publication-fragments.yaml",
+      "sha256": "bb741ce73c4c376f30c2b646197bc69998074be705a80469ed543c91a660a0b5",
+      "bytes": 1182
+    },
+    {
+      "path": "propagation/publication-diff.patch",
+      "sha256": "5e6448797479489d2f6697e773fd31916013142e7ba11c6ff4007426ade2b6b7",
+      "bytes": 1417
+    },
+    {
+      "path": "parameter-inheritance.yaml",
+      "sha256": "802d82705d24abeaf2599b5e9a7d9c7d62e3eb5978d57c12ca797040d201d108",
+      "bytes": 1381
+    },
+    {
+      "path": "sql2025-onboarding.yaml",
+      "sha256": "2c38b726542592f04c7ba9e9fa8b74bd054d42a923b78c09dc6c7491bbff6be3",
+      "bytes": 2821
+    },
+    {
+      "path": "maintenance-impact.yaml",
+      "sha256": "ac31440707eb3405198c38ae09b3ae5828d059360e23eba418b7bc56f7f818c0",
+      "bytes": 1590
+    },
+    {
+      "path": "example-membership-audit.md",
+      "sha256": "78fed9e81acf2cbd1af44b62652650fa37c06f229b5d087af22f6ccdabccf5c6",
+      "bytes": 3821
+    }
+  ]
+}

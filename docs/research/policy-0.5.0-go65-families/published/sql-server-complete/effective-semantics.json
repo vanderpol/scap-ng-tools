@@ -1,0 +1,1475 @@
+{
+  "format": "scap-ng.effective-semantics/0.5.0-research",
+  "status": "PASS",
+  "rules_checked": 209,
+  "effective_projection_matches": 209,
+  "source_metadata_block_used_for_effective_decision": false,
+  "runtime_qualification": "unqualified",
+  "errors": [],
+  "records": [
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213900r1043176_rule",
+      "published_file": "sql-server-2016-database@V3R4.yaml",
+      "effective_digest": "6a70ad2bac2d1fb2af2a4c9c300a26126015d3355f705b3273bd0134f9cd9196",
+      "expected_digest": "6a70ad2bac2d1fb2af2a4c9c300a26126015d3355f705b3273bd0134f9cd9196",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213901r1137654_rule",
+      "published_file": "sql-server-2016-database@V3R4.yaml",
+      "effective_digest": "1e37a2f14b90aa9341bd903ee47b5fec8622f4110c7b87605a5923b3fadfe153",
+      "expected_digest": "1e37a2f14b90aa9341bd903ee47b5fec8622f4110c7b87605a5923b3fadfe153",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213902r960864_rule",
+      "published_file": "sql-server-2016-database@V3R4.yaml",
+      "effective_digest": "d3fb7ef513f9b14a75bd8d45ba5d293f079d5c9373617d3f8939ef11e9a1cdda",
+      "expected_digest": "d3fb7ef513f9b14a75bd8d45ba5d293f079d5c9373617d3f8939ef11e9a1cdda",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213903r960864_rule",
+      "published_file": "sql-server-2016-database@V3R4.yaml",
+      "effective_digest": "761f9940449c2fd7cd7f9ae890ad178499a21a234163af7ceeed6f03b8c3c55f",
+      "expected_digest": "761f9940449c2fd7cd7f9ae890ad178499a21a234163af7ceeed6f03b8c3c55f",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213904r960864_rule",
+      "published_file": "sql-server-2016-database@V3R4.yaml",
+      "effective_digest": "864767cb38febe445747fc2e914f673fee98970a35089512e8eb0447a9e78654",
+      "expected_digest": "864767cb38febe445747fc2e914f673fee98970a35089512e8eb0447a9e78654",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213905r960882_rule",
+      "published_file": "sql-server-2016-database@V3R4.yaml",
+      "effective_digest": "e4d9da20e5c60bb1f5f2d84cc4d615715ae5f476fbf9db95936c95d1118efe0c",
+      "expected_digest": "e4d9da20e5c60bb1f5f2d84cc4d615715ae5f476fbf9db95936c95d1118efe0c",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213907r1167464_rule",
+      "published_file": "sql-server-2016-database@V3R4.yaml",
+      "effective_digest": "bf633d5fe084a837ada15e12e239ae0183b7ea8c2c8885efd0c0ac53d5fbdb85",
+      "expected_digest": "bf633d5fe084a837ada15e12e239ae0183b7ea8c2c8885efd0c0ac53d5fbdb85",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213908r960960_rule",
+      "published_file": "sql-server-2016-database@V3R4.yaml",
+      "effective_digest": "fb795f9c047adace448e59e02eb7e332bf342139b6589b0d712d58fafb42afea",
+      "expected_digest": "fb795f9c047adace448e59e02eb7e332bf342139b6589b0d712d58fafb42afea",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213909r1167467_rule",
+      "published_file": "sql-server-2016-database@V3R4.yaml",
+      "effective_digest": "c60779051711340ff6a334103203b4790b1a5fe2c013af5e60a080c102e2ba2a",
+      "expected_digest": "c60779051711340ff6a334103203b4790b1a5fe2c013af5e60a080c102e2ba2a",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213910r961125_rule",
+      "published_file": "sql-server-2016-database@V3R4.yaml",
+      "effective_digest": "24d4045d3d80afc90a8313ccf43c60f7a3caf807902c10813b3c022777e2a70c",
+      "expected_digest": "24d4045d3d80afc90a8313ccf43c60f7a3caf807902c10813b3c022777e2a70c",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213911r961128_rule",
+      "published_file": "sql-server-2016-database@V3R4.yaml",
+      "effective_digest": "fd2c2f1b11781650da406f7da5f30dff3dcadaebf2ebe8343da259d7b6c88577",
+      "expected_digest": "fd2c2f1b11781650da406f7da5f30dff3dcadaebf2ebe8343da259d7b6c88577",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213912r961128_rule",
+      "published_file": "sql-server-2016-database@V3R4.yaml",
+      "effective_digest": "b40e25304dbb386061bfe4395e1414400a91df39282c3f4b03de0a066676bf5e",
+      "expected_digest": "b40e25304dbb386061bfe4395e1414400a91df39282c3f4b03de0a066676bf5e",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213913r961128_rule",
+      "published_file": "sql-server-2016-database@V3R4.yaml",
+      "effective_digest": "e3a1137ed8dbdd41b4b2fb005b1ee397bc5fa9af8cdba3476874a1900d3d229b",
+      "expected_digest": "e3a1137ed8dbdd41b4b2fb005b1ee397bc5fa9af8cdba3476874a1900d3d229b",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213914r961131_rule",
+      "published_file": "sql-server-2016-database@V3R4.yaml",
+      "effective_digest": "bccbc692b483c4cf04a35b252ab1eaaa220c1ce7692fbea3f0a670781408dcd0",
+      "expected_digest": "bccbc692b483c4cf04a35b252ab1eaaa220c1ce7692fbea3f0a670781408dcd0",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213915r1137656_rule",
+      "published_file": "sql-server-2016-database@V3R4.yaml",
+      "effective_digest": "91fdcb489bdcfba1b2169c8b1b3097a1047d2e867ecae2cd58c4fc628f3622ba",
+      "expected_digest": "91fdcb489bdcfba1b2169c8b1b3097a1047d2e867ecae2cd58c4fc628f3622ba",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213916r961158_rule",
+      "published_file": "sql-server-2016-database@V3R4.yaml",
+      "effective_digest": "136ef3ff2edf01c47928353066c44ec81aee3d80bd16f18b834e6a8d1f4128a1",
+      "expected_digest": "136ef3ff2edf01c47928353066c44ec81aee3d80bd16f18b834e6a8d1f4128a1",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213917r961167_rule",
+      "published_file": "sql-server-2016-database@V3R4.yaml",
+      "effective_digest": "0b15d90ff02932eda8b742be24eeade14a96dd37a00ed57a70c5037a1660cb7e",
+      "expected_digest": "0b15d90ff02932eda8b742be24eeade14a96dd37a00ed57a70c5037a1660cb7e",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213919r1167469_rule",
+      "published_file": "sql-server-2016-database@V3R4.yaml",
+      "effective_digest": "27d9602e90cdd2d610b99363a442f1ddf00d94b8f3db5fddd5362a74f96dc350",
+      "expected_digest": "27d9602e90cdd2d610b99363a442f1ddf00d94b8f3db5fddd5362a74f96dc350",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213921r961317_rule",
+      "published_file": "sql-server-2016-database@V3R4.yaml",
+      "effective_digest": "83a3cbb2f7a1de630fc1d7078503bc2aa8c0c608fc25f70bc252900574deb3e5",
+      "expected_digest": "83a3cbb2f7a1de630fc1d7078503bc2aa8c0c608fc25f70bc252900574deb3e5",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213922r1167471_rule",
+      "published_file": "sql-server-2016-database@V3R4.yaml",
+      "effective_digest": "cd5fe5398e0dba7f976dc5a88573ad2c96d3e693b7f5663f4842481d1d8f043e",
+      "expected_digest": "cd5fe5398e0dba7f976dc5a88573ad2c96d3e693b7f5663f4842481d1d8f043e",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213924r961461_rule",
+      "published_file": "sql-server-2016-database@V3R4.yaml",
+      "effective_digest": "c5358a9fc4bbe91ece53d0b2d1ef3b4168f4ca0bde07f3f948172bf542ccb879",
+      "expected_digest": "c5358a9fc4bbe91ece53d0b2d1ef3b4168f4ca0bde07f3f948172bf542ccb879",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213926r1196261_rule",
+      "published_file": "sql-server-2016-database@V3R4.yaml",
+      "effective_digest": "a7b44dcbf0b5da6f271d2fbc523fa2fd165fa5d2c68acd997cd0b354147e057c",
+      "expected_digest": "a7b44dcbf0b5da6f271d2fbc523fa2fd165fa5d2c68acd997cd0b354147e057c",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-251040r1117186_rule",
+      "published_file": "sql-server-2016-database@V3R4.yaml",
+      "effective_digest": "1a8723cd5c192fd5880d61a416d52813bf47564ff1ca7bf3afab6070e54b954c",
+      "expected_digest": "1a8723cd5c192fd5880d61a416d52813bf47564ff1ca7bf3afab6070e54b954c",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213929r1018580_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "0371ec7051212233b3b2d2f45a9d0c7819111637ff9ebe92b53bc2061da6f463",
+      "expected_digest": "0371ec7051212233b3b2d2f45a9d0c7819111637ff9ebe92b53bc2061da6f463",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213930r1043176_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "2d9f9c52c6b9a6c1555a82455e4279270fec7c10ce9905a294bd6ed69c182f70",
+      "expected_digest": "2d9f9c52c6b9a6c1555a82455e4279270fec7c10ce9905a294bd6ed69c182f70",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213931r1043176_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "ce3f41ee22e822984ab1669e7c081b5d5c0461ebc6ea2d00a5c8a37cd6d7174b",
+      "expected_digest": "ce3f41ee22e822984ab1669e7c081b5d5c0461ebc6ea2d00a5c8a37cd6d7174b",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213932r1137654_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "ef865b122940dac116a8d2fa7429e39456a2d53daa95cefab88e4b8a14b79ee9",
+      "expected_digest": "ef865b122940dac116a8d2fa7429e39456a2d53daa95cefab88e4b8a14b79ee9",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213933r1167475_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "fc607c8c1ce47263ca4551971885e9a5d4ee5aa856ddb239bf20421101cddb58",
+      "expected_digest": "fc607c8c1ce47263ca4551971885e9a5d4ee5aa856ddb239bf20421101cddb58",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213934r960864_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "73863e3502489bbb42e4645bf91c5ccc54724e43748939dea54dfa2d82b3991b",
+      "expected_digest": "73863e3502489bbb42e4645bf91c5ccc54724e43748939dea54dfa2d82b3991b",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213935r960864_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "7a712da7845896515b916e5c672d6341e9a6fa38183ea23007da2bf9e924921f",
+      "expected_digest": "7a712da7845896515b916e5c672d6341e9a6fa38183ea23007da2bf9e924921f",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213936r960879_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "53d85b33673aa94c9743d5bdde03fc984237ca79d5b5fbfbc88985ff2428696c",
+      "expected_digest": "53d85b33673aa94c9743d5bdde03fc984237ca79d5b5fbfbc88985ff2428696c",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213937r960882_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "2c51d76bcf74b006201404e0d1bdb266a3e9bbdf772591cbf58af6d4aa87f806",
+      "expected_digest": "2c51d76bcf74b006201404e0d1bdb266a3e9bbdf772591cbf58af6d4aa87f806",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213939r1167477_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "e64100bc107356a016852d4b81d9bbf5cab5e8235bdfa17ae085e4e700a3f46e",
+      "expected_digest": "e64100bc107356a016852d4b81d9bbf5cab5e8235bdfa17ae085e4e700a3f46e",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213940r960888_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "f65f8a8ac2beec45b584215ddf28c3c51758f6267683dbc88c3777672e729626",
+      "expected_digest": "f65f8a8ac2beec45b584215ddf28c3c51758f6267683dbc88c3777672e729626",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213941r960909_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "e31cabbe0635d720c79bdd693c79b3de0398acf2708a3482ff0bed894e234a88",
+      "expected_digest": "e31cabbe0635d720c79bdd693c79b3de0398acf2708a3482ff0bed894e234a88",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213942r1043188_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "2928d486faefc02d1a6e7cf27aa12e660c57a045da3c4d4d58df087437174a7b",
+      "expected_digest": "2928d486faefc02d1a6e7cf27aa12e660c57a045da3c4d4d58df087437174a7b",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213943r1043188_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "436d1a9e1c6e4ae26455c23dfedb29b78bf99dd1073c99f0fc7894a776adb1c1",
+      "expected_digest": "436d1a9e1c6e4ae26455c23dfedb29b78bf99dd1073c99f0fc7894a776adb1c1",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213944r960930_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "97afbde003e68d27ed1ba144a7d28d181ff75d9c257e929caf2e525f666e182d",
+      "expected_digest": "97afbde003e68d27ed1ba144a7d28d181ff75d9c257e929caf2e525f666e182d",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213948r960942_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "997df0899e6f58a04899b49c69b5b893773634e28c3fdede94498f6a3725aee7",
+      "expected_digest": "997df0899e6f58a04899b49c69b5b893773634e28c3fdede94498f6a3725aee7",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213950r960960_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "2186fc5172ac4f4bd65d136bb093298fc5efae20f23a3da2c3a5a8ec31c19255",
+      "expected_digest": "2186fc5172ac4f4bd65d136bb093298fc5efae20f23a3da2c3a5a8ec31c19255",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213951r960960_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "7041025aa53baa4dcf052d0c78db868edc4fdf5b6efc9bf486a1d3550266fc1f",
+      "expected_digest": "7041025aa53baa4dcf052d0c78db868edc4fdf5b6efc9bf486a1d3550266fc1f",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213952r960960_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "6c87ea3cb8d600b3c37c87d7c1ac0374d0330c91c2d5b3b67e4e2523007a1272",
+      "expected_digest": "6c87ea3cb8d600b3c37c87d7c1ac0374d0330c91c2d5b3b67e4e2523007a1272",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213953r960960_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "c28db59bd3e36a0de8686f594ee8a653adf6efd7593a7fba5e552ed226392c01",
+      "expected_digest": "c28db59bd3e36a0de8686f594ee8a653adf6efd7593a7fba5e552ed226392c01",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213954r960963_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "1606079434b4485e5f8ba3a87008c19fcabb1047ee62cd2ff6c92d2088f5d849",
+      "expected_digest": "1606079434b4485e5f8ba3a87008c19fcabb1047ee62cd2ff6c92d2088f5d849",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213955r960963_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "8c77177fe71388475fa7dd25fd67a92eb1c74a74016088362fc5521cfe98759f",
+      "expected_digest": "8c77177fe71388475fa7dd25fd67a92eb1c74a74016088362fc5521cfe98759f",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213956r960963_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "817ff12239d24d6a7446010beedafde49f2f82c32d16afd18ef90ec1fd30ed6e",
+      "expected_digest": "817ff12239d24d6a7446010beedafde49f2f82c32d16afd18ef90ec1fd30ed6e",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213957r960963_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "33f6828e42e71381c03805663f900ca2c49c23663f7ad7411d698edc671be170",
+      "expected_digest": "33f6828e42e71381c03805663f900ca2c49c23663f7ad7411d698edc671be170",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213958r960963_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "7dff884a33e52b012a60556fd31371eab7b2e8beb21352431005bf03e31e8529",
+      "expected_digest": "7dff884a33e52b012a60556fd31371eab7b2e8beb21352431005bf03e31e8529",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213959r960963_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "7cdca5672e09ced285c0b3cf57f825390325d69a1bac41b7adc15e2e728663fb",
+      "expected_digest": "7cdca5672e09ced285c0b3cf57f825390325d69a1bac41b7adc15e2e728663fb",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213960r1018585_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "8fd3f9f275202c14884dd5cce4f1bf1592b2b10873e19eead85b9f00961e5ca2",
+      "expected_digest": "8fd3f9f275202c14884dd5cce4f1bf1592b2b10873e19eead85b9f00961e5ca2",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213961r1167480_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "c48b745eaee318b7b02fd53270635edef5bc2a1e8ae497b02cda7fe99645607b",
+      "expected_digest": "c48b745eaee318b7b02fd53270635edef5bc2a1e8ae497b02cda7fe99645607b",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213964r1112499_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "c655057108be6b3ba2e322db1b9a287b048aa31616cc014405b06f206a809823",
+      "expected_digest": "c655057108be6b3ba2e322db1b9a287b048aa31616cc014405b06f206a809823",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213965r1018610_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "435256239e9e9f7aaac5f77a625801253da704f30b4662ec61d511894b5ac0ae",
+      "expected_digest": "435256239e9e9f7aaac5f77a625801253da704f30b4662ec61d511894b5ac0ae",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213966r1051304_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "60aa9815403d73f3709644f9e28451378d76219d29271f71a560c27320552059",
+      "expected_digest": "60aa9815403d73f3709644f9e28451378d76219d29271f71a560c27320552059",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213967r961029_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "fc16727706dc1d76f9ae5beda49fb91e32998266a3c0a3d19ba615fb595aa897",
+      "expected_digest": "fc16727706dc1d76f9ae5beda49fb91e32998266a3c0a3d19ba615fb595aa897",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213968r961041_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "c3c0d7f113ef7137568063c0022655fed71bf69658412459254abb19abf24f1a",
+      "expected_digest": "c3c0d7f113ef7137568063c0022655fed71bf69658412459254abb19abf24f1a",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213969r1167483_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "078ed821577e231cdb58bc440cddb63a35cc3be9e0a389552e5cc39273a24381",
+      "expected_digest": "078ed821577e231cdb58bc440cddb63a35cc3be9e0a389552e5cc39273a24381",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213970r961053_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "1629d71024c7f1ec6da9d63696038e044d33aefbc637b16c54ad9aa85d65caa4",
+      "expected_digest": "1629d71024c7f1ec6da9d63696038e044d33aefbc637b16c54ad9aa85d65caa4",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213972r961128_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "becebf24d77327c896e8f9c4fa7c4dd1e2f0f4f87bb2cb04f1d7f4b5c6e47b35",
+      "expected_digest": "becebf24d77327c896e8f9c4fa7c4dd1e2f0f4f87bb2cb04f1d7f4b5c6e47b35",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213973r961128_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "d1b5b2f7b833d5fe18e9270cf7371b03f0cf18173f95735a6f75ab5f43ccb66e",
+      "expected_digest": "d1b5b2f7b833d5fe18e9270cf7371b03f0cf18173f95735a6f75ab5f43ccb66e",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213974r961128_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "807766aac5148153be49314f4a883d470608f1fee2e8d0cd9a06b61dac35b43a",
+      "expected_digest": "807766aac5148153be49314f4a883d470608f1fee2e8d0cd9a06b61dac35b43a",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213975r1137657_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "dfeff2e6f9175fc95f83d73bda6ded12d776b2a002dbac985abbc286e01a8560",
+      "expected_digest": "dfeff2e6f9175fc95f83d73bda6ded12d776b2a002dbac985abbc286e01a8560",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213976r1137657_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "f12f2a98e4d002d872c9a0c361f3d0736c7188c301c8d06e5ba096cb388f3f0d",
+      "expected_digest": "f12f2a98e4d002d872c9a0c361f3d0736c7188c301c8d06e5ba096cb388f3f0d",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213977r1137658_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "bf04803ad5b0bbb8e9ccf6c3b49511cfb4ac7c98abeaa35c809064014f822b15",
+      "expected_digest": "bf04803ad5b0bbb8e9ccf6c3b49511cfb4ac7c98abeaa35c809064014f822b15",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213978r1067807_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "5b868d387fed07211be190808aea4913892424e1064ca4084e97e7846b17c6b5",
+      "expected_digest": "5b868d387fed07211be190808aea4913892424e1064ca4084e97e7846b17c6b5",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213979r961353_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "5a78878dabbd9889577169270a84ba75dd9ef1268fb890777d547ee51c3d7c69",
+      "expected_digest": "5a78878dabbd9889577169270a84ba75dd9ef1268fb890777d547ee51c3d7c69",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213980r961359_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "e6ed0db670caa54f7f00186a89f1b8bb3eff13d98c6eb8c4e75b3ce9ea19024a",
+      "expected_digest": "e6ed0db670caa54f7f00186a89f1b8bb3eff13d98c6eb8c4e75b3ce9ea19024a",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213983r1018595_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "8dc9ebb07f012db2f5e5da2bcaa1fe3a48966aec37285d8d3cf11e0155e57508",
+      "expected_digest": "8dc9ebb07f012db2f5e5da2bcaa1fe3a48966aec37285d8d3cf11e0155e57508",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213984r961398_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "6eb040bb5e1b945adbb68a5e23ed7eef4d4f1077d3af3f95f5590c0795c9d192",
+      "expected_digest": "6eb040bb5e1b945adbb68a5e23ed7eef4d4f1077d3af3f95f5590c0795c9d192",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213985r961401_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "7db568570facb36ab5ca5a8ccd50b7df3e9159744afca4e458fbe57db9ce5850",
+      "expected_digest": "7db568570facb36ab5ca5a8ccd50b7df3e9159744afca4e458fbe57db9ce5850",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213986r961443_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "beef73c3b29113f8191e903f049552e1bf9aefbb17976e6f9fcc7a8723946b7e",
+      "expected_digest": "beef73c3b29113f8191e903f049552e1bf9aefbb17976e6f9fcc7a8723946b7e",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213987r961461_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "ca85531600f19b6ded094bdd1f3d0904788c2be99869f3d101a96b2e3eb5b7d1",
+      "expected_digest": "ca85531600f19b6ded094bdd1f3d0904788c2be99869f3d101a96b2e3eb5b7d1",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213988r961461_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "c1891a871271e170afff36bba1f4d936f3755864aa1a3fb652a45010779efeb5",
+      "expected_digest": "c1891a871271e170afff36bba1f4d936f3755864aa1a3fb652a45010779efeb5",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213989r1167485_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "d1931c7d64553db9e2d514b5b9b6a3f23a06374e60f8422bace921fcfea34ea6",
+      "expected_digest": "d1931c7d64553db9e2d514b5b9b6a3f23a06374e60f8422bace921fcfea34ea6",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213991r1137659_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "77159a89026c79a458a4ea7674e485844da1bc3873f5ea8f8cd917d6453100e9",
+      "expected_digest": "77159a89026c79a458a4ea7674e485844da1bc3873f5ea8f8cd917d6453100e9",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213992r1137659_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "ad12935bf474634b07d9037a4b7b2bd608e838085ae8c8f361ae379727ff780d",
+      "expected_digest": "ad12935bf474634b07d9037a4b7b2bd608e838085ae8c8f361ae379727ff780d",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213993r961677_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "ae67ba2b8ae1b53c5e390956e3f06d2973c77f398f90c267a7d2c9630e8379df",
+      "expected_digest": "ae67ba2b8ae1b53c5e390956e3f06d2973c77f398f90c267a7d2c9630e8379df",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-213994r1137667_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "435b7f18bcd0e8e5168c50b82dab35a5e7de19ecb5d8c2c119e65d11225c4724",
+      "expected_digest": "435b7f18bcd0e8e5168c50b82dab35a5e7de19ecb5d8c2c119e65d11225c4724",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-214000r961800_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "067c3ae5cdb7d91e820f3dfc30b1a2ddf0f3cbb20e35ff0f20720931f7248023",
+      "expected_digest": "067c3ae5cdb7d91e820f3dfc30b1a2ddf0f3cbb20e35ff0f20720931f7248023",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-214002r961800_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "704383b75904647b3763e1a0d414e9ee2cf60742f3ef0b2400deefe10348f56a",
+      "expected_digest": "704383b75904647b3763e1a0d414e9ee2cf60742f3ef0b2400deefe10348f56a",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-214004r1167486_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "32bb8249c480d4e8526e5f2209bd4953771c306a80612bdc99d44d1aac70501c",
+      "expected_digest": "32bb8249c480d4e8526e5f2209bd4953771c306a80612bdc99d44d1aac70501c",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-214008r961812_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "4c4988087fe30325fd00af1e0473f1046740d19158f4f023a53ff60cdd87813a",
+      "expected_digest": "4c4988087fe30325fd00af1e0473f1046740d19158f4f023a53ff60cdd87813a",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-214014r1167488_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "ffa4436bd232ffdfcdaf54236a5a2076209ac3bae520a823164d894f36721018",
+      "expected_digest": "ffa4436bd232ffdfcdaf54236a5a2076209ac3bae520a823164d894f36721018",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-214021r961839_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "3699f4221fabbbf9876207998b190cf8455197e36296a16a9560da3f5a7a9ecb",
+      "expected_digest": "3699f4221fabbbf9876207998b190cf8455197e36296a16a9560da3f5a7a9ecb",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-214025r961860_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "f4418289d4c7233b3e1e0fe0af588f5f7fac7822b0d91aa2bbe513b06b83bf03",
+      "expected_digest": "f4418289d4c7233b3e1e0fe0af588f5f7fac7822b0d91aa2bbe513b06b83bf03",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-214026r961863_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "8b470c762b9d2f4eca64198efca55271884f91c95d55e24c2c1320c12b6bca3f",
+      "expected_digest": "8b470c762b9d2f4eca64198efca55271884f91c95d55e24c2c1320c12b6bca3f",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-214027r961863_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "a5d4349529ec3bbb9b14638d74d72861a0a07059a7b80cfd47207219602b3904",
+      "expected_digest": "a5d4349529ec3bbb9b14638d74d72861a0a07059a7b80cfd47207219602b3904",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-214028r1137654_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "d6a5a67009a32610231d51edd3a62f63a1c27de6b72d70627911c303cfbeac33",
+      "expected_digest": "d6a5a67009a32610231d51edd3a62f63a1c27de6b72d70627911c303cfbeac33",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-214029r960963_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "d6067bcb2914f26303b8b10829235463c53f42d15f4b7357f34f452cd0fd2a87",
+      "expected_digest": "d6067bcb2914f26303b8b10829235463c53f42d15f4b7357f34f452cd0fd2a87",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-214030r961359_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "ec278284c42c1cd4af5b2b0d4f44f77a45b478eb4c25f9c7cc40455bdb65548c",
+      "expected_digest": "ec278284c42c1cd4af5b2b0d4f44f77a45b478eb4c25f9c7cc40455bdb65548c",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-214031r961863_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "9838b961493631a35bc622ada4970a9f79ea31d9ac959c5af4a02070a9d16fa8",
+      "expected_digest": "9838b961493631a35bc622ada4970a9f79ea31d9ac959c5af4a02070a9d16fa8",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-214032r961863_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "47f4955eabaf985a2df6eb0415292e0cae42bb24cb7ad9f135c390cafe7dcbd7",
+      "expected_digest": "47f4955eabaf985a2df6eb0415292e0cae42bb24cb7ad9f135c390cafe7dcbd7",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-214033r960963_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "bc1d1c1e25c9fa14299cb3a363b3f7e669dc82fe032c06851821dff5bb0f7c28",
+      "expected_digest": "bc1d1c1e25c9fa14299cb3a363b3f7e669dc82fe032c06851821dff5bb0f7c28",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-214034r960963_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "e84f6e4da462f41a882a5257f1c81d102896b6cc51fd50baac44f070c80509b4",
+      "expected_digest": "e84f6e4da462f41a882a5257f1c81d102896b6cc51fd50baac44f070c80509b4",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-214035r960963_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "266dc2c3e20582fa179416a6c288ae640c52b443e89a0abbd34db1457db00ae2",
+      "expected_digest": "266dc2c3e20582fa179416a6c288ae640c52b443e89a0abbd34db1457db00ae2",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-214036r960963_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "f9704ed96c2e66930259a95be5e2288865e54b1d27de7908fdae96b6445f1171",
+      "expected_digest": "f9704ed96c2e66930259a95be5e2288865e54b1d27de7908fdae96b6445f1171",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-214037r960963_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "1d6769c7b8e835812d01eba3a5eb9e4372223518f45c1736b2ce7a1ff14f539e",
+      "expected_digest": "1d6769c7b8e835812d01eba3a5eb9e4372223518f45c1736b2ce7a1ff14f539e",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-214038r960963_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "05c18960c5933bc6a204c49dd1d6d3599a2e853cbd9d21f29e9270f935de3278",
+      "expected_digest": "05c18960c5933bc6a204c49dd1d6d3599a2e853cbd9d21f29e9270f935de3278",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-214039r960963_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "2efecbafecfef320b7ab13065b0a6a12f7c16333a7a1e446a06ad92b1bf45402",
+      "expected_digest": "2efecbafecfef320b7ab13065b0a6a12f7c16333a7a1e446a06ad92b1bf45402",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-214040r960963_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "48fbe9813790f83d483d158f34c56238595acddf8a6cb47a5bc9e393109e1d06",
+      "expected_digest": "48fbe9813790f83d483d158f34c56238595acddf8a6cb47a5bc9e393109e1d06",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-214041r960963_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "582222f69a1f08e8572c860cbb40aba252b5935af0fddf9c706e944836d03eb1",
+      "expected_digest": "582222f69a1f08e8572c860cbb40aba252b5935af0fddf9c706e944836d03eb1",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-214042r961863_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "92a83c909a8753cfee75f788aedef062d62481c6c1fef9df91b75bbfaf863a20",
+      "expected_digest": "92a83c909a8753cfee75f788aedef062d62481c6c1fef9df91b75bbfaf863a20",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-214043r960963_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "5507e22f0682885fe9b719575957f03a05afbfcfb91176bc87e14cbeca2ce8b3",
+      "expected_digest": "5507e22f0682885fe9b719575957f03a05afbfcfb91176bc87e14cbeca2ce8b3",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-214044r961863_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "7378527cc088f039d9868820e978d34b95284192d02aed055c329fc82d620c90",
+      "expected_digest": "7378527cc088f039d9868820e978d34b95284192d02aed055c329fc82d620c90",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-214045r961047_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "cc893046cb328511f99b737484b2fadfd927d3c69219825dcf5deb8a086afb9e",
+      "expected_digest": "cc893046cb328511f99b737484b2fadfd927d3c69219825dcf5deb8a086afb9e",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-214046r961047_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "65bbd9468ef3c49e76113e1b72e86ea6f072d37c4ac8ca3f7bf5dc2786716d46",
+      "expected_digest": "65bbd9468ef3c49e76113e1b72e86ea6f072d37c4ac8ca3f7bf5dc2786716d46",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-265870r1138543_rule",
+      "published_file": "sql-server-2016-instance@V3R6.yaml",
+      "effective_digest": "c87b1e2560a79b0305f37108900a8d17b961faa75738389e93da218730bde2a0",
+      "expected_digest": "c87b1e2560a79b0305f37108900a8d17b961faa75738389e93da218730bde2a0",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271118r1107970_rule",
+      "published_file": "sql-server-2022-database@V1R2.yaml",
+      "effective_digest": "90a705737a8a9a5e39ac15bff2ba2a3175986fb29d1ae8beee79ceb2d16fd8c7",
+      "expected_digest": "90a705737a8a9a5e39ac15bff2ba2a3175986fb29d1ae8beee79ceb2d16fd8c7",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271119r1137654_rule",
+      "published_file": "sql-server-2022-database@V1R2.yaml",
+      "effective_digest": "4ad82279b052a2f6740ce4c99ddc2bb186107321b71abcbf3f75bcf4e4b213f4",
+      "expected_digest": "4ad82279b052a2f6740ce4c99ddc2bb186107321b71abcbf3f75bcf4e4b213f4",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271121r1109177_rule",
+      "published_file": "sql-server-2022-database@V1R2.yaml",
+      "effective_digest": "5d10e8a38a4f298e03755a46ed07a786132e55dfd5ef73029dafc1e6fdd59357",
+      "expected_digest": "5d10e8a38a4f298e03755a46ed07a786132e55dfd5ef73029dafc1e6fdd59357",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271122r1109180_rule",
+      "published_file": "sql-server-2022-database@V1R2.yaml",
+      "effective_digest": "f3ab3b5e0aa78397676602f3aebe1c0a35fe58b192626220769b1a4cfe8969eb",
+      "expected_digest": "f3ab3b5e0aa78397676602f3aebe1c0a35fe58b192626220769b1a4cfe8969eb",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271124r1109215_rule",
+      "published_file": "sql-server-2022-database@V1R2.yaml",
+      "effective_digest": "0e7418fdeaa0e25bf64d6a31cc252087f208a2d838e58c4fe4cf1dfe83b1c086",
+      "expected_digest": "0e7418fdeaa0e25bf64d6a31cc252087f208a2d838e58c4fe4cf1dfe83b1c086",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271143r1167490_rule",
+      "published_file": "sql-server-2022-database@V1R2.yaml",
+      "effective_digest": "e93ae21b8c4d9bf5bf93bf3d426f21cbaee888d9ff0ad7db3ed73a2fba9cc4e9",
+      "expected_digest": "e93ae21b8c4d9bf5bf93bf3d426f21cbaee888d9ff0ad7db3ed73a2fba9cc4e9",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271146r1109183_rule",
+      "published_file": "sql-server-2022-database@V1R2.yaml",
+      "effective_digest": "b5a41611337aff3e4d185a2092e223fbed7325f78a7c1f39aaf90d9482cf7233",
+      "expected_digest": "b5a41611337aff3e4d185a2092e223fbed7325f78a7c1f39aaf90d9482cf7233",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271147r1111078_rule",
+      "published_file": "sql-server-2022-database@V1R2.yaml",
+      "effective_digest": "d62e14fd67eb2ba6aa3a765ccdbe27676df282210b5ccdd6235f01c2c59d0cac",
+      "expected_digest": "d62e14fd67eb2ba6aa3a765ccdbe27676df282210b5ccdd6235f01c2c59d0cac",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271168r1109218_rule",
+      "published_file": "sql-server-2022-database@V1R2.yaml",
+      "effective_digest": "47b582823001454a6e329692dd8d89dff394e9713e406eacbc20b39739b05dcf",
+      "expected_digest": "47b582823001454a6e329692dd8d89dff394e9713e406eacbc20b39739b05dcf",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271169r1109188_rule",
+      "published_file": "sql-server-2022-database@V1R2.yaml",
+      "effective_digest": "0ca480d1774fa3fb15906e57e2c8f4542eb9bf3c4f895615649d629316efc2ec",
+      "expected_digest": "0ca480d1774fa3fb15906e57e2c8f4542eb9bf3c4f895615649d629316efc2ec",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271170r1109190_rule",
+      "published_file": "sql-server-2022-database@V1R2.yaml",
+      "effective_digest": "623aaa7abf82792eee646c63f2dab52964835c8e3ab593cc2381f5d6a1876e34",
+      "expected_digest": "623aaa7abf82792eee646c63f2dab52964835c8e3ab593cc2381f5d6a1876e34",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271171r1109192_rule",
+      "published_file": "sql-server-2022-database@V1R2.yaml",
+      "effective_digest": "b83004a1378a17be5da82a3c7b922ff3954e8f17c5d70e24a0228e38899bb595",
+      "expected_digest": "b83004a1378a17be5da82a3c7b922ff3954e8f17c5d70e24a0228e38899bb595",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271172r1109195_rule",
+      "published_file": "sql-server-2022-database@V1R2.yaml",
+      "effective_digest": "5a44b9df66d4acb6c22c12b289607c4ecd2d1665d2d59231343ed900f446b4c5",
+      "expected_digest": "5a44b9df66d4acb6c22c12b289607c4ecd2d1665d2d59231343ed900f446b4c5",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271173r1137656_rule",
+      "published_file": "sql-server-2022-database@V1R2.yaml",
+      "effective_digest": "9c9286ce920d2e2ea6980a0649d218b6a930e4c4ad2b4af767efa3dbf70a7a5f",
+      "expected_digest": "9c9286ce920d2e2ea6980a0649d218b6a930e4c4ad2b4af767efa3dbf70a7a5f",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271176r1109200_rule",
+      "published_file": "sql-server-2022-database@V1R2.yaml",
+      "effective_digest": "0221e29c9f07ee3d0a2f229d48f5dfce7979d6523dd37d16747fca8856da04f9",
+      "expected_digest": "0221e29c9f07ee3d0a2f229d48f5dfce7979d6523dd37d16747fca8856da04f9",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271179r1108921_rule",
+      "published_file": "sql-server-2022-database@V1R2.yaml",
+      "effective_digest": "d227f1877595dd50712589e032e4143cf86470bf80f7ee61e4724026f5ade20a",
+      "expected_digest": "d227f1877595dd50712589e032e4143cf86470bf80f7ee61e4724026f5ade20a",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271184r1138541_rule",
+      "published_file": "sql-server-2022-database@V1R2.yaml",
+      "effective_digest": "ee9479afd0dcbaf83fc278819d32a4c1bcc9e688efa705228aa234b63c5a99d1",
+      "expected_digest": "ee9479afd0dcbaf83fc278819d32a4c1bcc9e688efa705228aa234b63c5a99d1",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271186r1109206_rule",
+      "published_file": "sql-server-2022-database@V1R2.yaml",
+      "effective_digest": "c650ed77826b6356352cb2fcdb5eae3b26bea96b7cf1e365e43b2b7728eb3c35",
+      "expected_digest": "c650ed77826b6356352cb2fcdb5eae3b26bea96b7cf1e365e43b2b7728eb3c35",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271188r1167492_rule",
+      "published_file": "sql-server-2022-database@V1R2.yaml",
+      "effective_digest": "cb42c4776a8ec59870bb64e8e54d10b5727b429b2d774b3692fbc643a9d0d9c4",
+      "expected_digest": "cb42c4776a8ec59870bb64e8e54d10b5727b429b2d774b3692fbc643a9d0d9c4",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271195r1109208_rule",
+      "published_file": "sql-server-2022-database@V1R2.yaml",
+      "effective_digest": "5376941ed39b3f0885dda6d1876f270c8dabc87e02955619efac47046eab0ec9",
+      "expected_digest": "5376941ed39b3f0885dda6d1876f270c8dabc87e02955619efac47046eab0ec9",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271199r1117186_rule",
+      "published_file": "sql-server-2022-database@V1R2.yaml",
+      "effective_digest": "88a95bee25d4a0808fea06523e813ef34f8898ad55df4eff0df1ffdd8dd2d957",
+      "expected_digest": "88a95bee25d4a0808fea06523e813ef34f8898ad55df4eff0df1ffdd8dd2d957",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271201r1192914_rule",
+      "published_file": "sql-server-2022-database@V1R2.yaml",
+      "effective_digest": "cbc22f59512e025b98f2c8d127ea54f60832482b551b01a4617877580e48fcd4",
+      "expected_digest": "cbc22f59512e025b98f2c8d127ea54f60832482b551b01a4617877580e48fcd4",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-283667r1192917_rule",
+      "published_file": "sql-server-2022-database@V1R2.yaml",
+      "effective_digest": "da47a177c4056e96d2f1eb06ee25d1fc77daa482394e7da4bc039e5f1a6ef3aa",
+      "expected_digest": "da47a177c4056e96d2f1eb06ee25d1fc77daa482394e7da4bc039e5f1a6ef3aa",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271263r1108405_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "6ce8b5c7083149d2a337a2c45d52b8352a8504c82ab85d16bf0177a39f8310ff",
+      "expected_digest": "6ce8b5c7083149d2a337a2c45d52b8352a8504c82ab85d16bf0177a39f8310ff",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271264r1111061_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "79b199724b8c5003f02808fe103c1c7c708de06199424b66660a7c88d6af54dd",
+      "expected_digest": "79b199724b8c5003f02808fe103c1c7c708de06199424b66660a7c88d6af54dd",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271265r1108933_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "3f6ac0c572fb11256cc7f2b5e01e9d97c470d4bab5f879461518dadba68e1e1b",
+      "expected_digest": "3f6ac0c572fb11256cc7f2b5e01e9d97c470d4bab5f879461518dadba68e1e1b",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271266r1137654_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "5e72e9239c591d33408704c5c9340177de0d515a10b8e5aef467ef295acb7967",
+      "expected_digest": "5e72e9239c591d33408704c5c9340177de0d515a10b8e5aef467ef295acb7967",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271267r1108417_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "344648db146b9746a117342a12e0c536fbf72b4522520959597e6e4284acaecc",
+      "expected_digest": "344648db146b9746a117342a12e0c536fbf72b4522520959597e6e4284acaecc",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271268r1136917_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "902d8ebf74e347e07948dc22ed0b235d3f10262da1ae9bac6b56284bc6fdd908",
+      "expected_digest": "902d8ebf74e347e07948dc22ed0b235d3f10262da1ae9bac6b56284bc6fdd908",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271269r1108423_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "cfbef4c07b557b705c5b523010795a5ce0cd994a3cb7d128331a6bec2c50dbc8",
+      "expected_digest": "cfbef4c07b557b705c5b523010795a5ce0cd994a3cb7d128331a6bec2c50dbc8",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271270r1108426_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "2a649cc86147a37cfe23bd1b059eb2d2ab98b6e5b95381f7ce40916cebc89e36",
+      "expected_digest": "2a649cc86147a37cfe23bd1b059eb2d2ab98b6e5b95381f7ce40916cebc89e36",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271271r1108429_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "8480ef25c524df45ccbe763e22f1d73bc265d8b91f034149aab73603684da9ab",
+      "expected_digest": "8480ef25c524df45ccbe763e22f1d73bc265d8b91f034149aab73603684da9ab",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271272r1109110_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "24170e1ae67a77b81884bf276c4e1d1bfcfbfc9166bce6526dd83957602425e2",
+      "expected_digest": "24170e1ae67a77b81884bf276c4e1d1bfcfbfc9166bce6526dd83957602425e2",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271273r1109234_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "7171e146df499d35f19c36ffba975df53240d8dc1f7b8abaa37311e8dedd536c",
+      "expected_digest": "7171e146df499d35f19c36ffba975df53240d8dc1f7b8abaa37311e8dedd536c",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271280r1108456_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "a953f2831319b68c5dfe3d24890a7cf811ed889ee02beabfaa3928983bbc8d21",
+      "expected_digest": "a953f2831319b68c5dfe3d24890a7cf811ed889ee02beabfaa3928983bbc8d21",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271282r1109273_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "6de166eaf4af456369915274d7a9b3b5adc323fcfacd85eeed53f465a30310fd",
+      "expected_digest": "6de166eaf4af456369915274d7a9b3b5adc323fcfacd85eeed53f465a30310fd",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271283r1108465_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "19f260bd2c65c64710d9d72ca8d8b5585ee732768b9ef98deb450a66746e0151",
+      "expected_digest": "19f260bd2c65c64710d9d72ca8d8b5585ee732768b9ef98deb450a66746e0151",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271284r1109111_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "011dd401785757582fe5790aed24ae1874396bf05af22fee327c9784a943a8eb",
+      "expected_digest": "011dd401785757582fe5790aed24ae1874396bf05af22fee327c9784a943a8eb",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271285r1109236_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "77f3328e3d2280f088b7dbced66bab19262cb03da814e2afd24f617fd539ace5",
+      "expected_digest": "77f3328e3d2280f088b7dbced66bab19262cb03da814e2afd24f617fd539ace5",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271286r1108474_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "3f8cae5ad6a88a92d6499d1344d3b548685ea7f86ede045665e251bed8c52744",
+      "expected_digest": "3f8cae5ad6a88a92d6499d1344d3b548685ea7f86ede045665e251bed8c52744",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271287r1108843_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "0c4e38bb19a388e7348acf1618b780c3c87b5e92a18b2d73089a00a5f23c86db",
+      "expected_digest": "0c4e38bb19a388e7348acf1618b780c3c87b5e92a18b2d73089a00a5f23c86db",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271290r1109112_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "91a75ce8cebab2a0f9e65945babeba1eb3a12dc20f4f636cc8731b3bca0181f9",
+      "expected_digest": "91a75ce8cebab2a0f9e65945babeba1eb3a12dc20f4f636cc8731b3bca0181f9",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271291r1108899_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "d74e92e7c656626e7bc69f3761cccc40336d701de3987c43b0ce8fac14c93150",
+      "expected_digest": "d74e92e7c656626e7bc69f3761cccc40336d701de3987c43b0ce8fac14c93150",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271292r1111143_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "91cfa0fa0431ba41c3515d9bf0dafd454901c850bf3e613cb9a2465030ea5d0d",
+      "expected_digest": "91cfa0fa0431ba41c3515d9bf0dafd454901c850bf3e613cb9a2465030ea5d0d",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271293r1111138_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "44ad774864f349a8e04cd415a37660e32e80e90167ad7196a6587af75a184e05",
+      "expected_digest": "44ad774864f349a8e04cd415a37660e32e80e90167ad7196a6587af75a184e05",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271295r1111135_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "07060e8a24018eae10435dc028f202b5b9308d875a8069bb4833e1bfd147d24a",
+      "expected_digest": "07060e8a24018eae10435dc028f202b5b9308d875a8069bb4833e1bfd147d24a",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271296r1111132_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "4ac4458b03cec57f2abca223c9d43ea8d74288dfc08a0f033e7d12cfdea7d41d",
+      "expected_digest": "4ac4458b03cec57f2abca223c9d43ea8d74288dfc08a0f033e7d12cfdea7d41d",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271297r1111129_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "6c776ab7ad2c1ec7190b919759504d0b0f68dde2127431c9258e89df32c98dcd",
+      "expected_digest": "6c776ab7ad2c1ec7190b919759504d0b0f68dde2127431c9258e89df32c98dcd",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271298r1111126_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "c24104c22d314b7c49eae59438883a0ad2f248ac9b39d62e4d664783959188f7",
+      "expected_digest": "c24104c22d314b7c49eae59438883a0ad2f248ac9b39d62e4d664783959188f7",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271299r1108513_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "a947bcef1d2ce3e49dd50fa4a5bc9deeb3b8c68c3cb64e6f7af199abe93e40b4",
+      "expected_digest": "a947bcef1d2ce3e49dd50fa4a5bc9deeb3b8c68c3cb64e6f7af199abe93e40b4",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271300r1109264_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "1943d89bfba7406eecb69af95f21d664e4e0bdb7dfa87dab5880feb1c494ea2a",
+      "expected_digest": "1943d89bfba7406eecb69af95f21d664e4e0bdb7dfa87dab5880feb1c494ea2a",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271301r1109114_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "570fa82860264f694de2adf750896a36942fe9990aa8ea3302f5e67c68309743",
+      "expected_digest": "570fa82860264f694de2adf750896a36942fe9990aa8ea3302f5e67c68309743",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271302r1109113_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "2455c095aa4220aa3941b2fc43ff4e5f73f366e2b5b1b2e68b5c993dcf4fb9c8",
+      "expected_digest": "2455c095aa4220aa3941b2fc43ff4e5f73f366e2b5b1b2e68b5c993dcf4fb9c8",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271303r1109116_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "997569f67dc69f986f77e9002575b0525000a48b416d62a62a50a21380566308",
+      "expected_digest": "997569f67dc69f986f77e9002575b0525000a48b416d62a62a50a21380566308",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271304r1109265_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "999192b7a7af4b940f58208d784bb85824f41b48af8d5518df33eec9e1abfb24",
+      "expected_digest": "999192b7a7af4b940f58208d784bb85824f41b48af8d5518df33eec9e1abfb24",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271305r1109239_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "b3aa26ea46bc24eae9f586d4d651aeee69303e7c1343b08c117816dc6f016c15",
+      "expected_digest": "b3aa26ea46bc24eae9f586d4d651aeee69303e7c1343b08c117816dc6f016c15",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271306r1109119_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "da771652cfaf355eb076d0d488d73bbf3194ba78cd54be075a4bbd04b772c51a",
+      "expected_digest": "da771652cfaf355eb076d0d488d73bbf3194ba78cd54be075a4bbd04b772c51a",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271307r1109241_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "86e6af0a546b0008f6dfec09ab2f9855163482ec3f37ce39971a75dab7b79353",
+      "expected_digest": "86e6af0a546b0008f6dfec09ab2f9855163482ec3f37ce39971a75dab7b79353",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271309r1109243_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "2cf589849b62a17956d34bf93281e2420380bd60eef7d19e6f8394b70718f745",
+      "expected_digest": "2cf589849b62a17956d34bf93281e2420380bd60eef7d19e6f8394b70718f745",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271310r1111062_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "b5fd907df4f2dd0dc51541b2b3ef476ed08d80d3fb9ff5acd21c245ef3f16ec2",
+      "expected_digest": "b5fd907df4f2dd0dc51541b2b3ef476ed08d80d3fb9ff5acd21c245ef3f16ec2",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271313r1111146_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "f0963ce2a4927e531a1144a54797bf24a733daf544f73d93a27a1c26ee05f095",
+      "expected_digest": "f0963ce2a4927e531a1144a54797bf24a733daf544f73d93a27a1c26ee05f095",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271314r1109121_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "6e33b51c403b96d7e837baf5bf27577c3eea7ea5fdbc048a93dcaf7164a2892c",
+      "expected_digest": "6e33b51c403b96d7e837baf5bf27577c3eea7ea5fdbc048a93dcaf7164a2892c",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271322r1108582_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "8995a770f5c12c1ec2a5dc434f4f7d6ac119e5ffc3ee9f5454a6e2d9b1b4a27a",
+      "expected_digest": "8995a770f5c12c1ec2a5dc434f4f7d6ac119e5ffc3ee9f5454a6e2d9b1b4a27a",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271323r1108585_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "957a1cd1b8db0bc944f73f95a3a85c94332a9a3d02e2fef8281cf83f65f611fd",
+      "expected_digest": "957a1cd1b8db0bc944f73f95a3a85c94332a9a3d02e2fef8281cf83f65f611fd",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271324r1192911_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "d812381fee6f862bbf28a692db5731c1d68bf1fdc29cada8b434a443437ebd6c",
+      "expected_digest": "d812381fee6f862bbf28a692db5731c1d68bf1fdc29cada8b434a443437ebd6c",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271327r1137657_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "b89bbae504328f56e30d927a77d5330bd0010b59e6aea64ea66f771f138e997e",
+      "expected_digest": "b89bbae504328f56e30d927a77d5330bd0010b59e6aea64ea66f771f138e997e",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271328r1137657_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "fbddc455635958ed8646835c33df5b256be64bbd1df1862ddd093c2127ad37ec",
+      "expected_digest": "fbddc455635958ed8646835c33df5b256be64bbd1df1862ddd093c2127ad37ec",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271329r1137658_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "e2c48696b294af624ab0c4843d97e38fb9d0c94efbd6e495b95c3e4d79891545",
+      "expected_digest": "e2c48696b294af624ab0c4843d97e38fb9d0c94efbd6e495b95c3e4d79891545",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271331r1108609_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "21f78b7eef197ba3c5b3f91273e8fe6ee50620329e8d988bd45b2be7c5d93981",
+      "expected_digest": "21f78b7eef197ba3c5b3f91273e8fe6ee50620329e8d988bd45b2be7c5d93981",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271332r1108612_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "a9a558b53b80cbb0c6f47658cc1c012027f21a70ded8e984c8a3dc937414d371",
+      "expected_digest": "a9a558b53b80cbb0c6f47658cc1c012027f21a70ded8e984c8a3dc937414d371",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271334r1109125_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "664a5302780e75e86350b41cda90ea251103e2917ca43309434cc62654f32fa4",
+      "expected_digest": "664a5302780e75e86350b41cda90ea251103e2917ca43309434cc62654f32fa4",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271341r1111081_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "1cb7d7ef72d910e424aface0fb998f185080145c1a640c010c3417cd834ec06b",
+      "expected_digest": "1cb7d7ef72d910e424aface0fb998f185080145c1a640c010c3417cd834ec06b",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271342r1108642_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "972ea682e0dd94635afe7f6908042c2dfef3445a64ce665a1788efadd2dd7f0d",
+      "expected_digest": "972ea682e0dd94635afe7f6908042c2dfef3445a64ce665a1788efadd2dd7f0d",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271343r1108645_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "8715546807b84db96a79f2c715a4100f6fa9f4b1de8dbcde028e3856afe2f6b3",
+      "expected_digest": "8715546807b84db96a79f2c715a4100f6fa9f4b1de8dbcde028e3856afe2f6b3",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271344r1111082_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "3da8239df61a5cdaafdb2ff3c0659ac53bbde81629e49b38893a202390a82c41",
+      "expected_digest": "3da8239df61a5cdaafdb2ff3c0659ac53bbde81629e49b38893a202390a82c41",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271345r1109254_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "51a9f78d073ad08b74a964509008d5131e4e72746f42637721accf2f41e64afe",
+      "expected_digest": "51a9f78d073ad08b74a964509008d5131e4e72746f42637721accf2f41e64afe",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271346r1109256_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "4ec470cb67ee2b92c2428d008dd52d4f51543e66c1312c564e794a6c4c362f22",
+      "expected_digest": "4ec470cb67ee2b92c2428d008dd52d4f51543e66c1312c564e794a6c4c362f22",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271349r1108938_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "6cdf5a05ac1f34be39d6db7d1075bf3ba684ba1211d3cc183a4c451012697a2f",
+      "expected_digest": "6cdf5a05ac1f34be39d6db7d1075bf3ba684ba1211d3cc183a4c451012697a2f",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271350r1111084_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "00a2dd4524dc9a9727a41885368df76586a73d96a7c633cba635eba4bd4c55cf",
+      "expected_digest": "00a2dd4524dc9a9727a41885368df76586a73d96a7c633cba635eba4bd4c55cf",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271351r1167494_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "d7d3f4325bdee87fc42077423ea65c0797dac1a1cefd268faa3535ff4f969ec9",
+      "expected_digest": "d7d3f4325bdee87fc42077423ea65c0797dac1a1cefd268faa3535ff4f969ec9",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271358r1137659_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "0a1258a2932abea511a30e42a3406218ad056f0b077cdbe485a8052f2e745d7f",
+      "expected_digest": "0a1258a2932abea511a30e42a3406218ad056f0b077cdbe485a8052f2e745d7f",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271359r1137659_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "a6b38003d166f2769e50162fc0c5c7651bab42ad1232218dd323906e0bccead7",
+      "expected_digest": "a6b38003d166f2769e50162fc0c5c7651bab42ad1232218dd323906e0bccead7",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271362r1108702_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "b42ceab08a5c112c4872cd89993f3e2ec35c6b5f3920c96de89999680a2bbfce",
+      "expected_digest": "b42ceab08a5c112c4872cd89993f3e2ec35c6b5f3920c96de89999680a2bbfce",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271364r1137667_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "a7c96c09b4b9d82edf3c95b5b7b6bc7946b47786cd4b0ffafe6020132a8e9ef3",
+      "expected_digest": "a7c96c09b4b9d82edf3c95b5b7b6bc7946b47786cd4b0ffafe6020132a8e9ef3",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271365r1138543_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "d123bce7bd782d7f3c1b3d65dabcaab467f50af24785a83b6a3012537ddfeb71",
+      "expected_digest": "d123bce7bd782d7f3c1b3d65dabcaab467f50af24785a83b6a3012537ddfeb71",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271370r1111091_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "c50f47d3b3dedcb33e140571d62a4fc5e6c7cd6a43858bf08a1643e64f636047",
+      "expected_digest": "c50f47d3b3dedcb33e140571d62a4fc5e6c7cd6a43858bf08a1643e64f636047",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271375r1111093_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "396aaa04f48dc326627afe7ac35ebf31fcd7c8ead10f0e966c1388183f6cf89d",
+      "expected_digest": "396aaa04f48dc326627afe7ac35ebf31fcd7c8ead10f0e966c1388183f6cf89d",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271381r1111095_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "49a9f95283b0f1c7da37e854ad357481ef59bb4cf525c3ee27eb544f6b505f63",
+      "expected_digest": "49a9f95283b0f1c7da37e854ad357481ef59bb4cf525c3ee27eb544f6b505f63",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271385r1108771_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "dc71240b840a17a8ef622afad35686824e8f3fba143e7149d93a324b356dbef2",
+      "expected_digest": "dc71240b840a17a8ef622afad35686824e8f3fba143e7149d93a324b356dbef2",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271387r1111140_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "d8c7281d9ef58847f903835442e5f5f8cf77bb03d6362cf1bb0dc69ebb074682",
+      "expected_digest": "d8c7281d9ef58847f903835442e5f5f8cf77bb03d6362cf1bb0dc69ebb074682",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271388r1111098_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "3e964c91c06f75421b1cb6d5cd673564d3e037aeaf5a624d97175a633cb0aecc",
+      "expected_digest": "3e964c91c06f75421b1cb6d5cd673564d3e037aeaf5a624d97175a633cb0aecc",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271389r1109133_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "eb4c84fb3c9f8da404cb904db2e008dd17b925a050de22cc1d3c3e02b9f6b751",
+      "expected_digest": "eb4c84fb3c9f8da404cb904db2e008dd17b925a050de22cc1d3c3e02b9f6b751",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-271400r1167497_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "7f915289b2c87397776726ccddb01665f12979ae47ee3dbd3e1587579ab64751",
+      "expected_digest": "7f915289b2c87397776726ccddb01665f12979ae47ee3dbd3e1587579ab64751",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-274444r1137654_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "15372a1ca2e7acd228cf48e663b095f64d3ebf2969615f4d9e3d51396e6748e0",
+      "expected_digest": "15372a1ca2e7acd228cf48e663b095f64d3ebf2969615f4d9e3d51396e6748e0",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-274445r1111103_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "c25e2a45eda1cdc7a747462f62ac36cff332af122068abff726e01c9c9f76b5d",
+      "expected_digest": "c25e2a45eda1cdc7a747462f62ac36cff332af122068abff726e01c9c9f76b5d",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-274446r1111106_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "8962c483be7918fe116fa417f39cf9e614cb89d0b8e5b9e06f452968635fcb46",
+      "expected_digest": "8962c483be7918fe116fa417f39cf9e614cb89d0b8e5b9e06f452968635fcb46",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-274447r1111109_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "283fa283e0c304d303763d70f233212976e8cd21af5d1fb08516cf70e17041d6",
+      "expected_digest": "283fa283e0c304d303763d70f233212976e8cd21af5d1fb08516cf70e17041d6",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-274448r1111112_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "6328e1039fc38ca3d07ac96ccf0af1f5ce987878c9cac88b39c162407d50f16c",
+      "expected_digest": "6328e1039fc38ca3d07ac96ccf0af1f5ce987878c9cac88b39c162407d50f16c",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-274449r1111115_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "3c399545cd8a65d4ad7a3ca2c702ae26593d92fd019555513103e9d83b87d0fd",
+      "expected_digest": "3c399545cd8a65d4ad7a3ca2c702ae26593d92fd019555513103e9d83b87d0fd",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-274450r1111117_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "cc4eca24af302f122fda8726f0bf6f0d50d7aac2a20fb72d41ab2ccd82dfc69b",
+      "expected_digest": "cc4eca24af302f122fda8726f0bf6f0d50d7aac2a20fb72d41ab2ccd82dfc69b",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-274451r1111120_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "29be76586c663bfa913e093016498e23cfeba04a3e46f5c2d89819bc731e2f10",
+      "expected_digest": "29be76586c663bfa913e093016498e23cfeba04a3e46f5c2d89819bc731e2f10",
+      "match": true
+    },
+    {
+      "source_rule_id": "xccdf_navy.navwar.niwcatlantic.scc.ms_rule_SV-274452r1111123_rule",
+      "published_file": "sql-server-2022-instance@V1R3.yaml",
+      "effective_digest": "c5f457b1985894332ad39028033e4af24538cda88b96ba5af9e3766d51c1a092",
+      "expected_digest": "c5f457b1985894332ad39028033e4af24538cda88b96ba5af9e3766d51c1a092",
+      "match": true
+    }
+  ],
+  "interpretation": "Independent structural effective-semantics projection; not scanner execution or full XCCDF/OVAL equivalence."
+}

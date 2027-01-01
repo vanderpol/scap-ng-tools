@@ -1,0 +1,48 @@
+format: scap-ng.sql-maintenance-impact/0.5.0-research
+status: provisional_research_metrics
+family: sql-server
+source:
+  benchmarks: 4
+  rules: 209
+  generated_pairs: 207
+  explicit_holds: 2
+candidate_policy:
+  maintained_requirements: 147
+  shared_candidate_groups: 60
+  shared_candidate_rule_rows: 122
+  singleton_publication_requirements: 87
+  mechanical_reduction_rules: 62
+  mechanical_reuse_rate: 0.296651
+adjudication:
+  rules_with_explicit_matrix_disposition: 209
+  mechanical_candidate_rule_rows: 122
+  ai_provisional_shared_dispositions: 71
+  publication_specific_rules: 64
+  manual_or_source_only_rules: 72
+  conversion_hold_rules: 2
+  expert_approved_semantic_equivalence_groups: 0
+  unresolved_adjudication_groups: 60
+  assessment_reuse_approved: 0
+  semantic_status: AI-assisted provisional source screening; expert and runtime qualification remain required.
+publisher:
+  generated_benchmarks: 4
+  generated_rules: 209
+  exact_membership_comparisons: 4
+  exact_available_source_semantic_projections: 4
+  policy_compiled_rules: 209
+  direct_source_fallback_rules: 0
+  independent_effective_semantics_rules_checked: 209
+  deterministic_rebuild: true
+propagation:
+  changed_policy_requirements: 1
+  affected_source_rules: 2
+  affected_publications: 2
+  membership_preserved: true
+parameters:
+  policy_owned_definitions: 1
+  explicit_version_bindings: 2
+  hypothetical_sql2025_overrides: 1
+labor:
+  measured_hours_saved: not_measured
+  maintenance_reduction_claim: not_claimed
+  interpretation: Mechanical candidate reduction is not semantic equivalence or measured labor savings.
