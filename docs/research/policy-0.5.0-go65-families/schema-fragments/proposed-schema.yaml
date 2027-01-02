@@ -66,6 +66,50 @@ fragments:
       evaluate: {description: Native technical expression or manual procedure}
       provenance: {ref: AssessmentAuthoringProvenance}
       source_ref: {ref: SourceIdentity}
+      ntuser: {ref: NTUSERAssessment}
+  ntuser_assessment:
+    description: >-
+      Native windows.ntuser population selection. This applies only to an Assessment
+      whose technical capability is windows.ntuser; it is not a replacement for
+      registry key/name predicates, field requirements, or Boolean require logic.
+    required: [capability]
+    properties:
+      capability: {const: windows.ntuser}
+      selection:
+        enum: [every_ntuser, matching_only]
+        default: every_ntuser
+        description: >-
+          Omitted native 0.5.0 selection resolves to every_ntuser. matching_only is
+          an explicit opt-in and must never be inferred from an empty result.
+      object: {type: object, description: Native NTUSER object predicates}
+      inventory_contract: {ref: NTUSERInventoryContract}
+      oval_compatibility: {ref: OVALNTUSERCompatibility}
+  ntuser_inventory_contract:
+    description: >-
+      Evidence boundary for profile population discovery. Incomplete discovery is
+      not equivalent to an empty population or not_applicable.
+    required: [scope, trust, incomplete_disposition]
+    properties:
+      scope: {const: local-windows-ntuser}
+      trust: {type: string, description: Recorded collection trust boundary}
+      status: {enum: [complete, incomplete, unavailable]}
+      incomplete_disposition: {enum: [unknown, error, conversion_hold]}
+      profile_identity_fields:
+        type: array
+        items: {enum: [sid, username, profile_path, hive_path]}
+  oval_ntuser_compatibility:
+    description: >-
+      Explicit source-to-native mapping used to preserve legacy OVAL NTUSER
+      population semantics when the 0.5.0 native default is every_ntuser.
+    required: [source_behavior, emitted_selection]
+    properties:
+      source_behavior:
+        enum: [matching_only, every_ntuser, source_unspecified]
+      emitted_selection: {enum: [matching_only, every_ntuser]}
+      source_object_id: {type: string}
+      source_test_id: {type: string}
+      legacy_package_behavior: {enum: [preserve_0.4.1, explicit_0.5.0_projection]}
+      rationale: {type: string}
   parameter_definition:
     required: [id, datatype, owner]
     properties:

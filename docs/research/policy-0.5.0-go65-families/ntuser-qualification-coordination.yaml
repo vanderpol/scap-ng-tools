@@ -1,0 +1,76 @@
+format: scap-ng.ntuser-qualification-coordination/0.5.0-research
+status: research_only_not_runtime_qualification
+purpose: >-
+  Record how the owner-approved native NTUSER default is constrained by Compass
+  qualification evidence. This is a design receipt, not a change to Compass, RI,
+  the production converter, or the 0.4.1 schema.
+owner_approved_direction:
+  native_0_5_default: every_ntuser
+  explicit_override: matching_only
+  omitted_native_selection: every_ntuser
+  oval_conversion:
+    preserve_source_population_semantics: true
+    emit_explicit_selection: true
+    matching_only_source_emits: matching_only
+    every_ntuser_source_emits: every_ntuser
+    source_unspecified: conversion_hold_until_semantics_are_resolved
+  legacy_0_4_1:
+    packages_unchanged: true
+    runtime_interpretation_unchanged: true
+    migration: explicit_0_5_projection_only
+compass_evidence:
+- receipt: COMPASS-SCC-WINDOWS-OVAL-F1CC5C391-20261230-QUALIFICATION.json
+  repository: scap-ng-ri
+  candidate_commit: f1cc5c3910d62766042191f59ea12c5d4ca996cd
+  source_scope: {source_files: 25, definitions: 36, tests: 251}
+  observation: >-
+    The native OVAL lane completed the NTUSER package, but its single result was
+    fail with reason value_mismatch. A technical mismatch is not a population
+    completeness or applicability result.
+  disposition: retain_as_runtime_evidence_only
+- receipt: COMPASS-SCC-WINDOWS-OVAL-D46CA5F48-20261230-CROSSWALK.json
+  repository: scap-ng-ri
+  observation: >-
+    Crosswalk rows record collection incomplete with scope local-windows-ntuser
+    and trust scoped:ntuser-profile-inventory.
+  disposition: incomplete_inventory_must_not_become_pass_or_not_applicable
+- receipt: WINDOWS-OVAL-CURRENT-GO-UNKNOWN-LEDGER-20261231.json
+  repository: scap-ng-ri
+  observation: >-
+    Current-Go Windows qualification retains unknown boundaries for incomplete
+    NTUSER collection rather than treating an empty or inaccessible profile set
+    as a clean result.
+  disposition: preserve_unknown_or_hold_boundary
+- comparator_boundary:
+    receipt_family: windows-oval-scc-test-crosswalk
+    statement: SCC is an independent comparator and not a correctness oracle.
+qualification_matrix:
+- case: native_omitted_selection
+  expected_selection: every_ntuser
+  required_receipt: selected_scope_and_complete_profile_inventory
+- case: native_explicit_matching_only
+  expected_selection: matching_only
+  required_receipt: selected_scope_and_matching_population
+- case: oval_matching_source
+  expected_selection: matching_only
+  required_receipt: source_object_and_test_identity_preserved
+- case: oval_every_source
+  expected_selection: every_ntuser
+  required_receipt: source_object_and_test_identity_preserved
+- case: incomplete_profile_inventory
+  expected_disposition: unknown_or_conversion_hold
+  forbidden_disposition: not_applicable
+- case: inaccessible_ntuser_hive
+  expected_disposition: unknown_or_error
+  forbidden_disposition: silent_pass
+required_evidence:
+- profile identity for each examined NTUSER record
+- inventory status and collection trust
+- effective ntuser selection after source conversion
+- separate technical outcome and collection status
+- source OVAL object/test IDs for converted Assessments
+boundaries:
+- No Compass or RI implementation change is authorized by this receipt.
+- No native 0.5.0 result is runtime-qualified by this research artifact.
+- A matching_only Assessment cannot support a claim that every profile was examined.
+- An every_ntuser Assessment cannot claim complete coverage when inventory status is incomplete.

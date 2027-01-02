@@ -124,3 +124,25 @@ additional_invariants:
 - Assessment mode, automation_disposition, conversion status and runtime result are independent axes.
 - Every published Benchmark is standalone and has complete independent Rule membership.
 - Rejected or unadjudicated candidate links never remove a source Rule.
+# Owner-approved Windows NTUSER direction; research-only until 0.5.0 schema approval.
+ntuser_assessment_contract:
+  applies_when: Assessment technical capability is windows.ntuser
+  native_default: every_ntuser
+  explicit_selection:
+    enum: [every_ntuser, matching_only]
+    omitted_native_selection: every_ntuser
+    matching_only_is_explicit: true
+  oval_conversion:
+    preserve_source_population_semantics: true
+    emit_selection_explicitly: true
+    source_matching_only: matching_only
+    source_every_ntuser: every_ntuser
+    source_unspecified: conversion_hold
+  qualification:
+    inventory_scope: local-windows-ntuser
+    incomplete_inventory: unknown_or_conversion_hold
+    inaccessible_hive: unknown_or_error
+    not_applicable_from_empty_population: false
+  boundaries:
+  - This contract does not change 0.4.1 packages or runtime behavior.
+  - Compass/SCC results are qualification evidence, not schema approval or a correctness oracle.

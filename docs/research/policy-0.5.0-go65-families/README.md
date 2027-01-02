@@ -57,6 +57,7 @@ python3 scripts/verify_design_examples.py
 
 The proposed examples use the #128 direct applicability direction immediately. They do not change 0.4.1 content and do not assert semantic equivalence, runtime qualification, compliance, or labor savings.
 - `issue-review-receipt.json`: issue numbers, live states, URLs and comment receipts reviewed for the consolidated design.
+- `ntuser-qualification-coordination.yaml`: owner-approved `every_ntuser` default, explicit `matching_only`, OVAL compatibility mapping, and Compass qualification boundaries.
 
 ## Membership audit and isolated publisher
 
