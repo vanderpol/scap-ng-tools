@@ -67,6 +67,29 @@ fragments:
       provenance: {ref: AssessmentAuthoringProvenance}
       source_ref: {ref: SourceIdentity}
       ntuser: {ref: NTUSERAssessment}
+  result:
+    required: [technical_outcome, evidence_status]
+    owns: [technical_outcome, causal_evidence, observed_evidence]
+    properties:
+      technical_outcome: {enum: [true, false, unknown, error, not_applicable, not_evaluated]}
+      evidence_status: {enum: [complete, incomplete, unavailable]}
+      causal_evidence: {ref: CausalEvidence}
+      evidence: {type: object, description: Observed evidence and trust metadata}
+  causal_evidence:
+    description: >-
+      Result-side explanation of whether unresolved evidence could still change the
+      technical outcome. This does not turn incomplete collection into complete
+      coverage.
+    required: [status, unresolved_evidence_can_change_outcome]
+    properties:
+      status: {enum: [decisive, non_decisive, not_applicable]}
+      unresolved_evidence_can_change_outcome: {type: boolean}
+      basis:
+        enum: [boolean_short_circuit, cardinality_bound, direct_predicate,
+               unresolved_population, collection_failure]
+      boolean_operator: {enum: [and, or, not]}
+      cardinality_requirement: {type: string}
+      rationale: {type: string}
   ntuser_assessment:
     description: >-
       Native windows.ntuser population selection. This applies only to an Assessment
@@ -82,17 +105,16 @@ fragments:
           Omitted native 0.5.0 selection resolves to every_ntuser. matching_only is
           an explicit opt-in and must never be inferred from an empty result.
       object: {type: object, description: Native NTUSER object predicates}
-      inventory_contract: {ref: NTUSERInventoryContract}
       oval_compatibility: {ref: OVALNTUSERCompatibility}
-  ntuser_inventory_contract:
+  ntuser_result_evidence:
     description: >-
-      Evidence boundary for profile population discovery. Incomplete discovery is
-      not equivalent to an empty population or not_applicable.
-    required: [scope, trust, incomplete_disposition]
+      Result-side evidence for NTUSER profile discovery. It is never authoring intent.
+      Incomplete discovery is not equivalent to an empty population or not_applicable.
+    required: [scope, trust, completeness, incomplete_disposition]
     properties:
       scope: {const: local-windows-ntuser}
       trust: {type: string, description: Recorded collection trust boundary}
-      status: {enum: [complete, incomplete, unavailable]}
+      completeness: {enum: [complete, incomplete, unavailable]}
       incomplete_disposition: {enum: [unknown, error, conversion_hold]}
       profile_identity_fields:
         type: array
@@ -104,8 +126,9 @@ fragments:
     required: [source_behavior, emitted_selection]
     properties:
       source_behavior:
-        enum: [matching_only, every_ntuser, source_unspecified]
+        enum: [matching_only, every_ntuser, omitted_legacy, source_unspecified]
       emitted_selection: {enum: [matching_only, every_ntuser]}
+      omitted_legacy_emits: {const: matching_only}
       source_object_id: {type: string}
       source_test_id: {type: string}
       legacy_package_behavior: {enum: [preserve_0.4.1, explicit_0.5.0_projection]}

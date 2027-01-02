@@ -13,7 +13,8 @@ owner_approved_direction:
     emit_explicit_selection: true
     matching_only_source_emits: matching_only
     every_ntuser_source_emits: every_ntuser
-    source_unspecified: conversion_hold_until_semantics_are_resolved
+    omitted_legacy_item_creation_emits: matching_only
+    source_unspecified: reject_or_conversion_hold
   legacy_0_4_1:
     packages_unchanged: true
     runtime_interpretation_unchanged: true
@@ -54,6 +55,9 @@ qualification_matrix:
 - case: oval_matching_source
   expected_selection: matching_only
   required_receipt: source_object_and_test_identity_preserved
+- case: oval_omitted_item_creation
+  expected_selection: matching_only
+  required_receipt: source_object_and_test_identity_preserved
 - case: oval_every_source
   expected_selection: every_ntuser
   required_receipt: source_object_and_test_identity_preserved
@@ -63,12 +67,46 @@ qualification_matrix:
 - case: inaccessible_ntuser_hive
   expected_disposition: unknown_or_error
   forbidden_disposition: silent_pass
+result_separation:
+  authoring_owns:
+  - effective_ntuser_selection
+  - native_object_predicates
+  - source_oval_compatibility_mapping
+  result_owns:
+  - profile_identity_for_observed_records
+  - inventory_status
+  - collection_trust
+  - completeness
+  - technical_outcome
+  - causal_evidence
+  decisive_outcome_rule: >-
+    Preserve a decisive Boolean or cardinality outcome when unresolved evidence
+    cannot change that outcome, while retaining evidence_status=incomplete and
+    never claiming complete population coverage. If unresolved evidence can change
+    the outcome, return unknown, error, or conversion_hold according to the result
+    contract.
 required_evidence:
 - profile identity for each examined NTUSER record
 - inventory status and collection trust
 - effective ntuser selection after source conversion
 - separate technical outcome and collection status
+- causal_evidence stating whether unresolved evidence can change the outcome
 - source OVAL object/test IDs for converted Assessments
+negative_validation:
+  ambiguous_compatibility_mappings_rejected: true
+  cases_rejected:
+  - source_behavior: source_unspecified
+    emitted_selection: matching_only
+    reason: source population semantics are unknown
+  - source_behavior: omitted_legacy
+    emitted_selection: every_ntuser
+    reason: omitted legacy behavior must preserve matching_only semantics
+  - source_behavior: matching_only
+    emitted_selection: every_ntuser
+    reason: conversion widens legacy semantics
+  - source_behavior: every_ntuser
+    emitted_selection: matching_only
+    reason: conversion narrows legacy semantics
 boundaries:
 - No Compass or RI implementation change is authorized by this receipt.
 - No native 0.5.0 result is runtime-qualified by this research artifact.

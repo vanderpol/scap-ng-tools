@@ -137,7 +137,8 @@ ntuser_assessment_contract:
     emit_selection_explicitly: true
     source_matching_only: matching_only
     source_every_ntuser: every_ntuser
-    source_unspecified: conversion_hold
+    omitted_legacy_item_creation: matching_only
+    source_unspecified: reject_or_conversion_hold
   qualification:
     inventory_scope: local-windows-ntuser
     incomplete_inventory: unknown_or_conversion_hold
